@@ -3,10 +3,12 @@
 import {
   Suspense,
   useCallback,
+  useEffect,
   useMemo,
   useRef,
   useState,
   useSyncExternalStore,
+  type FocusEvent,
   type FormEvent,
   type KeyboardEvent,
   type Ref,
@@ -14,6 +16,10 @@ import {
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Search, X } from 'lucide-react';
 import { executeSearchAction } from '@/lib/search/actions';
+import { normalizeSearchTerm } from '@/lib/search/normalize';
+import { getSearchSuggestions } from '@/lib/search/queries';
+import { createClient as createBrowserSupabase } from '@/lib/supabase/client';
+import { SearchSuggestionsPanel, type SuggestionsState } from '@/components/reader/search-suggestions';
 import {
   RECENT_SEARCHES_EVENT,
   RECENT_SEARCHES_KEY,
@@ -185,16 +191,46 @@ export function useRecentSearches(): RecentSearchesState {
 }
 
 /* ------------------------------------------------------------------------------------------ */
-/* SearchEntry: input + execution (header on desktop; 27-04 mobile page).                     */
+/* Recommended terms (fetched lazily on first open with the anon browser client).             */
+/* ------------------------------------------------------------------------------------------ */
+
+export function useSearchSuggestions(initial?: SuggestionsState) {
+  const [state, setState] = useState<SuggestionsState>(initial ?? { status: 'idle' });
+  const started = useRef(initial !== undefined && initial.status !== 'idle');
+  const ensureLoaded = useCallback(() => {
+    if (started.current) return;
+    started.current = true;
+    void getSearchSuggestions(createBrowserSupabase())
+      .then((res) => setState(res.ok ? { status: 'ok', suggestions: res.suggestions } : { status: 'error' }))
+      .catch(() => setState({ status: 'error' }));
+  }, []);
+  return { state, ensureLoaded };
+}
+
+/* ------------------------------------------------------------------------------------------ */
+/* SearchEntry: input + panel + execution (header on desktop; 27-04 mobile page).             */
 /* ------------------------------------------------------------------------------------------ */
 
 export interface SearchEntryProps {
-  /** Focus the input on mount (mobile /search). */
+  /**
+   * `popover` (header): panel floats under the input, opens on focus/click and closes on
+   * Esc, outside click, focus leaving, or search execution.
+   * `inline` (/search with empty q): panel is always rendered below the input.
+   */
+  panelMode?: 'popover' | 'inline';
+  /** Focus the input on mount (mobile /search). In popover mode this also opens the panel. */
   autoFocus?: boolean;
+  /** Pre-fetched recommendation state (e.g. from a server page); skips the client fetch. */
+  initialSuggestions?: SuggestionsState;
   className?: string;
 }
 
-function SearchEntryConnected({ autoFocus, className }: SearchEntryProps) {
+function SearchEntryConnected({
+  panelMode = 'popover',
+  autoFocus,
+  initialSuggestions,
+  className,
+}: SearchEntryProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -208,13 +244,43 @@ function SearchEntryConnected({ autoFocus, className }: SearchEntryProps) {
     setValue(urlValue);
   }
 
+  const inline = panelMode === 'inline';
+  const [open, setOpen] = useState(false);
+  const panelVisible = inline || open;
   const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const recent = useRecentSearches();
+  const { state: suggestions, ensureLoaded } = useSearchSuggestions(initialSuggestions);
+
+  const openPanel = useCallback(() => {
+    setOpen(true);
+    ensureLoaded();
+  }, [ensureLoaded]);
+
+  const focusInput = useCallback(() => inputRef.current?.focus(), []);
+
+  // Inline panels are visible from the first paint: start the recommendation fetch on mount.
+  useEffect(() => {
+    if (inline) ensureLoaded();
+  }, [inline, ensureLoaded]);
+
+  // Outside click closes the floating panel.
+  useEffect(() => {
+    if (inline || !open) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const root = containerRef.current;
+      if (root && event.target instanceof Node && !root.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [inline, open]);
 
   const execute = useCallback(
     async (raw: string) => {
-      if (busy) return;
+      if (busyRef.current) return;
+      busyRef.current = true;
       setBusy(true);
       try {
         const outcome = await runSearch(raw, {
@@ -222,41 +288,105 @@ function SearchEntryConnected({ autoFocus, className }: SearchEntryProps) {
           save: recent.add,
           navigate: (url) => router.push(url),
         });
-        if (outcome === 'empty') inputRef.current?.focus();
+        if (outcome === 'empty') {
+          // Empty submit: no navigation, keep focus and keep the panel open.
+          focusInput();
+          openPanel();
+        } else {
+          setOpen(false);
+          if (outcome === 'navigated') setValue(normalizeSearchTerm(raw));
+        }
       } finally {
+        busyRef.current = false;
         setBusy(false);
       }
     },
-    [busy, recent.add, router],
+    [focusInput, openPanel, recent.add, router],
   );
 
+  const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
+    if (inline) return;
+    const next = event.relatedTarget;
+    if (next instanceof Node && containerRef.current?.contains(next)) return;
+    // Defer: a removed chip blurs before focus moves to its neighbour; clicks on
+    // non-focusable panel areas leave focus on <body> (outside click handles real exits).
+    window.setTimeout(() => {
+      const active = document.activeElement;
+      const root = containerRef.current;
+      if (!root || !active || active === document.body) return;
+      if (!root.contains(active)) setOpen(false);
+    }, 0);
+  };
+
   return (
-    <SearchInput
-      value={value}
-      onValueChange={setValue}
-      onSubmit={(e) => {
-        e.preventDefault();
-        void execute(value);
-      }}
-      onClear={() => {
-        setValue('');
-        inputRef.current?.focus();
-      }}
-      inputRef={inputRef}
-      autoFocus={autoFocus}
-      busy={busy}
-      className={className}
-    />
+    <div
+      ref={containerRef}
+      className={`relative w-full ${className ?? ''}`}
+      onBlur={handleBlur}
+      data-search-entry={panelMode}
+    >
+      <SearchInput
+        value={value}
+        onValueChange={setValue}
+        onSubmit={(e) => {
+          e.preventDefault();
+          void execute(value);
+        }}
+        onFocus={openPanel}
+        onClick={openPanel}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape' && !inline) {
+            e.preventDefault();
+            setOpen(false);
+          }
+        }}
+        onClear={() => {
+          setValue('');
+          focusInput();
+          openPanel();
+        }}
+        inputRef={inputRef}
+        autoFocus={autoFocus}
+        busy={busy}
+      />
+      {panelVisible ? (
+        <SearchSuggestionsPanel
+          recentLoaded={recent.loaded}
+          recent={recent.items}
+          suggestions={suggestions}
+          onSelect={(term) => void execute(term)}
+          onRemove={recent.remove}
+          onClear={recent.clear}
+          onFocusInput={focusInput}
+          onEscape={() => {
+            if (!inline) setOpen(false);
+            focusInput();
+          }}
+          className={
+            inline
+              ? 'mt-2'
+              : 'absolute inset-x-0 top-full z-30 mt-2 max-h-[min(70vh,32rem)] overflow-y-auto shadow-lg'
+          }
+        />
+      ) : null}
+    </div>
   );
 }
 
 /**
- * Search entry with execution. URL hooks live inside a Suspense boundary; the fallback is
- * the static GET form so prerendered pages still have a working search box.
+ * Search entry with the focus panel and execution. URL hooks live inside a Suspense
+ * boundary; the fallback is the static GET form so prerendered pages still have a working
+ * search box.
  */
 export function SearchEntry(props: SearchEntryProps) {
   return (
-    <Suspense fallback={<SearchInput className={props.className} />}>
+    <Suspense
+      fallback={
+        <div className={`relative w-full ${props.className ?? ''}`}>
+          <SearchInput />
+        </div>
+      }
+    >
       <SearchEntryConnected {...props} />
     </Suspense>
   );

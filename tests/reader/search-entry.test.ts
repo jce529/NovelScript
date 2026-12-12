@@ -165,3 +165,133 @@ describe('header input sync with /search URL', () => {
     expect(getSearchInputSyncValue(null, null)).toBe('');
   });
 });
+
+describe('focus-index after removal', () => {
+  it('focuses the next item, else the previous, else the input (null)', async () => {
+    const { focusIndexAfterRemoval } = await import('@/lib/reader/search-recent');
+    expect(focusIndexAfterRemoval(3, 0)).toBe(0);
+    expect(focusIndexAfterRemoval(3, 1)).toBe(1);
+    expect(focusIndexAfterRemoval(2, 2)).toBe(1);
+    expect(focusIndexAfterRemoval(0, 0)).toBeNull();
+  });
+});
+
+const nav = vi.hoisted(() => ({ path: '/', search: '' }));
+const spies = vi.hoisted(() => ({ execute: 0, suggest: 0 }));
+vi.mock('next/navigation', () => ({
+  usePathname: () => nav.path,
+  useSearchParams: () => new URLSearchParams(nav.search),
+  useRouter: () => ({ push: () => undefined }),
+}));
+vi.mock('@/lib/search/actions', () => ({
+  executeSearchAction: async () => {
+    spies.execute += 1;
+    return { ok: false, reason: 'empty' };
+  },
+}));
+vi.mock('@/lib/supabase/client', () => ({
+  createClient: () => {
+    spies.suggest += 1;
+    return {};
+  },
+}));
+
+describe('SearchEntry / SearchSuggestionsPanel markup', () => {
+  async function renderEntry(path: string, search: string, props: Record<string, unknown> = {}) {
+    nav.path = path;
+    nav.search = search;
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const React = await import('react');
+    const { SearchEntry } = await import('@/components/reader/search-entry');
+    return renderToStaticMarkup(React.createElement(SearchEntry, props));
+  }
+
+  it('renders the role=search GET form with the UI-SPEC input attributes and makes no request on render', async () => {
+    const html = await renderEntry('/', '');
+    expect(html).toMatch(/<form[^>]*role="search"/);
+    expect(html).toContain('action="/search"');
+    expect(html).toContain('method="get"');
+    expect(html).toMatch(/<input[^>]*type="search"/);
+    expect(html).toContain('name="q"');
+    expect(html).toContain('aria-label="검색어"');
+    expect(html).toContain('placeholder="작품, 태그, 작가 검색"');
+    expect(html.toLowerCase()).toContain('autocomplete="off"');
+    expect(html.toLowerCase()).toContain('enterkeyhint="search"');
+    expect(html.toLowerCase()).toContain('spellcheck="false"');
+    expect(html).not.toContain('role="combobox"');
+    expect(html).not.toContain('aria-expanded');
+    // Popover panel is closed on first render and nothing is fetched or logged.
+    expect(html).not.toContain('검색어 도우미');
+    expect(spies.execute).toBe(0);
+    expect(spies.suggest).toBe(0);
+    // No clear button while empty.
+    expect(html).not.toContain('검색어 지우기');
+  });
+
+  it('prefills q on /search (with a 44px clear button) and stays empty for tag filters', async () => {
+    const withQ = await renderEntry('/search', 'q=판타지');
+    expect(withQ).toContain('value="판타지"');
+    expect(withQ).toMatch(/aria-label="검색어 지우기"[^>]*class="[^"]*size-11/);
+    const tag = await renderEntry('/search', 'tag=회귀');
+    expect(tag).not.toContain('value="회귀"');
+  });
+
+  it('inline mode renders the panel without recent items on the server (hydration-safe)', async () => {
+    const html = await renderEntry('/search', '', { panelMode: 'inline' });
+    expect(html).toContain('role="region"');
+    expect(html).toContain('aria-label="검색어 도우미"');
+    expect(html).toContain('최근 검색어');
+    expect(html).not.toContain('최근 검색어가 없어요.');
+    expect(html).not.toContain('전체 삭제');
+    expect(html).toContain('추천 검색어');
+    expect(html).toContain('입력하는 동안 자동완성은 제공하지 않아요.');
+    expect(html).toContain('aria-live="polite"');
+  });
+
+  async function renderPanel(props: Record<string, unknown>) {
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const React = await import('react');
+    const { SearchSuggestionsPanel } = await import('@/components/reader/search-suggestions');
+    const base = {
+      recentLoaded: true,
+      recent: [],
+      suggestions: { status: 'ok', suggestions: [] },
+      onSelect: () => undefined,
+      onRemove: () => [],
+      onClear: () => undefined,
+      onFocusInput: () => undefined,
+    };
+    return renderToStaticMarkup(React.createElement(SearchSuggestionsPanel, { ...base, ...props } as never));
+  }
+
+  it('shows recent chips with 44px delete buttons and a clear-all button, separate from recommendations', async () => {
+    const html = await renderPanel({
+      recent: ['판타지', '회귀'],
+      suggestions: {
+        status: 'ok',
+        suggestions: [
+          { term: '로맨스', source: 'featured' },
+          { term: '무협', source: 'popular' },
+        ],
+      },
+    });
+    expect(html).toContain('전체 삭제');
+    expect(html).toMatch(/aria-label="판타지 삭제"[^>]*class="[^"]*size-11/);
+    expect(html).toContain('aria-label="회귀 삭제"');
+    expect(html).toContain('aria-label="1번 로맨스, 운영"');
+    expect(html).toContain('aria-label="2번 무협, 인기"');
+    expect(html.indexOf('data-recent-list')).toBeLessThan(html.indexOf('data-suggest-list'));
+    expect(html).not.toContain('role="listbox"');
+  });
+
+  it('renders empty and error states per section without hiding the other section', async () => {
+    const empty = await renderPanel({});
+    expect(empty).toContain('최근 검색어가 없어요.');
+    expect(empty).not.toContain('전체 삭제');
+    expect(empty).toContain('지금은 추천할 검색어가 없어요.');
+
+    const failed = await renderPanel({ recent: ['판타지'], suggestions: { status: 'error' } });
+    expect(failed).toContain('추천 검색어를 불러오지 못했어요.');
+    expect(failed).toContain('aria-label="판타지 삭제"');
+  });
+});
