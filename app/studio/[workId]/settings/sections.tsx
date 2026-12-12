@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { SerialStatusField } from '@/components/studio/serial-status-field';
+import { WorkTagsField } from '@/components/studio/work-tags-field';
 import {
   updateWorkSerialStatusAction,
   type SerialStatus,
@@ -8,6 +9,7 @@ import {
 export interface StudioSettingsSectionContext {
   workId: string;
   serialStatus: SerialStatus;
+  tags: string[];
 }
 
 export interface StudioSettingsSection {
@@ -29,6 +31,10 @@ export const SETTINGS_SECTIONS: ReadonlyArray<StudioSettingsSection> = [
         saveAction={updateWorkSerialStatusAction}
       />
     ),
+  },
+  {
+    key: 'work-tags',
+    render: ({ workId, tags }) => <WorkTagsField workId={workId} initialTags={tags} />,
   },
 ];
 
