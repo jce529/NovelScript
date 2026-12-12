@@ -9,7 +9,11 @@ import { requireAdminPage } from '@/lib/admin/auth';
 import { parseQueueParams } from '@/lib/admin/queue-params';
 import type { AdminErrorCode } from '@/lib/admin/types';
 import { notFound } from 'next/navigation';
+import Link from 'next/link';
 import { QueueTabs, ReportQueue, ReviewQueue } from '@/components/admin/report-queue';
+
+/** 27-06 entry to /admin/search; the queue tabs below stay untouched (Phase 29 adds a tab there). */
+const SEARCH_OPS_ENTRY = <Link href="/admin/search" className="inline-flex min-h-11 w-fit items-center text-sm underline-offset-4 hover:underline">검색어 운영</Link>;
 
 /** Load failures go to app/admin/error.tsx (retry); denial is indistinguishable from 404. */
 function failLoad(error: AdminErrorCode): never {
@@ -30,6 +34,7 @@ export default async function AdminQueuePage({
     if (!result.ok) failLoad(result.error);
     return (
       <div className="flex flex-col gap-6">
+        {SEARCH_OPS_ENTRY}
         <h1 className="text-2xl font-semibold">신고 관리</h1>
         <QueueTabs state={state} />
         <ReviewQueue state={state} page={result.data} />
@@ -52,6 +57,7 @@ export default async function AdminQueuePage({
     }
     return (
       <div className="flex flex-col gap-6">
+        {SEARCH_OPS_ENTRY}
         <h1 className="text-2xl font-semibold">신고 관리</h1>
         <QueueTabs state={state} />
         <SanctionHistory state={state} users={users.data} history={history} />
@@ -63,6 +69,7 @@ export default async function AdminQueuePage({
   if (!result.ok) failLoad(result.error);
   return (
     <div className="flex flex-col gap-6">
+      {SEARCH_OPS_ENTRY}
       <h1 className="text-2xl font-semibold">신고 관리</h1>
       <QueueTabs state={state} />
       <ReportQueue state={state} page={result.data} />

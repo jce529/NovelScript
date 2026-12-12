@@ -17,6 +17,8 @@ const h = vi.hoisted(() => ({
   rpcError: null as { message: string; code?: string } | null,
   rpcData: null as unknown,
   rpcThrows: false,
+  featuredRows: [] as unknown,
+  settings: null as unknown,
   rpc: null as unknown as ReturnType<typeof import('vitest').vi.fn>,
   revalidatePath: null as unknown as ReturnType<typeof import('vitest').vi.fn>,
 }));
@@ -54,8 +56,10 @@ vi.mock('@/lib/supabase/admin', () => {
           select: () => builder,
           eq: () => builder,
           is: () => builder,
+          order: async () => ({ data: h.featuredRows, error: null }),
           maybeSingle: async () => {
             if (h.authDown) return { data: null, error: { message: 'down' } };
+            if (table === 'search_settings') return { data: h.settings, error: null };
             if (table === 'profiles') return { data: { id: h.sessionUserId, role: 'reader', deleted_at: null }, error: null };
             return { data: h.isAdmin ? { id: 'membership' } : null, error: null };
           },
@@ -374,5 +378,66 @@ describe('pure editor rules', () => {
       { term: 'a', searchCount: 7, hidden: false, hiddenAt: null },
     ]);
     expect(mapModerationRows([{ term: 'a', hidden: 'no' }])).toBeNull();
+  });
+});
+
+describe('/admin/search page loader and admin entry link', () => {
+  type El = { type: unknown; props: Record<string, unknown> };
+  const findProps = (node: unknown, type: unknown): Record<string, unknown> | null => {
+    if (!node || typeof node !== 'object') return null;
+    const el = node as El;
+    if (el.type === type) return el.props;
+    const children = el.props?.children;
+    for (const child of Array.isArray(children) ? children : [children]) {
+      const hit = findProps(child, type);
+      if (hit) return hit;
+    }
+    return null;
+  };
+
+  beforeEach(() => {
+    h.featuredRows = [];
+    h.settings = null;
+  });
+
+  it('non-admin gets the standard 404 before any search data is read', async () => {
+    const { default: Page } = await import('../../app/admin/search/page');
+    h.isAdmin = false;
+    await expect(Page()).rejects.toThrow('NEXT_NOT_FOUND');
+    expect(h.rpc).not.toHaveBeenCalled();
+  });
+
+  it('admin load passes saved ratio, ordered featured terms and moderation rows to the editor', async () => {
+    const { default: Page } = await import('../../app/admin/search/page');
+    const { SearchOperations } = await import('../../components/admin/search-operations');
+    h.settings = { featured_slots: 1 };
+    h.featuredRows = [{ term: 'B', position: 2 }, { term: 'A', position: 1 }];
+    h.rpcData = [{ term: '욕설', search_count: 9, hidden: true, hidden_at: '2026-12-12T00:00:00Z' }];
+    const tree = await Page();
+    expect(h.rpc).toHaveBeenCalledWith('list_search_term_moderation', { p_limit: 50 });
+    expect(findProps(tree, SearchOperations)).toEqual({
+      featuredSlots: 1,
+      featured: ['A', 'B'],
+      moderation: [{ term: '욕설', searchCount: 9, hidden: true, hiddenAt: '2026-12-12T00:00:00Z' }],
+    });
+  });
+
+  it('missing settings row falls back to the default 3 : 2 split', async () => {
+    const { default: Page } = await import('../../app/admin/search/page');
+    const { SearchOperations } = await import('../../components/admin/search-operations');
+    h.rpcData = [];
+    expect(findProps(await Page(), SearchOperations)).toMatchObject({ featuredSlots: 3, featured: [] });
+  });
+
+  it('a failed moderation read surfaces as a load error (error boundary), not an empty list', async () => {
+    const { default: Page } = await import('../../app/admin/search/page');
+    h.rpcError = { message: 'boom' };
+    await expect(Page()).rejects.toThrow('admin_search_operations_unavailable');
+  });
+
+  it('admin queue page links to 검색어 운영 without touching the queue tabs', () => {
+    const source = readFileSync(path.resolve(__dirname, '../../app/admin/page.tsx'), 'utf8');
+    expect(source).toMatch(/<Link href="\/admin\/search"[^>]*>검색어 운영<\/Link>/);
+    expect(source.match(/<QueueTabs state=\{state\} \/>/g)).toHaveLength(3);
   });
 });
