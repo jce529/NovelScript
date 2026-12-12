@@ -4,8 +4,8 @@
 
 | ID | 제목 | 심각도 | 발견 | 상태 |
 |---|---|---|---|---|
-| [BUG-01](BUG-01-admin-search-focus-lost.md) | 관리자 검색어 운영에서 이동·숨김 후 포커스가 body로 빠짐 | low | 2026-12-12 | 수정됨(a7aef0b), 사용자 확인 대기 |
-| [BUG-02](BUG-02-tag-error-stays-after-save.md) | 태그 저장 성공 후에도 직전 입력 오류 문구가 남음 | low | 2026-12-12 | 수정됨(a7aef0b), 사용자 확인 대기 |
+
+완료: BUG-01 → `.planning/fixed/27-01 관리자 검색어 운영 포커스 유지 수정.md`, BUG-02 → `.planning/fixed/27-02 태그 저장 후 오류 문구 잔존 수정.md`.
 
 ## 템플릿
 

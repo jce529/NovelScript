@@ -66,7 +66,7 @@ UAT용으로 일회용 DB에 넣은 데이터: `work_tags`(`uat회귀`·`uat판�
 5. `#Fantasy` → `fantasy`, `uat태그` 추가, `a b` → `태그에는 공백과 기호를 쓸 수 없어요.`, `FANTASY` → `이미 추가한 태그예요.`, 저장 → DB `fantasy(1)`·`uat태그(2)`, `태그를 저장했어요.`, 저장 버튼 다시 비활성.
 6. 초안 작품 태그는 `/search?tag=uat태그`에서 0건(`이 태그가 붙은 공개 작품이 아직 없어요.`).
 
-발견 → 수정(`a7aef0b`, bug-plan → bug-execute, 문서 `bugs/BUG-01·02`, 사용자 직접 확인 후 bug-complete):
+발견 → 수정(`a7aef0b`, bug-plan → bug-execute, 사용자 확인 후 bug-complete → `.planning/fixed/27-01·27-02`):
 - BUG-01: 관리자 화면에서 이동·숨김 후 포커스가 `body`로 빠짐 → transition 종료 후 포커스 적용. 재확인: 이동(가장자리 포함)·숨김/해제·삭제·추가 후 포커스가 기대 버튼/입력창에 남음.
 - BUG-02: 태그 저장 성공 뒤에도 `이미 추가한 태그예요.`가 남음 → 저장 성공 시 초기화. 재확인: 저장 후 `role=alert` 0개.
 
