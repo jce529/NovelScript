@@ -4,6 +4,7 @@ import { Suspense, type FocusEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Search, Coins } from 'lucide-react';
+import { SearchEntry } from '@/components/reader/search-entry';
 import {
   READER_MAIN_TABS,
   buildSubRowHref,
@@ -118,17 +119,22 @@ export function ReaderHeaderFrame({
   return (
     <header className="sticky top-0 z-20 border-b border-border bg-background" data-header="reader">
       <div className="flex h-14 items-center justify-between gap-2 px-4">
-        {brand}
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            disabled
-            aria-label="검색 (준비 중)"
-            title="검색은 준비 중입니다"
-            className="inline-flex size-11 items-center justify-center rounded-md text-muted-foreground disabled:opacity-60"
+        <div className="shrink-0">{brand}</div>
+        {/* 27-03: desktop search input between the logo and balance (UI-SPEC 1). */}
+        <div
+          className="hidden min-w-0 max-w-[560px] flex-1 md:flex"
+          data-header-search="desktop"
+        >
+          <SearchEntry panelMode="popover" />
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <Link
+            href="/search"
+            aria-label="검색"
+            className={`inline-flex size-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground md:hidden ${FOCUS_RING}`}
           >
             <Search className="size-4" aria-hidden />
-          </button>
+          </Link>
           {loggedIn
             ? (balanceSlot ?? (
                 <div className="flex items-center gap-1 text-sm" data-balance="1">
