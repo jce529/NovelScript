@@ -57,6 +57,14 @@ export interface WorkTagsFieldProps {
 const focusRingClass =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
+/**
+ * Input error after a save attempt (BUG-02): a successful save clears any stale add-time error;
+ * a failed save keeps it next to the chips still being edited.
+ */
+export function errorAfterSave(saved: boolean, current: string | null): string | null {
+  return saved ? null : current;
+}
+
 export function WorkTagsField({
   workId,
   initialTags = [],
@@ -103,6 +111,7 @@ export function WorkTagsField({
       if (result?.ok) {
         setSavedTags(result.tags);
         setTags(result.tags);
+        setError((current) => errorAfterSave(true, current));
         toast.success(WORK_TAGS_COPY.saveSuccess);
       } else {
         toast.error(WORK_TAGS_COPY.saveError);

@@ -82,6 +82,9 @@ import {
   FEATURED_SLOT_OPTIONS,
   featuredProblemMessage,
   mapFeaturedRows,
+  focusAfterMove,
+  focusAfterRemove,
+  focusAfterToggle,
   mapModerationRows,
   moveTerm,
   normalizeHiddenTerm,
@@ -439,5 +442,24 @@ describe('/admin/search page loader and admin entry link', () => {
     const source = readFileSync(path.resolve(__dirname, '../../app/admin/page.tsx'), 'utf8');
     expect(source).toMatch(/<Link href="\/admin\/search"[^>]*>검색어 운영<\/Link>/);
     expect(source.match(/<QueueTabs state=\{state\} \/>/g)).toHaveLength(3);
+  });
+});
+
+describe('focus targets after admin actions (BUG-01)', () => {
+  it('keeps focus on the moved row, switching direction at an edge', () => {
+    expect(focusAfterMove(['b', 'a', 'c'], 'b', 'up')).toEqual({ kind: 'down', term: 'b' });
+    expect(focusAfterMove(['a', 'b', 'c'], 'b', 'up')).toEqual({ kind: 'up', term: 'b' });
+    expect(focusAfterMove(['a', 'c', 'b'], 'b', 'down')).toEqual({ kind: 'up', term: 'b' });
+    expect(focusAfterMove(['a', 'b', 'c'], 'B', 'down')).toEqual({ kind: 'down', term: 'b' });
+    expect(focusAfterMove(['only'], 'only', 'up')).toEqual({ kind: 'remove', term: 'only' });
+    expect(focusAfterMove(['a'], 'gone', 'up')).toEqual({ kind: 'input' });
+  });
+  it('focuses the next row after delete, the new last row at the end, or the input when empty', () => {
+    expect(focusAfterRemove(['a', 'b', 'c'], 'b', ['a', 'c'])).toEqual({ kind: 'remove', term: 'c' });
+    expect(focusAfterRemove(['a', 'b'], 'b', ['a'])).toEqual({ kind: 'remove', term: 'a' });
+    expect(focusAfterRemove(['a'], 'a', [])).toEqual({ kind: 'input' });
+  });
+  it('keeps focus on the same row toggle after hide/unhide', () => {
+    expect(focusAfterToggle('uat인기')).toEqual({ kind: 'hide', term: 'uat인기' });
   });
 });

@@ -23,7 +23,7 @@ vi.mock('@/lib/auth/write-access', async (importOriginal) => {
 vi.mock('@/lib/works/actions', () => ({ getWork: mocks.getWork }));
 
 import { replaceWorkTags, updateWorkTagsAction } from '@/app/studio/[workId]/search-tag-actions';
-import { addTagToList, isSameTagList } from '@/components/studio/work-tags-field';
+import { addTagToList, errorAfterSave, isSameTagList } from '@/components/studio/work-tags-field';
 
 const OWNER = '11111111-1111-4111-8111-111111111111';
 const OTHER = '22222222-2222-4222-8222-222222222222';
@@ -149,5 +149,13 @@ describe('isSameTagList', () => {
     expect(isSameTagList(['a', 'b'], ['a', 'b'])).toBe(true);
     expect(isSameTagList(['a', 'b'], ['b', 'a'])).toBe(false);
     expect(isSameTagList(['a'], ['a', 'b'])).toBe(false);
+  });
+});
+
+describe('errorAfterSave (BUG-02)', () => {
+  it('clears a stale input error after a successful save and keeps it after a failure', () => {
+    expect(errorAfterSave(true, '이미 추가한 태그예요.')).toBeNull();
+    expect(errorAfterSave(false, '이미 추가한 태그예요.')).toBe('이미 추가한 태그예요.');
+    expect(errorAfterSave(true, null)).toBeNull();
   });
 });

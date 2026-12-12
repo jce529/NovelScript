@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, useTransition, type FormEvent } from 'react';
+import { useEffect, useRef, useState, useTransition, type FormEvent } from 'react';
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -18,9 +18,13 @@ import {
   FEATURED_SLOT_OPTIONS,
   SEARCH_OPS_COPY as C,
   featuredProblemMessage,
+  focusAfterMove,
+  focusAfterRemove,
+  focusAfterToggle,
   previewSuggestions,
   ratioLabel,
   validateFeaturedTerm,
+  type FocusTarget,
   type ModerationRow,
 } from '@/lib/admin/search-operations';
 
@@ -63,8 +67,17 @@ export function SearchOperations({ featuredSlots, featured: initialFeatured, mod
 
   const inputRef = useRef<HTMLInputElement>(null);
   const rowButtons = useRef(new Map<string, HTMLButtonElement | null>());
-  const buttonKey = (term: string, kind: 'up' | 'down' | 'remove') => `${kind}:${term}`;
-  const focusLater = (fn: () => void) => requestAnimationFrame(fn);
+  const buttonKey = (term: string, kind: 'up' | 'down' | 'remove' | 'hide') => `${kind}:${term}`;
+  // BUG-01: buttons are disabled while `pending`, so focus is restored only after the transition
+  // (server action + revalidation) has settled and the target button is enabled again.
+  const pendingFocus = useRef<FocusTarget | null>(null);
+  useEffect(() => {
+    if (pending || !pendingFocus.current) return;
+    const target = pendingFocus.current;
+    pendingFocus.current = null;
+    const el = target.kind === 'input' ? inputRef.current : rowButtons.current.get(buttonKey(target.term, target.kind));
+    (el ?? inputRef.current)?.focus();
+  }, [pending, featured, moderation]);
 
   const announce = (message: string) => {
     setAnnouncement(message);
@@ -105,7 +118,7 @@ export function SearchOperations({ featuredSlots, featured: initialFeatured, mod
         if (result.error === 'validation_failed') setInputError(message);
         fail(message);
       }
-      focusLater(() => inputRef.current?.focus());
+      pendingFocus.current = { kind: 'input' };
     });
   };
 
@@ -114,36 +127,29 @@ export function SearchOperations({ featuredSlots, featured: initialFeatured, mod
       const result = await moveSearchFeaturedTermAction(term, direction);
       if (!result.ok) {
         fail(failureMessage(result));
+        pendingFocus.current = { kind: direction, term };
         return;
       }
       const terms = result.data.terms;
       setFeatured(terms);
       announce(C.moved);
-      // Keep focus on the moved row; at an edge its button is disabled, so use the other one.
-      const index = terms.findIndex((t) => t.toLowerCase() === term.toLowerCase());
-      const atEdge = direction === 'up' ? index <= 0 : index >= terms.length - 1;
-      const kind = atEdge ? (direction === 'up' ? 'down' : 'up') : direction;
-      focusLater(() => rowButtons.current.get(buttonKey(terms[index] ?? term, kind))?.focus());
+      pendingFocus.current = focusAfterMove(terms, term, direction);
     });
   };
 
   const removeTerm = (term: string) => {
-    const index = featured.indexOf(term);
+    const previous = featured;
     startTransition(async () => {
       const result = await deleteSearchFeaturedTermAction(term);
       if (!result.ok) {
         fail(failureMessage(result));
+        pendingFocus.current = { kind: 'remove', term };
         return;
       }
       const terms = result.data.terms;
       setFeatured(terms);
       announce(C.removed);
-      // Focus the row that took this place (next row); none left -> the input.
-      const next = terms[Math.min(Math.max(index, 0), terms.length - 1)];
-      focusLater(() => {
-        const target = next ? rowButtons.current.get(buttonKey(next, 'remove')) : null;
-        (target ?? inputRef.current)?.focus();
-      });
+      pendingFocus.current = focusAfterRemove(previous, term, terms);
     });
   };
 
@@ -153,6 +159,7 @@ export function SearchOperations({ featuredSlots, featured: initialFeatured, mod
       const result = await setSearchTermHiddenAction(row.term, hidden);
       if (!result.ok) {
         fail(C.failed);
+        pendingFocus.current = focusAfterToggle(row.term);
         return;
       }
       setModeration((rows) =>
@@ -163,6 +170,7 @@ export function SearchOperations({ featuredSlots, featured: initialFeatured, mod
         ),
       );
       announce(result.data.hidden ? C.hiddenDone : C.unhiddenDone);
+      pendingFocus.current = focusAfterToggle(row.term);
     });
   };
 
@@ -303,6 +311,7 @@ export function SearchOperations({ featuredSlots, featured: initialFeatured, mod
                   type="button"
                   variant="outline"
                   className="h-11"
+                  ref={(el) => { rowButtons.current.set(buttonKey(row.term, 'hide'), el); }}
                   onClick={() => toggleHidden(row)}
                   disabled={pending}
                   aria-label={`${row.term} ${row.hidden ? C.unhide : C.hide}`}

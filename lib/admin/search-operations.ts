@@ -181,3 +181,34 @@ export function featuredProblemMessage(problem: string | undefined): string {
   if (problem === 'limit') return SEARCH_OPS_COPY.errLimit;
   return SEARCH_OPS_COPY.failed;
 }
+
+/**
+ * Where keyboard focus goes after an action (UI-SPEC 8, BUG-01). Row buttons are disabled while
+ * an action is pending, so the editor applies this only after the transition settles.
+ */
+export type FocusTarget =
+  | { kind: 'up' | 'down' | 'remove' | 'hide'; term: string }
+  | { kind: 'input' };
+
+/** Same-direction button of the moved row; at an edge that one is disabled, so the other one. */
+export function focusAfterMove(terms: readonly string[], term: string, direction: 'up' | 'down'): FocusTarget {
+  const index = terms.findIndex((t) => t.toLowerCase() === term.toLowerCase());
+  if (index < 0) return { kind: 'input' };
+  const atEdge = direction === 'up' ? index === 0 : index === terms.length - 1;
+  const kind = atEdge ? (direction === 'up' ? 'down' : 'up') : direction;
+  // A single row has both buttons disabled: fall back to its delete button.
+  if (terms.length === 1) return { kind: 'remove', term: terms[0] };
+  return { kind, term: terms[index] };
+}
+
+/** The row that took the removed row's place (or the new last row); none left -> the input. */
+export function focusAfterRemove(previous: readonly string[], removed: string, terms: readonly string[]): FocusTarget {
+  if (terms.length === 0) return { kind: 'input' };
+  const index = Math.max(previous.indexOf(removed), 0);
+  return { kind: 'remove', term: terms[Math.min(index, terms.length - 1)] };
+}
+
+/** The hide/unhide toggle of the same row (its label flips, the element stays). */
+export function focusAfterToggle(term: string): FocusTarget {
+  return { kind: 'hide', term };
+}
