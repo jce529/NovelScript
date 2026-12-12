@@ -147,4 +147,17 @@ describe('reader navigation', () => {
     expect(buildSubRowHref(getSubRow('ranking')[0], query)).toBe('/#weekly-ranking');
     expect(buildSubRowHref(getSubRow('ranking')[1], query)).toBeNull();
   });
+
+  it('keeps /search (any query, tag filter, trailing slash) on the reader header with no active main tab (27-03)', () => {
+    for (const p of ['/search', '/search/', '/search?q=판타지', '/search?q=판타지&tab=works', '/search?tag=회귀']) {
+      expect(getHeaderVariant(p)).toBe('reader');
+      expect(getActiveMainTab(p)).toBeNull();
+    }
+    // Phase 21 pathname-derived active tabs are preserved alongside search.
+    expect(getActiveMainTab('/series/free?sub=popular')).toBe('free');
+    expect(getActiveMainTab('/series/paid')).toBe('paid');
+    // Lookalike paths are not treated as the search route.
+    expect(getActiveMainTab('/searching')).toBe('free');
+    expect(getHeaderVariant('/searching')).toBe('compact');
+  });
 });

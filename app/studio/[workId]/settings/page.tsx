@@ -30,6 +30,23 @@ async function resolveWorkSerialStatus(
   }
 }
 
+async function loadWorkTags(supabase: SupabaseClient, workId: string): Promise<string[]> {
+  try {
+    const fromFn = (supabase as unknown as { from?: SupabaseClient['from'] }).from;
+    if (typeof fromFn !== 'function') return [];
+    const { data } = await supabase
+      .from('work_tags')
+      .select('tag')
+      .eq('work_id', workId)
+      .order('position', { ascending: true });
+    return Array.isArray(data)
+      ? data.map((row) => row?.tag).filter((tag): tag is string => typeof tag === 'string')
+      : [];
+  } catch {
+    return [];
+  }
+}
+
 const focusRingClass =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
@@ -65,6 +82,8 @@ export default async function WorkSettingsPage({
     user.id,
   );
 
+  const tags = await loadWorkTags(supabase, workId);
+
   return (
     <div className="flex w-full min-w-0 max-w-[960px] flex-col gap-6">
       <header className="min-w-0 space-y-2">
@@ -94,7 +113,7 @@ export default async function WorkSettingsPage({
       <div className="flex min-w-0 flex-col gap-4">
         {SETTINGS_SECTIONS.map((section) => (
           <div key={section.key} className="min-w-0">
-            {section.render({ workId, serialStatus })}
+            {section.render({ workId, serialStatus, tags })}
           </div>
         ))}
       </div>

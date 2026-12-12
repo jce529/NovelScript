@@ -10,6 +10,7 @@
 | D-02 | 검색 방식 | **`pg_trgm` + ILIKE.** 제목·작가 필명·태그에 GIN trigram 인덱스. 한국어 부분일치 우선, 별도 형태소 사전 없음. `create extension pg_trgm` 포함(0058 마이그레이션) |
 | D-03 | 인기 검색어 집계 | **`search_queries` 로그 + 최근 7일 집계.** 검색 실행 시 정규화한 검색어 1행 기록(`user_id` 저장 안 함, 개인정보 최소화), 7일 집계 RPC/뷰로 상위 N |
 | D-04 | 운영 설정 저장 | **전용 테이블 + 관리자 화면.** 운영 선정 추천어 테이블(예: `search_featured_terms`)과 운영:인기 비율 설정 행, 관리자 최소 편집 UI를 phase에 포함. 비율 기본값은 목업의 3:2 |
+| D-05 | 숨김 검색어 (2026-12-12, execute 직전) | **채택.** `search_hidden_terms` + `set_search_term_hidden` + 관리자 전용 `list_search_term_moderation`, `/admin/search`에 `추천에서 숨기기`/`숨김 해제`. 숨긴 검색어는 인기 추천에서 즉시 제외. 개인정보 패턴 차단(D-03)은 별도로 상시 유지 |
 
 ## 요구사항에서 이미 확정된 것 (재논의 없음)
 
