@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
-  SUGGEST_SLOTS, composeSuggestions, getSearchCounts, getSearchSuggestions, listWorksByTag,
+  POPULAR_FETCH_LIMIT, SUGGEST_SLOTS, composeSuggestions, getSearchCounts, getSearchSuggestions, listWorksByTag,
   searchAuthors, searchTags, searchWorks, WORK_POPULARITY_WEIGHTS,
 } from '../../lib/search/queries';
 
@@ -34,6 +34,11 @@ function fake(opts: {
 }
 
 describe('public search RPC wrappers', () => {
+  it('keeps works whose author pen_name is NULL (UI falls back to 작가)', async () => {
+    const { client } = fake({ rpc: { search_public_works: { data: [{ ...workRow, pen_name: null }], error: null } } });
+    const res = await searchWorks(client, '달빛');
+    expect(res.ok && res.works[0].penName).toBe('');
+  });
   it('searchWorks passes parameters (never SQL) and maps whitelisted columns', async () => {
     const { client, rpc } = fake({ rpc: { search_public_works: { data: [workRow], error: null } } });
     const res = await searchWorks(client, '달빛', { offset: 20, limit: 20 });
@@ -86,6 +91,13 @@ describe('public search RPC wrappers', () => {
 
 describe('composeSuggestions (SEARCH-02, D-04)', () => {
   const feat = (...t: string[]) => t;
+  it('dedupes only against chosen terms (featured outside slots does not hide popular)', () => {
+    expect(composeSuggestions({ featured: ['A'], popular: ['a', 'B', 'C', 'D', 'E'], featuredSlots: 0 })).toEqual(
+      ['a', 'B', 'C', 'D', 'E'].map((term) => ({ term, source: 'popular' })));
+    // overlap within chosen featured slots is backfilled from the 6th popular rank
+    expect(composeSuggestions({ featured: ['x', 'y', 'z'], popular: ['X', 'p1', 'p2', 'p3'], featuredSlots: 3 }).map((s) => s.term))
+      .toEqual(['x', 'y', 'z', 'p1', 'p2']);
+  });
   it('uses 5 slots, default 3 featured then 2 popular with source labels and ranks', () => {
     const out = composeSuggestions({ featured: feat('a1', 'b2', 'c3', 'd4'), popular: ['p1', 'p2', 'p3'], featuredSlots: 3 });
     expect(SUGGEST_SLOTS).toBe(5);
@@ -133,7 +145,7 @@ describe('getSearchSuggestions', () => {
   it('composes from featured terms, settings and popular RPC', async () => {
     const { client, rpc } = fake(ok);
     const res = await getSearchSuggestions(client);
-    expect(rpc).toHaveBeenCalledWith('list_popular_search_terms', { p_limit: SUGGEST_SLOTS });
+    expect(rpc).toHaveBeenCalledWith('list_popular_search_terms', { p_limit: POPULAR_FETCH_LIMIT });
     expect(res).toEqual({ ok: true, suggestions: [
       { term: 'a1', source: 'featured' }, { term: 'b2', source: 'featured' }, { term: 'c3', source: 'featured' },
       { term: 'p1', source: 'popular' }, { term: 'p2', source: 'popular' },

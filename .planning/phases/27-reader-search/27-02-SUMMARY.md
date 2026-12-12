@@ -68,3 +68,10 @@ metrics:
 ## Self-Check: PASSED
 
 - 6개 파일 존재 확인, 커밋 6건(test/feat x3) 존재.
+
+## 교차 검증 (2026-12-12, Codex `gpt-6-sol` high, 27-02·03·05·06 일괄)
+
+- **BLOCKER (수정):** `mapWork`가 `pen_name` NULL 행을 거부해 작가 프로필이 비었거나 삭제된 작품 하나 때문에 검색 전체가 실패했다 → 빈 문자열로 받고 UI(`workMetaLine`)가 `작가`로 대체.
+- **BLOCKER (수정):** `composeSuggestions`가 선택되지 않은 운영어와 겹치는 인기어까지 제거했고, 인기어를 5개만 받아 6위 이하로 채울 수 없었다 → 실제로 고른 항목 기준으로만 중복 제거, 인기어는 `POPULAR_FETCH_LIMIT=20`(SQL 상한)만큼 조회.
+- **WARNING (수정):** TS 정규화가 U+200B를 공백으로 보지 않았고 `normalizeTag('# tag')`를 거부해 SQL과 어긋났다 → `[\s\u200B]+`, `normalizeTag = lower(normalizeSearchTerm(x))`.
+- 회귀 테스트 3건 추가. 검색 관련 unit 8파일 166/166 통과.

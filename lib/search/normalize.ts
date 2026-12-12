@@ -6,8 +6,8 @@ export const TAG_MAX_LENGTH = 20;
 export const SEARCH_TABS = ['all', 'works', 'tags', 'authors'] as const;
 export type SearchTab = (typeof SEARCH_TABS)[number];
 
-// JS \s covers Unicode spaces including U+3000 (full-width) and NBSP.
-const WHITESPACE_RUN = /\s+/gu;
+// JS \s covers Unicode spaces incl. U+3000, NBSP and U+FEFF; U+200B is added to match SQL 0058.
+const WHITESPACE_RUN = /[\s\u200B]+/gu;
 const TAG_PATTERN = /^[0-9a-z_가-힣ㄱ-ㅎㅏ-ㅣ]{1,20}$/u;
 
 export function normalizeSearchTerm(raw: unknown): string {
@@ -26,9 +26,8 @@ export function isSearchableTerm(term: string): boolean {
 /** Returns the normalized tag, or null when it breaks the tag rules. */
 export function normalizeTag(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;
-  let tag = raw.trim();
-  if (tag.startsWith('#')) tag = tag.slice(1);
-  tag = tag.toLowerCase();
+  // Same steps as SQL search_normalize_tag = lower(search_normalize_term(x)), so '# tag' -> 'tag'.
+  const tag = normalizeSearchTerm(raw).toLowerCase();
   return TAG_PATTERN.test(tag) ? tag : null;
 }
 

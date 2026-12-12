@@ -36,6 +36,9 @@ describe('normalizeTag', () => {
   it('lowercases ASCII, strips one leading #, accepts Korean/digits/underscore', () => {
     expect(normalizeTag('#Fantasy_1')).toBe('fantasy_1');
     expect(normalizeTag('  회귀  ')).toBe('회귀');
+    // mirrors SQL lower(search_normalize_term(x))
+    expect(normalizeTag('# Tag')).toBe('tag');
+    expect(normalizeSearchTerm('달빛\u200B\u200B검')).toBe('달빛 검');
   });
   it('rejects empty, too long, inner whitespace and symbols', () => {
     expect(normalizeTag('')).toBeNull();

@@ -4,6 +4,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 export const SUGGEST_SLOTS = 5;
 export const DEFAULT_FEATURED_SLOTS = 3;
 export const WORKS_PAGE_SIZE = 20;
+/** list_popular_search_terms caps at 20 in SQL (0058). */
+export const POPULAR_FETCH_LIMIT = 20;
 /** Documented contract (28-PLAN-INDEX / 0057): the SQL in 0058 computes the same weighted score. */
 export const WORK_POPULARITY_WEIGHTS = { views: 0.4, likes: 0.3, ctr: 0.3 } as const;
 
@@ -37,10 +39,12 @@ function str(v: unknown): string | null { return typeof v === 'string' ? v : nul
 function mapWork(raw: unknown): SearchWork | null {
   const r = rec(raw);
   if (!r) return null;
-  const id = str(r.id), title = str(r.title), authorId = str(r.author_id), penName = str(r.pen_name);
+  const id = str(r.id), title = str(r.title), authorId = str(r.author_id);
+  // 0058 returns NULL pen_name for deleted/blank author profiles; UI falls back to "작가".
+  const penName = str(r.pen_name) ?? '';
   const createdAt = str(r.created_at);
   const chapterCount = num(r.chapter_count), totalViews = num(r.total_views), likeCount = num(r.like_count);
-  if (!id || title === null || !authorId || penName === null || !createdAt ||
+  if (!id || title === null || !authorId || !createdAt ||
     chapterCount === null || totalViews === null || likeCount === null) return null;
   return {
     id, title, synopsis: str(r.synopsis), coverImageUrl: str(r.cover_image_url), genre: str(r.genre),
@@ -135,31 +139,27 @@ export function composeSuggestions(input: {
   const raw = input.featuredSlots;
   const k = typeof raw === 'number' && Number.isFinite(raw)
     ? Math.min(Math.max(Math.trunc(raw), 0), total) : Math.min(DEFAULT_FEATURED_SLOTS, total);
-  const seen = new Set<string>();
-  const uniq = (terms: readonly string[]) => terms.filter((t) => {
-    const key = t.toLowerCase();
-    if (!t || seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-  const featured = uniq(input.featured);
-  const popular = uniq(input.popular);
-  const featuredTake = Math.min(k, featured.length);
-  const popularTake = Math.min(total - k, popular.length);
-  let extraFeatured = 0, extraPopular = 0;
-  const free = total - featuredTake - popularTake;
-  if (free > 0) {
-    extraFeatured = Math.min(free, featured.length - featuredTake);
-    extraPopular = Math.min(free - extraFeatured, popular.length - popularTake);
-    // Popular shortfall is filled by featured first; featured shortfall by popular.
-    if (featuredTake < k) { extraFeatured = 0; extraPopular = Math.min(free, popular.length - popularTake); }
-  }
+  // Dedupe only against terms actually chosen, so a featured term outside the featured
+  // slots does not suppress the same popular term (and vice versa).
+  const chosen = new Set<string>();
   const out: Suggestion[] = [];
-  const f = featured.slice(0, featuredTake + extraFeatured).map((term): Suggestion => ({ term, source: 'featured' }));
-  const p = popular.slice(0, popularTake + extraPopular).map((term): Suggestion => ({ term, source: 'popular' }));
+  const pick = (terms: readonly string[], source: SuggestionSource, limit: number) => {
+    let taken = 0;
+    for (const t of terms) {
+      if (out.length >= total || taken >= limit) break;
+      const key = t ? t.toLowerCase() : '';
+      if (!key || chosen.has(key)) continue;
+      chosen.add(key);
+      out.push({ term: t, source });
+      taken += 1;
+    }
+  };
   // Order: base featured, base popular, then backfill (matches UI-SPEC "이어서" ordering).
-  out.push(...f.slice(0, featuredTake), ...p.slice(0, popularTake), ...f.slice(featuredTake), ...p.slice(popularTake));
-  return out.slice(0, total);
+  pick(input.featured, 'featured', k);
+  pick(input.popular, 'popular', total - k);
+  pick(input.featured, 'featured', total);
+  pick(input.popular, 'popular', total);
+  return out;
 }
 
 export async function getSearchSuggestions(
@@ -167,7 +167,8 @@ export async function getSearchSuggestions(
 ): Promise<{ ok: true; suggestions: Suggestion[] } | SearchFailure> {
   try {
     const [popularRaw, featuredRes, settingsRes] = await Promise.all([
-      call(supabase, 'list_popular_search_terms', { p_limit: SUGGEST_SLOTS }),
+      // Fetch beyond SUGGEST_SLOTS so overlaps with featured terms can be backfilled from lower ranks.
+      call(supabase, 'list_popular_search_terms', { p_limit: POPULAR_FETCH_LIMIT }),
       supabase.from('search_featured_terms').select('term, position').order('position'),
       supabase.from('search_settings').select('featured_slots').maybeSingle(),
     ]);
