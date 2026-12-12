@@ -6,6 +6,7 @@ const m = vi.hoisted(() => ({ path: '/', search: '', user: true }));
 vi.mock('next/navigation', () => ({
   usePathname: () => m.path,
   useSearchParams: () => new URLSearchParams(m.search),
+  useRouter: () => ({ push: () => undefined }),
 }));
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
@@ -52,7 +53,7 @@ async function render(path: string, user = true, search = '') {
 }
 
 describe('SiteHeader reader frame', () => {
-  it('reader route: 4 tabs, overflow rows, nav aria-labels, disabled search/charge, balance, account', async () => {
+  it('reader route: 4 tabs, overflow rows, nav aria-labels, search entry, balance, account', async () => {
     const html = await render('/');
     expect(html).toContain('data-header="reader"');
     expect(html).toContain('aria-label="연재 구분"');
@@ -61,9 +62,12 @@ describe('SiteHeader reader frame', () => {
     expect(html.match(/overflow-x-auto/g)?.length).toBe(2);
     expect(html).toContain('전체');
     expect(html).toContain('min-h-11 min-w-11');
-    expect(html).toMatch(
-      /<button[^>]*disabled[^>]*aria-label="검색 \(준비 중\)"|<button[^>]*aria-label="검색 \(준비 중\)"[^>]*disabled/,
-    );
+    // 27-03: the disabled placeholder is replaced by a desktop search form + mobile /search link.
+    expect(html).not.toContain('검색 (준비 중)');
+    expect(html).toMatch(/<div[^>]*class="[^"]*hidden[^"]*md:flex[^"]*"[^>]*data-header-search="desktop"/);
+    expect(html).toMatch(/<form[^>]*role="search"[^>]*action="\/search"/);
+    expect(html).toContain('placeholder="작품, 태그, 작가 검색"');
+    expect(html).toMatch(/<a(?=[^>]*aria-label="검색")(?=[^>]*size-11)(?=[^>]*md:hidden)[^>]*href="\/search"/);
     expect(html).toContain('1,234');
     expect(html).toContain('aria-label="토큰 충전하기"');
     expect(html).toContain('data-account="reader"');
@@ -105,6 +109,15 @@ describe('SiteHeader reader frame', () => {
       expect(html).not.toContain('aria-current="page"');
       expect(html.match(/overflow-x-auto/g)?.length).toBe(1);
     }
+  });
+
+  it('search entry renders for guests too and prefills q on /search', async () => {
+    const guest = await render('/', false);
+    expect(guest).toMatch(/<form[^>]*role="search"/);
+    expect(guest).toMatch(/<a[^>]*aria-label="검색"[^>]*href="\/search"/);
+    const onSearch = await render('/search', true, 'q=판타지');
+    expect(onSearch).toContain('value="판타지"');
+    expect(onSearch).not.toContain('aria-current="page"');
   });
 
   it('keeps home (/) and work detail (/works/[id]) fallback on free/전체', async () => {
