@@ -52,12 +52,27 @@ agy `gemini-4-argon-*` 모델 ID가 현재 agy 목록에 없어(Neon·Carbon·Hy
 8. 360px: 페이지 가로 스크롤 없음(scrollWidth 360), 모바일 헤더 검색 아이콘.
 9. 비로그인 `/admin/search` → 404.
 
-UAT용으로 일회용 DB에 넣은 데이터: `work_tags`(`uat회귀`·`uat판타지`, `mcp read A/B`), `search_featured_terms`(`uat회귀`), `search_queries`(`uat인기`×3, `uat로그확인`×1).
+UAT용으로 일회용 DB에 넣은 데이터: `work_tags`(`uat회귀`·`uat판타지`, `mcp read A/B`), `search_featured_terms`(`uat회귀`), `search_queries`(`uat인기`×3, `uat로그확인`×1). 로그인 확인에서 추가: `search_featured_terms`(`uat추가어`), `search_hidden_terms`(`uat인기`), `search_settings.featured_slots=1`, 로그인 계정 필명 `uat27작가`·초안 작품 1개와 태그 2개, `admin_users` 임시 행(회수됨).
+
+## 브라우저 확인 — 로그인 (2026-12-12, 사용자 로그인 세션, 일회용 DB)
+
+사용자 승인으로 일회용 DB에서만 로그인 계정에 `admin_users` 권한을 임시 부여(확인 후 `revoked_at` 처리, 기록 id `af600b9e…`)하고, `작가 시작하기`로 필명 `uat27작가`·초안 작품 `uat27 태그 테스트 작품`(`3a9ad603…`)을 만들어 확인했다.
+
+통과:
+1. `/admin/search` 진입(권한 부여 전에는 404). 선정어 `uat추가어` 추가 → 목록·미리보기 반영, `위로` 이동 → DB position 반영·`순서를 바꿨어요.` 알림.
+2. 인기어 `uat인기` `추천에서 숨기기` → 상태 `숨김`·`숨김 해제` 버튼, 미리보기와 독자 `/search` 추천 패널에서 즉시 제외, `list_popular_search_terms` 0건.
+3. 비율 `운영 1 : 인기 4` 저장 → `search_settings.featured_slots=1`, 독자 패널은 운영 1 + (인기 0건이라) 운영 선정어로 채움.
+4. `/studio/{id}/settings` 섹션 순서 연재 상태 → 태그, 안내 `발행한 작품의 태그만 독자 검색에 노출돼요.`
+5. `#Fantasy` → `fantasy`, `uat태그` 추가, `a b` → `태그에는 공백과 기호를 쓸 수 없어요.`, `FANTASY` → `이미 추가한 태그예요.`, 저장 → DB `fantasy(1)`·`uat태그(2)`, `태그를 저장했어요.`, 저장 버튼 다시 비활성.
+6. 초안 작품 태그는 `/search?tag=uat태그`에서 0건(`이 태그가 붙은 공개 작품이 아직 없어요.`).
+
+발견(경미, 미수정):
+- 관리자 화면에서 `위로` 이동·`추천에서 숨기기` 후 포커스가 `body`로 빠진다(UI-SPEC 8절 이동/삭제 후 포커스 유지와 다름).
+- 태그 저장 성공 뒤에도 직전 입력 오류 문구(`이미 추가한 태그예요.`)가 남아 있다.
 
 ## 사람 확인 대기 (pending)
 
-- 로그인 작가: `/studio/[workId]/settings` 태그 추가·제거·저장, 실패 시 칩 유지, 초안 안내, 연재 상태 → 태그 순서, 360px.
-- 관리자: `/admin/search` 비율 저장, 선정어 추가·이동·삭제, 인기어 숨김/해제가 독자 패널에 반영되는지, 미리보기 일치, 삭제 후 포커스·aria-live.
+- 관리자 선정어 `삭제` 후 포커스, `숨김 해제`, 360px 관리자·스튜디오 배치, 태그 저장 실패 시 칩 유지(실패 유도 필요).
 - 키보드·스크린리더: 패널 Esc·바깥 클릭 닫기, 최근 항목 삭제 후 포커스, 더보기 후 포커스·aria-live, reduced-motion 스켈레톤, 오류 재시도.
 - 작품 결과 20개 초과 `더 보기`(일회용 DB에 데이터 부족).
 
