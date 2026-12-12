@@ -70,6 +70,7 @@ function seedSql() {
     sql.push(`insert into test_users(id) values (${lit(id)});`);
     sql.push(`update profiles set pen_name = ${lit(pen)}, pen_name_bio = 'bio' where id = ${lit(id)};`);
   }
+  sql.push(`update profiles set deleted_at = now() where id = ${lit(deletedAuthor)};`);
   sql.push(`select grant_admin(${lit(admin)}, 'test', 'test-op'), grant_admin(${lit(revokedAdmin)}, 'test', 'test-op');`);
   sql.push(`select revoke_admin(${lit(revokedAdmin)}, 'test', 'test-op');`);
   for (const [n, owner, title, flag, views, tags, day] of works) {
@@ -115,10 +116,14 @@ describe.skipIf(!process.env.SUPABASE_DB_URL)('reader search: PostgreSQL boundar
   beforeEach(async () => { await db.unsafe('savepoint fixture'); }, 60000);
   afterEach(async () => { await db.unsafe(`rollback to savepoint fixture; ${OWNER}`); }, 60000);
 
-  /** One round trip: switch identity, run ONE statement, return its rows. */
+  /**
+   * One round trip: switch identity, then run ONE statement LAST and return the final result set
+   * (postgres.js merges utility-command results, so only the last entry is position-stable).
+   * The next call (or afterEach) resets role and claims first.
+   */
   async function q(text: string, id = '', role: Role = 'anon'): Promise<Row[]> {
-    const results = (await db.unsafe(`${context(id, role)} ${text}; ${OWNER}`)) as unknown as Row[][];
-    return results[results.length - 3];
+    const results = (await db.unsafe(`${context(id, role)} ${text}`)) as unknown as Row[][];
+    return [...results[results.length - 1]];
   }
   const owner = async (text: string) => {
     const results = (await db.unsafe(`${OWNER} ${text}`)) as unknown as Row[][];
