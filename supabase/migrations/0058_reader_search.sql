@@ -122,7 +122,8 @@ $$;
 create or replace function public.search_term_is_sensitive(p_term text) returns boolean
 language sql immutable set search_path = '' as $$
   select coalesce(p_term, '') ~* '[[:alnum:]._%+-]+@[[:alnum:]-]+(\.[[:alnum:]-]+)*\.[[:alpha:]]{2,}'
-      or pg_catalog.regexp_replace(coalesce(p_term, ''), '[-. ()/]', '', 'g') ~ '[0-9]{9,}'
+      -- any separator (incl. ·, _, fullwidth digits) is ignored: 9+ digits in total = phone/RRN-like
+      or pg_catalog.regexp_replace(pg_catalog.translate(coalesce(p_term, ''), '０１２３４５６７８９', '0123456789'), '[^0-9]', '', 'g') ~ '[0-9]{9,}'
       or coalesce(p_term, '') ~ '[0-9]{6}[- ]?[1-8][0-9]{6}';
 $$;
 

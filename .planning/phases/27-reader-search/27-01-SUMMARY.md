@@ -106,3 +106,9 @@ RED `test(27-01)` d492c03 → GREEN `feat(27-01)` c1608a2. REFACTOR 없음.
 - FOUND: supabase/migrations/0058_reader_search.sql
 - FOUND: tests/search/search.database.test.ts
 - FOUND: d492c03, c1608a2
+
+## 교차 검증 (2026-12-12, Codex `gpt-6-sol` high — agy `gemini-4-argon-high` 모델 ID 없음으로 폴백)
+
+- **BLOCKER (수정 완료):** `search_term_is_sensitive`가 일부 구분자만 지워 `010·1234·5678`, `900101·1234567`, 전각 숫자, `_` 구분이 개인정보 차단을 통과했다. 전각 숫자를 ASCII로 바꾸고 숫자가 아닌 문자를 모두 지운 뒤 9자리 이상이면 차단하도록 바꿨다. DB 테스트에 4건 추가, 재실행 passed=10 failed=0 pending=0. 일회용 DB(`anzafn…`)에 0058 재적용(멱등).
+- **WARNING (미해결, 기록):** `search_public_works`가 호출마다 공개 작품 전체의 인기 점수를 계산한다(점수 정규화가 전역 max 기준이라 계약상 전체 계산 필요). 익명 반복 호출 시 비용이 크다 — 작품 수가 늘면 점수 캐시(물질화 뷰 등)가 필요하다.
+- **WARNING (미해결, 기록):** `record_search_query`는 익명 호출 가능하고 속도 제한이 없어, 같은 안전한 검색어를 3번 넣으면 인기어에 오를 수 있다. 현재 완화책은 관리자 숨김(D-05)뿐이다. 코드베이스에 재사용 가능한 rate-limit 헬퍼가 없다(27-02 확인).

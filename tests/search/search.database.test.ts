@@ -305,7 +305,7 @@ describe.skipIf(!process.env.SUPABASE_DB_URL)('reader search: PostgreSQL boundar
 
   it('logs only safe normalized terms without identity and aggregates 7 days, >= 3, minus hidden terms', async () => {
     expect(await q("select record_search_query('  Hello　 World ') as ok")).toEqual([{ ok: true }]);
-    for (const bad of ['me@test.com', '010-1234-5678', '연락 01012345678', '900101-1234567', 'a', null]) {
+    for (const bad of ['me@test.com', '010-1234-5678', '연락 01012345678', '900101-1234567', '010·1234·5678', '900101·1234567', '０１０ １２３４ ５６７８', '010_1234_5678', 'a', null]) {
       expect(await q(`select record_search_query(${lit(bad)}) as ok`, reader, 'authenticated')).toEqual([{ ok: false }]);
     }
     expect(await owner('select term from search_queries')).toEqual([{ term: 'hello world' }]);
