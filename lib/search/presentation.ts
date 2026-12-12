@@ -167,6 +167,20 @@ export type SearchPageData =
       works: SearchWork[]; tags: SearchTagHit[]; authors: SearchAuthorHit[]; hasMoreWorks: boolean;
     };
 
+/** 0058 caps p_limit of the work-list RPCs at 50, so cumulative pages are fetched in chunks. */
+export const RPC_MAX_LIMIT = 50;
+
+type WorksFetch = (offset: number, limit: number) => Promise<{ ok: true; works: SearchWork[] } | { ok: false; error: string }>;
+
+/** Fetches rows [0, total) in RPC-sized chunks; any failed chunk fails the whole load. */
+export async function fetchWorksCumulative(fetch: WorksFetch, total: number) {
+  const offsets: number[] = [];
+  for (let o = 0; o < total; o += RPC_MAX_LIMIT) offsets.push(o);
+  const parts = await Promise.all(offsets.map((o) => fetch(o, Math.min(RPC_MAX_LIMIT, total - o))));
+  if (parts.some((r) => !r.ok)) return { ok: false as const, error: 'chunk_failed' };
+  return { ok: true as const, works: parts.flatMap((r) => (r.ok ? r.works : [])) };
+}
+
 export async function loadSearchData(
   supabase: SupabaseClient,
   parsed: ParsedSearchParams,
@@ -176,12 +190,17 @@ export async function loadSearchData(
   try {
     if (parsed.mode === 'tag') {
       if (!parsed.tag) return { kind: 'invalid_tag' };
-      const page = parsePageParam(rawParams);
+      const tag = parsed.tag;
+      const page = Math.min(parsePageParam(rawParams), MAX_SEARCH_PAGE);
       const limit = WORKS_PAGE_SIZE * page;
       // One extra row tells us whether another page exists without a count RPC.
-      const res = await deps.listWorksByTag(supabase, parsed.tag, { offset: 0, limit: limit + 1 });
+      const res = await fetchWorksCumulative(
+        (offset, n) => deps.listWorksByTag(supabase, tag, { offset, limit: n }), limit + 1);
       if (!res.ok) return { kind: 'error', q: null };
-      return { kind: 'tag', tag: parsed.tag, page, works: res.works.slice(0, limit), hasMore: res.works.length > limit };
+      return {
+        kind: 'tag', tag, page, works: res.works.slice(0, limit),
+        hasMore: res.works.length > limit && page < MAX_SEARCH_PAGE,
+      };
     }
 
     if (parsed.status === 'empty') {
@@ -197,7 +216,8 @@ export async function loadSearchData(
     const worksLimit = tab === 'all' ? ALL_TAB_PREVIEW.works : WORKS_PAGE_SIZE * Math.min(page, MAX_SEARCH_PAGE);
     const [counts, works, tags, authors] = await Promise.all([
       deps.getSearchCounts(supabase, q),
-      wantWorks ? deps.searchWorks(supabase, q, { offset: 0, limit: worksLimit }) : null,
+      wantWorks
+        ? fetchWorksCumulative((offset, n) => deps.searchWorks(supabase, q, { offset, limit: n }), worksLimit) : null,
       wantTags ? deps.searchTags(supabase, q, tab === 'all' ? ALL_TAB_PREVIEW.tags : TAB_LIMITS.tags) : null,
       wantAuthors
         ? deps.searchAuthors(supabase, q, tab === 'all' ? ALL_TAB_PREVIEW.authors : TAB_LIMITS.authors) : null,
@@ -215,7 +235,7 @@ export async function loadSearchData(
     }
     return {
       kind: 'results', q, tab, page: tab === 'works' ? Math.min(page, MAX_SEARCH_PAGE) : 1, counts: c,
-      works: worksList, tags: tagsList, authors: authorsList, hasMoreWorks: c.works > worksList.length,
+      works: worksList, tags: tagsList, authors: authorsList, hasMoreWorks: c.works > worksList.length && (tab !== 'works' || page < MAX_SEARCH_PAGE),
     };
   } catch {
     return { kind: 'error', q: parsed.mode === 'query' ? parsed.q : null };

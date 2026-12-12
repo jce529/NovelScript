@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { parseSearchParams } from '@/lib/search/normalize';
+import { fetchWorksCumulative, RPC_MAX_LIMIT, MAX_SEARCH_PAGE as MAX_PAGE_27 } from '@/lib/search/presentation';
 import {
   ALL_TAB_PREVIEW,
   MAX_SEARCH_PAGE,
@@ -239,5 +240,27 @@ describe('page loader never logs searches', () => {
       const src = readFileSync(file, 'utf8');
       expect(src).not.toMatch(/executeSearchAction|record_search_query/);
     }
+  });
+});
+
+describe('cumulative works paging respects the 0058 RPC cap (Codex 27-04 BLOCKER)', () => {
+  const mk = (n: number, start: number) => Array.from({ length: n }, (_, i) => ({ id: String(start + i) }));
+  it('splits a cumulative load above 50 into <=50-row chunks in order', async () => {
+    const calls: Array<[number, number]> = [];
+    const res = await fetchWorksCumulative(async (offset, limit) => {
+      calls.push([offset, limit]);
+      return { ok: true as const, works: mk(limit, offset) as never };
+    }, 121);
+    expect(RPC_MAX_LIMIT).toBe(50);
+    expect(calls).toEqual([[0, 50], [50, 50], [100, 21]]);
+    expect(res.ok && res.works.map((w) => w.id)).toEqual(mk(121, 0).map((w) => w.id));
+  });
+  it('fails the whole load if any chunk fails', async () => {
+    const res = await fetchWorksCumulative(async (offset) =>
+      offset === 50 ? { ok: false as const, error: 'x' } : { ok: true as const, works: [] }, 100);
+    expect(res.ok).toBe(false);
+  });
+  it('caps pages at MAX_SEARCH_PAGE', () => {
+    expect(MAX_PAGE_27).toBe(25);
   });
 });
