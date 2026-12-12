@@ -33,3 +33,9 @@ files:
 ## 검증
 - 단위: 포커스 대상 계산 함수 테스트.
 - 브라우저: 이동·숨김·해제 후 `document.activeElement`가 기대 버튼인지 확인.
+
+## 적용한 수정 (bug-execute, `a7aef0b`)
+- `components/admin/search-operations.tsx`: `requestAnimationFrame` 복원을 없애고 `pendingFocus` ref + `useEffect([pending, featured, moderation])`로 transition이 끝난 뒤 포커스. 숨김 토글 버튼에 ref 추가. 실패 시에는 누른 버튼으로 복귀.
+- `lib/admin/search-operations.ts`: `focusAfterMove`·`focusAfterRemove`·`focusAfterToggle` 순수 함수.
+- 단위: `tests/admin/search-operations.test.ts` 3건 추가(76/76).
+- 브라우저(일회용 DB, 임시 관리자 권한 부여 후 회수 `43362f63…`): `uat김재훈 위로` → 포커스 `uat김재훈 아래로 이동`(가장자리), `uat인기 숨김 해제` → `uat인기 추천에서 숨기기`, Enter로 다시 숨김 → `uat인기 숨김 해제`, 임시 선정어 추가 → 입력창, 마지막 행 삭제 → `uat회귀 삭제`. 사용자 직접 확인 대기.

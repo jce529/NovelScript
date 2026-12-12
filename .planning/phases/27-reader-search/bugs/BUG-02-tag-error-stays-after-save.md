@@ -32,3 +32,8 @@ files:
 ## 검증
 - 단위: 저장 성공 → 오류 null, 실패 → 기존 오류 유지.
 - 브라우저: 중복 오류 후 저장 → 문구 사라짐.
+
+## 적용한 수정 (bug-execute, `a7aef0b`)
+- `components/studio/work-tags-field.tsx`: 저장 성공 분기에서 `errorAfterSave(true, …)`로 오류 초기화(실패 시 유지).
+- 단위: `tests/search/work-tags.test.ts` 1건 추가(12/12).
+- 브라우저: `uat두번째` 추가 → `fantasy` 중복 오류 → `태그 저장` → `role=alert` 0개, `태그를 저장했어요.` 알림. 사용자 직접 확인 대기.
