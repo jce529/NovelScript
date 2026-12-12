@@ -67,7 +67,8 @@ describe('work detail shell', () => {
     const html = await render();
     expect(html).toContain('hidden md:block');
     expect(html).toContain('data-header-actions');
-    expect(html).toContain('검색 (준비 중)');
+    expect(html).toContain('href="/search"');
+    expect(html).not.toContain('검색 (준비 중)');
   });
   it('blinded work shows no synopsis, TOC, or purchase/read CTA', async () => {
     setup({ blinded: true, blindReason: '검토 중' });

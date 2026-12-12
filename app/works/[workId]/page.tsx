@@ -82,9 +82,9 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ wor
               <span className="hidden text-xs text-muted-foreground md:inline">불일치·표절 신고</span>
             </div>
             <WorkHeaderActions workId={workId} initialSubscribed={subscribed} initialBookmarked={bookmarked} loggedIn={Boolean(user)} />
-            <button type="button" disabled aria-label="검색 (준비 중)" className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground md:hidden">
-              <Search className="size-4" />
-            </button>
+            <Link href="/search" aria-label="검색" className="inline-flex size-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:hidden">
+              <Search className="size-4" aria-hidden />
+            </Link>
           </div>
         </div>
 
