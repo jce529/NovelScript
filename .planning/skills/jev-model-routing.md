@@ -1,6 +1,6 @@
 ---
 name: jev-model-routing
-description: GSD 워크플로우에서 에이전트 역할·plan·task를 어떤 모델(Claude Opus/Sonnet/Haiku, GPT 6.1 Sol/6 Sol/6 Luna/5.6 Terra/5.6 Luna, Gemini 4 Argon/3.8 Flash)에 배정할지 Jev로 분류해 정한다. plan-phase·execute-phase·quick·bug-execute 등 모델을 고르는 모든 순간, 또는 "모델 배정", "어떤 모델로 돌릴까", "토큰 아끼면서" 같은 요청에 사용한다.
+description: GSD 워크플로우에서 에이전트 역할·plan·task를 어떤 모델(Claude Opus/Sonnet/Haiku, GPT 6.1 Sol/6 Sol/6 Luna/5.6 Terra/5.6 Luna, Gemini 4 Neon/Hydrogen)에 배정할지 Jev로 분류해 정한다. plan-phase·execute-phase·quick·bug-execute 등 모델을 고르는 모든 순간, 또는 "모델 배정", "어떤 모델로 돌릴까", "토큰 아끼면서" 같은 요청에 사용한다.
 ---
 
 # Jev 기반 GSD 모델 라우팅
@@ -30,7 +30,7 @@ GSD가 일을 나눌 때마다 **"이 일을 통과시킬 수 있는 가장 싼 
 
 - **티어 배치는 이름·세대에서 추정한 가설이다** (Sol > Terra > Luna, 6.1 > 6 > 5.6). 실제 격차는 §9 로그로 보정한다.
 - **Codex 모델 ID를 추측하지 않는다.** `gpt-6-sol`, `gpt-6-luna`는 이 레포에서 쓰는 값이고, `6.1 Sol`·`5.6 Terra/Luna`의 정확한 ID는 최초 1회 `codex exec --help`/모델 목록으로 확인해 `.planning/model-routing/models.md`에 적어 둔다. 지원하지 않는 ID면 임의 대체하지 말고 사용자에게 묻는다(AGENTS.md "외부 AI 호출 시 모델 명시").
-- **Antigravity 채널 (2026-11-02 추가 · 2026-11-16 자동 배정 편입, Gemini 4 Argon / 3.8 Flash)**: Claude·GPT와 별개의 세 번째 계열이며, **자족적인 작업의 1순위 채널**이다(사용자 결정 2026-11-16: Claude·GPT 토큰 절약). 티어 매핑은 `models.md`의 agy 표를 따른다(T4 `gemini-4-argon-high`, T3 `gemini-4-argon-medium`, T2 `gemini-4-argon-low`, T1 `gemini-3.8-flash-medium`, T0 `gemini-3.8-flash-low`, 모두 가설. Flash 칸은 근거 없이 채웠다).
+- **Antigravity 채널 (2026-11-02 추가 · 2026-11-16 자동 배정 편입 · 2026-12-12 Argon/Flash 퇴역으로 Neon/Hydrogen 교체, Gemini 4 Neon / Hydrogen)**: Claude·GPT와 별개의 세 번째 계열이며, **자족적인 작업의 1순위 채널**이다(사용자 결정 2026-11-16: Claude·GPT 토큰 절약). 티어 매핑은 `models.md`의 agy 표를 따른다(T4 `gemini-4-neon-high`, T3 `gemini-4-neon-medium`, T2 `gemini-4-neon-low`, T1 `gemini-4-hydrogen-medium`, T0 `gemini-4-hydrogen-low`, 모두 가설. 근거는 agy changelog뿐이다).
   - **작성자·검증자 계열 규칙 (원칙 3)**: Gemini가 작성하면 검증자는 Claude(안 되면 GPT), Gemini가 검증하면 작성자는 Claude 또는 GPT로 둔다. Gemini끼리 작성·검증하지 않는다.
   - **호출**: 읽기 전용(계획·조사·검증)은 `agy -p "<프롬프트>" --model <ID> --mode plan --output-format text --print-timeout <상한>`. 파일 수정(구현)만 `--mode accept-edits`로 하고 `--add-dir`로 범위를 좁힌다. `--dangerously-skip-permissions`는 쓰지 않는다. 추론 강도는 모델 ID 접미사에 있으므로 `--effort`는 붙이지 않는다. 프롬프트에 수정 허용 파일 목록을 명시하고 끝난 뒤 `git status`로 범위 밖 변경이 없는지 확인한다.
   - **agy 폴백**: agy 호출이 실패(미설치·미로그인·ID 없음·한도·시간 초과)하면 원인을 사용자에게 한 줄로 알리고, `git status`로 적용 범위를 확인한 뒤 **같은 티어의 GPT(Codex)** 로 남은 부분만 수행한다. GPT도 한도면 Claude로 간다. 에스컬레이션 횟수(§5)에 넣지 않는다. 한도로 실패했으면 같은 세션에서 해제 시각까지 agy를 다시 시도하지 않는다. 로그 `비고`에 `agy <원인> → codex 폴백`을 남긴다.
@@ -69,16 +69,16 @@ Codex 호출이 사용 한도 오류("usage limit", "try again at ..." 류 문�
 
 | GSD 역할 | 기본 | 채널 | 비고 |
 |---|---|---|---|
-| gsd-planner | T3 | Gemini Argon medium → 폴백 GPT 6 Sol | 위험도 high 또는 architectural이면 T4(Argon high, 폴백 6.1 Sol). 현재 `model_overrides`가 `gpt-6-sol`로 고정해 두어 그 값이 우선 |
-| gsd-phase-researcher / project-researcher | T2 | Gemini Argon low → 폴백 GPT Terra | 웹 검색이 필요하면 Claude sonnet |
+| gsd-planner | T3 | Gemini Neon medium → 폴백 GPT 6 Sol | 위험도 high 또는 architectural이면 T4(Neon high, 폴백 6.1 Sol). 현재 `model_overrides`가 `gpt-6-sol`로 고정해 두어 그 값이 우선 |
+| gsd-phase-researcher / project-researcher | T2 | Gemini Neon low → 폴백 GPT Terra | 웹 검색이 필요하면 Claude sonnet |
 | gsd-plan-checker | T3 | Claude sonnet | planner와 다른 계열 (현행 유지) |
 | gsd-executor | **task별 Jev 결정** (§3~4) | | 이 문서의 핵심 대상 |
-| gsd-verifier | T3 | Claude sonnet | executor가 Gemini·GPT면 Claude, Claude면 Gemini Argon medium(폴백 GPT Sol) |
+| gsd-verifier | T3 | Claude sonnet | executor가 Gemini·GPT면 Claude, Claude면 Gemini Neon medium(폴백 GPT Sol) |
 | gsd-debugger | T3 | Claude sonnet → 실패 시 opus | 원인 추적은 대화 문맥 의존이 큼 |
 | gsd-codebase-mapper, research-synthesizer | T1 | Claude haiku | 읽기·요약 위주 |
 | gsd-ui-researcher / ui-checker / ui-auditor | T2~T3 | Claude sonnet | 목업·Artifact가 Claude 도구라서 |
 | gsd-roadmapper, integration-checker | T3 | Claude sonnet | |
-| gsd-nyquist-auditor | T2 | Gemini Argon low → 폴백 GPT Terra | 테스트 생성 |
+| gsd-nyquist-auditor | T2 | Gemini Neon low → 폴백 GPT Terra | 테스트 생성 |
 | 문서 정합(traceability-sync, 로드맵 동기화) | T1 | Claude haiku | 스크립트가 대부분 처리 |
 
 `config.json`의 `model_overrides`는 **사용자가 박아 둔 값이 항상 우선**이다. 이 스킬은 override가 없는 곳과 executor의 task 단위만 채운다.
@@ -149,9 +149,9 @@ task마다 아래 명제를 같은 `jev_ask` 호출에 담는다.
 
 | task | Jev 결과 | 결정 |
 |---|---|---|
-| 에러 문구 5곳 교체 | trivial / low / P3 참 | T0, Gemini 3.8 Flash low, 검증은 테스트만 |
-| 신규 API route + zod 스키마 + 테스트 | routine / medium / P3 참 | T2, Gemini Argon low, 검증은 Claude sonnet diff 리뷰 |
-| 결제 웹훅 서명 검증 수정 | multi_file / high | T3+1=T4, Gemini Argon high, 검증 Claude sonnet(T3) |
+| 에러 문구 5곳 교체 | trivial / low / P3 참 | T0, Gemini Hydrogen low, 검증은 테스트만 |
+| 신규 API route + zod 스키마 + 테스트 | routine / medium / P3 참 | T2, Gemini Neon low, 검증은 Claude sonnet diff 리뷰 |
+| 결제 웹훅 서명 검증 수정 | multi_file / high | T3+1=T4, Gemini Neon high, 검증 Claude sonnet(T3) |
 | 브라우저로 화면 확인하며 UI 수정 | routine / low / P2 참 | T2→Claude는 T2 없음→T3 sonnet |
 | 위 2번째 task인데 agy 한도 초과 | (동일) | 같은 티어 GPT로 폴백 → T2 `gpt-6.1-terra` |
 
@@ -173,12 +173,12 @@ task마다 아래 명제를 같은 `jev_ask` 호출에 담는다.
 3. task마다 `mcp__plugin_claude-jev_jev__jev_ask`를 1회 호출해 복잡도·위험도·P1~P4를 한 번에 받는다(§3). 도구 스키마는 추측하지 않고 ToolSearch로 확인한다(deferred일 수 있다).
 4. §4 표로 task별 (모델, 채널, 검증자)를 계산한다.
 5. 결과를 PLAN.md frontmatter의 `routing:` 블록에 기록한다(§7). **기록 후에는 같은 입력에 Jev를 다시 부르지 않는다.**
-6. 사용자에게 한 줄로 알린다: `task 3개 → Gemini Argon low ×2, Argon high ×1 (결제 위험). 검증은 sonnet.` (AGENTS.md "호출 전 보고")
+6. 사용자에게 한 줄로 알린다: `task 3개 → Gemini Neon low ×2, Neon high ×1 (결제 위험). 검증은 sonnet.` (AGENTS.md "호출 전 보고")
 7. 같은 모델·같은 wave의 task는 한 번의 Codex/Agent 호출로 묶어 프롬프트 오버헤드를 줄인다(파일이 겹치지 않을 때만).
 
 ### Jev를 쓸 수 없을 때
 
-도구가 없거나 호출 실패 → §2 역할 기본 티어를 쓰고 executor는 T2(Gemini Argon low, 폴백 GPT Terra)로 시작한다. 로그에 `classifier: fallback`을 남긴다. Jev 호출 실패로 작업을 멈추지 않는다.
+도구가 없거나 호출 실패 → §2 역할 기본 티어를 쓰고 executor는 T2(Gemini Neon low, 폴백 GPT Terra)로 시작한다. 로그에 `classifier: fallback`을 남긴다. Jev 호출 실패로 작업을 멈추지 않는다.
 
 ## 7. 결과 기록 형식 (PLAN frontmatter)
 
@@ -192,7 +192,7 @@ routing:
       risk: medium             # jev p=0.88
       flags: {P1: false, P2: false, P3: true, P4: false}
       tier: 2
-      model: gemini-4-argon-low  # models.md의 실제 ID
+      model: gemini-4-neon-low  # models.md의 실제 ID
       channel: agy             # agy | codex | claude
       verifier: sonnet
 ```
