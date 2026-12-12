@@ -449,10 +449,10 @@ Explicitly excluded. Documented to prevent scope creep.
 | RDATA-02 | Phase 26 | Code complete (0053~0055 일회용 DB 적용·DB 테스트 26/26 통과, 공유 DB 미적용) |
 | RDATA-03 | Phase 26 | Code complete (0053~0055 일회용 DB 적용·DB 테스트 26/26 통과, 공유 DB 미적용) |
 | RDATA-04 | Phase 26 | Code complete (0053~0055 일회용 DB 적용·DB 테스트 26/26 통과, 공유 DB 미적용) |
-| SEARCH-01 | Phase 27 | Planned (27-01~06, 실행 전, 0058) |
-| SEARCH-02 | Phase 27 | Planned (27-01~06, 실행 전, 0058) |
-| SEARCH-03 | Phase 27 | Planned (27-01~06, 실행 전, 0058) |
-| SEARCH-04 | Phase 27 | Planned (27-01~06, 실행 전, 0058) |
+| SEARCH-01 | Phase 27 | Code complete (사용자 검증 끝 2026-12-12, 브랜치 미병합, 0058 일회용 DB만) |
+| SEARCH-02 | Phase 27 | Code complete (사용자 검증 끝 2026-12-12, 브랜치 미병합, 0058 일회용 DB만) |
+| SEARCH-03 | Phase 27 | Code complete (사용자 검증 끝 2026-12-12, 브랜치 미병합, 0058 일회용 DB만) |
+| SEARCH-04 | Phase 27 | Code complete (사용자 검증 끝 2026-12-12, 브랜치 미병합, 0058 일회용 DB만) |
 | APAGE-01 | Phase 28 | Code complete (단위·DB 테스트 통과, 로그인 상태 UAT pending, 0057 일회용 DB만, master 병합) |
 | APAGE-02 | Phase 28 | Code complete (단위·DB 테스트 통과, 로그인 상태 UAT pending, 0057 일회용 DB만, master 병합) |
 | APAGE-03 | Phase 28 | Code complete (단위·DB 테스트 통과, 로그인 상태 UAT pending, 0057 일회용 DB만, master 병합) |

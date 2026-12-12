@@ -10,7 +10,7 @@ progress:
   total_phases: 38
   completed_phases: 8
   total_plans: 206
-  completed_plans: 180
+  completed_plans: 186
   percent: 21
 ---
 
@@ -26,9 +26,10 @@ See: .planning/PROJECT.md (updated 2026-08-25)
 ## Current Position
 
 Phase: 21~29 (공개 출시 범위 독자·작가 화면) — 병렬 진행
-Plan: 21·26·28 코드 완료(수동 확인 대기), 27 Planned(실행 가능), 29 Planned(실행 기록 없음), 22·23 Discussed+UI-SPEC(plan 전)
+Plan: 21·26·28 코드 완료(수동 확인 대기), 27 코드 완료·사용자 검증 끝(브랜치 미병합), 29 Planned(실행 기록 없음), 22·23 Discussed+UI-SPEC(plan 전)
 Status: Executing — 코드 완료 phase 13개가 사람 확인 대기
 **2026-12-12 상태 정리(원격 동기화 직후, HEAD `220a4df`):** 로컬 master가 원격보다 26커밋 뒤처져 있던 것을 fast-forward로 받았다. 미병합 브랜치는 로컬·원격 모두 0개. 2026-11-13~18 사이 반영분: Phase 21 연재 목록(0056)·Phase 26 읽기 진도·완독 데이터(0053~0055)·Phase 28 작가 페이지·구독(0057)이 코드 완료·master 병합(공유 DB는 셋 다 미적용, 0056·0053~0055·0057은 일회용 DB만), Phase 22 내서재(LIB-01~05, 0061 배정)·23 랭킹(RANK-01~04, 0062 배정)은 discuss·UI-SPEC 완료, Phase 27 검색(0058)·29 댓글(0059·0060)은 PLAN 작성 완료. **Phase 29는 ROADMAP에 "실행 중(2026-11-18 phase-29 세션)"으로 적혀 있었으나 로컬·원격 어느 ref에도 29의 코드 커밋이 없다** — 다른 기기에서 push하지 않은 작업이 있는지 확인 전까지 Planned로 본다. Phase 27의 선행(21·28)은 모두 병합돼 실행 가능하다. 정리 후보: 병합 완료 워크트리 8개, 빈 폴더 `.claude/worktrees/agent-a6c9f766aa95d18f3`, 원격의 잘못 올라간 브랜치 `origin/origin`.
+**2026-12-12 Phase 27 독자 검색 검증 끝(브랜치 미병합):** phase 세션이 `refs/heads/claude/phase27-search-443e26`(HEAD `5511d62`, 9f02443 이후 38커밋)에서 27-01~06을 실행했다. SEARCH-01~04 충족, SUMMARY 6개, `27-VERIFICATION.md`에 로그인·비로그인 브라우저 확인 반영. 결정 D-05(숨김 검색어 `search_hidden_terms`) 채택. 0058은 일회용 DB(`anzafn…`)에만 적용·DB 테스트 10/10, 전체 unit 3750 통과·tsc 0. Codex `gpt-6-sol` 교차 검증 블로커 4건 수정, 버그 2건은 `.planning/fixed/27-01`·`27-02`로 이관. 남은 것: 공유 DB 0058 미적용, `search_public_works`가 호출마다 전체 인기 점수 계산(캐시 필요), `record_search_query` 속도 제한 없음(같은 검색어 3회로 인기어 진입), UI-SPEC 차이 4건(작가 행 대표작·데스크톱 빈 화면 입력 중복·모바일 태그 필터 입력창·error.tsx가 헤더 대체), `app/admin/page.tsx` 링크 3곳이라 Phase 29 병합 시 충돌 가능, 360px 관리자·스튜디오 미확인. **master의 기존 실패 6건**(`tests/reader/work-detail-shell.test.ts` 4, `tests/world-tree/entrypoints.test.ts` 2)은 Phase 28이 `getPublicWorkAuthor`를 추가하고 mock을 갱신하지 않아 생긴 것이다. 일회용 DB에 uat 데이터(태그·운영 선정어·숨김어·`featured_slots=1`·검색 로그, 사용자 계정 필명 `uat27작가`와 초안 작품)가 남았고 임시 관리자 행 3개는 모두 회수됐다.
 **2026-11-01 병합:** Phase 12(12-01~05 완료, 12-06 Task 2 수동 대기)와 Phase 17(17-01~07 코드 완료, 수동 UAT 대기)을 master에 병합·push했다. 두 phase 모두 사람 검증 전이라 완료로 올리지 않았다. 남은 수동 항목은 `12-06-SUMMARY.md`·`17-UAT.md`의 '수동 확인 필요' 절. Phase 19(작가용 작품 홈 디자인)는 ROADMAP에만 등록, discuss 전.
 **2026-11-10 Phase 14 두 갈래 병합(master 병합·푸시 완료, 14-13 포함 `da5011c`·`7f9fe65`):** 데스크탑이 `14-mcp/`(12 plan, 0051)로 새로 시작한 Phase 14와 로컬 `14-mcp-write-review/`(0041·0042, 14-01~14-08 완료)를 하나로 합쳤다. 로컬 구현을 뼈대로 쓰고 데스크탑 결정 일부(다중 초안, 작품당 30·작가당 100건 상한, 제어 문자 정규화, 전역 인박스·헤더 진입·트리 배지)를 14-10(0043)·14-11로 얹었다. `0051`·데스크탑 plan 12개는 채택하지 않고 설계 문서만 `_superseded/`에 보관. 남은 일은 14-09 수동 인수(일회용 DB + 터널 + 실제 Claude, 로그인 화면 대조, 12-06 #7~#9 포함)와 BUG-02(0050) 검증이다.
 **2026-11-10 14-13 패치 형식·master 병합·공유 DB 적용:** 설정집 수정안과 회차 초안을 `edits[]`(`replace`/`replace_range`/`replaceAll`)로 제안할 수 있게 했다(0044, 읽기 도구 `contentHash`, 제안 RPC 안에서 원자 적용, 오래된 해시는 최신 해시를 돌려주며 거절). Codex `gpt-6-sol` 교차 검증에서 블로커 1·경고 2를 고쳤다. 단위 3396/3396, `patch-edits` DB 26/26. `claude/phase14-patch`를 master에 병합하고 푸시했으며 **공유 DB에 0041→0042→0043→0044를 파일 단위로 적용**했다(백업 없음, 사후 점검 통과). 0050은 미적용. 토큰 절감 효과는 측정 전이다.
@@ -193,7 +194,7 @@ Recent decisions affecting current work:
 
 Last session: 2026-12-12
 Stopped at: 원격 동기화·STATE 정리(Phase 28 병합 이후 상태 반영)
-Next (2026-12-12): ① Phase 29 작업 위치 확인(다른 기기 미푸시 여부) ② Phase 27 실행 ③ Phase 22·23 plan ④ 수동 확인 정리 — 05-07 Toss 키 교체(개별 연동 키), 03-19·07-15·18-12·10-10·11-08/12·12-06 #7~#9·14-09·16-03·17-UAT, 21·26·28 브라우저/로그인 UAT ⑤ 공유 DB에 0053~0057 적용(파일·정지점마다 사용자 승인). 이전 Next(2026-10-04 정정): 열린 일은 `.planning/gaps/2026-10-04-gap-analysis.md` §0 우선순위를 따른다.
+Next (2026-12-12): ① Phase 29 작업 위치 확인(다른 기기 미푸시 여부) ② Phase 27 브랜치 master 병합 여부 결정(병합 후 Phase 28 mock 실패 6건 수정) ③ Phase 22·23 plan ④ 수동 확인 정리 — 05-07 Toss 키 교체(개별 연동 키), 03-19·07-15·18-12·10-10·11-08/12·12-06 #7~#9·14-09·16-03·17-UAT, 21·26·28 브라우저/로그인 UAT ⑤ 공유 DB에 0053~0057 적용(파일·정지점마다 사용자 승인). 이전 Next(2026-10-04 정정): 열린 일은 `.planning/gaps/2026-10-04-gap-analysis.md` §0 우선순위를 따른다.
 
   - **v1.1:** Phase 11 코드 완료(11-01~07), 11-08 Task 2 브라우저 UAT 6건 대기(`11-VERIFICATION.md`). Phase 8 BUG-04(사고·본문 몫 분리) 정책은 2026-10-08 결정 완료(후보 4, Gemini만·BYOK 제외, `T` 기본값은 관측 후)라 실행을 막지 않는다. Phase 12는 research-phase 필수. Phase 17은 `/gsd:plan-phase 17`.
   - **v1.0 잔여:** Phase 5 05-03~07 (Toss 키 대기), Phase 6·7·15·16 브라우저 UAT.
