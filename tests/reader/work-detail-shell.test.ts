@@ -14,7 +14,7 @@ vi.mock('@/lib/supabase/server', () => ({
     },
   }),
 }));
-vi.mock('@/lib/works/actions', () => ({ getPublicWork: m.work }));
+vi.mock('@/lib/works/actions', () => ({ getPublicWork: m.work, getPublicWorkAuthor: async () => ({ authorId: null, penName: null }) }));
 vi.mock('@/lib/chapters/actions', () => ({ listPublicChapters: m.chapters }));
 vi.mock('@/lib/reader/subscriptions', () => ({ getSubscriptionState: async () => false }));
 vi.mock('@/lib/reader/bookmarks', () => ({ getBookmarkState: async () => false }));

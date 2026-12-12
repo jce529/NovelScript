@@ -924,9 +924,9 @@
     "semantic_hash": ""
   },
   ".planning/STATE.md": {
-    "mtime": 1797088761.4859965,
-    "seen": 1797088815.4984782,
-    "ast_hash": "593b9227e42795597310e0309c49955e",
+    "mtime": 1797088933.7425876,
+    "seen": 1797088965.229475,
+    "ast_hash": "1422f0f740135037ba5ed946e2985e67",
     "semantic_hash": ""
   },
   ".planning/phases/01-foundation-wallet-infrastructure/01-01-PLAN.md": {
@@ -6432,9 +6432,9 @@
     "semantic_hash": ""
   },
   "tests/reader/work-detail-shell.test.ts": {
-    "mtime": 1797088652.8751566,
-    "seen": 1797088815.4984086,
-    "ast_hash": "c4aaa951183e8d5334ce12518a29568b",
+    "mtime": 1797088902.516083,
+    "seen": 1797088965.229402,
+    "ast_hash": "77c8c7e60555f16c260f31152a5ce7b5",
     "semantic_hash": ""
   },
   "tests/reader/work-detail.test.ts": {
@@ -7218,9 +7218,9 @@
     "semantic_hash": ""
   },
   "tests/world-tree/entrypoints.test.ts": {
-    "mtime": 1793511827.2929192,
-    "seen": 1797072783.885218,
-    "ast_hash": "4e482d5b7e967358661bf3ce4b1a439a",
+    "mtime": 1797088902.7735443,
+    "seen": 1797088965.2294357,
+    "ast_hash": "9c953a8fdc3cb48d08f324865a44f61e",
     "semantic_hash": ""
   },
   "tests/world-tree/fixtures.ts": {

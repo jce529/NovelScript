@@ -60,7 +60,7 @@ vi.mock('@/lib/world-tree/metric-adapter', async (orig) => ({
   loadWorldTreePopularity: m.loadPopularity,
 }));
 // Work detail page dependencies (03-08 shell), same doubles as tests/reader/work-detail-shell.
-vi.mock('@/lib/works/actions', () => ({ getPublicWork: m.work, getWork: m.getWork }));
+vi.mock('@/lib/works/actions', () => ({ getPublicWork: m.work, getWork: m.getWork, getPublicWorkAuthor: async () => ({ authorId: null, penName: null }) }));
 vi.mock('@/lib/chapters/actions', () => ({ listPublicChapters: async () => [], listChapters: m.listChapters }));
 vi.mock('@/lib/kb/actions', () => ({ getWorkKbNodes: m.getWorkKbNodes }));
 vi.mock('@/lib/reader/subscriptions', () => ({ getSubscriptionState: async () => false }));
