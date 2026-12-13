@@ -198,7 +198,7 @@ Recent decisions affecting current work:
 
 Last session: 2026-12-12
 Stopped at: 원격 동기화·STATE 정리(Phase 28 병합 이후 상태 반영)
-Next (2026-12-13): ① Phase 29 작업 위치 확인(다른 기기 미푸시 여부) ② Phase 22·23 plan ③ Phase 14 마무리(master 병합 `0d4f60e` 끝 — 남은 것: 사이드 채팅 6회 상한·`empty_answer`·BYOK 확인 후 VALIDATION Sign-Off, 5.14 덮어쓰기 후속 수정) ④ 수동 확인 정리 — 03-19·07-15·18-12·10-10·11-08/12·16-03·17-UAT, 21·26·28 브라우저/로그인 UAT ⑤ 공유 DB에 0052~0058 적용(경계 회귀 수정 병합 `a441aa1`로 차단 해소; **0051은 사용자 결정으로 보류** — 이메일 전용 가입자가 미인증이 되는데 Phase 25 인증 수단이 없어서. 0052·0053이 0051 함수에 의존하는지 먼저 확인)(파일·정지점마다 사용자 승인). 이전 Next(2026-10-04 정정): 열린 일은 `.planning/gaps/2026-10-04-gap-analysis.md` §0 우선순위를 따른다.
+Next (2026-12-13, 출시 로드맵 갱신 `.planning/gaps/2026-11-05-launch-roadmap.md`): **Stage 1 진행 중** — 세션 `phase22-library`(22 plan→실행)·`phase23-ranking`(23 plan→실행)·`phase29-comments`(29 실행, 다른 기기 미푸시 작업 없음을 사용자가 확인)·`prelaunch-fixes`(토큰 환산값 10→7·5.14 덮어쓰기). 법무 자문·Toss 가맹 심사는 사용자가 나중으로 미룸. 다음: 25 본인 확인(0051 보류 해제 전제)·30~32 작가 허브, 공유 DB 0056~0060, 배포 환경·운영 안정성, 사람 검증 일괄. 이전 Next(2026-10-04 정정): 열린 일은 `.planning/gaps/2026-10-04-gap-analysis.md` §0 우선순위를 따른다.
 
   - **v1.1:** Phase 11 코드 완료(11-01~07), 11-08 Task 2 브라우저 UAT 6건 대기(`11-VERIFICATION.md`). Phase 8 BUG-04(사고·본문 몫 분리) 정책은 2026-10-08 결정 완료(후보 4, Gemini만·BYOK 제외, `T` 기본값은 관측 후)라 실행을 막지 않는다. Phase 12는 research-phase 필수. Phase 17은 `/gsd:plan-phase 17`.
   - **v1.0 잔여:** Phase 5 05-03~07 (Toss 키 대기), Phase 6·7·15·16 브라우저 UAT.
