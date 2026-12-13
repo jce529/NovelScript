@@ -13,7 +13,7 @@ export async function upsertReadingProgress(
   const access = await checkWriteAccess(supabase, userId);
   if (!access.ok) return;
   const { error } = await supabase.from('reading_progress').upsert(
-    { user_id: userId, work_id: workId, chapter_id: chapterId, updated_at: new Date().toISOString() },
+    { user_id: userId, work_id: workId, chapter_id: chapterId, updated_at: new Date().toISOString(), hidden_at: null },
     { onConflict: 'user_id,work_id' }
   );
   if (error) throw new Error(error.message);
@@ -58,6 +58,7 @@ export async function listRecentlyRead(
     .select('work_id, chapter_id, updated_at, works!inner(title, cover_image_url, admin_blinded), chapters(title, order_index, admin_blinded)')
     .eq('user_id', userId)
     .eq('works.admin_blinded', false)
+    .is('hidden_at', null) // 22-02 D-06: 내서재에서 숨긴 작품은 limit 전에 제외, 다시 읽으면 upsert가 해제
     .order('updated_at', { ascending: false })
     .limit(limit);
   if (error) throw new Error(error.message);
