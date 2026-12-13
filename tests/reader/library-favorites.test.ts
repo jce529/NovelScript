@@ -125,3 +125,52 @@ describe('페이지 (D-08)', () => {
     expect((await listLibraryFavorites(fakeSupabase(t), { userId: U, page: 'abc' })).page).toBe(1);
   });
 });
+
+describe('newChapter 리뷰 수정', () => {
+  it('읽은 작품: 다음 회차가 블라인드·비공개면 배지 없음', async () => {
+    const t = {
+      ...base,
+      chapters: [
+        ch('a1', 'a', 0, '2025-01-01T00:00:00Z'),
+        ch('a2', 'a', 1, '2025-01-02T00:00:00Z', { admin_blinded: true }),
+        ch('a3', 'a', 2, '2025-01-03T00:00:00Z', { is_published: false }),
+      ],
+      reading_progress: [{ user_id: U, work_id: 'a', chapter_id: 'a1' }],
+    };
+    const r = await listLibraryFavorites(fakeSupabase(t), { userId: U, sort: 'added' });
+    const a = r.items.find((i) => i.workId === 'a')!;
+    expect(a.newChapter).toBe(false);
+    expect(a.hasProgress).toBe(true);
+  });
+  it('마지막 읽은 회차 자체가 블라인드여도 순번 폴백으로 비교, 이어읽기는 첫 공개 회차', async () => {
+    const t = {
+      ...base,
+      chapters: [
+        ch('a1', 'a', 0, '2025-01-01T00:00:00Z'),
+        ch('a2', 'a', 1, '2025-01-02T00:00:00Z', { admin_blinded: true }),
+        ch('a3', 'a', 2, '2025-01-03T00:00:00Z'),
+      ],
+      reading_progress: [{ user_id: U, work_id: 'a', chapter_id: 'a2' }],
+    };
+    const r = await listLibraryFavorites(fakeSupabase(t), { userId: U, sort: 'added' });
+    const a = r.items.find((i) => i.workId === 'a')!;
+    expect(a.hasProgress).toBe(true);
+    expect(a.newChapter).toBe(true);
+    expect(a.readHref).toBe('/works/a/chapters/a1');
+    const t2 = { ...t, chapters: t.chapters.filter((c) => c.id !== 'a3') };
+    const r2 = await listLibraryFavorites(fakeSupabase(t2), { userId: U, sort: 'added' });
+    expect(r2.items.find((i) => i.workId === 'a')!.newChapter).toBe(false);
+  });
+});
+
+describe('updated 정렬 동일 시각 리뷰 수정', () => {
+  it('표기만 다르고 같은 시각이면 추가 시각 → id 순으로 이어진다', async () => {
+    const t = {
+      work_bookmarks: [bm('a', '2026-01-01T00:00:00Z'), bm('b', '2026-01-02T00:00:00Z')],
+      works: [work('a', 'A'), work('b', 'B')],
+      chapters: [ch('a1', 'a', 0, '2026-01-10T09:00:00+09:00'), ch('b1', 'b', 0, '2026-01-10T00:00:00Z')],
+      reading_progress: [] as Row[],
+    };
+    expect(ids(await listLibraryFavorites(fakeSupabase(t), { userId: U }))).toEqual(['b', 'a']);
+  });
+});

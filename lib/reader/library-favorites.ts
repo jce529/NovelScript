@@ -133,8 +133,9 @@ export async function listLibraryFavorites(
     const au = a.lastPublishedAt === null ? 1 : 0;
     const bu = b.lastPublishedAt === null ? 1 : 0;
     if (au !== bu) return au - bu;
-    if (a.lastPublishedAt !== null && b.lastPublishedAt !== null && a.lastPublishedAt !== b.lastPublishedAt) {
-      return ts(b.lastPublishedAt) - ts(a.lastPublishedAt);
+    if (a.lastPublishedAt !== null && b.lastPublishedAt !== null) {
+      const d = ts(b.lastPublishedAt) - ts(a.lastPublishedAt);
+      if (d !== 0) return d;
     }
     return ts(b.addedAt) - ts(a.addedAt) || a.workId.localeCompare(b.workId);
   });

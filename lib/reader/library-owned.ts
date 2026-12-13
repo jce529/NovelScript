@@ -107,16 +107,22 @@ export async function listLibraryOwned(
     const ownedIds = new Set<string>();
     let lastOwnedAt: string | null = null;
     for (const e of workEnts) {
+      // 개별 회차 소유권은 그 회차가 독자에게 보일 때만 센다(블라인드·비공개·삭제 제외).
+      if (e.chapter_id !== null && !visible.has(e.chapter_id)) continue;
       const s = classifyEntitlement(e, now);
       if (RANK[s] > RANK[state]) state = s;
       if (s !== 'owned') continue;
       // chapter_id null = 작품 전체 소유권: 공개 회차 전부를 덮는다.
       if (e.chapter_id === null) chapters.forEach((c) => ownedIds.add(c.id));
-      else if (visible.has(e.chapter_id)) ownedIds.add(e.chapter_id);
+      else ownedIds.add(e.chapter_id);
       if (lastOwnedAt === null || new Date(e.created_at).getTime() > new Date(lastOwnedAt).getTime()) lastOwnedAt = e.created_at;
     }
+    if (state === 'none') continue;
     if (filter === 'owned' && ownedIds.size === 0) continue;
-    const newest = lastOwnedAt ?? workEnts.map((e) => e.created_at).sort().at(-1) ?? '';
+    const newest = lastOwnedAt ?? workEnts
+      .filter((e) => e.chapter_id === null || visible.has(e.chapter_id))
+      .map((e) => e.created_at)
+      .reduce<string>((a, c) => (a === '' || new Date(c).getTime() > new Date(a).getTime() ? c : a), '');
 
     const ownedChapters = chapters.filter((c) => ownedIds.has(c.id));
     const lastRead = progressByWork.get(workId);

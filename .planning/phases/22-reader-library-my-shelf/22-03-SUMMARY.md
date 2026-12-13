@@ -19,3 +19,9 @@ key-files:
 
 ## Open issues
 - DB 실연동(RLS로 entitlements/reading_progress 조회 가능 여부)은 이 plan 범위 밖(단위 테스트만).
+
+## 리뷰 수정
+
+- library-owned: 보이지 않는 회차(블라인드·비공개·삭제)의 개별 소유권은 상태·lastOwnedAt·소장 수에서 제외하고, 대표 상태가 none이면 작품을 목록에서 뺀다. 최신 created_at 폴백은 문자열 정렬 대신 `getTime()` 비교로 바꿨다.
+- library-favorites: updated 정렬이 문자열 `!==` 대신 숫자 시각 차로 비교해, 같은 시각은 addedAt → workId 순으로 이어진다.
+- 테스트 추가: 전체 소유권+혼재 공개 상태, owned/rented/expired 혼재, 다음 회차·마지막 읽은 회차 블라인드(readOrder 폴백), 표기만 다른 동일 시각 정렬 (총 26개 통과).

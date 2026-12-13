@@ -109,3 +109,71 @@ describe('listLibraryOwned', () => {
     expect((await listLibraryOwned(fakeSupabase(t), { userId: U, page: 2, now: NOW })).items).toHaveLength(30);
   });
 });
+
+describe('listLibraryOwned 리뷰 수정', () => {
+  it('chapter_id null(작품 전체 소유권): 공개 회차만 센다(블라인드·비공개 제외)', async () => {
+    const t = {
+      entitlements: [ent('a', null, '2026-02-01T00:00:00Z')],
+      works: [work('a')],
+      chapters: [
+        ch('a1', 'a', 0), ch('a2', 'a', 1),
+        ch('a3', 'a', 2, { admin_blinded: true }),
+        ch('a4', 'a', 3, { is_published: false }),
+      ],
+      reading_progress: [] as Row[],
+    };
+    const r = await listLibraryOwned(fakeSupabase(t), { userId: U, now: NOW });
+    expect(r.items[0].ownedChapterCount).toBe(2);
+    expect(r.items[0].publicChapterCount).toBe(2);
+  });
+  it('보이지 않는 회차의 개별 소유권은 owned 상태·lastOwnedAt·소장 수에 반영되지 않는다', async () => {
+    const t = {
+      entitlements: [
+        ent('a', 'a1', '2026-02-01T00:00:00Z'),
+        ent('a', 'a3', '2026-05-01T00:00:00Z'),
+        ent('b', 'b1', '2026-05-02T00:00:00Z'),
+      ],
+      works: [work('a'), work('b')],
+      chapters: [ch('a1', 'a', 0), ch('a3', 'a', 1, { admin_blinded: true }), ch('b1', 'b', 0, { is_published: false })],
+      reading_progress: [] as Row[],
+    };
+    const r = await listLibraryOwned(fakeSupabase(t), { userId: U, now: NOW });
+    expect(ids(r)).toEqual(['a']);
+    expect(r.items[0].ownedChapterCount).toBe(1);
+    expect(r.items[0].lastOwnedAt).toBe('2026-02-01T00:00:00Z');
+    const o = await listLibraryOwned(fakeSupabase(t), { userId: U, own: 'owned', now: NOW });
+    expect(ids(o)).toEqual(['a']);
+  });
+  it('한 작품에 owned+rented+expired 혼재: 대표 상태 owned, 소장 수는 owned만', async () => {
+    const t = {
+      entitlements: [
+        ent('a', 'a1', '2026-02-01T00:00:00Z'),
+        ent('a', 'a2', '2026-04-01T00:00:00Z', { expires_at: '2026-07-01T00:00:00Z' }),
+        ent('a', 'a3', '2026-05-01T00:00:00Z', { expires_at: '2026-05-10T00:00:00Z' }),
+      ],
+      works: [work('a')],
+      chapters: [ch('a1', 'a', 0), ch('a2', 'a', 1), ch('a3', 'a', 2)],
+      reading_progress: [] as Row[],
+    };
+    const r = await listLibraryOwned(fakeSupabase(t), { userId: U, now: NOW });
+    expect(r.items[0].state).toBe('owned');
+    expect(r.items[0].ownedChapterCount).toBe(1);
+    expect(r.items[0].lastOwnedAt).toBe('2026-02-01T00:00:00Z');
+  });
+  it('rented+expired 혼재: 대표 상태 rented, 소장 수 0, 최신 created_at은 시각 비교', async () => {
+    const t = {
+      entitlements: [
+        ent('a', 'a1', '2026-05-01T00:00:00+09:00', { expires_at: '2026-07-01T00:00:00Z' }),
+        ent('a', 'a2', '2026-04-30T20:00:00Z', { expires_at: '2026-05-10T00:00:00Z' }),
+      ],
+      works: [work('a')],
+      chapters: [ch('a1', 'a', 0), ch('a2', 'a', 1)],
+      reading_progress: [] as Row[],
+    };
+    const r = await listLibraryOwned(fakeSupabase(t), { userId: U, now: NOW });
+    expect(r.items[0].state).toBe('rented');
+    expect(r.items[0].ownedChapterCount).toBe(0);
+    // 04-30T20:00Z 가 05-01T00:00+09(=04-30T15:00Z) 보다 늦다. 문자열 정렬이면 반대.
+    expect(r.items[0].lastOwnedAt).toBe('2026-04-30T20:00:00Z');
+  });
+});
