@@ -8,6 +8,7 @@ MCP 쓰기 도구 + 스튜디오 리뷰 큐 코드에서 원인이 발생한 버
 | BUG-02 | 반영·거절·되돌리기 직후 헤더·사이드바 대기 배지 미갱신 | medium | 2026-11-13 | open |
 | BUG-03 | `save_draft` 응답 `preview.before/after` 의미가 설명되지 않음 | low | 2026-11-13 | open |
 | BUG-04 | `whoami`가 `userId`만 반환(필명 없음) | low | 2026-11-13 | open |
+| BUG-05 | 반영을 되돌리면 제안이 `되돌림`으로 끝나 다시 고를 수 없음 | medium | 2026-12-13 | open |
 
 ## 템플릿
 
