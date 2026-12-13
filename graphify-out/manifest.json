@@ -912,21 +912,21 @@
     "semantic_hash": ""
   },
   ".planning/REQUIREMENTS.md": {
-    "mtime": 1797146699.1664128,
-    "seen": 1797146817.807051,
-    "ast_hash": "6115d084ebb2d2ea917ff608deabffa4",
+    "mtime": 1797156748.9939976,
+    "seen": 1797156808.1061823,
+    "ast_hash": "abd9a7e8c95340c673fa3293c1678af6",
     "semantic_hash": ""
   },
   ".planning/ROADMAP.md": {
-    "mtime": 1797146699.1457474,
-    "seen": 1797146817.8070538,
-    "ast_hash": "e9e9e994d6fddc111459cb6a1f1d70d8",
+    "mtime": 1797156748.9939976,
+    "seen": 1797156808.1061838,
+    "ast_hash": "f7d6ac01a7c1e1fa90863a7aa18c996b",
     "semantic_hash": ""
   },
   ".planning/STATE.md": {
-    "mtime": 1797146719.0608582,
-    "seen": 1797146817.8070555,
-    "ast_hash": "72a033c3f95caffe8d8a86db5ddb7a45",
+    "mtime": 1797156748.992992,
+    "seen": 1797156808.106185,
+    "ast_hash": "476254394f6b751145b3586042640804",
     "semantic_hash": ""
   },
   ".planning/phases/01-foundation-wallet-infrastructure/01-01-PLAN.md": {
@@ -1476,9 +1476,9 @@
     "semantic_hash": ""
   },
   "docs/SSOT-PLANNING-IMPLEMENTATION.md": {
-    "mtime": 1797146719.0429144,
-    "seen": 1797146817.80808,
-    "ast_hash": "970d475ceddee440e8cb0a96ea94ead8",
+    "mtime": 1797156748.9956703,
+    "seen": 1797156808.1072626,
+    "ast_hash": "6e1b5cef5e789bda710eb9cbd4876131",
     "semantic_hash": ""
   },
   "docs/Template/\uc0ac\uac74 \ud15c\ud50c\ub9bf.md": {
@@ -8610,9 +8610,9 @@
     "semantic_hash": ""
   },
   "tests/mcp/read-boundary.database.test.ts": {
-    "mtime": 1794394769.3500743,
-    "seen": 1797072783.8851185,
-    "ast_hash": "497e80bee393cdbb61d81c3e21ef92bd",
+    "mtime": 1797156607.0290408,
+    "seen": 1797156808.105917,
+    "ast_hash": "b47b572c96c0533c13b238232dbe10fa",
     "semantic_hash": ""
   },
   "tests/mcp/tool-annotations.test.ts": {
@@ -9630,9 +9630,9 @@
     "semantic_hash": ""
   },
   "supabase/migrations/0051_verified_account_gates.sql": {
-    "mtime": 1794533986.2248397,
-    "seen": 1797072783.884956,
-    "ast_hash": "6d0924ef503a939cd21401349f4e4418",
+    "mtime": 1797156607.0114832,
+    "seen": 1797156808.1056333,
+    "ast_hash": "76c6110d9620a84ca2fa93a23cbf8d48",
     "semantic_hash": ""
   },
   "tests/auth/email-password.test.ts": {
@@ -9774,15 +9774,15 @@
     "semantic_hash": ""
   },
   "supabase/migrations/0054_work_reading_metrics.sql": {
-    "mtime": 1794911015.2349803,
-    "seen": 1797072783.884959,
-    "ast_hash": "5eb4848b8386e0f541534628d3148018",
+    "mtime": 1797156607.0114832,
+    "seen": 1797156808.1056392,
+    "ast_hash": "25b172725b500fbc9e6066f2e57604be",
     "semantic_hash": ""
   },
   "supabase/migrations/0055_chapter_dropoff.sql": {
-    "mtime": 1794911015.2359776,
-    "seen": 1797072783.88496,
-    "ast_hash": "e83a5f0f08a0644483957b6364da5d06",
+    "mtime": 1797156607.0114832,
+    "seen": 1797156808.1056404,
+    "ast_hash": "1aa9670f69df7dcb6d9b6a658c112cc0",
     "semantic_hash": ""
   },
   "supabase/migrations/0056_works_serial_status.sql": {
@@ -10182,9 +10182,9 @@
     "semantic_hash": ""
   },
   "supabase/migrations/0057_author_subscriptions.sql": {
-    "mtime": 1797068807.7621927,
-    "seen": 1797072783.884962,
-    "ast_hash": "ebb51e275cec6e1889d19b4b46225641",
+    "mtime": 1797156607.012988,
+    "seen": 1797156808.1056435,
+    "ast_hash": "f746fcd15a1299b6d6bcd4502067f267",
     "semantic_hash": ""
   },
   "tests/author/author-page-contract.test.ts": {
@@ -10194,15 +10194,15 @@
     "semantic_hash": ""
   },
   "tests/author/author-subscriptions.database.test.ts": {
-    "mtime": 1797068807.7791955,
-    "seen": 1797072783.8850584,
-    "ast_hash": "1d21f34eed8180a8bb4273bcea6ac017",
+    "mtime": 1797156607.0155044,
+    "seen": 1797156808.105812,
+    "ast_hash": "8dbc3fc28dcb20960031cebee5b5a294",
     "semantic_hash": ""
   },
   "tests/author/integration.database.test.ts": {
-    "mtime": 1797068807.780699,
-    "seen": 1797072783.885059,
-    "ast_hash": "eff285ddc33ecd0a06d9bb391f947f24",
+    "mtime": 1797156607.0165033,
+    "seen": 1797156808.1058135,
+    "ast_hash": "740cd7cd5e12c68cfe70f0e274e673b8",
     "semantic_hash": ""
   },
   "tests/author/page.test.ts": {
@@ -10698,9 +10698,9 @@
     "semantic_hash": ""
   },
   "supabase/migrations/0058_reader_search.sql": {
-    "mtime": 1797132903.8285687,
-    "seen": 1797132985.313405,
-    "ast_hash": "f8ea0041a28faeb4830ce9e65fff5b23",
+    "mtime": 1797156607.0144982,
+    "seen": 1797156808.1056454,
+    "ast_hash": "9cb6de74e707263937a1df83ba30a135",
     "semantic_hash": ""
   },
   "tests/admin/search-operations.test.ts": {
@@ -10740,9 +10740,9 @@
     "semantic_hash": ""
   },
   "tests/search/search.database.test.ts": {
-    "mtime": 1797132903.8305688,
-    "seen": 1797132985.3135912,
-    "ast_hash": "b80e764f326f1c1631479266457222ca",
+    "mtime": 1797156607.031551,
+    "seen": 1797156808.1060429,
+    "ast_hash": "a0e6670fead1e595faa486ceca816f83",
     "semantic_hash": ""
   },
   "tests/search/work-tags.test.ts": {
@@ -10821,6 +10821,18 @@
     "mtime": 1797132903.8275685,
     "seen": 1797132985.3131645,
     "ast_hash": "634eb9135afe2112a3b5413cdd8da632",
+    "semantic_hash": ""
+  },
+  "tests/helpers/sandbox-oauth-guard.ts": {
+    "mtime": 1797156607.0165033,
+    "seen": 1797156808.1058586,
+    "ast_hash": "94a3d835d3ea19fcb21ac4bf20e1fe4a",
+    "semantic_hash": ""
+  },
+  "tests/mcp/migration-oauth-boundary.test.ts": {
+    "mtime": 1797156607.0175054,
+    "seen": 1797156808.105913,
+    "ast_hash": "7c6fc28b78d73a8dab1ccf3fffc4f840",
     "semantic_hash": ""
   }
 }
