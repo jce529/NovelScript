@@ -154,7 +154,7 @@ describe('chat() idempotent debit (COST-01, D-02/D-03)', () => {
     const provider = createMockProvider();
     await chat(session, asClient(provider), input);
     const params = provider.generateContent.mock.calls[0][0];
-    expect(params).toMatchObject({ maxOutputTokens: 793, temperature: 0.9 });
+    expect(params).toMatchObject({ maxOutputTokens: 555, temperature: 0.9 });
     expect(params.contents).toContain('이어서 써줘');
     expect(provider).not.toHaveProperty('estimateInputTokens');
   });

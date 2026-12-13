@@ -11,14 +11,14 @@ const geminiPricing = GEMINI_PRICING_USD_PER_MILLION['gemini-3.5-flash'];
 
 describe('lib/ai/cost.ts — wallet-token <-> Gemini-token conversion (Open Question 1)', () => {
   it('derives the lite-tier output rate from Gemini list pricing and the placeholder KRW rate', () => {
-    expect(walletTokensPerVendorToken(geminiPricing, 'output')).toBeCloseTo(0.00126, 8);
-    expect(vendorTokensPerWalletToken(geminiPricing, 'output')).toBeCloseTo(793.650794, 4);
+    expect(walletTokensPerVendorToken(geminiPricing, 'output')).toBeCloseTo(0.0018, 8);
+    expect(vendorTokensPerWalletToken(geminiPricing, 'output')).toBeCloseTo(555.555556, 4);
   });
 
   it('pro-tier rates currently equal lite (both map to gemini-3.5-flash until 프로 moves to a dedicated pro model)', () => {
-    expect(walletTokensPerVendorToken(geminiPricing, 'output')).toBeCloseTo(0.00126, 8);
-    expect(vendorTokensPerWalletToken(geminiPricing, 'output')).toBeCloseTo(793.650794, 4);
-    expect(walletTokensPerVendorToken(geminiPricing, 'input')).toBeCloseTo(0.00021, 8);
+    expect(walletTokensPerVendorToken(geminiPricing, 'output')).toBeCloseTo(0.0018, 8);
+    expect(vendorTokensPerWalletToken(geminiPricing, 'output')).toBeCloseTo(555.555556, 4);
+    expect(walletTokensPerVendorToken(geminiPricing, 'input')).toBeCloseTo(0.0003, 8);
   });
 
   it('caps output at 0 when the wallet balance is exhausted (D-13 hard-stop case)', () => {
@@ -33,25 +33,25 @@ describe('lib/ai/cost.ts — wallet-token <-> Gemini-token conversion (Open Ques
 
   it('caps output below the request ceiling for a low balance, from the whole balance with no input estimate', () => {
     const cap = computeMaxOutputTokens({ walletBalance: 1, pricing: geminiPricing });
-    expect(cap).toBe(793);
+    expect(cap).toBe(555);
     expect(cap).toBeLessThan(PER_REQUEST_MAX_OUTPUT_TOKENS);
   });
 
   it('debits the ACTUAL post-call usage (input+output), never the pre-call estimate (Pitfall 2)', () => {
     const debit = computeDebitAmount({ pricing: geminiPricing, promptTokenCount: 1000, candidatesTokenCount: 2048 });
-    expect(debit).toBe(3);
+    expect(debit).toBe(4);
   });
 
   it('adds thinking tokens at the output rate', () => {
-    expect(computeDebitAmount({ pricing: geminiPricing, promptTokenCount: 1000, candidatesTokenCount: 2048, thoughtsTokenCount: 2000 })).toBe(6);
+    expect(computeDebitAmount({ pricing: geminiPricing, promptTokenCount: 1000, candidatesTokenCount: 2048, thoughtsTokenCount: 2000 })).toBe(8);
   });
 
   it('preserves the debit when thinking tokens are omitted', () => {
-    expect(computeDebitAmount({ pricing: geminiPricing, promptTokenCount: 1000, candidatesTokenCount: 2048 })).toBe(3);
+    expect(computeDebitAmount({ pricing: geminiPricing, promptTokenCount: 1000, candidatesTokenCount: 2048 })).toBe(4);
   });
 
   it('treats unreported thinking tokens as zero', () => {
-    expect(computeDebitAmount({ pricing: geminiPricing, promptTokenCount: 1000, candidatesTokenCount: 2048, thoughtsTokenCount: null })).toBe(3);
+    expect(computeDebitAmount({ pricing: geminiPricing, promptTokenCount: 1000, candidatesTokenCount: 2048, thoughtsTokenCount: null })).toBe(4);
   });
 
   it('charges thinking-only usage at the output rather than input rate', () => {

@@ -1,5 +1,6 @@
 /** Conversion constants shared by all provider pricing tables. */
-export const KRW_PER_WALLET_TOKEN = 10;
+/** AI debit conversion: 1 wallet token buys 7 KRW of vendor cost (2026-10-27). Public top-up price stays 10 KRW/token, so every bundle keeps a margin. */
+export const KRW_PER_WALLET_TOKEN = 7;
 export const USD_TO_KRW = 1400;
 export const PER_REQUEST_MAX_OUTPUT_TOKENS = 4096;
 export const BYOK_MAX_OUTPUT_TOKENS = 8192;
