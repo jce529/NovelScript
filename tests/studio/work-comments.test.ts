@@ -2,6 +2,7 @@
  * 29-07 (CMT-06): 작품별 댓글 허용 설정 액션·컴포넌트·섹션 순서 단위 테스트(mock, DB 접속 없음).
  */
 import { readFileSync } from 'node:fs';
+import { createElement, Fragment } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -136,12 +137,12 @@ describe('setWorkCommentsEnabledAction (task 07-01)', () => {
 
 describe('WorkCommentSetting (task 07-02)', () => {
   it('renders the current value with aria-pressed and no confirmation initially', () => {
-    const on = renderToStaticMarkup(<WorkCommentSetting workId={WORK_ID} initialEnabled />);
+    const on = renderToStaticMarkup(createElement(WorkCommentSetting, { workId: WORK_ID, initialEnabled: true }));
     expect(on).toContain(WORK_COMMENT_COPY.legend);
     expect(on).toContain('aria-pressed="true"');
     expect(on).toContain(WORK_COMMENT_COPY.stateOn);
     expect(on).not.toContain(WORK_COMMENT_COPY.closeConfirm);
-    const off = renderToStaticMarkup(<WorkCommentSetting workId={WORK_ID} initialEnabled={false} />);
+    const off = renderToStaticMarkup(createElement(WorkCommentSetting, { workId: WORK_ID, initialEnabled: false }));
     expect(off).toContain('aria-pressed="false"');
     expect(off).toContain(WORK_COMMENT_COPY.stateOff);
   });
@@ -197,7 +198,7 @@ describe('WorkCommentSetting (task 07-02)', () => {
   it('registers 댓글 허용 as the third settings section after 연재 상태 and 태그', () => {
     expect(SETTINGS_SECTIONS.map((s) => s.key)).toEqual(['serial-status', 'work-tags', 'work-comments']);
     const html = renderToStaticMarkup(
-      <>{SETTINGS_SECTIONS[2]?.render({ workId: WORK_ID, serialStatus: 'ongoing', tags: [], commentsEnabled: false })}</>,
+      createElement(Fragment, null, SETTINGS_SECTIONS[2]?.render({ workId: WORK_ID, serialStatus: 'ongoing', tags: [], commentsEnabled: false })),
     );
     expect(html).toContain(WORK_COMMENT_COPY.stateOff);
     const pageSource = readFileSync('app/studio/[workId]/settings/page.tsx', 'utf8');

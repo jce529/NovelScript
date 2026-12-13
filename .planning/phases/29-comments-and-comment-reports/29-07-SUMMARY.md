@@ -11,7 +11,7 @@ key-files:
   created:
     - app/studio/[workId]/comment-settings-actions.ts
     - components/studio/work-comment-setting.tsx
-    - tests/studio/work-comments.test.tsx
+    - tests/studio/work-comments.test.ts
   modified:
     - lib/works/actions.ts
     - app/studio/[workId]/settings/sections.tsx
@@ -52,3 +52,7 @@ metrics:
 
 ## Self-Check: PASSED
 - FOUND: 위 created 3개 파일, 커밋 d106b23, 539d59b.
+
+## 오케스트레이터 후속 수정 (2026-12-13)
+- `vitest.config.ts`는 `*.test.ts`만 수집해 `work-comments.test.tsx`가 실행되지 않았다(`No test files found`). `.test.ts`로 옮기고 JSX를 `createElement`로 바꿨다 → `--project unit` 13/13 통과.
+- 끌 때 확인 문구를 UI-SPEC 원문 `독자가 이 작품에 댓글을 쓸 수 없게 돼요. 기존 댓글은 읽기 전용으로 남아요.`로 맞췄다(`e38950e`).
