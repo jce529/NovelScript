@@ -167,3 +167,37 @@ created: 2026-11-04
 | 5.14 | 다른 탭 에디터가 열린 채 수락 → "회차 저장"이 수락 내용을 덮어쓰는지 | 미확인 | 알려진 한계(기록 전용, 수정 대상 아님). 이번에는 재현하지 않음 |
 
 관찰: Claude 채팅 입력창에 한글을 `type`으로 넣을 때 한 번 한글이 빠진 채 남아 전송되지 않은 적이 있었다(도구 입력 문제로 보이며 앱 결함 아님).
+
+## 자동 게이트 재실행 — 14-09 Task 1 (2026-12-13, Phase 14 세션)
+
+환경: 워크트리 `claude/phase14-accept-90de66`(master `90e3958` 기준), `node_modules`는 메인 체크아웃 교차점. 일회용 DB는 메인 체크아웃의 `.env.disposable`을 `--env-file`로만 넘겼다(내용 미출력). 래퍼가 `TEMPLATE_MIGRATION_DISPOSABLE_PROJECT_REF`를 자식 프로세스의 `MCP_DISPOSABLE_PROJECT_REF`로만 넣고, 실행 전마다 **ref가 `anzafn`으로 시작하고, API·DB URL과 일치하며, `ymudwg`가 아님**을 확인했다(`REF CHECK OK`). 공유 DB는 조회·적용하지 않았다.
+
+| 항목 | 명령 | 결과 |
+|---|---|---|
+| 단위(수정 전) | `vitest run --project unit` | 226개 파일 3763/3763 통과 |
+| 단위(BUG-01~04 수정 후) | 같은 명령 | 226개 파일 3769/3769 통과 |
+| tsc | `npx tsc --noEmit` | `app/layout.tsx` `LayoutProps` 1건만(기존, Next 생성 타입 부재) |
+| eslint(변경 파일) | `npx eslint <변경 ts/tsx>` | 0건 |
+| 0045 적용 | `scripts/apply-migration.mjs 0045_mcp_whoami.sql` (일회용만) | 적용됨. `mcp_whoami()` prosecdef=true, anon 실행 불가, authenticated 실행 가능 |
+| DB 1회차(12:07, 수정 전) | `tests/mcp tests/proposals --project db` | **무효**: read-boundary 3건 실패 뒤 다음 파일에서 약 27분 동안 진행 없음(DB 활성 쿼리 0). 중단했다 |
+| DB 2회차(12:37, 수정 후, verbose·타임아웃 지정) | 같은 명령 | 12개 파일 141건 중 **137 통과·4 실패·건너뜀 0**. 실패 = read-boundary 3(아래) + `tools.cross-user` whoami 기대값 1(BUG-04로 응답이 바뀐 것, 테스트 갱신 후 단독 12/12 통과) |
+| DB 3회차(12:47, `f4a533d`) | 같은 명령 | **무효**: 2회차 직후라 Supabase DCR 한도(`DCR failed with HTTP 429`)에 걸려 52건 건너뜀. 통과로 세지 않는다 |
+| DB 4회차(13:30, `f4a533d`, 한도 해제 뒤) | 같은 명령 | 12개 파일 141건 중 **138 통과·3 실패·건너뜀 0**. 실패는 read-boundary 3건뿐(아래, Phase 14 밖 원인) |
+
+같은 날 유효 실행 2회 = 2회차·4회차. Phase 14 자체 스위트(read-boundary 외 11개 파일)는 두 번 모두 green이다(2회차의 whoami 1건은 테스트 기대값 갱신 뒤 4회차에서 통과).
+
+**read-boundary 3건 실패 = FAIL(Phase 14 밖 원인, 총괄 보고 2026-12-13)**: 0051~0058(phase 24·26·27·28·21)이 만든 테이블 6개(`author_subscriptions`, `search_featured_terms`, `search_hidden_terms`, `search_queries`, `search_settings`, `work_tags`)에 `oauth_browser_only`가 없다. 새 SECURITY DEFINER RPC 23개에 `mcp_reject_oauth_caller()` 가드가 없다(`toggle_author_subscriptions`, `replace_work_tags` 같은 쓰기 포함). 0051이 `increment_chapter_view(uuid)`를 가드 없이 재정의해 OAuth 클레임으로도 성공한다. D-17 경계 회귀이고, 공유 DB에 0051~0058을 적용하기 전에 원인 phase에서 고쳐야 한다. 상세는 공유 노트 `phase14-mcp-boundary-regression-2026-12-13.md`. 이 수정 전까지 Task 1 자동 게이트는 **완료로 표시하지 않는다**(Phase 14 자체 스위트 11개 파일은 통과).
+
+## 수동 인수 기록 — 14-09 Task 2 재연결 (2026-12-13, Phase 14 세션)
+
+환경은 일회용 DB(anzafn)이고, `next start -p 3100`을 cloudflared 터널로 외부에 열었다. 작가는 임시 계정 `인수14작가7100`이다. claude.ai 커넥터는 사용자가 13:45:15에 등록했다. BUG-01~05 수정(f4a533d, a701af6)과 0045·0046을 반영한 빌드에서 관찰했다.
+
+| 항목 | 결과 | 관찰 | 판정자 |
+|------|------|------|--------|
+| 4.1 whoami | PASS | `{userId, penName: "인수14작가7100"}`를 받았다. 이메일은 없다(BUG-04 확인). | 에이전트(실제 커넥터) |
+| 4.2 save_draft 제안 | PASS | 제안 97bb0587에 edits 2개를 보냈다. reviewUrl·message가 오고, 끝에 덧붙인 수정은 `after: []`이며 `previewNote`가 함께 왔다(BUG-03 확인). | 에이전트(실제 커넥터) |
+| 4.3 원문 불변 | PASS | 제안 뒤에도 회차 contentHash가 바뀌지 않았다. | 에이전트 |
+| BUG-05 되돌린 뒤 검토 대기 복귀 | PASS | 제안 08d80971에서 2개 반영 → 되돌리기 → 선택 화면 복귀 → 1개 반영 → "다시 되돌릴 수 없어요" 문구. | 사용자(2026-12-13) |
+| BUG-01 상태별 라벨 · BUG-02 대기 배지 · 5.5 · 5.8 · 5.9 | 보류 | 사용자가 화면을 확인했다("확인했어")고 했지만 항목별 PASS/FAIL은 아직 받지 못했다. | 사용자 판정 대기 |
+
+관찰: 사용자가 처음 확인할 때 덩어리 2개를 실수로 모두 반영했다. 되돌리자 제안이 `되돌림`으로 끝나 다시 고를 수 없었다. 이 문제는 BUG-05로 처리했다(수정 방향은 사용자가 결정).
