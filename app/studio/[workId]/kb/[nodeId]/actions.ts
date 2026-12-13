@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
+import { INVALID_SAVE_BASE, parseSaveBase } from '@/lib/studio/save-conflict';
 import {
   createNode, renameNode, deleteNode, saveNodeContent, listTemplateOptions, createFolder, moveTemplateFile, moveKbNode,
   copyTemplateFile, validateTargetFolder, validateTargetTemplate, listCategoryFolderCandidates,
@@ -81,7 +82,10 @@ export async function getNodeContentAction(nodeId: string, workId?: string) {
   return { ok: true as const, content: row.content ?? '', ...metadata };
 }
 
-export async function saveNodeContentAction(workId: string, nodeId: string, content: string) {
+/** BUG-06: `base` is required — the editor never saves without saying which body it edited. */
+export async function saveNodeContentAction(workId: string, nodeId: string, content: string, base: unknown) {
+  const parsedBase = parseSaveBase(base);
+  if (!parsedBase) return { ok: false, error: INVALID_SAVE_BASE };
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: '로그인이 필요해요.' };
@@ -92,7 +96,7 @@ export async function saveNodeContentAction(workId: string, nodeId: string, cont
     ? (target.scope === 'work' ? target.work_id === workId : target.scope === 'account_template' && target.work_id === null)
     : target.scope === 'work' && target.work_id === workId);
   if (!inWork) return { ok: false, error: NODE_NOT_FOUND };
-  const result = await saveNodeContent(supabase, { ownerId: user.id, nodeId, content });
+  const result = await saveNodeContent(supabase, { ownerId: user.id, nodeId, content, base: parsedBase });
   if (result.ok) revalidatePath(`/studio/${workId}/kb/${nodeId}`);
   return result;
 }

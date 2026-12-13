@@ -3,8 +3,11 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { getChapterAccessState, readChapterContent, type ReaderAccessState } from '../access/actions';
 import { checkWriteAccess, writeDenial, type WriteDenialCode } from '../auth/write-access';
 import { MOVE_COPY, normalizeChapterFolder } from '../kb/move-rules';
+import type { SaveBase } from '../studio/editor-session';
+import { matchesBase, saveConflict } from '../studio/save-conflict';
 
-export const PRICE_TIERS = [10, 30, 50, 100] as const;
+// Client-safe home of the tiers (the chapter page imports them; this module now reaches node:crypto).
+export { PRICE_TIERS } from './price-tiers';
 
 export const VERIFICATION_REQUIRED_PAID_MESSAGE =
   '카카오·구글 또는 번호 인증을 마친 계정만 유료 회차를 발행할 수 있어요. 무료로 발행하거나 인증 후 다시 시도해주세요.';
@@ -24,6 +27,9 @@ export interface ChapterMutationResult {
   error?: string;
   chapterId?: string;
   code?: WriteDenialCode;
+  /** BUG-06: the stored body is no longer the editor's base; nothing was saved. */
+  conflict?: boolean;
+  currentHash?: string;
 }
 
 async function assertWorkOwnership(supabase: SupabaseClient, { ownerId, workId }: { ownerId: string; workId: string }) {
@@ -99,17 +105,58 @@ async function findOwnedChapter(supabase: SupabaseClient, { ownerId, chapterId }
   return data;
 }
 
+const CHAPTER_NOT_FOUND = '회차를 찾을 수 없어요.';
+const CHAPTER_SAVE_FAILED = '저장하지 못했어요. 잠시 후 다시 시도해주세요.';
+
 /** D-19: plain-text content, no rendering. D-21: works identically whether the
- * chapter is currently published or not — no unpublish-first requirement. */
+ * chapter is currently published or not — no unpublish-first requirement.
+ *
+ * BUG-06: with `base` (every editor save), the body is written only if the stored body still matches
+ * the base; otherwise a conflict is returned and nothing changes. `updated_at` read before the body
+ * is the row version for the conditional update, so a change landing between the check and the
+ * write also ends as a conflict instead of a silent overwrite. */
 export async function saveChapterContent(
   supabase: SupabaseClient,
-  { ownerId, chapterId, content }: { ownerId: string; chapterId: string; content: string }
+  { ownerId, chapterId, content, base }: { ownerId: string; chapterId: string; content: string; base?: SaveBase }
 ): Promise<ChapterMutationResult> {
   const access = await checkWriteAccess(supabase, ownerId);
   if (!access.ok) return writeDenial(access);
-  if (!(await findOwnedChapter(supabase, { ownerId, chapterId }))) return { ok: false, error: '회차를 찾을 수 없어요.' };
-  const { error } = await supabase.from('chapters').update({ content, updated_at: new Date().toISOString() }).eq('id', chapterId);
+  if (!(await findOwnedChapter(supabase, { ownerId, chapterId }))) return { ok: false, error: CHAPTER_NOT_FOUND };
+  const now = new Date().toISOString();
+  if (base === undefined) {
+    const { error } = await supabase.from('chapters').update({ content, updated_at: now }).eq('id', chapterId);
+    if (error) return { ok: false, error: error.message };
+    return { ok: true, chapterId };
+  }
+
+  const { data: version, error: versionError } = await supabase.from('chapters')
+    .select('updated_at').eq('id', chapterId).maybeSingle();
+  if (versionError) return { ok: false, error: CHAPTER_SAVE_FAILED };
+  if (!version) return { ok: false, error: CHAPTER_NOT_FOUND };
+  let stored: string | null;
+  try {
+    stored = await readChapterContent(supabase, chapterId);
+  } catch {
+    return { ok: false, error: CHAPTER_SAVE_FAILED };
+  }
+  if (stored === null) return { ok: false, error: CHAPTER_NOT_FOUND };
+  if (!matchesBase(stored, base)) return saveConflict(stored);
+
+  const updatedAt = (version as { updated_at: string | null }).updated_at;
+  const update = supabase.from('chapters').update({ content, updated_at: now }).eq('id', chapterId);
+  const { data, error } = await (updatedAt === null ? update.is('updated_at', null) : update.eq('updated_at', updatedAt))
+    .select('id').maybeSingle();
   if (error) return { ok: false, error: error.message };
+  if (!data) {
+    // Changed between the check and the write.
+    let latest: string | null;
+    try {
+      latest = await readChapterContent(supabase, chapterId);
+    } catch {
+      return { ok: false, error: CHAPTER_SAVE_FAILED };
+    }
+    return latest === null ? { ok: false, error: CHAPTER_NOT_FOUND } : saveConflict(latest);
+  }
   return { ok: true, chapterId };
 }
 

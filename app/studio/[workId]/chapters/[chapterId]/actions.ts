@@ -5,6 +5,7 @@ import { after } from 'next/server';
 import { z } from 'zod';
 import { readChapterContent } from '@/lib/access/actions';
 import { createClient } from '@/lib/supabase/server';
+import { INVALID_SAVE_BASE, parseSaveBase } from '@/lib/studio/save-conflict';
 import { saveChapterContent, publishChapter, unpublishChapter } from '@/lib/chapters/actions';
 import { searchMentionNodes, quickAddMentionNode } from '@/lib/ai/mentions';
 import { listCategoryFolderCandidates, getWorkKbNodes, listTemplateOptions, validateTargetFolder, validateTargetTemplate, createNode, formatFolderPath, CUSTOM_FOLDER_PATH_PREFIX, TEMPLATE_REVALIDATION_FAILED, type FolderCandidate, type FolderCandidatesResult, type TemplateOption } from '@/lib/kb/actions';
@@ -51,11 +52,14 @@ export async function getChapterAction(chapterId: string) {
   return { ...data, content, genre: work?.genre ?? null, defaultProviderModel, defaultFallback, byokModels };
 }
 
-export async function saveChapterContentAction(workId: string, chapterId: string, content: string) {
+/** BUG-06: `base` is required — the editor never saves without saying which body it edited. */
+export async function saveChapterContentAction(workId: string, chapterId: string, content: string, base: unknown) {
+  const parsedBase = parseSaveBase(base);
+  if (!parsedBase) return { ok: false, error: INVALID_SAVE_BASE };
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: '로그인이 필요해요.' };
-  const result = await saveChapterContent(supabase, { ownerId: user.id, chapterId, content });
+  const result = await saveChapterContent(supabase, { ownerId: user.id, chapterId, content, base: parsedBase });
   if (result.ok) revalidatePath(`/studio/${workId}/chapters/${chapterId}`);
   return result;
 }

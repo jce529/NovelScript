@@ -98,17 +98,24 @@ describe('getNodeContentAction metadata', () => {
 
 describe('saveNodeContentAction scope', () => {
   it('does not call the save function for a missing node or another work', async () => {
-    expect(await saveNodeContentAction(WORK, 'missing', 'x')).toMatchObject({ ok: false });
-    expect(await saveNodeContentAction('other-work', 'doc', 'x')).toMatchObject({ ok: false });
+    expect(await saveNodeContentAction(WORK, 'missing', 'x', { content: '' })).toMatchObject({ ok: false });
+    expect(await saveNodeContentAction('other-work', 'doc', 'x', { content: '' })).toMatchObject({ ok: false });
     expect(h.saveNodeContent).not.toHaveBeenCalled();
     expect(h.revalidate).not.toHaveBeenCalled();
   });
 
   it('saves and revalidates for the owning work', async () => {
     h.saveNodeContent.mockResolvedValue({ ok: true });
-    await saveNodeContentAction(WORK, 'doc', 'new');
-    expect(h.saveNodeContent).toHaveBeenCalledWith(expect.anything(), { ownerId: OWNER, nodeId: 'doc', content: 'new' });
+    await saveNodeContentAction(WORK, 'doc', 'new', { content: 'old' });
+    expect(h.saveNodeContent).toHaveBeenCalledWith(expect.anything(), { ownerId: OWNER, nodeId: 'doc', content: 'new', base: { content: 'old' } });
     expect(h.revalidate).toHaveBeenCalledTimes(1);
+  });
+
+  it('BUG-06: refuses a save without a valid base before touching the database', async () => {
+    for (const bad of [undefined, null, {}, { hash: 'nothex' }, { content: 'a', hash: 'b' }]) {
+      expect(await saveNodeContentAction(WORK, 'doc', 'new', bad)).toMatchObject({ ok: false });
+    }
+    expect(h.saveNodeContent).not.toHaveBeenCalled();
   });
 });
 

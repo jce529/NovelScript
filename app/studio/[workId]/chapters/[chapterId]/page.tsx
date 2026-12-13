@@ -8,7 +8,7 @@ import {
   Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
 } from '@/components/ui/select';
 import { toast } from 'sonner';
-import { PRICE_TIERS } from '@/lib/chapters/actions';
+import { PRICE_TIERS } from '@/lib/chapters/price-tiers';
 import {
   getChapterAction, saveChapterContentAction, publishChapterAction, unpublishChapterAction,
 } from './actions';
@@ -24,7 +24,8 @@ import { StudioPane } from '@/components/studio/workspace/StudioPane';
 import { useStudioWorkspace } from '@/components/studio/workspace/mobile-tabs';
 import { SaveStatusChip } from '@/components/studio/save-status-chip';
 import { createEditorState, editorReducer, selectSaveStatus } from '@/lib/studio/editor-state';
-import { applyEdit, performSave, spliceAtSelection } from '@/lib/studio/editor-session';
+import { applyEdit, performSave, spliceAtSelection, type SaveBase } from '@/lib/studio/editor-session';
+import { CONFLICT_COPY, SaveConflictDialog, copyDraftToClipboard, useSaveConflict } from '@/components/studio/save-conflict-dialog';
 
 /** Load result for one resourceKey; a different key means "not loaded yet" (no reset effect needed). */
 type LoadState =
@@ -61,6 +62,7 @@ export default function ChapterEditorPage({
   const editorRef = useRef(editor);
   const activeKeyRef = useRef(resourceKey);
   const requestCounter = useRef(0);
+  const saveConflict = useSaveConflict(resourceKey);
 
   useEffect(() => {
     editorRef.current = editor;
@@ -118,18 +120,44 @@ export default function ChapterEditorPage({
     applyEdit(!loaded, resourceKey, content, dispatch);
   }
 
-  const save = () => {
+  /** BUG-06: `base` is only passed by "내 내용으로 덮어쓰기"; normal saves use the loaded/saved body. */
+  const save = (base?: SaveBase) => {
     requestCounter.current += 1;
     void performSave({
       state: editorRef.current,
       readOnly: !loaded,
       requestId: `${resourceKey}#${requestCounter.current}`,
       dispatch,
-      save: (content) => saveChapterContentAction(workId, chapterId, content),
+      base,
+      save: (content, saveBase) => saveChapterContentAction(workId, chapterId, content, saveBase),
       onSuccess: () => toast.success('저장했어요.'),
       onFailure: (message) => toast.error(message),
+      onConflict: (currentHash) => saveConflict.report(currentHash),
     });
   };
+
+  async function reloadLatest() {
+    const key = resourceKey;
+    if (!(await copyDraftToClipboard(editorRef.current.currentContent))) {
+      toast.error(CONFLICT_COPY.copyFailed);
+      return;
+    }
+    const latest = await getChapterAction(chapterId);
+    if (activeKeyRef.current !== key) return;
+    if (!(latest)) {
+      toast.error(CONFLICT_COPY.reloadFailed);
+      return;
+    }
+    saveConflict.clear();
+    dispatch({ type: 'load', resourceKey: key, content: latest.content ?? '' });
+    toast.success(CONFLICT_COPY.reloaded);
+  }
+
+  function overwriteWithDraft() {
+    const currentHash = saveConflict.currentHash;
+    saveConflict.clear();
+    save(currentHash ? { hash: currentHash } : undefined);
+  }
 
   const publish = () => {
     const key = resourceKey;
@@ -193,7 +221,7 @@ export default function ChapterEditorPage({
     <div className="flex flex-wrap items-center gap-3 border-b px-3 py-2">
       {current?.status === 'ok' && <span className="truncate text-sm font-medium">{current.title}</span>}
       <SaveStatusChip state={editor} />
-      <Button variant="outline" size="sm" disabled={saving || !loaded} onClick={save}>회차 저장</Button>
+      <Button variant="outline" size="sm" disabled={saving || !loaded} onClick={() => save()}>회차 저장</Button>
 
       <div className="ml-4 flex items-center gap-2">
         <Button
@@ -249,6 +277,13 @@ export default function ChapterEditorPage({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <SaveConflictDialog
+        open={saveConflict.open}
+        subject="회차"
+        onOpenChange={(open) => { if (!open) saveConflict.clear(); }}
+        onReload={() => void reloadLatest()}
+        onOverwrite={overwriteWithDraft}
+      />
     </div>
   );
 

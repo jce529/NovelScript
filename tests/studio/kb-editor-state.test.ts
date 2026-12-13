@@ -62,7 +62,7 @@ describe('KB editor: my template / document save', () => {
       state: s.get(), readOnly: false, requestId: 'r1', dispatch: s.dispatch, save, onSuccess,
     });
     expect(outcome).toBe('saved');
-    expect(save).toHaveBeenCalledWith('ab');
+    expect(save).toHaveBeenCalledWith('ab', { content: 'a' });
     expect(onSuccess).toHaveBeenCalledOnce();
     expect(selectSaveStatus(s.get())).toBe('saved');
   });

@@ -14,6 +14,11 @@ files:
   - app/studio/[workId]/chapters/[chapterId]/page.tsx
   - app/studio/[workId]/chapters/[chapterId]/actions.ts
   - app/studio/[workId]/kb/[nodeId]/page.tsx
+  - app/studio/[workId]/kb/[nodeId]/actions.ts
+  - lib/studio/save-conflict.ts
+  - components/studio/save-conflict-dialog.tsx
+  - lib/chapters/price-tiers.ts
+  - tests/studio/save-conflict.test.ts
 ---
 
 # BUG-06: 열려 있던 에디터 탭에서 저장하면 수락한 제안 내용이 경고 없이 덮어써짐
@@ -58,9 +63,31 @@ files:
 4. 공용 흐름(`performSave`·editor-state)에서 충돌 결과를 실패와 구분해 처리하고, 두 페이지가 같은 대화상자 컴포넌트를 쓴다.
 5. MCP 쓰기 경로(제안 RPC)는 이미 `baseHash`로 낡은 기준을 거절하므로 바꾸지 않는다.
 
+## 적용한 변경 (2026-12-13, bug-execute)
+
+마이그레이션 없음. 공용 저장 흐름에 기준 본문을 싣고, 서버가 비교·조건부 갱신한다.
+
+- `lib/studio/editor-session.ts`: `SaveBase = { content } | { hash }`. `performSave`가 기본으로 `{ content: savedContent }`를 `save(content, base)`에 넘기고, `base` 인자로 덮어쓸 수 있다. 결과가 `conflict`면 `'conflict'`를 돌려주고 `save-failure`(문구 `SAVE_CONFLICT_COPY`)를 보내 초안은 dirty로 남긴다. `onSuccess`/`onFailure` 대신 `onConflict(currentHash)`만 부른다.
+- `lib/studio/save-conflict.ts`(서버 전용): `parseSaveBase`(zod, `{content:string}` 또는 소문자 hex 64자 `{hash}`만 통과), `matchesBase`, `saveConflict`(`currentHash` 포함). 해시는 `lib/proposals/hash.ts`의 sha256 그대로.
+- `saveChapterContent`(`lib/chapters/actions.ts`): `base`가 있으면 `updated_at`을 먼저 읽고 `read_chapter_content`로 본문을 읽어 해시 비교 → 다르면 conflict. 같으면 `update … where id = ? and updated_at = <읽은 값>`; 0행이면 최신 본문으로 conflict. `base`가 없으면 기존 무조건 갱신(내부·테스트 호출용, 에디터 경로는 항상 base를 보낸다).
+- `saveNodeContent`(`lib/kb/actions.ts`): 같은 방식(`content, updated_at`을 한 번에 읽음). 이름 변경·이동은 본문이 같아 거짓 충돌이 없다.
+- 서버 액션 `saveChapterContentAction`·`saveNodeContentAction`: 4번째 인자 `base`가 필수이며 `parseSaveBase` 실패 시 DB를 건드리지 않고 거절한다.
+- `components/studio/save-conflict-dialog.tsx`: 대화상자 + `useSaveConflict`(resourceKey별 상태) + `copyDraftToClipboard`. 회차·설정집 페이지 모두 연결. `최신 본문 불러오기`는 클립보드 복사가 **성공한 경우에만** 다시 불러온다(실패하면 안내만 하고 초안 유지). `내 내용으로 덮어쓰기`는 충돌 응답의 `currentHash`를 base로 다시 저장한다.
+- `lib/chapters/price-tiers.ts`: 회차 페이지(클라이언트)가 `PRICE_TIERS`를 `lib/chapters/actions`에서 가져오던 탓에 `node:crypto`가 클라이언트 번들 경로에 들어가 `client-bundle-fs-free` 검사가 깨졌다. 상수를 클라이언트 안전 모듈로 옮기고 `actions.ts`는 재수출한다.
+- 테스트: `tests/studio/save-conflict.test.ts`(13건: 회차·설정집 일치 저장/수락 뒤 충돌/덮어쓰기/검사~쓰기 사이 변경/이름 변경 비충돌, `parseSaveBase`, `performSave` 충돌·base 덮어쓰기, 두 페이지 연결). 기존 `chapter-editor-state`·`kb-editor-state`·`template-action-wrappers` 기대값을 새 시그니처로 갱신하고 base 없는/잘못된 요청 거절 테스트 추가.
+
+남은 것: 에디터의 "대기 제안 n건" 안내가 열린 탭에서 갱신되지 않는 부수 관찰은 손대지 않았다(충돌 감지로 데이터 손실은 막힘).
+
 ## 검증
 
 - 단위: `saveChapterContent`/`saveNodeContent` — 기준 해시 일치 시 저장, 불일치 시 conflict·미갱신, 조건부 갱신 0행 시 conflict, 덮어쓰기 경로. `performSave` — conflict 결과가 저장 성공으로 처리되지 않고 dirty 유지.
 - 페이지: 충돌 대화상자 표시·불러오기·덮어쓰기.
 - `npx tsc --noEmit` 0, `npx vitest run --project unit` 전부 통과.
 - 수동(가능하면 일회용 DB): 5.14 재현 절차로 탭 A 저장 시 대화상자가 뜨고 수락 내용이 남는지.
+
+### 검증 결과 (2026-12-13)
+
+- `npx tsc --noEmit` 0, `npx vitest run --project unit` 228파일 3793/3793 통과(신규 `save-conflict.test.ts` 13건 포함), 변경 파일 eslint 경고 0.
+- 브라우저(일회용 DB `next-dev-disposable` :3100, 로그인된 테스트 계정, 작품 `uat27 태그 테스트 작품`에 검증용 회차 `BUG06 충돌 검증` 생성): 같은 회차를 두 탭으로 열고 탭 B 저장 → 탭 A 저장 시 충돌 대화상자 표시, 저장 안 됨. `내 내용으로 덮어쓰기` → "저장했어요", 새로 연 탭에서 A 내용 확인. 다시 B 저장 → A 저장 → `최신 본문 불러오기` → A 초안이 클립보드로 가고(클립보드는 디버그용 대체) 에디터에 B 본문, 상태 "저장됨". 브라우저 창 자체의 클립보드가 막힌 경우에는 불러오지 않고 초안을 유지하며 안내 토스트만 뜨는 것도 확인. 콘솔 오류 없음.
+- 미확인: 실제 MCP 제안 수락 경로로의 재현(서버 판정은 본문 해시 기준이라 수락·되돌리기·다른 탭 저장을 구분하지 않음), 설정집 문서 에디터의 브라우저 확인(단위 테스트·페이지 연결 정적 검사만).
+

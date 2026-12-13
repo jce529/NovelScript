@@ -32,7 +32,7 @@ describe('chapter editor save state', () => {
     expect(PAGE).not.toMatch(/disabled=\{isPending/);
     // performSave is only wired to saveChapterContentAction
     expect(PAGE.match(/performSave\(/g)).toHaveLength(1);
-    expect(PAGE).toMatch(/saveChapterContentAction\(workId, chapterId, content\)/);
+    expect(PAGE).toMatch(/saveChapterContentAction\(workId, chapterId, content, saveBase\)/);
   });
 
   it('typing or AI insert during an in-flight save keeps the draft dirty after success', async () => {
@@ -42,7 +42,7 @@ describe('chapter editor save state', () => {
     const save = vi.fn(() => new Promise<{ ok: boolean }>((r) => { release = r; }));
     const pending = performSave({ state: s.get(), readOnly: false, requestId: 'r1', dispatch: s.dispatch, save });
     expect(selectSaveStatus(s.get())).toBe('saving');
-    expect(save).toHaveBeenCalledWith('base1');
+    expect(save).toHaveBeenCalledWith('base1', { content: 'base' });
     // AI insertion goes through the same edit event
     applyEdit(false, 'chapter:w:c1', spliceAtSelection(s.get().currentContent, 'AI', 5, 5), s.dispatch);
     release({ ok: true });

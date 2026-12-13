@@ -3,6 +3,8 @@ import type { FlatKbNode } from './tree';
 import { buildSeedContent, readCanonicalSeed, type KbCategory } from './templates';
 import { checkWriteAccess, writeDenial, type WriteDenialCode } from '../auth/write-access';
 import { FOLDER_COPY } from './folder-copy';
+import type { SaveBase } from '../studio/editor-session';
+import { matchesBase, saveConflict } from '../studio/save-conflict';
 import { isTemplateRoot, templateCategoryOf } from './template-tree';
 import { MAX_FOLDER_DEPTH, MOVE_COPY, kbMoveVerdict, nameConflictMessage, nodeMapOf, type MoveNode } from './move-rules';
 export { FOLDER_COPY } from './folder-copy';
@@ -43,6 +45,9 @@ export interface NodeMutationResult {
   error?: string;
   nodeId?: string;
   code?: WriteDenialCode;
+  /** BUG-06: the stored body is no longer the editor's base; nothing was saved. */
+  conflict?: boolean;
+  currentHash?: string;
 }
 
 const FRIENDLY_NAME_COLLISION = '이미 같은 이름의 파일/폴더가 있어요. 다른 이름을 사용해주세요.';
@@ -698,25 +703,49 @@ export async function deleteNode(
   return { ok: true, nodeId: data };
 }
 
+async function readStoredNodeBody(supabase: SupabaseClient, ownerId: string, nodeId: string) {
+  const { data, error } = await supabase.from('kb_nodes').select('content, updated_at')
+    .eq('id', nodeId).eq('owner_id', ownerId).is('deleted_at', null).maybeSingle();
+  if (error) return { ok: false as const, error: FRIENDLY_UNAVAILABLE };
+  if (!data) return { ok: false as const, error: FRIENDLY_NOT_FOUND };
+  const row = data as { content: string | null; updated_at: string | null };
+  return { ok: true as const, content: row.content ?? '', updatedAt: row.updated_at };
+}
+
+/** BUG-06: with `base` (every editor save), the body is written only if the stored body still
+ * matches the base — a 수정안 accepted/reverted or another tab's save in between ends as a conflict.
+ * The `updated_at` read with the body is the row version for the conditional update. Rename/move
+ * also bump `updated_at` but leave the body alone, so they never cause a false conflict here. */
 export async function saveNodeContent(
   supabase: SupabaseClient,
-  { ownerId, nodeId, content }: { ownerId: string; nodeId: string; content: string }
+  { ownerId, nodeId, content, base }: { ownerId: string; nodeId: string; content: string; base?: SaveBase }
 ): Promise<NodeMutationResult> {
   const access = await checkWriteAccess(supabase, ownerId);
   if (!access.ok) return writeDenial(access);
   const read = await readMutationSource(supabase, ownerId, nodeId);
   if (!read.ok) return { ok: false, error: read.error };
   if (isLockedTemplate(read.source)) return { ok: false, error: FRIENDLY_LOCKED_TEMPLATE };
-  const { error, data } = await supabase
+
+  let update = supabase
     .from('kb_nodes')
     .update({ content, updated_at: new Date().toISOString() })
     .eq('id', nodeId)
-    .eq('owner_id', ownerId)
-    .select('id')
-    .maybeSingle();
+    .eq('owner_id', ownerId);
+  if (base !== undefined) {
+    const stored = await readStoredNodeBody(supabase, ownerId, nodeId);
+    if (!stored.ok) return { ok: false, error: stored.error };
+    if (!matchesBase(stored.content, base)) return saveConflict(stored.content);
+    update = stored.updatedAt === null ? update.is('updated_at', null) : update.eq('updated_at', stored.updatedAt);
+  }
+  const { error, data } = await update.select('id').maybeSingle();
 
   // A concurrent lock (or a stale client) still hits the DB guard; same copy guidance.
   if (error) return { ok: false, error: isLockedGuardError(error) ? FRIENDLY_LOCKED_TEMPLATE : error.message };
-  if (!data) return { ok: false, error: FRIENDLY_NOT_FOUND };
+  if (!data) {
+    if (base === undefined) return { ok: false, error: FRIENDLY_NOT_FOUND };
+    // Changed (or removed) between the check and the write.
+    const latest = await readStoredNodeBody(supabase, ownerId, nodeId);
+    return latest.ok ? saveConflict(latest.content) : { ok: false, error: latest.error };
+  }
   return { ok: true, nodeId: data.id };
 }
