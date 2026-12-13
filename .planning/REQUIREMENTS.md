@@ -390,14 +390,14 @@ Explicitly excluded. Documented to prevent scope creep.
 | BYOK-09 | Phase 11 | Code complete (browser UAT pending) |
 | COST-01 | Phase 8 | Complete |
 | COST-02 | Phase 11 | Code complete (0030 공유 DB 적용 2026-11-05; 11-12 실DB 회귀 pending) |
-| MCP-01 | Phase 12 | Code complete (실제 Claude 왕복 PASS, 12-06 #7·#8·#9 pending) |
+| MCP-01 | Phase 12 | Complete (실제 Claude 왕복 PASS, 12-06 #7·#8·#9 PASS 2026-12-13) |
 | MCP-02 | Phase 13 | Complete (일회용 DB 실제 Claude 인수 통과, 공유 DB 0037~0040 적용 2026-11-05) |
 | MCP-03 | Phase 13 | Complete (일회용 DB 실제 Claude 인수 통과, 공유 DB 0037~0040 적용 2026-11-05) |
 | MCP-04 | Phase 13 | Complete (일회용 DB 실제 Claude 인수 통과, 공유 DB 0037~0040 적용 2026-11-05) |
-| MCP-05 | Phase 14 | Code complete (master 병합·공유 DB 0041~0044 적용 2026-11-10, 일회용 DB 자동 검증 통과, 14-09 실제 Claude·화면 수동 인수 pending) |
-| MCP-06 | Phase 14 | Code complete (master 병합·공유 DB 0041~0044 적용 2026-11-10, 일회용 DB 자동 검증 통과, 14-09 실제 Claude·화면 수동 인수 pending) |
-| MCP-07 | Phase 14 | Code complete (master 병합·공유 DB 0041~0044 적용 2026-11-10, 일회용 DB 자동 검증 통과, 14-09 실제 Claude·화면 수동 인수 pending) |
-| MCP-08 | Phase 12 | Code complete (실제 Claude 왕복 PASS, 12-06 #7·#8·#9 pending) |
+| MCP-05 | Phase 14 | Code complete (14-09 실제 Claude·화면 수동 인수 사용자 판정 끝 2026-12-13, 후속 수정 브랜치 미병합; 병합 전 공유 DB 0045·0046 적용 + 0051~0058 경계 회귀 수정 필요) |
+| MCP-06 | Phase 14 | Code complete (14-09 실제 Claude·화면 수동 인수 사용자 판정 끝 2026-12-13, 후속 수정 브랜치 미병합; 병합 전 공유 DB 0045·0046 적용 + 0051~0058 경계 회귀 수정 필요) |
+| MCP-07 | Phase 14 | Code complete (14-09 실제 Claude·화면 수동 인수 사용자 판정 끝 2026-12-13, 후속 수정 브랜치 미병합; 병합 전 공유 DB 0045·0046 적용 + 0051~0058 경계 회귀 수정 필요) |
+| MCP-08 | Phase 12 | Complete (실제 Claude 왕복 PASS, 12-06 #7·#8·#9 PASS 2026-12-13) |
 | MCP-09 | Phase 13 | Complete (일회용 DB 실제 Claude 인수 통과, 공유 DB 0037~0040 적용 2026-11-05) |
 | AIDOC-01 | Phase 15 | Code complete (activation blocked; browser UAT pending) |
 | AIDOC-02 | Phase 15 | Code complete (activation blocked; browser UAT pending) |

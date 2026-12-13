@@ -140006,7 +140006,7 @@
       "source_file": ".planning/REQUIREMENTS.md",
       "source_location": null,
       "_origin": "req-link",
-      "requirement_status": "Code complete (실제 Claude 왕복 PASS, 12-06 #7·#8·#9 pending)",
+      "requirement_status": "Complete (실제 Claude 왕복 PASS, 12-06 #7·#8·#9 PASS 2026-12-13)",
       "requirement_phase": "Phase 12",
       "description": "작가가 Claude에서 NovelScript를 커스텀 커넥터로 연결하고, OAuth 계정 연결로 자기 계정 데이터에만 접근하도록 승인할 수 있다"
     },
@@ -140054,7 +140054,7 @@
       "source_file": ".planning/REQUIREMENTS.md",
       "source_location": null,
       "_origin": "req-link",
-      "requirement_status": "Code complete (master 병합·공유 DB 0041~0044 적용 2026-11-10, 일회용 DB 자동 검증 통과, 14-09 실제 Claude·화면 수동 인수 pending)",
+      "requirement_status": "Code complete (14-09 실제 Claude·화면 수동 인수 사용자 판정 끝 2026-12-13, 후속 수정 브랜치 미병합; 병합 전 공유 DB 0045·0046 적용 + 0051~0058 경계 회귀 수정 필요)",
       "requirement_phase": "Phase 14",
       "description": "연결된 AI가 특정 회차에 '제안된 초안'을 저장할 수 있고, 기존 본문은 어떤 경우에도 덮어쓰이지 않는다 (본문 직접 수정 툴 자체를 제공하지 않는다)"
     },
@@ -140066,7 +140066,7 @@
       "source_file": ".planning/REQUIREMENTS.md",
       "source_location": null,
       "_origin": "req-link",
-      "requirement_status": "Code complete (master 병합·공유 DB 0041~0044 적용 2026-11-10, 일회용 DB 자동 검증 통과, 14-09 실제 Claude·화면 수동 인수 pending)",
+      "requirement_status": "Code complete (14-09 실제 Claude·화면 수동 인수 사용자 판정 끝 2026-12-13, 후속 수정 브랜치 미병합; 병합 전 공유 DB 0045·0046 적용 + 0051~0058 경계 회귀 수정 필요)",
       "requirement_phase": "Phase 14",
       "description": "연결된 AI가 설정집 문서의 신규 생성안 또는 기존 문서 수정안을 제안할 수 있고, 수정안은 작가가 원문과 나란히 비교해 수락/거절한다"
     },
@@ -140078,7 +140078,7 @@
       "source_file": ".planning/REQUIREMENTS.md",
       "source_location": null,
       "_origin": "req-link",
-      "requirement_status": "Code complete (master 병합·공유 DB 0041~0044 적용 2026-11-10, 일회용 DB 자동 검증 통과, 14-09 실제 Claude·화면 수동 인수 pending)",
+      "requirement_status": "Code complete (14-09 실제 Claude·화면 수동 인수 사용자 판정 끝 2026-12-13, 후속 수정 브랜치 미병합; 병합 전 공유 DB 0045·0046 적용 + 0051~0058 경계 회귀 수정 필요)",
       "requirement_phase": "Phase 14",
       "description": "작가가 스튜디오에서 MCP로 도착한 초안·제안을 출처(어느 클라이언트에서, 언제)와 함께 검토하고 수락 또는 거절할 수 있다"
     },
@@ -140090,7 +140090,7 @@
       "source_file": ".planning/REQUIREMENTS.md",
       "source_location": null,
       "_origin": "req-link",
-      "requirement_status": "Code complete (실제 Claude 왕복 PASS, 12-06 #7·#8·#9 pending)",
+      "requirement_status": "Complete (실제 Claude 왕복 PASS, 12-06 #7·#8·#9 PASS 2026-12-13)",
       "requirement_phase": "Phase 12",
       "description": "작가가 NovelScript에서 연결된 클라이언트 목록과 마지막 사용 시각을 보고 연결을 해제할 수 있으며, 해제 후에는 해당 토큰의 접근이 즉시 차단된다"
     },

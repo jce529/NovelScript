@@ -37,7 +37,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 **v1.1 — 하드 경계 — 2단계: LLM이 NovelScript를 호출한다**
 
-- [ ] **Phase 12: MCP OAuth 기반 · 연결/해제** - 작가가 Claude에 NovelScript를 커넥터로 연결하고, 해제하면 그 즉시 접근이 실제로 끊긴다
+- [x] **Phase 12: MCP OAuth 기반 · 연결/해제** (completed 2026-12-13) - 작가가 Claude에 NovelScript를 커넥터로 연결하고, 해제하면 그 즉시 접근이 실제로 끊긴다
 - [x] **Phase 13: MCP 읽기 도구 + 집필 컨텍스트 번들** - 연결된 AI가 작가 본인의 작품·회차·설정집을 읽고, 앱과 동일한 구성의 집필 컨텍스트를 한 번에 받는다 (2026-11-03 master 병합, 일회용 DB 실제 Claude 인수 통과)
 - [ ] **Phase 14: MCP 쓰기 도구 + 스튜디오 리뷰 큐** - 외부 AI가 '제안된 초안·설정 변경안'만 되돌리고, 작가가 스튜디오에서 출처와 함께 수락/거절한다
 
@@ -529,7 +529,7 @@ Plans:
   3. 작가가 설정집 수정안을 원문과 나란히 놓고 비교(diff)해 수락 또는 거절한다
   4. 작가가 스튜디오에서 MCP로 도착한 초안·제안을 출처(어느 클라이언트에서, 언제)와 함께 검토하고 수락 또는 거절한다
 
-**Plans**: 13 plans — 14-01~14-08 완료, 14-10(다중 초안·상한·정규화, 0043)·14-11(전역 인박스·진입점)·14-12(통합 검증)·14-13(패치 형식 `edits[]`·`contentHash`, 0044, 2026-11-10) 완료, **14-09 수동 인수만 남음**(마지막). 2026-11-10 master 병합(`da5011c`)과 공유 DB 0041~0044 적용 완료(0050은 BUG-02 검증 전이라 미적용). 2026-11-10 데스크탑 병행 계획(`14-mcp/`, 0051)은 채택하지 않고 `14-mcp-write-review/_superseded/`에 보관했다.
+**Plans**: 13/13 plans complete (브랜치 `claude/phase14-accept-90de66`, master 미병합) — 14-01~08·10~13은 2026-11-10 master 병합(`da5011c`)·공유 DB 0041~0044 적용, 14-09 수동 인수는 2026-12-13 사용자 판정 끝(read-boundary 회귀로 자동 게이트 pending).
 **UI hint**: yes
 **Notes**: 리뷰 큐 UI는 "도구 몇 개 더"의 반올림 오차가 아니라 실제 UI 스코프다 — 마지막에 두되 축소하지 않는다. `save_draft` / `propose_kb_document` 둘 다 pending 상태 객체만 생성하며, "외부 AI가 제안하고 작가가 결정한다"를 UI 카피가 아니라 **데이터 접근 레이어에서** 강제한다(`mcp_drafts` / `mcp_kb_proposals`). LLM이 넘긴 `work_id`/`chapter_id`는 읽기 도구 결과를 거쳐 온 **비신뢰 입력**이므로 매 호출 서버에서 소유권을 재검증한다 — 초안/제안 전용 설계는 이 문제의 대체재가 아니라 짝이다. 주입된 도구 결과로 유도된 교차 사용자 쓰기 테스트를 포함한다.
 
@@ -985,9 +985,9 @@ Plans:
 | 9. OpenAI · Anthropic 어댑터 + 제공자별 단가 | 6/6 | Complete (라이브 키·브라우저 UAT 통과; Gemini 라이브는 Phase 4 UAT) | 2026-09-29 |
 | 10. BYOK 키 등록 · 검증 · 관리 + 모델 피커 배지 | 10/11 | Code complete — 10-10(체크포인트, 수동) 대기. 재개 보완 10-07~09 완료(PROV-05 서버 키 가드), 실DB·UAT 미검증 | - |
 | 11. BYOK 호출 경로 · 사용 기록 · 실패 UX | 11/13 | Code complete — 11-08 Task 2(브라우저 UAT 6건)·11-12(실DB 회귀 + UAT) 대기. 11-09~11·13 완료(0030 공유 DB 적용 2026-11-05) | - |
-| 12. MCP OAuth 기반 · 연결/해제 | 5/6 | Code complete — 12-06 Task 2는 #3~#6·#10(Claude 커넥터 등록·승인·호출·해제 후 차단·정리)이 일회용 DB 실인수에서 통과(Phase 13 세션 수행, 근거 `13-VALIDATION.md`). #7(동의 화면 상태)·#8(375px·접근성)·#9(1시간 후 refresh)는 pending. 0037·0038 공유 DB 적용 2026-11-05. MCP-01·MCP-08은 아직 완료 아님. 항목은 `12-06-SUMMARY.md` '수동 확인 필요' | - |
+| 12. MCP OAuth 기반 · 연결/해제 | 6/6 | Complete — 12-06 Task 2 #3~#6·#10은 Phase 13 세션(`13-VALIDATION.md`), #7(동의 화면 상태)·#8(375px·접근성)·#9(1시간 후 refresh 회전·재호출)는 2026-12-13 Phase 14 인수 세션에서 PASS(사용자 판정, 근거 브랜치 `claude/phase14-accept-90de66`의 `14-09-SUMMARY.md`). 0037·0038 공유 DB 적용 2026-11-05 | 2026-12-13 |
 | 13. MCP 읽기 도구 + 집필 컨텍스트 번들 | 6/6 | Complete (2026-11-03 master 병합 6d69b29) — 일회용 DB에서 실제 Claude 커스텀 커넥터 인수 통과(연결·읽기 전용 그룹 인식·항상 허용 후 읽기 도구 무확인 실행·본인 데이터만 반환·해제 후 차단). 성공 기준 4는 사용자 판정으로 충족(메모: 기본 승인 카드는 Claude 클라이언트 정책). 0037~0040 공유 DB 적용 2026-11-05(백업 없이, 테스트 데이터만 있음). 근거 `13-VALIDATION.md` | 2026-11-03 |
-| 14. MCP 쓰기 도구 + 스튜디오 리뷰 큐 | 12/13 | In Progress|  |
+| 14. MCP 쓰기 도구 + 스튜디오 리뷰 큐 | 13/13 (브랜치) | Code complete — 14-09 수동 인수 사용자 판정 끝(2026-12-13), 브랜치 `claude/phase14-accept-90de66`(HEAD `9929762`) master 미병합. 버그 5건 수정(`fixed/14-01~05`, 0045 `mcp_whoami`·0046 되돌리기 재대기, 일회용 DB만). **병합 전 필수**: 공유 DB에 0045·0046 적용, 0051~0058 MCP OAuth 경계 회귀 수정 후 read-boundary 재실행(현재 3건 FAIL → 14-09 Task 1·VALIDATION Sign-Off pending). 남은 것: 스크린리더 실제 낭독 보류, 사이드 채팅 6회 상한·`empty_answer`·BYOK 경로 미확인, 5.14 다른 탭 에디터가 수락 내용을 경고 없이 덮어씀(후속 수정 후보) | - |
 | 15. Jev 선계획 기반 AI 문서 생성 · 저장 위치 선택 | 11/11 | Code complete (activation blocked) | 2026-09-27 |
 | 16. 스튜디오 작업 흐름 확장 (BYOK 요약 · 설정 문서 AI · 파일 업로드 · 모바일) | 2/3 | Code complete — 16-03(브라우저 UAT, 수동) 대기. 16-01·02 완료(모바일 탭 연결), STUDIO-04 범위 충돌 미결 | - |
 | 17. 버그 수정 통합 (Phase 16 UAT 갭 + 누적 미해결 버그) | 7/7 | Code complete — 수동 UAT(실키·실기기·E1·E2 등 `17-UAT.md` M1~M13) 대기. 코드 완료이며 검증 완료 아님 | - |
