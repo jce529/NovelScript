@@ -499,14 +499,14 @@ export function normalizeRankingSearchParams(raw: Record<string, string | string
 - **U-02 (Open Question 3):** 홈 `주간 랭킹` 슬라이더는 **현행 인기 정렬 그대로 둔다.** 이 phase는 홈에 `더보기 ›` 링크 3개만 추가한다. 슬라이더 스냅샷 전환은 Deferred.
 - **U-03:** 0051 보류와 무관하게 동작해야 한다(0054의 `user_is_verified`는 0052 정의). plan·테스트는 0051을 전제하지 않는다.
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **연독률 null 작품(표본은 충분하나 유효 연독쌍 완독자 0, 예: 1화 작품)을 순위에서 뺄까?**
+1. **RESOLVED (U-01: 순위에서 제외)** — **연독률 null 작품(표본은 충분하나 유효 연독쌍 완독자 0, 예: 1화 작품)을 순위에서 뺄까?**
    - 알고 있는 것: D-04는 "26의 null = 표본 부족"만 언급. 점수는 두 비율의 50:50 평균이라 null이면 계산 불가.
    - 권고: 제외(종합 점수·배지 모두 정의 불가). 사용자에게 한 줄 확인 후 확정.
-2. **`reach_reference`(50)·가중치 보정 재확인** — 일회용 DB `26-READING-CALIBRATION.md` 분포가 있으면 대조. 상수 1곳.
-3. **홈 주간 랭킹 슬라이더를 스냅샷으로 바꿀지(D-16 위임)** — 권고: **바꾸지 않는다.** 홈 슬라이더 전환은 Deferred(홈 인기 정렬 전환) 항목과 겹치고 `app/page.tsx` 충돌 면적만 키운다. 이 phase는 `더보기 ›` 링크 3개만 추가.
-4. **공유 DB 적용 순서:** 0052~0056이 미적용이라 0062는 그 뒤에만 적용 가능 — 총괄이 순서를 관리.
+2. **RESOLVED (50 유지, `ranking_config()` 한 곳에서 교체 가능 — 실제 분포 재보정은 출시 후 후속)** — **`reach_reference`(50)·가중치 보정 재확인** — 일회용 DB `26-READING-CALIBRATION.md` 분포가 있으면 대조. 상수 1곳.
+3. **RESOLVED (U-02: 바꾸지 않음)** — **홈 주간 랭킹 슬라이더를 스냅샷으로 바꿀지(D-16 위임)** — 권고: **바꾸지 않는다.** 홈 슬라이더 전환은 Deferred(홈 인기 정렬 전환) 항목과 겹치고 `app/page.tsx` 충돌 면적만 키운다. 이 phase는 `더보기 ›` 링크 3개만 추가.
+4. **RESOLVED (23-USER-SETUP.md·총괄이 적용 순서 관리)** — **공유 DB 적용 순서:** 0052~0056이 미적용이라 0062는 그 뒤에만 적용 가능 — 총괄이 순서를 관리.
 
 ## Environment Availability
 
