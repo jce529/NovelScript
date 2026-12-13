@@ -394,9 +394,9 @@ Explicitly excluded. Documented to prevent scope creep.
 | MCP-02 | Phase 13 | Complete (일회용 DB 실제 Claude 인수 통과, 공유 DB 0037~0040 적용 2026-11-05) |
 | MCP-03 | Phase 13 | Complete (일회용 DB 실제 Claude 인수 통과, 공유 DB 0037~0040 적용 2026-11-05) |
 | MCP-04 | Phase 13 | Complete (일회용 DB 실제 Claude 인수 통과, 공유 DB 0037~0040 적용 2026-11-05) |
-| MCP-05 | Phase 14 | Code complete (14-09 실제 Claude·화면 수동 인수 사용자 판정 끝 2026-12-13, 후속 수정 브랜치 미병합; 공유 DB 0045·0046 적용 끝 2026-12-13, 0051~0058 경계 회귀는 master `a441aa1`로 해소) |
-| MCP-06 | Phase 14 | Code complete (14-09 실제 Claude·화면 수동 인수 사용자 판정 끝 2026-12-13, 후속 수정 브랜치 미병합; 공유 DB 0045·0046 적용 끝 2026-12-13, 0051~0058 경계 회귀는 master `a441aa1`로 해소) |
-| MCP-07 | Phase 14 | Code complete (14-09 실제 Claude·화면 수동 인수 사용자 판정 끝 2026-12-13, 후속 수정 브랜치 미병합; 공유 DB 0045·0046 적용 끝 2026-12-13, 0051~0058 경계 회귀는 master `a441aa1`로 해소) |
+| MCP-05 | Phase 14 | Code complete (14-09 실제 Claude·화면 수동 인수 사용자 판정 끝 2026-12-13, 후속 수정 master 병합(`0d4f60e`, 2026-12-13), 병합 후 tsc 0·unit 3779/3779·일회용 DB read-boundary 20/20; 공유 DB 0045·0046 적용 2026-12-13; VALIDATION Sign-Off는 사이드 채팅 일부 미확인으로 pending) |
+| MCP-06 | Phase 14 | Code complete (14-09 실제 Claude·화면 수동 인수 사용자 판정 끝 2026-12-13, 후속 수정 master 병합(`0d4f60e`, 2026-12-13), 병합 후 tsc 0·unit 3779/3779·일회용 DB read-boundary 20/20; 공유 DB 0045·0046 적용 2026-12-13; VALIDATION Sign-Off는 사이드 채팅 일부 미확인으로 pending) |
+| MCP-07 | Phase 14 | Code complete (14-09 실제 Claude·화면 수동 인수 사용자 판정 끝 2026-12-13, 후속 수정 master 병합(`0d4f60e`, 2026-12-13), 병합 후 tsc 0·unit 3779/3779·일회용 DB read-boundary 20/20; 공유 DB 0045·0046 적용 2026-12-13; VALIDATION Sign-Off는 사이드 채팅 일부 미확인으로 pending) |
 | MCP-08 | Phase 12 | Complete (실제 Claude 왕복 PASS, 12-06 #7·#8·#9 PASS 2026-12-13) |
 | MCP-09 | Phase 13 | Complete (일회용 DB 실제 Claude 인수 통과, 공유 DB 0037~0040 적용 2026-11-05) |
 | AIDOC-01 | Phase 15 | Code complete (activation blocked; browser UAT pending) |
