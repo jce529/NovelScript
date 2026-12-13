@@ -45,6 +45,22 @@ describe('subscriptions (READ-07/D-18)', () => {
     expect(second).toEqual({ subscribed: false });
   });
 
+  it('keeps the row when notify is turned off; getSubscriptionState follows notify (Phase 22 D-02)', async () => {
+    const workId = await createWork();
+    const reader = await createTestUser();
+    users.push(reader.id);
+    const client = await signedInClient(reader);
+
+    await toggleSubscription(client, { workId, userId: reader.id });
+    await toggleSubscription(client, { workId, userId: reader.id });
+    const { data } = await admin.from('work_subscriptions').select('notify')
+      .eq('work_id', workId).eq('user_id', reader.id).maybeSingle();
+    expect(data).toEqual({ notify: false });
+    expect(await getSubscriptionState(admin, { workId, userId: reader.id })).toBe(false);
+    expect(await toggleSubscription(client, { workId, userId: reader.id })).toEqual({ subscribed: true });
+    expect(await getSubscriptionState(admin, { workId, userId: reader.id })).toBe(true);
+  });
+
   it('getSubscriptionState returns false with no row, true after toggling once', async () => {
     const workId = await createWork();
     const reader = await createTestUser();
