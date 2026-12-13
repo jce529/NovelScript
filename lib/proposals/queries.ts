@@ -85,6 +85,8 @@ export interface ProposalDetail extends ProposalSummary {
   seenHash: string | null;
   undoUntil: string | null;
   canRevert: boolean;
+  /** BUG-05: this proposal was accepted and undone once, so a new accept cannot be undone. */
+  revertedOnce: boolean;
   decision: { acceptedIndexes: number[]; editedIndexes: number[] } | null;
   /** kb_create while pending: folder candidates of the proposed category. */
   folders: FolderCandidatesResult | null;
@@ -117,10 +119,12 @@ type ProposalRow = {
   decision: unknown;
   undo_until: string | null;
   created_node_id: string | null;
+  /** 0046 (BUG-05): set once the writer undid an accept; no second undo. */
+  reverted_at: string | null;
 };
 
 // Single literal so supabase-js can infer the selected shape.
-const PROPOSAL_COLUMNS = 'id, owner_id, work_id, kind, chapter_id, node_id, proposed_category, proposed_name, content, base_content, status, source_client_id, source_client_name, source_host, created_at, expires_at, decided_at, decision, undo_until, created_node_id';
+const PROPOSAL_COLUMNS = 'id, owner_id, work_id, kind, chapter_id, node_id, proposed_category, proposed_name, content, base_content, status, source_client_id, source_client_name, source_host, created_at, expires_at, decided_at, decision, undo_until, created_node_id, reverted_at';
 
 const nowIso = () => new Date().toISOString();
 const isPast = (ts: string | null) => ts !== null && Date.parse(ts) <= Date.now();
@@ -528,6 +532,7 @@ export async function getProposalDetail(
       seenHash,
       undoUntil: row.undo_until,
       canRevert: row.status === 'accepted' && row.undo_until !== null && !isPast(row.undo_until),
+      revertedOnce: row.reverted_at !== null && row.reverted_at !== undefined,
       decision: parseDecision(row.decision),
       folders,
       savedFolderId: typeof decisionRecord.folder_id === 'string' ? decisionRecord.folder_id : null,

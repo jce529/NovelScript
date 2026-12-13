@@ -169,7 +169,7 @@ export async function issueMcpToken(
   return { accessToken: tokens.access_token, clientId, clientName, claims };
 }
 
-export type McpCallResult = { status: number; userId: string | null; isError: boolean; challenge: string | null };
+export type McpCallResult = { status: number; userId: string | null; penName?: string | null; isError: boolean; challenge: string | null };
 
 /**
  * Result of any tools/call through the real route. `raw` is the whole HTTP response body and
@@ -216,8 +216,9 @@ export async function callTool(
 /** Calls the real /mcp route handler (verifyMcpToken + live RPC) with tools/call whoami. */
 export async function callWhoami(accessToken: string, args: Record<string, unknown> = {}): Promise<McpCallResult> {
   const result = await callTool(accessToken, 'whoami', args);
-  const userId = result.isError ? null : (result.data as { userId?: string } | null)?.userId ?? null;
-  return { status: result.status, userId, isError: result.isError, challenge: result.challenge };
+  const data = result.isError ? null : (result.data as { userId?: string; penName?: string | null } | null);
+  const userId = data?.userId ?? null;
+  return { status: result.status, userId, penName: data?.penName, isError: result.isError, challenge: result.challenge };
 }
 
 /** REST read with an arbitrary bearer. Returns status and row count only (bodies may hold account data). */

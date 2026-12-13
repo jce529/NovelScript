@@ -143,6 +143,18 @@ export interface ChunkLike {
   applicable: boolean;
 }
 
+/**
+ * BUG-01: label of the "original" column of a chunk. Only a live pending chunk that still
+ * applies shows the current original; decided screens (incl. the completed view right after
+ * accepting) and non-applicable chunks show the paragraph as it was when the AI proposed.
+ */
+export function chunkLabels(isChapter: boolean, pending: boolean, applicable: boolean): { current: string; draft: string } {
+  const current = pending && applicable
+    ? (isChapter ? '지금 본문' : '지금 내용')
+    : (isChapter ? '제안 당시 본문' : '제안 당시 내용');
+  return { current, draft: isChapter ? 'AI 초안' : '수정안' };
+}
+
 export function selectableIndexes(hunks: ChunkLike[]): number[] {
   return hunks.filter((h) => h.applicable).map((h) => h.index);
 }
