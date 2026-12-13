@@ -146,3 +146,8 @@ public.comment_write_blocker(p_user uuid, p_work_id uuid) returns text  -- plpgs
 ## Self-Check: PASSED
 - FOUND: supabase/migrations/0059_comments_foundation.sql, tests/comments/foundation.database.test.ts
 - FOUND commits: 8dd0198, 272020c, aa04035
+
+## 교차 검증 (2026-12-13, 오케스트레이터)
+- 검증자: agy `gemini-4-neon-medium`(plan 모드)은 headless에서 명령 권한이 자동 거부돼 출력 없음 → 규칙대로 같은 티어 Codex `gpt-6-sol`(effort medium, 수정 금지)로 폴백. 로그 `model: gpt-6-sol` 일치. 결과 **BLOCKER 0, WARNING 2**.
+- W1 `comments.author_id`·`comment_likes.user_id` FK에 삭제 동작 없음 → 계정 삭제는 `purge_account_data` + Auth soft delete(`lib/auth/account.ts`)라 profiles 행이 남아 막히지 않는다. 기존 append-only 테이블과 같은 설계라 유지. 하드 삭제(테스트 정리)는 댓글 행이 있으면 막힌다 — 테스트는 자기 픽스처를 먼저 지워야 한다.
+- W2 좋아요순 커서는 페이지 사이에 좋아요 수가 바뀌면 중복·누락이 생길 수 있다 → 실시간 집계 정렬의 알려진 한계로 수용(최신순은 영향 없음). UI는 "더 보기" 시 id 중복을 걸러 표시한다(29-03/04에 전달).
