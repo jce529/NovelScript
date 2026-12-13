@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { setWorkCommentsEnabledAction } from '@/app/studio/[workId]/comment-settings-actions';
 import type { SetWorkCommentsEnabledResult } from '@/lib/works/actions';
@@ -43,6 +43,16 @@ export interface WorkCommentState {
  * 비낙관적 상태 전이(UI-SPEC): 켜기는 바로 저장, 끄기는 확인 뒤 저장.
  * 성공이면 서버가 돌려준 실제 DB 값으로 동기화하고, 실패·예외면 원값으로 복귀한다.
  */
+/** 확인 패널 열림/닫힘 전이에서 포커스를 보낼 곳을 정한다(테스트 가능한 순수 함수). */
+export function resolveConfirmFocus(
+  prevConfirming: boolean,
+  nextConfirming: boolean,
+): 'cancel' | 'toggle' | null {
+  if (!prevConfirming && nextConfirming) return 'cancel';
+  if (prevConfirming && !nextConfirming) return 'toggle';
+  return null;
+}
+
 export function createWorkCommentController({
   workId,
   initialEnabled = true,
@@ -92,6 +102,13 @@ export function createWorkCommentController({
       return save(true);
     },
     confirmClose: () => save(false),
+    /** 서버가 내려준 새 값(router refresh 등)을 반영한다. 저장 중이나 확인 중에는 덮어쓰지 않는다. */
+    sync(nextEnabled: boolean): WorkCommentState {
+      if (!state.saving && !state.confirming && state.enabled !== nextEnabled) {
+        publish({ ...state, enabled: nextEnabled });
+      }
+      return state;
+    },
     cancelClose(): WorkCommentState {
       if (!state.saving) publish({ ...state, confirming: false });
       return state;
@@ -99,7 +116,12 @@ export function createWorkCommentController({
   };
 }
 
-export function WorkCommentSetting({
+/** workId가 바뀌면 상태를 새로 만든다. */
+export function WorkCommentSetting(props: WorkCommentSettingProps) {
+  return <WorkCommentSettingInner key={props.workId} {...props} />;
+}
+
+function WorkCommentSettingInner({
   workId,
   initialEnabled = true,
   saveAction,
@@ -113,6 +135,20 @@ export function WorkCommentSetting({
     createWorkCommentController({ workId, initialEnabled, saveAction, onChange: setView }),
   );
   const { enabled, saving, confirming } = view;
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const prevConfirming = useRef(false);
+
+  useEffect(() => {
+    controller.sync(initialEnabled !== false);
+  }, [controller, initialEnabled]);
+
+  useEffect(() => {
+    const target = resolveConfirmFocus(prevConfirming.current, confirming);
+    prevConfirming.current = confirming;
+    if (target === 'cancel') cancelRef.current?.focus();
+    else if (target === 'toggle') toggleRef.current?.focus();
+  }, [confirming]);
   const descriptionId = `work-comment-description-${workId}`;
 
   return (
@@ -123,6 +159,7 @@ export function WorkCommentSetting({
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <button
+          ref={toggleRef}
           type="button"
           aria-pressed={enabled}
           aria-describedby={descriptionId}
@@ -139,7 +176,12 @@ export function WorkCommentSetting({
         </button>
       </div>
       {confirming && (
-        <div role="alertdialog" aria-label={WORK_COMMENT_COPY.closeConfirm} className="mt-3 space-y-3 rounded-lg border bg-muted p-3">
+        <div
+          role="alertdialog"
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') controller.cancelClose();
+          }}
+          aria-label={WORK_COMMENT_COPY.closeConfirm} className="mt-3 space-y-3 rounded-lg border bg-muted p-3">
           <p className="text-xs font-normal leading-[1.5]">{WORK_COMMENT_COPY.closeConfirm}</p>
           <div className="flex flex-wrap gap-2">
             <button
@@ -151,6 +193,7 @@ export function WorkCommentSetting({
               {WORK_COMMENT_COPY.closeConfirmAction}
             </button>
             <button
+              ref={cancelRef}
               type="button"
               disabled={saving}
               onClick={() => controller.cancelClose()}

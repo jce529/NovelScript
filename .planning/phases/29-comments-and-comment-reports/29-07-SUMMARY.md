@@ -56,3 +56,9 @@ metrics:
 ## 오케스트레이터 후속 수정 (2026-12-13)
 - `vitest.config.ts`는 `*.test.ts`만 수집해 `work-comments.test.tsx`가 실행되지 않았다(`No test files found`). `.test.ts`로 옮기고 JSX를 `createElement`로 바꿨다 → `--project unit` 13/13 통과.
 - 끌 때 확인 문구를 UI-SPEC 원문 `독자가 이 작품에 댓글을 쓸 수 없게 돼요. 기존 댓글은 읽기 전용으로 남아요.`로 맞췄다(`e38950e`).
+
+## 교차 검증(Codex) WARNING 3건 수정
+- revalidate: 실제 workId와 `[chapterId]`를 섞던 경로를 Next 문서대로 동적 패턴 `revalidatePath('/works/[workId]/chapters/[chapterId]', 'page')`로 고치고 테스트가 정확한 인자(`['...', 'page']`)를 검사한다.
+- 접근성: 확인 패널이 열리면 취소 버튼으로 포커스를 옮기고(`resolveConfirmFocus`), 닫히면 토글 버튼으로 되돌리며 Esc로 취소한다.
+- 동기화: `controller.sync`와 effect로 새 `initialEnabled`(router refresh)를 반영하되 저장 중·확인 중에는 덮어쓰지 않고, workId가 바뀌면 `key`로 재마운트한다.
+- 검증: `tests/studio/work-comments.test.ts --project unit` 16 passed, `npx tsc --noEmit` 오류 없음.

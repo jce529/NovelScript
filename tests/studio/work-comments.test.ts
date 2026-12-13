@@ -56,6 +56,7 @@ import {
   WORK_COMMENT_COPY,
   WorkCommentSetting,
   createWorkCommentController,
+  resolveConfirmFocus,
 } from '@/components/studio/work-comment-setting';
 
 const WORK_ID = 'work-1';
@@ -90,10 +91,10 @@ describe('setWorkCommentsEnabledAction (task 07-01)', () => {
 
   it('revalidates settings, studio home and chapter viewer paths on success', async () => {
     await setWorkCommentsEnabledAction(WORK_ID, false);
-    const paths = mocks.revalidatePath.mock.calls.map((c) => c[0]);
-    expect(paths).toContain(`/studio/${WORK_ID}/settings`);
-    expect(paths).toContain(`/studio/${WORK_ID}`);
-    expect(paths).toContain(`/works/${WORK_ID}/chapters/[chapterId]`);
+    const calls = mocks.revalidatePath.mock.calls;
+    expect(calls).toContainEqual([`/studio/${WORK_ID}/settings`]);
+    expect(calls).toContainEqual([`/studio/${WORK_ID}`]);
+    expect(calls).toContainEqual(['/works/[workId]/chapters/[chapterId]', 'page']);
   });
 
   it('rejects anonymous callers without touching the DB', async () => {
@@ -203,5 +204,43 @@ describe('WorkCommentSetting (task 07-02)', () => {
     expect(html).toContain(WORK_COMMENT_COPY.stateOff);
     const pageSource = readFileSync('app/studio/[workId]/settings/page.tsx', 'utf8');
     expect(pageSource).toContain('commentsEnabled');
+  });
+});
+
+describe('focus and prop sync (cross-check fixes)', () => {
+  it('moves focus into the confirm panel on open and back to the toggle on close', () => {
+    expect(resolveConfirmFocus(false, true)).toBe('cancel');
+    expect(resolveConfirmFocus(true, false)).toBe('toggle');
+    expect(resolveConfirmFocus(false, false)).toBeNull();
+    expect(resolveConfirmFocus(true, true)).toBeNull();
+  });
+
+  it('cancelClose (Esc/cancel) closes the panel without saving', async () => {
+    const saveAction = vi.fn();
+    const c = createWorkCommentController({ workId: WORK_ID, saveAction, notify: { success: mocks.toastSuccess, error: mocks.toastError } });
+    await c.toggle();
+    expect(c.getState().confirming).toBe(true);
+    c.cancelClose();
+    expect(c.getState()).toEqual({ enabled: true, saving: false, confirming: false });
+    expect(saveAction).not.toHaveBeenCalled();
+  });
+
+  it('sync applies a refreshed server value but never overwrites pending or confirming state', async () => {
+    let release: (v: unknown) => void = () => {};
+    const slow = vi.fn(() => new Promise((r) => { release = r; }));
+    const c = createWorkCommentController({ workId: WORK_ID, initialEnabled: false, saveAction: slow as never, notify: { success: mocks.toastSuccess, error: mocks.toastError } });
+    c.sync(true);
+    expect(c.getState().enabled).toBe(true);
+    c.sync(false);
+    expect(c.getState().enabled).toBe(false);
+    const p = c.toggle();
+    c.sync(true); // 저장 중에는 무시
+    expect(c.getState().enabled).toBe(false);
+    release({ ok: true, commentsEnabled: true });
+    await p;
+    expect(c.getState().enabled).toBe(true);
+    await c.toggle(); // 확인 중
+    c.sync(false);
+    expect(c.getState()).toEqual({ enabled: true, saving: false, confirming: true });
   });
 });

@@ -50,7 +50,8 @@ export async function setWorkCommentsEnabledAction(
     };
     revalidate(`/studio/${id}/settings`);
     revalidate(`/studio/${id}`);
-    revalidate(`/works/${id}/chapters/[chapterId]`, 'page');
+    // 동적 세그먼트 패턴은 type이 필수다(Next revalidatePath 문서). 회차 뷰어는 작품별 패턴으로 무효화한다.
+    revalidate('/works/[workId]/chapters/[chapterId]', 'page');
   }
   return result;
 }
