@@ -18,7 +18,7 @@ grant execute on function user_is_verified(uuid) to authenticated, service_role;
 -- 본인용 질의(서버 액션이 세션으로 호출). 다른 사용자의 상태는 묻지 못한다.
 create or replace function is_verified_account() returns boolean
 language sql stable security definer set search_path = ''
-as $$ select public.user_is_verified(auth.uid()); $$;
+as $$ select public.user_is_verified(auth.uid()) where public.mcp_reject_oauth_caller(); $$;
 revoke all on function is_verified_account() from public, anon;
 grant execute on function is_verified_account() to authenticated;
 
@@ -30,6 +30,7 @@ as $$
 declare
   v_uid uuid := auth.uid();
 begin
+  perform public.mcp_reject_oauth_caller(); -- 0039 D-17: OAuth bearer -> 42501
   if v_uid is not null and (not user_can_write(v_uid) or not user_is_verified(v_uid)) then
     return;
   end if;
@@ -54,6 +55,7 @@ declare
   v_char_count integer;
   v_limit_ms bigint;
 begin
+  perform public.mcp_reject_oauth_caller(); -- 0039 D-17: OAuth bearer -> 42501
   v_user := assert_chapter_reading_access(p_work_id, p_chapter_id);
   if p_session_id is null then raise exception 'invalid_input'; end if;
 

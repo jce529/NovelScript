@@ -1,5 +1,6 @@
 import postgres from 'postgres';
 import { readFileSync } from 'node:fs';
+import { sandboxOAuthGuardSql } from '../helpers/sandbox-oauth-guard';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { chapterViewsToRaw, computeWorldTreePopularity } from '@/lib/world-tree/metric-adapter';
 
@@ -58,6 +59,8 @@ async function bootstrap(db: Connection, schema: string) {
     alter default privileges in schema ${schema} grant all on tables to anon, authenticated, service_role;
     alter default privileges in schema ${schema} grant all on sequences to anon, authenticated, service_role;
     alter default privileges in schema ${schema} grant execute on functions to anon, authenticated, service_role;`);
+  // 0057/0058 RPCs start with the 0039 D-17 guard; this suite does not replay 0039 itself.
+  await exec(db, sandboxOAuthGuardSql(schema));
   for (const migration of MIGRATIONS) await exec(db, migrationSql(migration, schema));
 }
 async function seed(db: Connection) {

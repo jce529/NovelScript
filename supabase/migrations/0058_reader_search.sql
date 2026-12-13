@@ -11,6 +11,8 @@
 --   * search_hidden_terms (D-05): admin-managed exclusion list for popular suggestions.
 --   * PII patterns (email / phone / resident number) are never recorded nor surfaced (D-03).
 --   * Every SECURITY DEFINER function pins search_path = '' and returns whitelisted columns only.
+--   * D-17 (0039): every API-callable definer RPC starts with mcp_reject_oauth_caller() and every
+--     table carries the restrictive oauth_browser_only policy, so MCP OAuth bearers get nothing.
 -- Re-runnable: if-not-exists DDL, create-or-replace functions, drop-policy-if-exists.
 begin;
 
@@ -93,6 +95,33 @@ drop policy if exists search_settings_public_read on public.search_settings;
 create policy search_settings_public_read on public.search_settings
   for select to anon, authenticated using (true);
 -- search_queries / search_hidden_terms: no API policies at all.
+-- 0039 D-17: OAuth bearers (JWT client_id) are blocked on every table outside the four MCP read
+-- tables (restrictive, intersects the read policies above; browser sessions and anon unchanged).
+drop policy if exists oauth_browser_only on public.work_tags;
+create policy oauth_browser_only on public.work_tags
+  as restrictive for all to authenticated
+  using ((select auth.jwt() ->> 'client_id') is null)
+  with check ((select auth.jwt() ->> 'client_id') is null);
+drop policy if exists oauth_browser_only on public.search_queries;
+create policy oauth_browser_only on public.search_queries
+  as restrictive for all to authenticated
+  using ((select auth.jwt() ->> 'client_id') is null)
+  with check ((select auth.jwt() ->> 'client_id') is null);
+drop policy if exists oauth_browser_only on public.search_featured_terms;
+create policy oauth_browser_only on public.search_featured_terms
+  as restrictive for all to authenticated
+  using ((select auth.jwt() ->> 'client_id') is null)
+  with check ((select auth.jwt() ->> 'client_id') is null);
+drop policy if exists oauth_browser_only on public.search_settings;
+create policy oauth_browser_only on public.search_settings
+  as restrictive for all to authenticated
+  using ((select auth.jwt() ->> 'client_id') is null)
+  with check ((select auth.jwt() ->> 'client_id') is null);
+drop policy if exists oauth_browser_only on public.search_hidden_terms;
+create policy oauth_browser_only on public.search_hidden_terms
+  as restrictive for all to authenticated
+  using ((select auth.jwt() ->> 'client_id') is null)
+  with check ((select auth.jwt() ->> 'client_id') is null);
 
 revoke all on table public.work_tags, public.search_queries, public.search_featured_terms,
   public.search_settings, public.search_hidden_terms from public, anon, authenticated, service_role;
@@ -263,6 +292,7 @@ declare
   v_raw text;
   v_tag text;
 begin
+  perform public.mcp_reject_oauth_caller(); -- 0039 D-17: OAuth bearer -> 42501
   if v_uid is null or not public.user_can_write(v_uid) then
     raise exception 'write_access_denied' using errcode = '42501';
   end if;
@@ -307,8 +337,10 @@ returns table (
 )
 language plpgsql stable security definer set search_path = '' as $$
 #variable_conflict use_column
-declare v_pattern text := public.search_like_pattern(p_query);
+declare v_pattern text;
 begin
+  perform public.mcp_reject_oauth_caller(); -- 0039 D-17: OAuth bearer -> 42501
+  v_pattern := public.search_like_pattern(p_query);
   return query
   -- Candidates first (both branches can use their trigram index), metrics only for them.
   with candidates as materialized (
@@ -346,8 +378,10 @@ returns table (
 )
 language plpgsql stable security definer set search_path = '' as $$
 #variable_conflict use_column
-declare v_tag text := public.search_normalize_tag(p_tag);
+declare v_tag text;
 begin
+  perform public.mcp_reject_oauth_caller(); -- 0039 D-17: OAuth bearer -> 42501
+  v_tag := public.search_normalize_tag(p_tag);
   if p_tag is null or v_tag !~ '^[0-9a-z_가-힣ㄱ-ㅎㅏ-ㅣ]{1,20}$' then
     raise exception 'invalid_tag' using errcode = '22023';
   end if;
@@ -372,9 +406,12 @@ returns table (tag text, work_count bigint)
 language plpgsql stable security definer set search_path = '' as $$
 #variable_conflict use_column
 declare
-  v_pattern text := public.search_like_pattern(p_query);
-  v_exact text := pg_catalog.lower(public.search_normalize_term(p_query));
+  v_pattern text;
+  v_exact text;
 begin
+  perform public.mcp_reject_oauth_caller(); -- 0039 D-17: OAuth bearer -> 42501
+  v_pattern := public.search_like_pattern(p_query);
+  v_exact := pg_catalog.lower(public.search_normalize_term(p_query));
   return query
   select t.tag, count(*)::bigint as n
   from public.work_tags t
@@ -390,9 +427,12 @@ returns table (author_id uuid, pen_name text, pen_name_bio text, work_count bigi
 language plpgsql stable security definer set search_path = '' as $$
 #variable_conflict use_column
 declare
-  v_pattern text := public.search_like_pattern(p_query);
-  v_prefix text := public.search_like_pattern(p_query, true);
+  v_pattern text;
+  v_prefix text;
 begin
+  perform public.mcp_reject_oauth_caller(); -- 0039 D-17: OAuth bearer -> 42501
+  v_pattern := public.search_like_pattern(p_query);
+  v_prefix := public.search_like_pattern(p_query, true);
   return query
   select p.id, p.pen_name, p.pen_name_bio, count(w.id)::bigint
   from public.profiles p
@@ -409,8 +449,10 @@ create or replace function public.get_search_counts(p_query text)
 returns table (work_count bigint, tag_count bigint, author_count bigint)
 language plpgsql stable security definer set search_path = '' as $$
 #variable_conflict use_column
-declare v_pattern text := public.search_like_pattern(p_query);
+declare v_pattern text;
 begin
+  perform public.mcp_reject_oauth_caller(); -- 0039 D-17: OAuth bearer -> 42501
+  v_pattern := public.search_like_pattern(p_query);
   return query
   select
     -- Index-friendly union of title/tag matches; visibility is checked only for matched ids.
@@ -433,8 +475,10 @@ $$;
 -- ---------------------------------------------------------------------------
 create or replace function public.record_search_query(p_term text) returns boolean
 language plpgsql volatile security definer set search_path = '' as $$
-declare v_term text := public.search_safe_term(p_term);
+declare v_term text;
 begin
+  perform public.mcp_reject_oauth_caller(); -- 0039 D-17: OAuth bearer -> 42501
+  v_term := public.search_safe_term(p_term);
   if p_term is null or v_term is null then
     return false;
   end if;
@@ -448,7 +492,8 @@ returns table (term text, search_count bigint)
 language sql stable security definer set search_path = '' as $$
   select q.term, count(*)::bigint
   from public.search_queries q
-  where q.created_at >= now() - interval '7 days'
+  where public.mcp_reject_oauth_caller()
+    and q.created_at >= now() - interval '7 days'
     and public.search_safe_term(q.term) is not null
     and not exists (select 1 from public.search_hidden_terms h where h.term = q.term)
   group by q.term
@@ -463,6 +508,7 @@ $$;
 create or replace function public.save_search_featured_slots(p_slots integer) returns integer
 language plpgsql security definer set search_path = '' as $$
 begin
+  perform public.mcp_reject_oauth_caller(); -- 0039 D-17: OAuth bearer -> 42501
   perform public.search_assert_admin();
   if p_slots is null or p_slots not between 0 and 5 then
     raise exception 'invalid_slots' using errcode = '22023';
@@ -477,8 +523,10 @@ create or replace function public.add_search_featured_term(p_term text)
 returns table (term text, "position" integer)
 language plpgsql security definer set search_path = '' as $$
 #variable_conflict use_column
-declare v_term text := public.search_normalize_term(p_term);
+declare v_term text;
 begin
+  perform public.mcp_reject_oauth_caller(); -- 0039 D-17: OAuth bearer -> 42501
+  v_term := public.search_normalize_term(p_term);
   perform public.search_assert_admin();
   if p_term is null or char_length(v_term) not between 2 and 20 or v_term ~ '[[:cntrl:]]'
      or public.search_term_is_sensitive(v_term) then
@@ -502,11 +550,13 @@ returns table (term text, "position" integer)
 language plpgsql security definer set search_path = '' as $$
 #variable_conflict use_column
 declare
-  v_term text := public.search_normalize_term(p_term);
+  v_term text;
   v_pos integer;
   v_other text;
   v_other_pos integer;
 begin
+  perform public.mcp_reject_oauth_caller(); -- 0039 D-17: OAuth bearer -> 42501
+  v_term := public.search_normalize_term(p_term);
   perform public.search_assert_admin();
   if p_direction is null or p_direction not in ('up', 'down') then
     raise exception 'invalid_direction' using errcode = '22023';
@@ -534,9 +584,11 @@ returns table (term text, "position" integer)
 language plpgsql security definer set search_path = '' as $$
 #variable_conflict use_column
 declare
-  v_term text := public.search_normalize_term(p_term);
+  v_term text;
   v_pos integer;
 begin
+  perform public.mcp_reject_oauth_caller(); -- 0039 D-17: OAuth bearer -> 42501
+  v_term := public.search_normalize_term(p_term);
   perform public.search_assert_admin();
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('search_featured_terms', 0));
   delete from public.search_featured_terms f where lower(f.term) = lower(v_term) returning f.position into v_pos;
@@ -550,8 +602,10 @@ $$;
 
 create or replace function public.set_search_term_hidden(p_term text, p_hidden boolean) returns boolean
 language plpgsql security definer set search_path = '' as $$
-declare v_term text := pg_catalog.lower(public.search_normalize_term(p_term));
+declare v_term text;
 begin
+  perform public.mcp_reject_oauth_caller(); -- 0039 D-17: OAuth bearer -> 42501
+  v_term := pg_catalog.lower(public.search_normalize_term(p_term));
   perform public.search_assert_admin();
   if p_term is null or p_hidden is null or char_length(v_term) not between 2 and 50 or v_term ~ '[[:cntrl:]]' then
     raise exception 'invalid_term' using errcode = '22023';
@@ -571,6 +625,7 @@ returns table (term text, search_count bigint, hidden boolean, hidden_at timesta
 language plpgsql stable security definer set search_path = '' as $$
 #variable_conflict use_column
 begin
+  perform public.mcp_reject_oauth_caller(); -- 0039 D-17: OAuth bearer -> 42501
   perform public.search_assert_admin();
   return query
   with counts as (

@@ -1,5 +1,6 @@
 import postgres from 'postgres';
 import { readFileSync } from 'node:fs';
+import { sandboxOAuthGuardSql } from '../helpers/sandbox-oauth-guard';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 /**
@@ -107,6 +108,8 @@ describe.skipIf(!process.env.SUPABASE_DB_URL)('reader search: PostgreSQL boundar
       alter default privileges in schema ${schema} grant all on tables to anon, authenticated, service_role;
       alter default privileges in schema ${schema} grant all on sequences to anon, authenticated, service_role;
       alter default privileges in schema ${schema} grant execute on functions to anon, authenticated, service_role;`);
+    // 0057/0058 RPCs start with the 0039 D-17 guard; this suite does not replay 0039 itself.
+    await db.unsafe(sandboxOAuthGuardSql(schema));
     for (const migration of MIGRATIONS) await db.unsafe(migrationSql(migration, schema));
     await db.unsafe(seedSql());
   }, 600000);
