@@ -262,7 +262,13 @@ function SearchEntryConnected({
     ensureLoaded();
   }, [ensureLoaded]);
 
-  const focusInput = useCallback(() => inputRef.current?.focus(), []);
+  // A hidden own input (desktop empty /search uses inputClassName="md:hidden") hands focus to the
+  // visible header search instead of dropping it on <body>.
+  const focusInput = useCallback(() => {
+    const own = inputRef.current;
+    if (own && own.offsetParent !== null) return own.focus();
+    document.querySelector<HTMLInputElement>('header input[name="q"]')?.focus();
+  }, []);
 
   // Inline panels are visible from the first paint: start the recommendation fetch on mount.
   useEffect(() => {

@@ -29,7 +29,7 @@ export function AdminNav() {
             key={item.href}
             href={item.href}
             aria-current={active ? 'page' : undefined}
-            className={`inline-flex min-h-11 items-center border-b-2 text-sm underline-offset-4 hover:underline ${
+            className={`inline-flex min-h-11 items-center border-b-2 text-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring ${
               active ? 'border-foreground font-semibold text-foreground' : 'border-transparent text-muted-foreground'
             }`}
           >
