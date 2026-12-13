@@ -205,4 +205,4 @@
 사용자 승인("DB적용해" → 적용 범위 ①0045·0046만 선택) 하에 Phase 14 브랜치 worktree(`claude/phase14-accept-90de66`, HEAD `a9130b6`, master 미병합)에서 `scripts/apply-pending-migrations.mjs --env-file .env.local --expect-ref ymudwgso --allow-shared --from 0045 --to 0046 --execute`로 적용했다. 0045 204ms·0046 35ms 성공, 적용 후 public 테이블 41·함수 149.
 - 접속 문제: `.env.local`의 `SUPABASE_DB_URL`이 비밀번호 불일치 → Direct 주소(IPv6 전용, ENOTFOUND) 순으로 실패했고(둘 다 SQL 실행 전 실패, 적용 없음), 사용자가 Session pooler 문자열로 바꾼 뒤 성공했다. 이후 공유 적용은 pooler 주소를 쓴다.
 - 사후 점검(읽기 전용): `mcp_whoami` SECURITY DEFINER·anon 실행 불가·authenticated 실행 가능(가드 없음은 의도, 정적 검사 예외 목록에 있음). `accept_mcp_chapter_draft`·`accept_mcp_kb_create`·`accept_mcp_kb_edit`·`revert_mcp_proposal` 모두 SECURITY DEFINER·`mcp_reject_oauth_caller` 가드 있음·anon 실행 불가.
-- 0051은 사용자 결정으로 보류: 적용하면 구글·카카오·번호 인증이 없는 이메일 전용 가입자가 미인증(유료 발행 불가·랭킹 지표 제외)이 되는데, 인증 수단(Phase 25)이 아직 없다. 0052~0058은 다음 묶음(0052·0053의 0051 의존 여부 확인 후).
+- 0051은 사용자 결정으로 보류: 적용하면 구글·카카오·번호 인증이 없는 이메일 전용 가입자가 미인증(유료 발행 불가·랭킹 지표 제외)이 되는데, 인증 수단(Phase 25)이 아직 없다. 0052~0058은 다음 묶음. 0052가 `user_is_verified`를 자체 정의해 0051 없이 적용 가능하나, 이메일 전용 가입자의 완독 집계 제외는 0052에서도 생긴다(2026-12-13 정정).

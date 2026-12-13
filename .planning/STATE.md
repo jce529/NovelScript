@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Overview
 status: executing
-stopped_at: Phase 14 master 병합·공유 DB 0045·0046 적용(2026-12-13) — 0051 보류(0052~0055 의존), 21·26·28 수동 확인 대기, 29 실행 기록 없음, 22·23 plan 전
+stopped_at: Phase 14 master 병합·공유 DB 0045·0046 적용(2026-12-13) — 0051 보류(0052가 `user_is_verified`를 자체 정의해 0052~0055는 기술적으로 독립, 단 0052도 이메일 전용 가입자를 완독 집계에서 뺌), 21·26·28 수동 확인 대기, 29 실행 기록 없음, 22·23 plan 전
 last_updated: "2026-12-12T00:00:00.000Z"
 last_activity: 2026-12-13
 progress:
