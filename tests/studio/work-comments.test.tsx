@@ -148,7 +148,7 @@ describe('WorkCommentSetting (task 07-02)', () => {
 
   it('uses the UI-SPEC confirmation text exactly', () => {
     expect(WORK_COMMENT_COPY.closeConfirm).toBe(
-      '독자가 이 작품에 댓글을 남길 수 없게 돼요. 기존 댓글은 읽기 전용으로 남아요',
+      '독자가 이 작품에 댓글을 쓸 수 없게 돼요. 기존 댓글은 읽기 전용으로 남아요.',
     );
   });
 

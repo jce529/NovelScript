@@ -11,7 +11,7 @@ export const WORK_COMMENT_COPY = {
     '켜 두면 독자가 이 작품의 모든 회차에 댓글을 남길 수 있어요. 끄면 새 댓글과 답글을 쓸 수 없고 기존 댓글은 읽기 전용으로 남아요.',
   stateOn: '댓글 허용 중',
   stateOff: '댓글 닫힘',
-  closeConfirm: '독자가 이 작품에 댓글을 남길 수 없게 돼요. 기존 댓글은 읽기 전용으로 남아요',
+  closeConfirm: '독자가 이 작품에 댓글을 쓸 수 없게 돼요. 기존 댓글은 읽기 전용으로 남아요.',
   closeConfirmAction: '댓글 끄기',
   closeConfirmCancel: '취소',
   saveSuccessOn: '댓글을 허용했어요.',
