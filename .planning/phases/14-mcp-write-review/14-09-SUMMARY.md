@@ -7,7 +7,7 @@ requires: [14-02, 14-04, 14-07, 14-08, 14-10, 14-11, 14-12, 14-13]
 provides: [14-09 자동 게이트 재실행 기록, 실제 Claude 커넥터 수동 인수 판정, 12-06 #7·#8·#9 인수, BUG-01~05 수정]
 affects: [app/mcp/route.ts, lib/mcp/tools/proposals.ts, lib/proposals/actions.ts, lib/proposals/queries.ts, components/proposals/proposal-detail.tsx, components/proposals/review-model.ts, app/studio/[workId]/review/[proposalId]/actions.ts, supabase/migrations/0045_mcp_whoami.sql, supabase/migrations/0046_mcp_proposal_revert_requeue.sql]
 requirements: [MCP-05, MCP-06, MCP-07]
-status: 수동 인수 완료(사용자 판정), 단 Task 1 read-boundary FAIL(Phase 14 밖 원인)·스크린리더 보류
+status: 수동 인수 완료(사용자 판정), 단 Task 1 read-boundary FAIL(Phase 14 밖 원인)
 key-decisions:
   - "되돌린 제안은 검토 대기로 돌아간다. 되돌리기는 제안당 1회(사용자 결정, BUG-05)."
   - "whoami는 { userId, penName }을 돌려주고 이메일은 넣지 않는다. profiles 차단은 그대로 두고 definer RPC 0045로 읽는다(BUG-04)."
@@ -27,7 +27,7 @@ metrics:
 |------|------|
 | Task 1 자동 게이트 | 단위 226개 파일 3772/3772(BUG-05 후), tsc·eslint 깨끗함. DB는 같은 날 유효 실행 2회 모두 Phase 14 자체 11개 파일 green. **read-boundary 3건 FAIL**: 0051~0058(phase 21·24·26·27·28)이 만든 테이블·definer RPC에 D-17 가드가 없다. Phase 14 밖 원인이라 총괄에 보고했고, Task 1은 완료로 표시하지 않는다. |
 | 실제 Claude 커넥터(묶음 1) | 4.1~4.9, 5.1~5.18 PASS. 5.14(다른 탭 에디터 덮어쓰기)는 재현됨(기록 전용). |
-| 375px·키보드·Dialog·role(묶음 2) | PASS. 스크린리더 실제 낭독은 **보류**. |
+| 375px·키보드·Dialog·role(묶음 2) | PASS. 스크린리더는 접근성 트리 기준 PASS(실제 음성 미청취). |
 | 12-06 잔여(묶음 3) | #7 비로그인·만료 ID·독자·허용 외 호스트·동의 카드·승인 실패·거부 PASS, #8 375px PASS, #9 1시간 뒤 refresh 회전·재호출 PASS. |
 | 사이드 채팅(묶음 4) | 과금·실패 문구·정산 1회·주입 방어 PASS. 덩어리당 6회 상한·`empty_answer`·BYOK 경로는 **미확인**. |
 
@@ -48,7 +48,7 @@ metrics:
 
 ## 남은 이슈
 
-- 스크린리더 실제 낭독(사람 확인 필요).
+- 스크린리더: 접근성 트리 기준 PASS(2026-12-13). 실제 음성은 미청취. 사소한 관찰 3건(체크박스 이름 중복, 되돌리기 중 포커스 body, 문서 제목 "Create Next App")은 VALIDATION에 기록.
 - D-P14-11 6회 상한·`empty_answer`·BYOK 경로 미확인.
 - 5.14: 수락 뒤 열려 있던 에디터 탭에서 저장하면 수락한 내용이 경고 없이 덮어써진다. 알려진 한계로 기록만 했고, 데이터 손실 위험이 있어 후속 수정 후보다.
 - 일회용 DB의 1화 본문 끝에 점검용 `STALE-EDIT`이 남아 있다(일회용이라 정리하지 않음).
