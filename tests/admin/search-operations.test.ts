@@ -95,6 +95,7 @@ import {
   type ModerationRow,
 } from '../../lib/admin/search-operations';
 import { composeSuggestions } from '../../lib/search/queries';
+import { ADMIN_NAV_ITEMS, isAdminNavActive } from '../../components/admin/admin-nav';
 
 const adminId = '10000000-0000-4000-8000-000000000003';
 const rows = (...terms: string[]) => terms.map((term, i) => ({ term, position: i + 1 }));
@@ -438,10 +439,22 @@ describe('/admin/search page loader and admin entry link', () => {
     await expect(Page()).rejects.toThrow('admin_search_operations_unavailable');
   });
 
-  it('admin queue page links to 검색어 운영 without touching the queue tabs', () => {
-    const source = readFileSync(path.resolve(__dirname, '../../app/admin/page.tsx'), 'utf8');
-    expect(source).toMatch(/<Link href="\/admin\/search"[^>]*>검색어 운영<\/Link>/);
-    expect(source.match(/<QueueTabs state=\{state\} \/>/g)).toHaveLength(3);
+  it('the 검색어 운영 entry lives in the admin layout nav, leaving the queue page untouched (Phase 29)', () => {
+    const layout = readFileSync(path.resolve(__dirname, '../../app/admin/layout.tsx'), 'utf8');
+    expect(layout).toMatch(/<AdminNav \/>/);
+    const page = readFileSync(path.resolve(__dirname, '../../app/admin/page.tsx'), 'utf8');
+    expect(page).not.toMatch(/admin\/search|검색어 운영/);
+    expect(ADMIN_NAV_ITEMS).toEqual([
+      { href: '/admin', label: '신고 관리' },
+      { href: '/admin/search', label: '검색어 운영' },
+    ]);
+  });
+
+  it('marks the current admin section only', () => {
+    expect(isAdminNavActive('/admin', '/admin')).toBe(true);
+    expect(isAdminNavActive('/admin/search', '/admin')).toBe(false);
+    expect(isAdminNavActive('/admin/search', '/admin/search')).toBe(true);
+    expect(isAdminNavActive('/admin/searching', '/admin/search')).toBe(false);
   });
 });
 
