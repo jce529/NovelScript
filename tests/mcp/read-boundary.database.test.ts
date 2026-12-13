@@ -29,12 +29,12 @@ const ready = Boolean(process.env.MCP_DISPOSABLE_PROJECT_REF?.trim() && dbUrl &&
 const READ_TABLES = ['works', 'chapters', 'kb_nodes', 'work_ai_instructions'] as const;
 /**
  * 13-PLAN-NOTES catalog (40 permanent public tables) + 14-01 mcp_proposals = 41, + 0057 author_subscriptions
- * and 0058 work_tags / search_* (5) = 47, confirmed against the disposable DB.
+ * and 0058 work_tags / search_* (5) = 47, + 0059 comments / comment_likes = 49, confirmed against the disposable DB.
  */
 const EXPECTED_PUBLIC_TABLES = [
   'admin_actions', 'admin_users', 'ai_doc_activation_approvals', 'ai_doc_activation_evidence',
   'ai_doc_plan_decision_log', 'ai_doc_plan_shadow_log', 'ai_generation_locks', 'ai_usage', 'author_subscriptions',
-  'byok_keys', 'byok_validation_log', 'chapter_reading_state', 'chapters', 'entitlements',
+  'byok_keys', 'byok_validation_log', 'chapter_reading_state', 'chapters', 'comment_likes', 'comments', 'entitlements',
   'kb_nodes', 'kb_template_backfill_copies', 'kb_template_seed_catalog', 'ledger_entries',
   'mcp_connections', 'mcp_proposals', 'moderation_review_requests', 'order_items', 'orders', 'payment_orders',
   'payment_topup_tiers', 'profiles', 'publication_notifications', 'reading_progress', 'reports',
@@ -81,7 +81,6 @@ const EXPOSED_DEFINER_RPCS: Record<string, RpcClass> = {
   'get_world_tree_metric_baseline()': 'block',
   'get_world_tree(uuid,boolean)': 'block',
   'get_write_access(uuid)': 'block',
-  'handle_new_user()': 'keep',
   'increment_chapter_view(uuid)': 'block',
   'list_chapter_access(uuid)': 'block',
   'mark_branch_notice_read(uuid)': 'block',
@@ -138,6 +137,14 @@ const EXPOSED_DEFINER_RPCS: Record<string, RpcClass> = {
   'world_work_base_visible(uuid)': 'keep',
   'world_work_public_meta_visible(uuid)': 'keep',
   'world_work_reader_visible(uuid)': 'keep',
+  // 0059 (29-01): browser-only comment RPCs. handle_new_user() left the list: 0059 revokes its EXECUTE
+  // (trigger only, migration-oauth-boundary 'private').
+  'create_comment(uuid,uuid,text,uuid)': 'block',
+  'delete_comment(uuid)': 'block',
+  'edit_comment(uuid,text)': 'block',
+  'get_chapter_comments(uuid,uuid,text,integer,uuid,integer)': 'block',
+  'get_comment_replies(uuid,integer,uuid)': 'block',
+  'toggle_comment_like(uuid)': 'block',
 };
 const RAISING_BLOCKED_RPCS = Object.entries(EXPOSED_DEFINER_RPCS)
   .filter(([sig, kind]) => kind === 'block' && sig !== 'current_user_can_write()')
@@ -290,11 +297,11 @@ describe.skipIf(!ready)('MCP D-17 read boundary on disposable Supabase (0039)', 
   }, 180_000);
 
   describe('catalog', () => {
-    it('classifies every permanent public table (47) into blocked or owner-read', async () => {
+    it('classifies every permanent public table (49) into blocked or owner-read', async () => {
       const tables = await query(`select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
         where n.nspname = 'public' and c.relkind in ('r', 'p') and c.relpersistence = 'p' order by 1`);
       expect(tables.map((row) => row.relname as string).sort()).toEqual(EXPECTED_PUBLIC_TABLES);
-      expect(BLOCKED_TABLES).toHaveLength(43);
+      expect(BLOCKED_TABLES).toHaveLength(45);
       expect(BLOCKED_TABLES).toContain('mcp_proposals');
       for (const table of SENSITIVE_0038) expect(BLOCKED_TABLES).toContain(table);
 
@@ -485,7 +492,7 @@ describe.skipIf(!ready)('MCP D-17 read boundary on disposable Supabase (0039)', 
   });
 
   describe('blocked tables', () => {
-    it('OAuth claims see 0 rows (or are denied) on all 43 blocked tables while browser claims see own rows', async () => {
+    it('OAuth claims see 0 rows (or are denied) on all 45 blocked tables while browser claims see own rows', async () => {
       const oauthClaims = { ...aTok.claims, role: 'authenticated' };
       const browserClaims = { ...decodeClaims(aBrowser), role: 'authenticated' };
       const oauthCounts = await asClaims(oauthClaims, async () => {
