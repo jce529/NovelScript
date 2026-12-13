@@ -360,9 +360,9 @@ Explicitly excluded. Documented to prevent scope creep.
 | READ-07 | Phase 3 | Complete |
 | READ-08 | Phase 3 | Complete |
 | READ-09 | Phase 3 | Complete |
-| PAY-01 | Phase 5 | Code complete (05-07 Toss 샌드박스·실DB pending; 충전은 웹훅 전용) |
+| PAY-01 | Phase 5 | Complete (05-07 Toss 테스트 키 사용자 확인 2026-12-13; 충전은 웹훅 전용) |
 | PAY-02 | Phase 6 | Reopened (청사진 갭: 대여·정주행·소장함 없음; 이전: Complete (DB tests passed 2026-10-01; browser E2E pending)) |
-| PAY-03 | Phase 5 | Code complete (05-07 Toss 샌드박스·실DB pending) |
+| PAY-03 | Phase 5 | Complete (05-07 Toss 테스트 키 사용자 확인 2026-12-13) |
 | ADMIN-01 | Phase 7 | Code complete (07-15 실DB·브라우저 pending) |
 | ADMIN-02 | Phase 7 | Code complete (0029 공유 DB 적용 2026-11-05; 07-15 실DB·브라우저 pending) |
 | ADMIN-03 | Phase 7 | Code complete (0029 공유 DB 적용 2026-11-05; 07-15 실DB·브라우저 pending) |

@@ -24,7 +24,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [ ] **Phase 3: Reader Core (Reading Loop, No Payment)** - Readers discover and read published chapters end-to-end, all free at this stage (completed 2026-08-30) — **재개(청사진 갭, 2026-10-12): 독자 화면 구조·완독 데이터·뷰어 chrome**
 - [ ] **Phase 4: AI Gateway (Mention-Based Generation)** - Writers generate AI-assisted prose from mentioned KB docs, with cost guardrails from the start (completed 2026-08-30 — live GEMINI_API_KEY round-trip deferred, see 04-VERIFICATION.md) — **재개(청사진 갭, 2026-10-12): EDIT-03 자유형 지시 입력 없음(문서와 코드 불일치)·⚙ 모달**
 - [x] **Phase 04.1: 사용자 정의 폴더 기능 (KB 커스텀 폴더 + 회차 폴더 트리)** (INSERTED) - Custom folder creation anywhere in the KB tree, 회차 as a fixed tree folder, account-shared folder space mentionable from any work (completed 2026-08-31)
-- [ ] **Phase 5: Real Payment Integration** (7/8 plans) - Users convert real money into tokens via a verified, non-spoofable Toss Payments flow
+- [x] **Phase 5: Real Payment Integration** (8/8 plans) (completed 2026-12-13) - Users convert real money into tokens via a verified, non-spoofable Toss Payments flow
 - [ ] **Phase 6: Paid Chapter Unlock** - Users spend real tokens to unlock paid chapters (completed 2026-10-01; shipped outside GSD, live-DB/E2E verification pending — see Phase 6 detail) — **재개(청사진 갭, 2026-10-12): 대여·정주행·소장함·정산 화면**
 - [ ] **Phase 7: Admin Moderation Surface** - Admins review reports and take corrective action, closing the loop opened by reader reports (completed 2026-09-17) — **재개(청사진 갭, 2026-10-12): 관리자 탭 4개·제재 이력·프리셋**
 
@@ -229,7 +229,7 @@ Plans:
   1. User can purchase tokens through the Toss Payments widget and see the charge reflected as an updated wallet balance
   2. Wallet balance is only credited by a verified Toss webhook event, never by a client-side redirect/return callback
 
-**Plans**: 7 plans (05-01·05-02 실행 완료, 05-03~07 미실행)
+**Plans**: 8/8 plans complete (05-07 Toss 테스트 키 사용자 확인 2026-12-13)
 
 Plans:
 
@@ -239,7 +239,7 @@ Plans:
 - [x] 05-04-PLAN.md — 검증된 멱등 webhook 적립, 인증 proxy 우회
 - [x] 05-05-PLAN.md — 4상태 충전 다이얼로그와 주문·복귀 계약 연결
 - [x] 05-06-PLAN.md — 로컬 전체 결제 경계 검증, UI 목업 제공
-- [ ] 05-07-PLAN.md — Toss 샌드박스 흐름·렌더링 UI 최종 검증 (수동)
+- [x] 05-07-PLAN.md — Toss 샌드박스 흐름·렌더링 UI 최종 검증 (수동)
 - [x] 05-08-PLAN.md — D-01 개정에 맞춰 완료된 05-01·02의 고정 상품 원천만 DB 운영 목록으로 이관한다.
 
 **UI hint**: yes
@@ -978,7 +978,7 @@ Plans:
 | 3. Reader Core (Reading Loop, No Payment) | 18/20 | Code complete — 03-19(실DB·브라우저 독자 흐름, 수동)·03-20 대기. 2026-10-12 재개 보완 03-08~18 완료(0024·0025 공유 DB 적용 2026-11-05). 코드 완료이며 검증 완료 아님 | - |
 | 4. AI Gateway (Mention-Based Generation) | 11/12 | Code complete — 04-12(체크포인트, 수동) 대기. 2026-10-12 재개 보완 04-07~11 완료(0026 공유 DB 적용 2026-11-05, 실제 키·실DB 미검증) | - |
 | 04.1. 사용자 정의 폴더 기능 (KB 커스텀 폴더 + 회차 폴더 트리) | 5/5 | Complete    | 2026-08-31 |
-| 5. Real Payment Integration | 7/8 | Code complete — 05-07(Toss 샌드박스·실DB, 수동) 대기. 05-03~06·05-08 완료(0027 공유 DB 적용 2026-11-05), 웹훅 전용 충전은 mock으로만 검증 | - |
+| 5. Real Payment Integration | 8/8 | Complete — 05-07 Toss 테스트 키·샌드박스 흐름 사용자 확인(2026-12-13). 05-03~06·05-08 완료(0027 공유 DB 적용 2026-11-05) | 2026-12-13 |
 | 6. Paid Chapter Unlock | n/a (outside GSD) | Reopened — 대여·정주행·소장함·정산 화면 미구현(기존 소장·90/10은 유효, E2E 대기); discuss (이전: Complete (live-DB/E2E verification pending)) | 2026-10-01 (최초) |
 | 7. Admin Moderation Surface | 14/15 | Code complete — 07-15(실DB·브라우저, 수동) 대기. 2026-10-12 재개 보완 07-08~14 완료(0029 공유 DB 적용 2026-11-05) | - |
 | 8. 프로바이더 어댑터 기반 · 멱등 차감 수정 | 9/9 | Complete (BUG-03 빌드 실패는 07-03으로 수정) | 2026-09-18 |
