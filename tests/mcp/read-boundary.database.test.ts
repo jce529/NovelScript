@@ -29,12 +29,14 @@ const ready = Boolean(process.env.MCP_DISPOSABLE_PROJECT_REF?.trim() && dbUrl &&
 const READ_TABLES = ['works', 'chapters', 'kb_nodes', 'work_ai_instructions'] as const;
 /**
  * 13-PLAN-NOTES catalog (40 permanent public tables) + 14-01 mcp_proposals = 41, + 0057 author_subscriptions
- * and 0058 work_tags / search_* (5) = 47, + 0059 comments / comment_likes = 49, confirmed against the disposable DB.
+ * and 0058 work_tags / search_* (5) = 47, + 0059 comments / comment_likes = 49, + 0060 comment_reports /
+ * comment_moderation_notices = 51, confirmed against the disposable DB.
  */
 const EXPECTED_PUBLIC_TABLES = [
   'admin_actions', 'admin_users', 'ai_doc_activation_approvals', 'ai_doc_activation_evidence',
   'ai_doc_plan_decision_log', 'ai_doc_plan_shadow_log', 'ai_generation_locks', 'ai_usage', 'author_subscriptions',
-  'byok_keys', 'byok_validation_log', 'chapter_reading_state', 'chapters', 'comment_likes', 'comments', 'entitlements',
+  'byok_keys', 'byok_validation_log', 'chapter_reading_state', 'chapters', 'comment_likes',
+  'comment_moderation_notices', 'comment_reports', 'comments', 'entitlements',
   'kb_nodes', 'kb_template_backfill_copies', 'kb_template_seed_catalog', 'ledger_entries',
   'mcp_connections', 'mcp_proposals', 'moderation_review_requests', 'order_items', 'orders', 'payment_orders',
   'payment_topup_tiers', 'profiles', 'publication_notifications', 'reading_progress', 'reports',
@@ -145,7 +147,11 @@ const EXPOSED_DEFINER_RPCS: Record<string, RpcClass> = {
   'get_chapter_comments(uuid,uuid,text,integer,uuid,integer)': 'block',
   'get_comment_replies(uuid,integer,uuid)': 'block',
   'toggle_comment_like(uuid)': 'block',
-};
+  // 0060 (29-02): browser-only comment report / notice RPCs. The admin comment RPCs are service_role only.
+  'acknowledge_comment_notice(uuid)': 'block',
+  'get_my_comment_restriction()': 'block',
+  'list_my_comment_notices()': 'block',
+  'report_comment(uuid,text)': 'block',};
 const RAISING_BLOCKED_RPCS = Object.entries(EXPOSED_DEFINER_RPCS)
   .filter(([sig, kind]) => kind === 'block' && sig !== 'current_user_can_write()')
   .map(([sig]) => sig);
@@ -301,7 +307,7 @@ describe.skipIf(!ready)('MCP D-17 read boundary on disposable Supabase (0039)', 
       const tables = await query(`select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
         where n.nspname = 'public' and c.relkind in ('r', 'p') and c.relpersistence = 'p' order by 1`);
       expect(tables.map((row) => row.relname as string).sort()).toEqual(EXPECTED_PUBLIC_TABLES);
-      expect(BLOCKED_TABLES).toHaveLength(45);
+      expect(BLOCKED_TABLES).toHaveLength(47);
       expect(BLOCKED_TABLES).toContain('mcp_proposals');
       for (const table of SENSITIVE_0038) expect(BLOCKED_TABLES).toContain(table);
 
