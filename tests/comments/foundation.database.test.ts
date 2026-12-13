@@ -23,7 +23,7 @@ type Item = {
 };
 type Page = {
   total: number; comments_enabled: boolean; viewer_blocker: string | null; items: Item[];
-  next_cursor: { created_at: string; id: string; like_count: number } | null;
+  next_cursor: { id: string; like_count: number } | null;
 };
 
 describe.skipIf(!ready)('comments foundation (0059, disposable DB)', () => {
@@ -67,13 +67,11 @@ describe.skipIf(!ready)('comments foundation (0059, disposable DB)', () => {
     call<{ liked: boolean; like_count: number }>(who, 'select public.toggle_comment_like($1::uuid) as r', [id]);
   const page = (who: Who, work: string, chapter: string, sort = 'latest', limit = 20,
     cursor: Page['next_cursor'] = null) =>
-    call<Page>(who, `select public.get_chapter_comments($1::uuid, $2::uuid, $3::text, $4::int,
-        $5::timestamptz, $6::uuid, $7::int) as r`,
-      [work, chapter, sort, limit, cursor?.created_at ?? null, cursor?.id ?? null, cursor?.like_count ?? null]);
-  const replies = (who: Who, parent: string, limit = 20, cursor: { created_at: string; id: string } | null = null) =>
-    call<{ items: Item[]; next_cursor: { created_at: string; id: string } | null }>(who,
-      'select public.get_comment_replies($1::uuid, $2::int, $3::timestamptz, $4::uuid) as r',
-      [parent, limit, cursor?.created_at ?? null, cursor?.id ?? null]);
+    call<Page>(who, 'select public.get_chapter_comments($1::uuid, $2::uuid, $3::text, $4::int, $5::uuid, $6::int) as r',
+      [work, chapter, sort, limit, cursor?.id ?? null, cursor?.like_count ?? null]);
+  const replies = (who: Who, parent: string, limit = 20, cursor: { id: string } | null = null) =>
+    call<{ items: Item[]; next_cursor: { id: string } | null }>(who,
+      'select public.get_comment_replies($1::uuid, $2::int, $3::uuid) as r', [parent, limit, cursor?.id ?? null]);
   const me = (id: string): Who => ({ id });
   const anon: Who = { id: null };
 
@@ -109,7 +107,7 @@ describe.skipIf(!ready)('comments foundation (0059, disposable DB)', () => {
     });
 
     wOpen = await createWork('댓글 열린 작품');
-    wClosed = await createWork('댓글 닫힌 작품');
+    wClosed = await createWork('댓글 닫힌 작품', false);
     wOther = await createWork('다른 작품');
     c1 = await createChapter(wOpen, 1);
     c2 = await createChapter(wOpen, 2);
@@ -298,6 +296,7 @@ describe.skipIf(!ready)('comments foundation (0059, disposable DB)', () => {
       const likes3 = await page(anon, wOpen, chapter, 'likes', 1, likes2.next_cursor);
       expect([...likes1.items, ...likes2.items, ...likes3.items].map((i) => i.id)).toEqual([a.id, w.id, b.id]);
       await expect(page(anon, wOpen, chapter, 'random')).rejects.toThrow('invalid_sort');
+      await expect(page(anon, wOpen, c1, 'latest', 2, first.next_cursor)).rejects.toThrow('invalid_cursor');
       await expect(page(anon, wOpen, cDraft)).rejects.toThrow('chapter_unavailable');
       expect((await page(me(users.unverified), wOpen, chapter)).viewer_blocker).toBe('verification_required');
 
@@ -325,6 +324,7 @@ describe.skipIf(!ready)('comments foundation (0059, disposable DB)', () => {
       const more3 = await replies(anon, a.id, 2, more2.next_cursor);
       expect([...more1.items, ...more2.items, ...more3.items].map((r) => r.id)).toEqual(replyIds);
       expect(more3.next_cursor).toBeNull();
+      await expect(replies(anon, a.id, 2, { id: b.id })).rejects.toThrow('invalid_cursor');
       expect((await page(anon, wOpen, chapter)).total).toBe(8);
     });
   });
