@@ -50,6 +50,7 @@ declare
   v_pair_next_opened bigint := 0;
   v_sample_sufficient boolean := false;
 begin
+  perform public.mcp_reject_oauth_caller(); -- 0039 D-17: OAuth bearer -> 42501
   if p_work_id is null then
     return null;
   end if;
@@ -187,6 +188,7 @@ declare
   v_owner_id uuid;
   v_result jsonb;
 begin
+  perform public.mcp_reject_oauth_caller(); -- 0039 D-17: OAuth bearer -> 42501
   if v_uid is null then
     raise exception 'authentication_required';
   end if;

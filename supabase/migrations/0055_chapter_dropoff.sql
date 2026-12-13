@@ -31,6 +31,7 @@ declare
   v_completed integer := 0;
   v_buckets jsonb;
 begin
+  perform public.mcp_reject_oauth_caller(); -- 0039 D-17: OAuth bearer -> 42501
   if v_uid is null then
     raise exception 'authentication_required';
   end if;

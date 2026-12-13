@@ -27,16 +27,20 @@ const ready = Boolean(process.env.MCP_DISPOSABLE_PROJECT_REF?.trim() && dbUrl &&
   && process.env.SUPABASE_SERVICE_ROLE_KEY);
 
 const READ_TABLES = ['works', 'chapters', 'kb_nodes', 'work_ai_instructions'] as const;
-/** 13-PLAN-NOTES catalog (40 permanent public tables) + 14-01 mcp_proposals = 41, confirmed against the disposable DB. */
+/**
+ * 13-PLAN-NOTES catalog (40 permanent public tables) + 14-01 mcp_proposals = 41, + 0057 author_subscriptions
+ * and 0058 work_tags / search_* (5) = 47, confirmed against the disposable DB.
+ */
 const EXPECTED_PUBLIC_TABLES = [
   'admin_actions', 'admin_users', 'ai_doc_activation_approvals', 'ai_doc_activation_evidence',
-  'ai_doc_plan_decision_log', 'ai_doc_plan_shadow_log', 'ai_generation_locks', 'ai_usage',
+  'ai_doc_plan_decision_log', 'ai_doc_plan_shadow_log', 'ai_generation_locks', 'ai_usage', 'author_subscriptions',
   'byok_keys', 'byok_validation_log', 'chapter_reading_state', 'chapters', 'entitlements',
   'kb_nodes', 'kb_template_backfill_copies', 'kb_template_seed_catalog', 'ledger_entries',
   'mcp_connections', 'mcp_proposals', 'moderation_review_requests', 'order_items', 'orders', 'payment_orders',
   'payment_topup_tiers', 'profiles', 'publication_notifications', 'reading_progress', 'reports',
+  'search_featured_terms', 'search_hidden_terms', 'search_queries', 'search_settings',
   'user_sanctions', 'wallets', 'warning_acknowledgements', 'work_ai_instructions',
-  'work_bookmarks', 'work_likes', 'work_subscriptions', 'works', 'world_branch_docs',
+  'work_bookmarks', 'work_likes', 'work_subscriptions', 'work_tags', 'works', 'world_branch_docs',
   'world_branch_notices', 'world_branches', 'world_era_placements', 'world_eras',
 ].sort();
 const SENSITIVE_0038 = [
@@ -47,7 +51,7 @@ const BLOCKED_TABLES = EXPECTED_PUBLIC_TABLES.filter((t) => !(READ_TABLES as rea
 
 /**
  * 13-01b: every public SECURITY DEFINER function that anon, authenticated or PUBLIC may
- * EXECUTE (37 on the disposable DB after 0039, 40 after 0041, 45 after 0042), with its 13-01b-SUMMARY classification. A new or
+ * EXECUTE (37 on the disposable DB after 0039, 40 after 0041, 45 after 0042, 69 after 0058 (+1 with 0045 mcp_whoami)), with its 13-01b-SUMMARY classification. A new or
  * re-granted definer RPC that is not listed here fails the catalog test, so it must be
  * classified before MCP tools (13-05) are registered.
  * - block: an OAuth bearer (JWT client_id) gets 42501 from mcp_reject_oauth_caller()
@@ -103,6 +107,31 @@ const EXPOSED_DEFINER_RPCS: Record<string, RpcClass> = {
   'toggle_work_bookmarks(uuid)': 'block',
   'toggle_work_likes(uuid)': 'block',
   'toggle_work_subscriptions(uuid)': 'block',
+  // 0051..0058 (phases 21/24/26/27/28): browser-only reader, author and search RPCs. MCP tools use none of
+  // them, so like 0039 every one is 'block', public reads included (anon keeps them).
+  'add_search_featured_term(text)': 'block',
+  'chapter_dropoff(uuid)': 'block',
+  'delete_search_featured_term(text)': 'block',
+  'get_public_author_profile(uuid)': 'block',
+  'get_public_author_stats(uuid)': 'block',
+  'get_search_counts(text)': 'block',
+  'is_verified_account()': 'block',
+  'list_my_author_subscriptions()': 'block',
+  'list_popular_search_terms(integer)': 'block',
+  'list_public_author_works(uuid,text,text,integer,integer)': 'block',
+  'list_public_works_by_tag(text,integer,integer)': 'block',
+  'list_search_term_moderation(integer)': 'block',
+  'move_search_featured_term(text,text)': 'block',
+  'record_search_query(text)': 'block',
+  'replace_work_tags(uuid,text[])': 'block',
+  'save_search_featured_slots(integer)': 'block',
+  'search_public_authors(text,integer)': 'block',
+  'search_public_tags(text,integer)': 'block',
+  'search_public_works(text,integer,integer)': 'block',
+  'set_search_term_hidden(text,boolean)': 'block',
+  'toggle_author_subscriptions(uuid)': 'block',
+  'work_chapter_metrics(uuid)': 'block',
+  'work_reading_metrics(uuid)': 'block',
   // 0050 (BUG-02): public-read policy helper used by chapters_public_read; same exposure as the other visibility helpers.
   'world_work_base_visible(uuid)': 'keep',
   'world_work_public_meta_visible(uuid)': 'keep',
@@ -259,11 +288,11 @@ describe.skipIf(!ready)('MCP D-17 read boundary on disposable Supabase (0039)', 
   }, 180_000);
 
   describe('catalog', () => {
-    it('classifies every permanent public table (41) into blocked or owner-read', async () => {
+    it('classifies every permanent public table (47) into blocked or owner-read', async () => {
       const tables = await query(`select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
         where n.nspname = 'public' and c.relkind in ('r', 'p') and c.relpersistence = 'p' order by 1`);
       expect(tables.map((row) => row.relname as string).sort()).toEqual(EXPECTED_PUBLIC_TABLES);
-      expect(BLOCKED_TABLES).toHaveLength(37);
+      expect(BLOCKED_TABLES).toHaveLength(43);
       expect(BLOCKED_TABLES).toContain('mcp_proposals');
       for (const table of SENSITIVE_0038) expect(BLOCKED_TABLES).toContain(table);
 
@@ -454,7 +483,7 @@ describe.skipIf(!ready)('MCP D-17 read boundary on disposable Supabase (0039)', 
   });
 
   describe('blocked tables', () => {
-    it('OAuth claims see 0 rows (or are denied) on all 37 blocked tables while browser claims see own rows', async () => {
+    it('OAuth claims see 0 rows (or are denied) on all 43 blocked tables while browser claims see own rows', async () => {
       const oauthClaims = { ...aTok.claims, role: 'authenticated' };
       const browserClaims = { ...decodeClaims(aBrowser), role: 'authenticated' };
       const oauthCounts = await asClaims(oauthClaims, async () => {

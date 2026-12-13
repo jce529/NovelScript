@@ -22,13 +22,20 @@ create policy author_subscriptions_select_own on public.author_subscriptions
 revoke all on table public.author_subscriptions from public, anon, authenticated, service_role;
 grant select on table public.author_subscriptions to authenticated;
 grant all on table public.author_subscriptions to service_role;
+-- 0039 D-17: OAuth bearers (JWT client_id) are blocked on every table outside the four MCP read tables.
+drop policy if exists oauth_browser_only on public.author_subscriptions;
+create policy oauth_browser_only on public.author_subscriptions
+  as restrictive for all to authenticated
+  using ((select auth.jwt() ->> 'client_id') is null)
+  with check ((select auth.jwt() ->> 'client_id') is null);
 
 create or replace function public.get_public_author_profile(p_author_id uuid)
 returns table (pen_name text, pen_name_bio text)
 language sql stable security definer set search_path = '' as $$
   select p.pen_name, p.pen_name_bio
   from public.profiles p
-  where p.id = p_author_id and p.deleted_at is null
+  where public.mcp_reject_oauth_caller()
+    and p.id = p_author_id and p.deleted_at is null
     and nullif(btrim(p.pen_name), '') is not null
     and exists (select 1 from public.works w
                 where w.owner_id = p.id and public.world_work_reader_visible(w.id));
@@ -44,7 +51,8 @@ language sql stable security definer set search_path = '' as $$
          (select count(*) from public.author_subscriptions s
           where s.author_id = p_author_id and s.notify)
   from public.works w
-  where w.owner_id = p_author_id and public.world_work_reader_visible(w.id)
+  where public.mcp_reject_oauth_caller()
+    and w.owner_id = p_author_id and public.world_work_reader_visible(w.id)
     and exists (select 1 from public.get_public_author_profile(p_author_id))
   having count(*) > 0;
 $$;
@@ -62,6 +70,7 @@ returns table (
 )
 language plpgsql stable security definer set search_path = '' as $$
 begin
+  perform public.mcp_reject_oauth_caller(); -- 0039 D-17: OAuth bearer -> 42501
   if p_status is null or p_status not in ('all', 'ongoing', 'completed')
      or p_sort is null or p_sort not in ('updated', 'new', 'popular') then
     raise exception 'invalid_input' using errcode = '22023';
@@ -126,6 +135,7 @@ create or replace function public.list_my_author_subscriptions()
 returns table ("authorId" uuid, "penName" text, notify boolean, "subscribedAt" timestamptz)
 language plpgsql stable security definer set search_path = '' as $$
 begin
+  perform public.mcp_reject_oauth_caller(); -- 0039 D-17: OAuth bearer -> 42501
   if auth.uid() is null then
     raise exception 'authentication_required' using errcode = '42501';
   end if;
@@ -146,6 +156,7 @@ declare
   v_uid uuid := auth.uid();
   v_notify boolean;
 begin
+  perform public.mcp_reject_oauth_caller(); -- 0039 D-17: OAuth bearer -> 42501
   if v_uid is null or not public.user_can_write(v_uid) then
     raise exception 'write_access_denied' using errcode = '42501';
   end if;
