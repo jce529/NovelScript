@@ -33,6 +33,11 @@ files:
 - 서버 액션 성공 경로(수락·거절·되돌리기)에서 `next/cache`의 `refresh()`를 불러 현재 화면의 클라이언트 라우터를 새로 고친다(Next 16 `refresh.md`: Server Action 전용). 기존 `revalidatePath`는 유지하되 `/studio` 레이아웃도 무효화 대상에 넣는다.
 - 새로 고친 뒤 서버가 주는 `view`가 바뀌어도 완료 화면은 클라이언트의 `outcome` 상태로 고정돼 있는지 확인한다(덩어리·라벨이 바뀌어 보이면 안 된다).
 
+## 적용 내용 (2026-12-13, bug-execute)
+- `app/studio/[workId]/review/[proposalId]/actions.ts` `revalidateWork`: 기존 `revalidatePath('/studio/{id}', 'layout')`에 `revalidatePath('/studio', 'layout')`와 `refresh()`(next/cache, Server Action 전용)를 더했다. 수락·거절·되돌리기 성공 때만 호출하고, stale·confirm_required·오류 때는 호출하지 않는다.
+- 새로 고친 뒤에도 상세 화면은 `outcome.snapshot`(수락·되돌리기)이나 서버의 새 상태(거절)로 그려지고, `key={detail.id}`가 그대로라 상태가 초기화되지 않는다.
+- 테스트(`tests/proposals/review-ui.test.ts`): 수락·거절·되돌리기 성공 때 `/studio` 무효화와 `refresh` 1회, stale 때 미호출.
+
 ## 검증
 - 단위: 액션 테스트에서 성공 시 `refresh`·`revalidatePath` 호출, 실패 시 미호출.
 - 수동: 반영·거절·되돌리기 직후 헤더·사이드바 배지 숫자(14-09 재판정 5.2·5.15).

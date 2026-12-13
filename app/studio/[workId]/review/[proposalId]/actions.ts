@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { refresh, revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { isUuid } from '@/lib/proposals/queries';
 import {
@@ -38,9 +38,17 @@ async function writerSession(): Promise<Session | null> {
 const forbidden = () => ({ ok: false as const, status: 'error' as const, code: 'forbidden' as const, error: PROPOSAL_ERROR_COPY.forbidden });
 const failedResult = (failed: string) => ({ ok: false as const, status: 'error' as const, code: 'failed' as const, error: failed });
 
-/** Refresh the work's studio tree (queue, detail, chapter / document, future badges). */
+/**
+ * Refresh the work's studio tree (queue, detail, chapter / document) and the /studio header
+ * badge. BUG-02: the header lives in the parent /studio layout, and the screen the writer is
+ * on must re-render now, so also invalidate /studio and refresh the client router. The detail
+ * view keeps its submitted snapshot in client state, so the completed screen does not change.
+ */
 function revalidateWork(workId: unknown) {
-  if (isUuid(workId)) revalidatePath(`/studio/${workId}`, 'layout');
+  if (!isUuid(workId)) return;
+  revalidatePath(`/studio/${workId}`, 'layout');
+  revalidatePath('/studio', 'layout');
+  refresh();
 }
 
 const workIdOf = (input: unknown) => (input && typeof input === 'object' ? (input as { workId?: unknown }).workId : undefined);

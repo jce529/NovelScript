@@ -31,6 +31,11 @@ Claude에서 `whoami`를 부르면 `{"userId":"…uuid…"}`만 온다. 동의 �
 - `read-boundary.database.test.ts`의 definer RPC 분류(D-17 카탈로그)에 `mcp_whoami`를 OAuth 허용·live grant 필수로 추가하고, 브라우저 세션(클레임에 client_id 없음)·해제된 연결은 거부되는지 DB 테스트를 둔다.
 - 0045는 **일회용 DB(`anzafn…`)에만** 적용한다. 공유 DB 적용은 총괄이 별도 승인으로 한다(병합 전 반드시 알림 — 공유 DB에 없으면 whoami가 실패한다).
 
+## 적용 내용 (2026-12-13, bug-execute)
+- `supabase/migrations/0045_mcp_whoami.sql`: `public.mcp_whoami()`(definer·stable·인자 없음). `auth.uid()`·`client_id` 클레임·`mcp_grant_is_live()`가 모두 맞을 때만 본인 `profiles`의 `(id, pen_name)` 한 행을 돌려주고, 아니면 42501을 낸다. authenticated만 실행할 수 있다. **일회용 DB(`anzafn…`)에만 적용**(2026-12-13, 적용 후 `prosecdef=true`, anon 실행 불가, authenticated 실행 가능 확인). 공유 DB는 미적용 → 총괄이 병합 전 별도 승인으로 적용해야 한다(없으면 실제 whoami가 오류를 낸다).
+- `app/mcp/route.ts` whoami: bearer 클라이언트로 `rpc('mcp_whoami')` → 엄격 파싱(정확히 1행, `user_id`가 검증된 bearer와 같아야 함) → `{ userId, penName }`. RPC 오류·불일치·0행·2행이면 `isError` 고정 문구를 내고 userId도 돌려주지 않는다. 행에 다른 열(이메일 등)이 있어도 출력하지 않는다.
+- 테스트: `tests/mcp/route-auth.test.ts`(성공·실패 4종·이메일 비노출·인자 무시), `tests/mcp/cross-user.database.test.ts`(실제 필명, 브라우저 세션·익명 REST 거부, OAuth REST는 `user_id`·`pen_name` 2열 1행), `read-boundary` 카탈로그에 `mcp_whoami()` guard 분류 추가, `tests/helpers/mcp-oauth.ts`의 `callWhoami`가 `penName`도 반환.
+
 ## 검증
 - 단위: whoami 성공·RPC 오류·user_id 불일치·penName 형식.
 - DB(일회용, skipped 0): live grant → 본인 필명 1행, 브라우저 세션 거부, 해제 후 거부, 다른 사용자 행 반환 불가.

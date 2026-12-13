@@ -14,6 +14,8 @@ import { KB_CATEGORIES } from '@/lib/kb/categories';
  * verified bearer only; none of them is an argument.
  */
 export const PROPOSAL_MESSAGE = '작가가 스튜디오 리뷰 큐에서 수락해야 반영돼요. 본문은 바뀌지 않았어요.';
+/** BUG-03: preview.before/after are the context paragraphs around each edit, not the edit itself. */
+export const PREVIEW_NOTE = 'preview의 before/after는 바꾼 구간 앞뒤의 문맥 문단이에요(바뀐 내용 아님). 끝에 덧붙이면 after가, 맨 앞에 넣으면 before가 비어요.';
 
 const noNul = (value: string) => !value.includes('\u0000');
 const notBlank = (value: string) => value.trim().length > 0;
@@ -150,6 +152,7 @@ export interface McpProposalDto {
   reviewUrl: string;
   message: string;
   preview?: McpProposalPreview[];
+  previewNote?: string;
 }
 
 /** RPC가 준 미리보기를 한도 안에서만 새 객체로 옮긴다. 형식이 어긋나면 미리보기만 뺀다. */
@@ -178,11 +181,12 @@ async function propose(
     ...(row.superseded_id ? { supersededProposalId: row.superseded_id } : {}),
     reviewUrl: `${origin}/studio/${encodeURIComponent(targetWorkId)}/review/${encodeURIComponent(row.id)}`,
     message: PROPOSAL_MESSAGE,
-    ...(preview ? { preview } : {}),
+    ...(preview ? { preview, previewNote: PREVIEW_NOTE } : {}),
   };
 }
 
 const SEAM_LINE = '수정 구간의 앞뒤 문장과 연결되는지 확인하세요.';
+const PREVIEW_LINE = '응답 preview의 before/after는 바꾼 구간 앞뒤 문맥 문단이에요. 끝에 덧붙이면 after가 비어요.';
 
 export function registerProposalTools(server: McpToolRegistrar): void {
   server.registerTool('save_draft', {
@@ -190,6 +194,7 @@ export function registerProposalTools(server: McpToolRegistrar): void {
     description: [
       '본인 회차 초안을 "제안"으로 저장합니다. get_chapter의 contentHash를 baseHash로, 바꿀 구간만 edits로 보내세요.',
       SEAM_LINE,
+      PREVIEW_LINE,
       '본문은 바뀌지 않고 작가가 스튜디오 리뷰 큐에서 수락해야 반영됩니다. 다른 내용으로 다시 저장하면 대기 초안이 하나 더 생기고, 같은 내용이면 기존 제안을 돌려줍니다.',
     ].join('\n'),
     inputSchema: saveDraftInputSchema, annotations: MCP_WRITE_ANNOTATIONS,
@@ -201,6 +206,7 @@ export function registerProposalTools(server: McpToolRegistrar): void {
     description: [
       '본인 작품 설정집에 새 문서(mode=create, content) 또는 수정안(mode=edit)을 "제안"으로 저장합니다. 수정안은 get_kb_document의 contentHash를 baseHash로, 바꿀 구간만 edits로 보내세요.',
       SEAM_LINE,
+      PREVIEW_LINE,
       '설정집은 바뀌지 않고 작가가 스튜디오 리뷰 큐에서 수락해야 반영됩니다.',
     ].join('\n'),
     inputSchema: proposeKbDocumentInputSchema, annotations: MCP_WRITE_ANNOTATIONS,

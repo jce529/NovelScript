@@ -47,6 +47,33 @@ describe.skipIf(!ready)('MCP cross-user and cross-client isolation', () => {
     expect(await callWhoami(bZ.accessToken)).toMatchObject({ status: 200, userId: writerB.id });
   });
 
+  it('BUG-04 (0045): whoami adds only the owner pen name; mcp_whoami refuses browser sessions and anon', async () => {
+    const a = await callWhoami(aX.accessToken);
+    expect(a).toMatchObject({ status: 200, userId: writerA.id, penName: `mcp${writerA.id.replace(/-/g, '').slice(0, 10)}` });
+    expect(await callWhoami(bZ.accessToken)).toMatchObject({ userId: writerB.id, penName: `mcp${writerB.id.replace(/-/g, '').slice(0, 10)}` });
+    const session = (await writerA.browser.auth.getSession()).data.session;
+    if (!session) throw new Error('Expected a live browser session for writer A');
+    const call = (bearer: string | null) => fetch(`${apiUrl}/rest/v1/rpc/mcp_whoami`, {
+      method: 'POST',
+      headers: {
+        apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, 'content-type': 'application/json',
+        ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}),
+      },
+      body: '{}',
+    });
+    const browser = await call(session.access_token);
+    expect(browser.status).toBeGreaterThanOrEqual(400);
+    expect(await browser.text()).not.toContain(writerA.id);
+    const anon = await call(null);
+    expect(anon.status).toBeGreaterThanOrEqual(400);
+    const oauth = await call(aX.accessToken);
+    expect(oauth.status).toBe(200);
+    const rows = await oauth.json() as Array<Record<string, unknown>>;
+    expect(rows).toHaveLength(1);
+    expect(Object.keys(rows[0]).sort()).toEqual(['pen_name', 'user_id']);
+    expect(rows[0].user_id).toBe(writerA.id);
+  });
+
   it('B token cannot reach A through tool arguments', async () => {
     const result = await callWhoami(bZ.accessToken, { userId: writerA.id });
     expect(result.userId).not.toBe(writerA.id);

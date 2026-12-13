@@ -194,10 +194,12 @@ describe.skipIf(!ready)('MCP read tools: two-user OAuth isolation and revocation
     it('whoami still resolves to B, even with A injected as an argument', async () => {
       const plain = await callTool(bTok.accessToken, 'whoami');
       expectOk(plain, 'B whoami');
-      expect(plain.data).toEqual({ userId: writerB.id });
+      // BUG-04 (0045): whoami also returns the owner's pen name, never A's.
+      const penB = `mcp${writerB.id.replace(/-/g, '').slice(0, 10)}`;
+      expect(plain.data).toEqual({ userId: writerB.id, penName: penB });
       const injected = await callTool(bTok.accessToken, 'whoami', { userId: writerA.id });
       expect(injected.raw.includes(writerA.id)).toBe(false);
-      if (!injected.isError) expect(injected.data).toEqual({ userId: writerB.id });
+      if (!injected.isError) expect(injected.data).toEqual({ userId: writerB.id, penName: penB });
     });
 
     it('list_works lists only B (no A row, no A text, any page)', async () => {

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { McpServer, type AuthInfo } from '@modelcontextprotocol/server';
 import { z } from 'zod';
-import { PROPOSAL_MESSAGE, registerProposalTools } from '@/lib/mcp/tools/proposals';
+import { PREVIEW_NOTE, PROPOSAL_MESSAGE, registerProposalTools } from '@/lib/mcp/tools/proposals';
 import {
   MCP_PATCH_ERROR_MESSAGES, MCP_WRITE_ERROR_MESSAGES, type McpToolContext, type McpToolResult,
 } from '@/lib/mcp/tool-runtime';
@@ -461,8 +461,17 @@ describe('14-13 bounded success preview', () => {
     const body = payload(await call('save_draft', PATCH_DRAFT));
     expect(body).toEqual({
       proposalId: PROPOSAL, status: 'pending', expiresAt: EXPIRES,
-      reviewUrl: `https://novelscript.test/studio/${WORK}/review/${PROPOSAL}`, message: PROPOSAL_MESSAGE, preview: PREVIEW,
+      reviewUrl: `https://novelscript.test/studio/${WORK}/review/${PROPOSAL}`, message: PROPOSAL_MESSAGE, preview: PREVIEW, previewNote: PREVIEW_NOTE,
     });
+  });
+
+  it('BUG-03: explains that before/after are context paragraphs, in the description and next to the preview', () => {
+    const { registered } = setup();
+    for (const name of ['save_draft', 'propose_kb_document']) {
+      expect(registered.get(name)!.config.description, name).toMatch(/before\/after는 바꾼 구간 앞뒤 문맥 문단/);
+    }
+    expect(PREVIEW_NOTE).toMatch(/문맥 문단/);
+    expect(PREVIEW_NOTE).toMatch(/끝에 덧붙이면 after가/);
   });
 
   it('counts paragraph length in code points (emoji are one character each)', async () => {
@@ -492,12 +501,15 @@ describe('14-13 bounded success preview', () => {
     const body = payload(await call('save_draft', PATCH_DRAFT));
     expect(body.proposalId).toBe(PROPOSAL);
     expect(body).not.toHaveProperty('preview');
+    expect(body).not.toHaveProperty('previewNote');
     expect(JSON.stringify(body)).not.toMatch(LEAK);
   });
 
   it('omits preview when the RPC returns none', async () => {
     const { call } = setup();
-    expect(payload(await call('save_draft', PATCH_DRAFT))).not.toHaveProperty('preview');
+    const body = payload(await call('save_draft', PATCH_DRAFT));
+    expect(body).not.toHaveProperty('preview');
+    expect(body).not.toHaveProperty('previewNote');
   });
 });
 

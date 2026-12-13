@@ -33,12 +33,12 @@ vi.mock('@/lib/proposals/queries', () => ({
   listWorkProposals: pageMocks.list, getProposalDetail: pageMocks.detail,
   isUuid: (v: unknown) => typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v),
 }));
-const libMocks = vi.hoisted(() => ({ accept: vi.fn(), reject: vi.fn(), revert: vi.fn(), revalidate: vi.fn() }));
+const libMocks = vi.hoisted(() => ({ accept: vi.fn(), reject: vi.fn(), revert: vi.fn(), revalidate: vi.fn(), refresh: vi.fn() }));
 vi.mock('@/lib/proposals/actions', () => ({
   acceptProposal: libMocks.accept, rejectProposal: libMocks.reject, revertProposal: libMocks.revert,
   PROPOSAL_ERROR_COPY: { forbidden: '이 작업을 할 수 있는 계정이 아니에요. 다시 로그인해주세요.', accept_failed: 'AF', reject_failed: 'RF', revert_failed: 'VF' },
 }));
-vi.mock('next/cache', () => ({ revalidatePath: libMocks.revalidate }));
+vi.mock('next/cache', () => ({ revalidatePath: libMocks.revalidate, refresh: libMocks.refresh }));
 vi.mock('@/lib/auth/write-access', () => ({ checkWriteAccess: pageMocks.access }));
 vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({ auth: { getUser: async () => ({ data: { user: pageMocks.user } }) } }) }));
 
@@ -51,7 +51,7 @@ import { ProposalQueue } from '@/components/proposals/proposal-queue';
 import ReviewQueuePage from '@/app/studio/[workId]/review/page';
 import { ProposalDetailView } from '@/components/proposals/proposal-detail';
 import ProposalReviewPage from '@/app/studio/[workId]/review/[proposalId]/page';
-import { acceptedOutcome, buildAcceptInput, completedChunkText, dialogAlertTarget } from '@/components/proposals/review-model';
+import { acceptedOutcome, buildAcceptInput, chunkLabels, completedChunkText, dialogAlertTarget } from '@/components/proposals/review-model';
 import type { ProposalDetail } from '@/lib/proposals/queries';
 
 const WORK = '33333333-3333-4333-8333-333333333333';
@@ -355,7 +355,22 @@ describe('ProposalDetailView: chapter and kb_edit chunks', () => {
     expect(html).toContain('적용할 수 없음');
     expect(html).toContain('이 부분이 들어갈 자리가 지금 본문에 없어서 반영할 수 없어요.');
     expect(html).toContain('aria-disabled="true"');
+    // BUG-01: applicable chunks keep 지금 본문 (the 추가 chunk has no original column).
+    expect(html.match(/>지금 본문</g)?.length).toBe(2);
+    expect(html).not.toContain('>제안 당시 본문<');
     expect(html).toMatch(/0\/2개 선택/);
+    expect(html.match(/직접 고치기/g)?.length).toBe(1);
+  });
+
+  it('BUG-01: a non-applicable changed chunk labels its original as the proposal-time paragraph', () => {
+    const d = detail({ isStale: true, hunks: [
+      detail().hunks[0],
+      { index: 1, kind: '바뀜', before: '제안 당시 문단\n', after: '새 문단\n', applicable: false, anchor: null, currentText: '제안 당시 문단\n' },
+    ] });
+    const html = detailHtml(d);
+    expect(html.match(/>지금 본문</g)?.length).toBe(1);
+    expect(html.match(/>제안 당시 본문</g)?.length).toBe(1);
+    expect(html).toMatch(/0\/1개 선택/);
     expect(html.match(/직접 고치기/g)?.length).toBe(1);
   });
 
@@ -401,6 +416,17 @@ describe('ProposalDetailView: chapter and kb_edit chunks', () => {
     expect(html).toContain(`href="/studio/${WORK}/chapters/${CHAPTER}"`);
     expect(html).toContain('회차 열기');
     expect(html).not.toContain('선택한 0개 반영하기');
+    // BUG-01: a decided proposal compares against the proposal-time original.
+    expect(html).toContain('제안 당시 본문');
+    expect(html).not.toContain('>지금 본문<');
+  });
+
+  it('BUG-01: chunkLabels shows 지금 only for live applicable chunks', () => {
+    expect(chunkLabels(true, true, true)).toEqual({ current: '지금 본문', draft: 'AI 초안' });
+    expect(chunkLabels(true, true, false)).toEqual({ current: '제안 당시 본문', draft: 'AI 초안' });
+    expect(chunkLabels(true, false, true)).toEqual({ current: '제안 당시 본문', draft: 'AI 초안' });
+    expect(chunkLabels(false, true, true)).toEqual({ current: '지금 내용', draft: '수정안' });
+    expect(chunkLabels(false, false, true)).toEqual({ current: '제안 당시 내용', draft: '수정안' });
   });
 
   it('shows the expired undo window instead of the revert button', () => {
@@ -552,7 +578,7 @@ describe('review server actions (thin wrappers)', () => {
   let actions: ActionsModule;
   beforeEach(async () => {
     actions = await vi.importActual<ActionsModule>('@/app/studio/[workId]/review/[proposalId]/actions');
-    libMocks.accept.mockReset(); libMocks.reject.mockReset(); libMocks.revert.mockReset(); libMocks.revalidate.mockReset();
+    libMocks.accept.mockReset(); libMocks.reject.mockReset(); libMocks.revert.mockReset(); libMocks.revalidate.mockReset(); libMocks.refresh.mockReset();
     pageMocks.user = { id: '11111111-1111-4111-8111-111111111111' };
   });
 
@@ -572,12 +598,23 @@ describe('review server actions (thin wrappers)', () => {
     await expect(actions.acceptProposalAction(input)).resolves.toMatchObject({ ok: true, appliedCount: 1 });
     expect(libMocks.accept).toHaveBeenCalledWith(expect.anything(), '11111111-1111-4111-8111-111111111111', input);
     expect(libMocks.revalidate).toHaveBeenCalledWith(`/studio/${WORK}`, 'layout');
+    // BUG-02: the /studio header badge and the current screen refresh right away.
+    expect(libMocks.revalidate).toHaveBeenCalledWith('/studio', 'layout');
+    expect(libMocks.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it('BUG-02: reject also refreshes the header and sidebar badges', async () => {
+    libMocks.reject.mockResolvedValue({ ok: true, status: 'rejected', proposalId: P1 });
+    await actions.rejectProposalAction({ workId: WORK, proposalId: P1 });
+    expect(libMocks.revalidate).toHaveBeenCalledWith('/studio', 'layout');
+    expect(libMocks.refresh).toHaveBeenCalledTimes(1);
   });
 
   it('does not revalidate on stale results and maps thrown errors to fixed copy', async () => {
     libMocks.accept.mockResolvedValue({ ok: false, status: 'stale', error: 'stale', detail: detail() });
     await actions.acceptProposalAction({ workId: WORK, proposalId: P1, selections: [] });
     expect(libMocks.revalidate).not.toHaveBeenCalled();
+    expect(libMocks.refresh).not.toHaveBeenCalled();
     libMocks.reject.mockRejectedValue(new Error('relation "mcp_proposals" does not exist'));
     expect(await actions.rejectProposalAction({ workId: WORK, proposalId: P1 })).toEqual({ ok: false, status: 'error', code: 'failed', error: 'RF' });
   });
@@ -590,5 +627,6 @@ describe('review server actions (thin wrappers)', () => {
     await actions.revertProposalAction({ workId: WORK, proposalId: P1, confirm: true, seenHash: HASH });
     expect(libMocks.revert).toHaveBeenLastCalledWith(expect.anything(), expect.any(String), { workId: WORK, proposalId: P1, confirm: true, seenHash: HASH });
     expect(libMocks.revalidate).toHaveBeenCalledWith(`/studio/${WORK}`, 'layout');
+    expect(libMocks.refresh).toHaveBeenCalledTimes(1);
   });
 });

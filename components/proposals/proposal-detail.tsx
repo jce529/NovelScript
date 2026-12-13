@@ -24,7 +24,7 @@ import {
 import type { DetailHunk, ProposalDetail, ProposalStatus } from '@/lib/proposals/queries';
 import { acceptProposalAction, rejectProposalAction, revertProposalAction } from '@/app/studio/[workId]/review/[proposalId]/actions';
 import {
-  acceptedOutcome, buildAcceptInput, canEditChunk, cardTitle, completedChunkText, detailHeading, dialogAlertTarget, fallbackTitle,
+  acceptedOutcome, buildAcceptInput, canEditChunk, cardTitle, chunkLabels, completedChunkText, detailHeading, dialogAlertTarget, fallbackTitle,
   folderOptionLabel, formatKstDate, isEdited, isFoldable,
   isMutedStatus, queueHref, selectAll, selectableIndexes, selectionStatus, statusLabel, toggleSelection,
 } from './review-model';
@@ -128,7 +128,7 @@ export function ProposalDetailView({ detail, arrivalLabel, aiSelection = null }:
   const partial = status === 'accepted' && !isCreate && decision !== null && view.hunks.length > 0 && decision.acceptedIndexes.length < view.hunks.length;
   const undoUntil = outcome?.kind === 'accepted' ? outcome.undoUntil : view.undoUntil;
   const canRevert = status === 'accepted' && (outcome?.kind === 'accepted' ? outcome.undoUntil !== null : view.canRevert);
-  const labels = isChapter ? { current: '지금 본문', draft: 'AI 초안' } : { current: '지금 내용', draft: '수정안' };
+  const labels = chunkLabels(isChapter, pending, true);
   const link = targetHref(view, outcome?.kind === 'accepted' ? outcome.createdNodeId : null);
   const linkLabel = isChapter ? '회차 열기' : '문서 열기';
   const cardName = cardTitle(view);
@@ -371,7 +371,7 @@ export function ProposalDetailView({ detail, arrivalLabel, aiSelection = null }:
               <ChunkRow
                 key={h.index}
                 hunk={h}
-                labels={labels}
+                labels={chunkLabels(isChapter, pending, h.applicable)}
                 mode={pending ? (blocked ? 'blocked' : 'select') : 'readonly'}
                 checked={chosen.includes(h.index)}
                 onToggle={() => setSelected((s) => toggleSelection(s, h.index, view.hunks))}

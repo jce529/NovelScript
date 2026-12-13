@@ -91,6 +91,8 @@ const EXPOSED_DEFINER_RPCS: Record<string, RpcClass> = {
   'mcp_propose_kb_create(uuid,text,text,text)': 'guard',
   'mcp_propose_kb_edit(uuid,uuid,text,jsonb)': 'guard',
   'mcp_read_owned_chapter_content(uuid)': 'guard',
+  // 14 BUG-04 (0045): whoami pen name; live grant + client_id claim inside, own row only.
+  'mcp_whoami()': 'guard',
   'open_chapter_reading(uuid,uuid,uuid)': 'block',
   'pay_purchase_order(uuid)': 'block',
   'read_chapter_content(uuid)': 'block',

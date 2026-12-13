@@ -36,6 +36,11 @@ files:
 - 처리된 화면(반영·거절·만료·되돌림, 반영 직후 완료 화면 포함)과 대기 중 `적용할 수 없음` 덩어리: `제안 당시 본문` / `제안 당시 내용`.
 - 라벨 결정은 순수 함수로 빼서 단위 테스트한다.
 
+## 적용 내용 (2026-12-13, bug-execute)
+- `components/proposals/review-model.ts`에 `chunkLabels(isChapter, pending, applicable)`를 추가했다. 대기 중이면서 적용 가능한 덩어리만 `지금 본문`/`지금 내용`이고, 나머지는 `제안 당시 본문`/`제안 당시 내용`이다.
+- `proposal-detail.tsx`가 덩어리마다 `chunkLabels(isChapter, pending, h.applicable)`를 넘긴다. `pending`은 반영 직후 완료 화면에서도 false다(`outcome` 상태 기준). 데이터 로직은 바꾸지 않았다.
+- 테스트(`tests/proposals/review-ui.test.ts`): 라벨 함수 5가지 조합, 처리된 화면에 `제안 당시 본문`, 적용 불가 `바뀜` 덩어리 1개만 `제안 당시 본문`.
+
 ## 검증
 - 단위: 라벨 함수(상태 × 적용 가능 여부) 테스트, 기존 `tests/proposals` 회귀.
 - 수동: 반영 후 완료 화면·처리됨 탭·5.18 시나리오에서 라벨 확인(14-09 재판정).

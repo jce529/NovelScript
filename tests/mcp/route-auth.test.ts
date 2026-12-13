@@ -305,21 +305,53 @@ describe('/mcp route authentication', () => {
     expect(fake.fromCalls.length).toBeGreaterThan(0);
   });
 
-  it('whoami returns only the token owner ID', async () => {
+  it('whoami returns the token owner ID and pen name (BUG-04, via mcp_whoami only)', async () => {
+    fake.writeRpc = { data: [{ user_id: USER, pen_name: '서하' }], error: null };
     const { POST } = await loadRoute();
     const body = await jsonRpcBody(await POST(rpcRequest('tools/call', { name: 'whoami', arguments: {} }, { token: TOKEN })));
     expect(body.result?.isError).not.toBe(true);
-    expect(JSON.parse(body.result?.content?.[0]?.text ?? 'null')).toEqual({ userId: USER });
+    expect(JSON.parse(body.result?.content?.[0]?.text ?? 'null')).toEqual({ userId: USER, penName: '서하' });
+    expect(fake.rpcCalls.map((call) => call.fn)).toEqual(['mcp_authorize_call', 'mcp_whoami']);
+    expect(fake.rpcCalls[1].args).toBeUndefined();
+    expect(fake.fromCalls).toEqual([]);
+  });
+
+  it('whoami fails closed when mcp_whoami errors, returns another user, or returns no row', async () => {
+    const cases = [
+      { data: null, error: { message: 'live MCP grant required', code: '42501' } },
+      { data: [{ user_id: OTHER_USER, pen_name: '남' }], error: null },
+      { data: [], error: null },
+      { data: [{ user_id: USER, pen_name: '서하', email: 'x@example.test' }, { user_id: USER, pen_name: '둘' }], error: null },
+    ];
+    for (const answer of cases) {
+      fake.writeRpc = answer;
+      fake.rpcCalls = [];
+      const { POST } = await loadRoute();
+      const body = await jsonRpcBody(await POST(rpcRequest('tools/call', { name: 'whoami', arguments: {} }, { token: TOKEN })));
+      expect(body.result?.isError).toBe(true);
+      const raw = JSON.stringify(body);
+      expect(raw).not.toContain(USER);
+      expect(raw).not.toContain(OTHER_USER);
+      expect(raw).not.toContain('42501');
+    }
+  });
+
+  it('whoami never returns email even if the RPC row carries extra columns', async () => {
+    fake.writeRpc = { data: [{ user_id: USER, pen_name: null, email: 'x@example.test' }], error: null };
+    const { POST } = await loadRoute();
+    const body = await jsonRpcBody(await POST(rpcRequest('tools/call', { name: 'whoami', arguments: {} }, { token: TOKEN })));
+    expect(JSON.parse(body.result?.content?.[0]?.text ?? 'null')).toEqual({ userId: USER, penName: null });
   });
 
   it('whoami cannot be pointed at another user through arguments', async () => {
+    fake.writeRpc = { data: [{ user_id: USER, pen_name: '서하' }], error: null };
     const { POST } = await loadRoute();
     const body = await jsonRpcBody(await POST(rpcRequest('tools/call', {
       name: 'whoami', arguments: { userId: OTHER_USER },
     }, { token: TOKEN })));
     expect(JSON.stringify(body)).not.toContain(OTHER_USER);
     const text = body.result?.content?.[0]?.text as string | undefined;
-    if (text && !body.result?.isError) expect(JSON.parse(text)).toEqual({ userId: USER });
+    if (text && !body.result?.isError) expect(JSON.parse(text)).toEqual({ userId: USER, penName: '서하' });
     else expect(body.result?.isError === true || body.error !== undefined).toBe(true);
   });
 

@@ -27,6 +27,10 @@ Claude가 회차 끝에 문장을 덧붙이는 `save_draft`를 보냈더니 응�
 - 두 도구 설명에 "응답의 preview는 바꾼 구간 앞(before)·뒤(after) 문맥 문단이에요. 끝에 덧붙이면 after가, 맨 앞에 넣으면 before가 비어요." 한 줄을 추가한다.
 - preview가 있는 응답에는 같은 뜻의 짧은 안내를 `previewNote`로 덧붙인다(`message`는 그대로). 응답 DTO 테스트를 갱신한다.
 
+## 적용 내용 (2026-12-13, bug-execute)
+- `lib/mcp/tools/proposals.ts`: 두 도구 설명에 `PREVIEW_LINE`("응답 preview의 before/after는 바꾼 구간 앞뒤 문맥 문단이에요. 끝에 덧붙이면 after가 비어요.")을 추가했다(설명 400자 상한 유지). preview가 있는 응답에만 `previewNote`(`PREVIEW_NOTE`)를 붙인다. 필드 이름·RPC는 바꾸지 않았다.
+- 테스트(`tests/mcp/tools-proposals.test.ts`): 설명 문구, preview가 있으면 previewNote가 있고 preview가 없거나 형식이 잘못됐으면 previewNote도 없음.
+
 ## 검증
 - 단위: `tests/mcp/tools-proposals.test.ts`(설명 문구·previewNote 유무), `tool-annotations` 회귀.
 - 수동: 실제 Claude에서 끝에 덧붙이는 `save_draft` 후 Claude가 preview를 올바로 해석하는지(14-09 재판정 4.2).
