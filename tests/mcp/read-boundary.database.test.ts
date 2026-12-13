@@ -51,7 +51,7 @@ const BLOCKED_TABLES = EXPECTED_PUBLIC_TABLES.filter((t) => !(READ_TABLES as rea
 
 /**
  * 13-01b: every public SECURITY DEFINER function that anon, authenticated or PUBLIC may
- * EXECUTE (37 on the disposable DB after 0039, 40 after 0041, 45 after 0042, 69 after 0058 (+1 with 0045 mcp_whoami)), with its 13-01b-SUMMARY classification. A new or
+ * EXECUTE (37 on the disposable DB after 0039, 40 after 0041, 45 after 0042, 69 after 0058 (+1 with 0045 mcp_whoami), +1 after 0061), with its 13-01b-SUMMARY classification. A new or
  * re-granted definer RPC that is not listed here fails the catalog test, so it must be
  * classified before MCP tools (13-05) are registered.
  * - block: an OAuth bearer (JWT client_id) gets 42501 from mcp_reject_oauth_caller()
@@ -130,6 +130,8 @@ const EXPOSED_DEFINER_RPCS: Record<string, RpcClass> = {
   'search_public_authors(text,integer)': 'block',
   'search_public_tags(text,integer)': 'block',
   'search_public_works(text,integer,integer)': 'block',
+  // 0061 (phase 22): reader library hide/undo for the caller's own reading_progress row.
+  'set_reading_progress_hidden(uuid,boolean)': 'block',
   'set_search_term_hidden(text,boolean)': 'block',
   'toggle_author_subscriptions(uuid)': 'block',
   'work_chapter_metrics(uuid)': 'block',
