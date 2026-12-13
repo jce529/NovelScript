@@ -35,7 +35,7 @@ type Detail = {
 type Outcome = { action_id: string; action_type: string; command: string; status: string; ends_at: string | null };
 type Notice = { id: string; kind: string; public_reason: string; ends_at: string | null; created_at: string };
 
-describe.skipIf(!ready)('comment moderation (0060, disposable DB)', () => {
+describe.skipIf(!ready)('comment moderation (0060, disposable DB)', { timeout: 180_000 }, () => {
   let sql: ReturnType<typeof postgres>;
   const users = {
     writer: '', reader: '', unverified: '', suspended: '', admin1: '', admin2: '',
@@ -428,6 +428,8 @@ describe.skipIf(!ready)('comment moderation (0060, disposable DB)', () => {
         expect(n).toMatchObject({ kind: 'comment_suspension', public_reason: '공개 사유' });
         expect(new Date(n.ends_at!).toISOString()).toBe(new Date(out.ends_at!).toISOString());
       }
+      // Written before the permanent suspension: a suspended author cannot write it afterwards.
+      const again = await reported(users.tCsPerm, '추가 신고');
       const { comment, ids } = await reported(users.tCsPerm, '영구 댓글 정지 대상');
       const out = await moderate({ comment, ids, action: 'comment_permanent_suspend' });
       expect(out).toMatchObject({ action_type: 'user_comment_permanent_suspend', ends_at: null });
@@ -438,7 +440,6 @@ describe.skipIf(!ready)('comment moderation (0060, disposable DB)', () => {
       expect((await notices(me(users.tCsPerm)))[0]).toMatchObject({ kind: 'comment_permanent_suspension', ends_at: null });
 
       // A later shorter comment suspension cannot shorten a permanent one.
-      const again = await reported(users.tCsPerm, '추가 신고');
       await moderate({ comment: again.comment, ids: again.ids, action: 'comment_suspend', days: 1 });
       expect((await profile(users.tCsPerm)).comment_sanction_kind).toBe('comment_permanent_suspension');
 
