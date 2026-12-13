@@ -248,6 +248,14 @@ describe('SearchEntry / SearchSuggestionsPanel markup', () => {
     expect(html).toContain('aria-live="polite"');
   });
 
+  it('inputClassName reaches the form (desktop body input hidden with md:hidden) while the panel stays', async () => {
+    const html = await renderEntry('/search', '', { panelMode: 'inline', inputClassName: 'md:hidden' });
+    expect(html).toMatch(/<form[^>]*class="[^"]*md:hidden/);
+    expect(html).toContain('aria-label="검색어 도우미"');
+    const plain = await renderEntry('/search', '', { panelMode: 'inline' });
+    expect(plain).not.toContain('md:hidden');
+  });
+
   async function renderPanel(props: Record<string, unknown>) {
     const { renderToStaticMarkup } = await import('react-dom/server');
     const React = await import('react');

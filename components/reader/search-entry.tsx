@@ -223,6 +223,8 @@ export interface SearchEntryProps {
   /** Pre-fetched recommendation state (e.g. from a server page); skips the client fetch. */
   initialSuggestions?: SuggestionsState;
   className?: string;
+  /** Extra classes for the input form only (e.g. `md:hidden` to show just the panel on desktop). */
+  inputClassName?: string;
 }
 
 function SearchEntryConnected({
@@ -230,6 +232,7 @@ function SearchEntryConnected({
   autoFocus,
   initialSuggestions,
   className,
+  inputClassName,
 }: SearchEntryProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -348,6 +351,7 @@ function SearchEntryConnected({
         inputRef={inputRef}
         autoFocus={autoFocus}
         busy={busy}
+        className={inputClassName}
       />
       {panelVisible ? (
         <SearchSuggestionsPanel
@@ -383,7 +387,7 @@ export function SearchEntry(props: SearchEntryProps) {
     <Suspense
       fallback={
         <div className={`relative w-full ${props.className ?? ''}`}>
-          <SearchInput />
+          <SearchInput className={props.inputClassName} />
         </div>
       }
     >

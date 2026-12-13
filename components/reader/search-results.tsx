@@ -170,7 +170,7 @@ export function SearchResultsView({ data }: { data: SearchPageData }) {
     case 'empty':
       return (
         <section aria-label="검색어 입력" className="flex flex-col gap-4">
-          <SearchEntry panelMode="inline" autoFocus initialSuggestions={data.suggestions} />
+          <SearchEntry panelMode="inline" autoFocus initialSuggestions={data.suggestions} inputClassName="md:hidden" />
         </section>
       );
     case 'too_short':
@@ -193,6 +193,7 @@ export function SearchResultsView({ data }: { data: SearchPageData }) {
     case 'tag':
       return (
         <div className="flex flex-col gap-4">
+          <MobileSearchRow />
           <Heading title={`#${data.tag} 태그 작품`} countLine={`작품 ${data.works.length}개${data.hasMore ? ' 이상' : ''}`} />
           {data.works.length === 0 ? (
             <p className="text-sm">이 태그가 붙은 공개 작품이 아직 없어요.</p>
