@@ -64,3 +64,10 @@ metrics:
 
 ## Self-Check: PASSED
 - 생성 파일 7개 존재, 커밋 4건 존재.
+
+## 후속 수정 (2026-12-13)
+
+- 데스크톱 `/search` 빈 q: 본문 입력을 `md:hidden`(SearchEntry `inputClassName`)으로 숨겨 헤더 입력만 남기고, 최근/추천 패널은 그대로 유지.
+- 모바일 태그 화면(`?tag=`)에 빈 검색 입력 추가.
+- `SiteHeader`를 `app/search/layout.tsx`로 이동해 error.tsx/loading.tsx에서도 헤더 검색이 유지됨.
+- 작가 "대표작" 항목은 RPC 변경이 필요해 보류.

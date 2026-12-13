@@ -169,7 +169,37 @@ $$;
 
 -- Popularity contract (28-PLAN-INDEX, identical to 0057 list_public_author_works): over ALL
 -- public works, 0.4 * views/max + 0.3 * likes/max + 0.3 * mean adjacent view ratio.
-create or replace function public.search_public_work_scores()
+-- Cost split (27-01 follow-up): the two normalisation maxima need every public work, but only
+-- per-work SUM(views) and COUNT(likes), set-based (no window function, no text columns, no
+-- per-work helper calls). The expensive per-work metrics (lag/ctr, latest_published_at, row
+-- payload) run only for the candidate ids the caller already matched, so a narrow query no longer
+-- materialises every public work.
+-- (0058 not yet applied to the shared DB: the old zero-arg scorer is dropped for re-runs.)
+-- No pg_cron / refresh job exists in this repo, so there is no cached score table.
+drop function if exists public.search_public_work_scores();
+
+create or replace function public.search_public_work_baseline()
+returns table (max_total_views bigint, max_like_count bigint)
+language sql stable security definer set search_path = '' as $$
+  -- Set-based copy of world_work_reader_visible (0033): live, non-branch-draft, non-blinded work
+  -- with >= 1 live published chapter (implied by grouping those chapters). Calling the helper per
+  -- work costs one SECURITY DEFINER call per public work, which dominated the whole search; the
+  -- DB test pins this population against world_work_reader_visible so drift fails loudly.
+  with public_views as materialized (
+    select c.work_id, sum(greatest(c.view_count, 0))::bigint as total_views
+    from public.chapters c
+    join public.works w on w.id = c.work_id
+    where c.is_published and c.deleted_at is null
+      and w.deleted_at is null and not w.is_branch_draft and not w.admin_blinded
+    group by c.work_id
+  )
+  select (select max(v.total_views) from public_views v),
+         (select max(l.n) from (select count(*)::bigint as n from public.work_likes k
+                                  join public_views v on v.work_id = k.work_id
+                                 group by k.work_id) l);
+$$;
+
+create or replace function public.search_public_work_scores(p_ids uuid[])
 returns table (
   id uuid, owner_id uuid, title text, synopsis text, cover_image_url text, genre text,
   serial_status text, created_at timestamptz, latest_published_at timestamptz,
@@ -179,7 +209,11 @@ language sql stable security definer set search_path = '' as $$
   with public_works as materialized (
     select w.id, w.owner_id, w.title, w.synopsis, w.cover_image_url,
            w.genre, w.serial_status, w.created_at
-    from public.works w where public.world_work_reader_visible(w.id)
+    from public.works w
+    where w.id in (select u.id from unnest(p_ids) as u(id))
+      -- world_work_reader_visible (0033) inlined set-based, like search_public_work_baseline; the
+      -- published-chapter half is enforced by the inner join with chapter_metrics below.
+      and w.deleted_at is null and not w.is_branch_draft and not w.admin_blinded
   ), chapter_views as (
     select c.work_id, c.id, c.order_index, c.published_at, greatest(c.view_count, 0) as views
     from public.chapters c join public_works w on w.id = c.work_id
@@ -201,8 +235,6 @@ language sql stable security definer set search_path = '' as $$
            coalesce(l.like_count, 0::bigint) as like_count
     from public_works w join chapter_metrics c on c.work_id = w.id
     left join likes l on l.work_id = w.id
-  ), baseline as (
-    select max(r.total_views) as max_total_views, max(r.like_count) as max_like_count from raw_metrics r
   )
   select r.id, r.owner_id, r.title, r.synopsis, r.cover_image_url, r.genre, r.serial_status,
          r.created_at, r.latest_published_at, r.chapter_count, r.total_views::bigint, r.like_count, r.ctr,
@@ -210,13 +242,13 @@ language sql stable security definer set search_path = '' as $$
            0.4 * coalesce(r.total_views::numeric / nullif(b.max_total_views, 0), 0)
            + 0.3 * coalesce(r.like_count::numeric / nullif(b.max_like_count, 0), 0)
            + 0.3 * least(greatest(r.ctr, 0), 1)))::integer
-  from raw_metrics r cross join baseline b;
+  from raw_metrics r cross join public.search_public_work_baseline() b;
 $$;
 
 revoke all on function public.search_normalize_term(text), public.search_normalize_tag(text),
   public.search_term_is_sensitive(text), public.search_safe_term(text),
   public.search_like_pattern(text, boolean), public.search_assert_admin(),
-  public.search_public_work_scores()
+  public.search_public_work_baseline(), public.search_public_work_scores(uuid[])
   from public, anon, authenticated, service_role;
 
 -- ---------------------------------------------------------------------------
@@ -278,12 +310,18 @@ language plpgsql stable security definer set search_path = '' as $$
 declare v_pattern text := public.search_like_pattern(p_query);
 begin
   return query
-  with scored as materialized (select * from public.search_public_work_scores()),
+  -- Candidates first (both branches can use their trigram index), metrics only for them.
+  with candidates as materialized (
+    select x.id, min(x.grp) as grp
+    from (select w.id, 1 as grp from public.works w where w.title ilike v_pattern
+          union all
+          select t.work_id, 2 from public.work_tags t where t.tag ilike v_pattern) x
+    group by x.id
+  ),
   matched as (
-    select s.*, case when s.title ilike v_pattern then 1 else 2 end as grp
-    from scored s
-    where s.title ilike v_pattern
-       or exists (select 1 from public.work_tags t where t.work_id = s.id and t.tag ilike v_pattern)
+    select s.*, c.grp
+    from public.search_public_work_scores(array(select c.id from candidates c)) s
+    join candidates c on c.id = s.id
   )
   select m.id, m.title, m.synopsis, m.cover_image_url, m.genre, m.serial_status, m.owner_id,
          case when p.deleted_at is null then nullif(btrim(p.pen_name), '') end,
@@ -320,9 +358,9 @@ begin
                     where t.work_id = s.id), '{}'::text[]),
          s.created_at, s.latest_published_at, s.chapter_count, s.total_views, s.like_count, s.ctr,
          s.popularity_score
-  from public.search_public_work_scores() s
+  from public.search_public_work_scores(
+         array(select t.work_id from public.work_tags t where t.tag = v_tag)) s
   left join public.profiles p on p.id = s.owner_id
-  where exists (select 1 from public.work_tags t where t.work_id = s.id and t.tag = v_tag)
   order by s.popularity_score desc, s.created_at desc, s.id
   limit least(greatest(coalesce(p_limit, 20), 0), 50)
   offset greatest(coalesce(p_offset, 0), 0);
@@ -375,10 +413,11 @@ declare v_pattern text := public.search_like_pattern(p_query);
 begin
   return query
   select
-    (select count(*) from public.works w
-      where public.world_work_reader_visible(w.id)
-        and (w.title ilike v_pattern
-             or exists (select 1 from public.work_tags t where t.work_id = w.id and t.tag ilike v_pattern)))::bigint,
+    -- Index-friendly union of title/tag matches; visibility is checked only for matched ids.
+    (select count(*) from (select w.id from public.works w where w.title ilike v_pattern
+                           union
+                           select t.work_id from public.work_tags t where t.tag ilike v_pattern) x
+      where public.world_work_reader_visible(x.id))::bigint,
     (select count(distinct t.tag) from public.work_tags t
       where t.tag ilike v_pattern and public.world_work_reader_visible(t.work_id))::bigint,
     (select count(*) from public.profiles p

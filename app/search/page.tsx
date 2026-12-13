@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { createClient } from '@/lib/supabase/server';
-import { SiteHeader } from '@/components/layout/site-header';
 import { SearchResultsView } from '@/components/reader/search-results';
 import { parseSearchParams } from '@/lib/search/normalize';
 import { loadSearchData } from '@/lib/search/presentation';
@@ -22,11 +21,8 @@ export default async function SearchPage({ searchParams }: Props) {
   const parsed = parseSearchParams(raw);
   const data = await loadSearchData(await createClient(), parsed, raw);
   return (
-    <>
-      <SiteHeader />
-      <main className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-6">
-        <SearchResultsView data={data} />
-      </main>
-    </>
+    <main className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-6">
+      <SearchResultsView data={data} />
+    </main>
   );
 }

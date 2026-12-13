@@ -223,6 +223,8 @@ export interface SearchEntryProps {
   /** Pre-fetched recommendation state (e.g. from a server page); skips the client fetch. */
   initialSuggestions?: SuggestionsState;
   className?: string;
+  /** Extra classes for the input form only (e.g. `md:hidden` to show just the panel on desktop). */
+  inputClassName?: string;
 }
 
 function SearchEntryConnected({
@@ -230,6 +232,7 @@ function SearchEntryConnected({
   autoFocus,
   initialSuggestions,
   className,
+  inputClassName,
 }: SearchEntryProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -259,7 +262,13 @@ function SearchEntryConnected({
     ensureLoaded();
   }, [ensureLoaded]);
 
-  const focusInput = useCallback(() => inputRef.current?.focus(), []);
+  // A hidden own input (desktop empty /search uses inputClassName="md:hidden") hands focus to the
+  // visible header search instead of dropping it on <body>.
+  const focusInput = useCallback(() => {
+    const own = inputRef.current;
+    if (own && own.offsetParent !== null) return own.focus();
+    document.querySelector<HTMLInputElement>('header input[name="q"]')?.focus();
+  }, []);
 
   // Inline panels are visible from the first paint: start the recommendation fetch on mount.
   useEffect(() => {
@@ -348,6 +357,7 @@ function SearchEntryConnected({
         inputRef={inputRef}
         autoFocus={autoFocus}
         busy={busy}
+        className={inputClassName}
       />
       {panelVisible ? (
         <SearchSuggestionsPanel
@@ -383,7 +393,7 @@ export function SearchEntry(props: SearchEntryProps) {
     <Suspense
       fallback={
         <div className={`relative w-full ${props.className ?? ''}`}>
-          <SearchInput />
+          <SearchInput className={props.inputClassName} />
         </div>
       }
     >

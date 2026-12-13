@@ -267,6 +267,40 @@ describe.skipIf(!process.env.SUPABASE_DB_URL)('reader search: PostgreSQL boundar
     expect(await q("select id from search_public_works('순위', 0, 999)")).toHaveLength(5);
   });
 
+  it('computes metrics only for candidates while normalising against the global public maxima', async () => {
+    // A non-matching public work holds both maxima; a blinded work (fixture 4, 4 likes) must not.
+    await owner(`
+      insert into works(id, owner_id, title, created_at) values (${lit(wid(31))}, ${lit(B)}, '검색밖 대작', '2026-03-10');
+      insert into chapters(work_id, title, order_index, is_published, published_at, view_count) values
+        (${lit(wid(31))}, 'C', 1, true, now(), 5000), (${lit(wid(31))}, 'C', 2, true, now(), -7);
+      insert into work_likes(work_id, user_id) values
+        (${lit(wid(31))}, ${lit(reader)}), (${lit(wid(31))}, ${lit(admin)}), (${lit(wid(31))}, ${lit(A)});`);
+    // Baseline population pinned against the ONE visibility helper (0033): drift fails here.
+    const reference = await owner(`select max(x.tv)::bigint as max_total_views, max(x.lc)::bigint as max_like_count
+      from (select (select sum(greatest(c.view_count, 0)) from chapters c
+                     where c.work_id = w.id and c.is_published and c.deleted_at is null) as tv,
+                   (select count(*) from work_likes l where l.work_id = w.id) as lc
+              from works w where world_work_reader_visible(w.id)) x`);
+    expect(reference).toEqual([{ max_total_views: '5000', max_like_count: '3' }]);
+    expect(await owner('select * from search_public_work_baseline()')).toEqual(reference);
+    const scoredIds = await owner(`select coalesce(array_agg(s.id order by s.id), '{}') as ids
+      from search_public_work_scores(array(select w.id from works w)) s`);
+    const visibleIds = await owner(`select coalesce(array_agg(w.id order by w.id), '{}') as ids
+      from works w where world_work_reader_visible(w.id)`);
+    expect(scoredIds).toEqual(visibleIds);
+    expect(await owner('select count(*)::int as n from search_public_work_scores(null)')).toEqual([{ n: 0 }]);
+    expect(await owner(`select count(*)::int as n from search_public_work_scores(array[${lit(wid(1))}, ${lit(wid(1))}, ${lit(wid(4))}]::uuid[])`))
+      .toEqual([{ n: 1 }]);
+    // Candidate-only scoring equals the 0057 all-works contract, for both entry points.
+    const rows = await q("select id, popularity_score from search_public_works('달빛 아', 0, 50)");
+    const tagged = await q("select id, popularity_score from list_public_works_by_tag('swordman', 0, 20)");
+    const ref = await q(`select id, popularity_score from list_public_author_works(${lit(A)}, 'all', 'popular', 0, 12)`);
+    const refWork1 = ref.find((r) => r.id === wid(1));
+    expect(refWork1).toBeDefined();
+    expect(rows).toEqual([refWork1]);
+    expect(tagged).toEqual([refWork1]);
+  });
+
   it('treats % _ and backslash literally and rejects out-of-range queries', async () => {
     expect(ids(await q("select id from search_public_works('0%', 0, 50)"))).toEqual([wid(10)]);
     expect(ids(await q("select id from search_public_works('a_b', 0, 50)"))).toEqual([wid(12)]);
@@ -341,7 +375,7 @@ describe.skipIf(!process.env.SUPABASE_DB_URL)('reader search: PostgreSQL boundar
     const adminFns = ['save_search_featured_slots', 'add_search_featured_term', 'move_search_featured_term',
       'delete_search_featured_term', 'set_search_term_hidden', 'list_search_term_moderation'];
     const internal = ['search_normalize_term', 'search_normalize_tag', 'search_term_is_sensitive', 'search_safe_term',
-      'search_like_pattern', 'search_assert_admin', 'search_public_work_scores'];
+      'search_like_pattern', 'search_assert_admin', 'search_public_work_baseline', 'search_public_work_scores'];
     const all = [...publicFns, ...adminFns, 'replace_work_tags', ...internal];
     const fns = await owner(`select p.proname, p.prosecdef, p.proconfig,
       has_function_privilege('anon', p.oid, 'EXECUTE') as anon,

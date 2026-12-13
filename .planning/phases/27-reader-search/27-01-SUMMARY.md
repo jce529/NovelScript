@@ -112,3 +112,40 @@ RED `test(27-01)` d492c03 → GREEN `feat(27-01)` c1608a2. REFACTOR 없음.
 - **BLOCKER (수정 완료):** `search_term_is_sensitive`가 일부 구분자만 지워 `010·1234·5678`, `900101·1234567`, 전각 숫자, `_` 구분이 개인정보 차단을 통과했다. 전각 숫자를 ASCII로 바꾸고 숫자가 아닌 문자를 모두 지운 뒤 9자리 이상이면 차단하도록 바꿨다. DB 테스트에 4건 추가, 재실행 passed=10 failed=0 pending=0. 일회용 DB(`anzafn…`)에 0058 재적용(멱등).
 - **WARNING (미해결, 기록):** `search_public_works`가 호출마다 공개 작품 전체의 인기 점수를 계산한다(점수 정규화가 전역 max 기준이라 계약상 전체 계산 필요). 익명 반복 호출 시 비용이 크다 — 작품 수가 늘면 점수 캐시(물질화 뷰 등)가 필요하다.
 - **WARNING (미해결, 기록):** `record_search_query`는 익명 호출 가능하고 속도 제한이 없어, 같은 안전한 검색어를 3번 넣으면 인기어에 오를 수 있다. 현재 완화책은 관리자 숨김(D-05)뿐이다. 코드베이스에 재사용 가능한 rate-limit 헬퍼가 없다(27-02 확인).
+
+## 후속 수정 (2026-12-13) 성능
+
+교차 검증 WARNING 1(검색마다 공개 작품 전체 인기 점수 계산)을 해결했다. 커밋 `4d06949` (`perf(27-01)`). 0058은 공유 DB에 아직 적용되지 않아 번호를 새로 받지 않고 그 자리에서 고쳤다.
+
+**고른 방법: 후보 먼저 고르고 → 후보만 점수 계산, 전역 최댓값은 따로 가볍게 집계.**
+- 캐시 테이블이나 물질화 뷰는 쓰지 않았다. 저장소에 pg_cron이나 주기적으로 새로 고치는 장치(`cron.schedule`, `refresh materialized view`)가 없고, 새 인프라를 만들지 말라는 조건이 있었다. 캐시를 쓰면 점수도 늦게 반영된다.
+- `search_public_work_baseline()`(내부용, 새로 추가): 공개 작품 전체의 `max(total_views)`·`max(like_count)`만 구한다. 작품별 SUM·COUNT를 한 번에 묶어 계산하고, 창 함수·본문 컬럼·작품별 함수 호출은 쓰지 않는다. 모집단은 0057 `raw_metrics`와 같다(공개 작품 중 살아 있는 발행 회차가 1개 이상).
+- `search_public_work_scores(p_ids uuid[])`: 0057의 점수 공식(0.4·조회수/max + 0.3·좋아요/max + 0.3·연독률)을 그대로 쓰되, 넘겨받은 후보 id만 계산한다. 예전 인자 없는 버전은 `drop function if exists`로 지운다(일회용 DB 재실행용).
+- `search_public_works`: 제목 ILIKE와 태그 ILIKE 결과를 `union all`로 합친 뒤 작품별 `min(grp)`로 후보를 만든다(제목·태그 각각 trigram 인덱스를 쓸 수 있다). `list_public_works_by_tag`는 `work_tags(tag, work_id)` 인덱스로 후보 id만 넘긴다.
+- `get_search_counts`: `OR + EXISTS`로 작품 전체를 훑던 방식을 제목/태그 `union`으로 바꾸고, 공개 여부(`world_work_reader_visible`)는 매칭된 id에만 확인한다.
+- 시그니처·반환 컬럼·SECURITY DEFINER·`search_path=''`·권한은 공개 RPC 모두 그대로다. 새 내부 함수 2개는 anon/authenticated/service_role 모두 실행할 수 없다.
+
+**설계 판단 — 공개 조건을 함수 안에 직접 적은 점:** 처음에는 `world_work_reader_visible(id)`를 작품마다 호출했다. 그런데 이 helper는 SECURITY DEFINER에 `SET search_path`가 붙어 인라인되지 않고, 작품 3000개에서 이것만으로 약 100ms가 들어 개선 효과가 거의 없었다. 게다가 `HAVING visible(work_id)`로 쓰면 Postgres가 이 조건을 WHERE로 끌어내려 회차마다 호출했다(약 800ms). 그래서 baseline과 scores는 0033의 정의(삭제 안 됨·분기 초안 아님·블라인드 아님·살아 있는 발행 회차 ≥1)를 join 조건으로 직접 적었다. 대신 DB 테스트가 두 가지를 helper 결과와 비교한다: ① baseline 최댓값과 ② 전체 id를 넣었을 때 점수가 나오는 작품 집합. 0033이 바뀌어 어긋나면 테스트가 실패한다.
+
+**비용 (일회용 DB `anzafn…`, 트랜잭션 안에서 합성 공개 작품 3000개 × 회차 10개를 넣고 롤백, `EXPLAIN (ANALYZE, BUFFERS)` 3회 측정. 스크립트는 scratchpad에만 두고 커밋하지 않음):**
+
+| 호출 | 이전 | 이후 |
+|------|------|------|
+| `search_public_works('benchzz')` (20건 매칭) | 135ms / 버퍼 57.4k | 26~29ms / 2.5~3.9k |
+| `list_public_works_by_tag('benchtag')` (30건) | 131ms / 57.4k | 21~25ms / 2.6k |
+| `get_search_counts('benchzz')` | 67ms / 27.3k | 3~7ms / 0.3~1.0k |
+| 최악: `search_public_works('bench')` (3000건 전부 매칭) | 165ms / 58.1k | 122ms / 47.3k |
+| 최악: `get_search_counts('bench')` | 87ms / 57.7k | 56ms / 21.7k |
+
+- 측정할 때마다 `list_public_author_works` 점수와 12/12 일치했다.
+- 중간 시도 두 가지(작품마다 helper를 호출하는 버전: 최악 215~362ms, HAVING이 아래로 내려간 버전: 800ms)는 더 느려서 버렸다.
+
+**검증:**
+- DB 테스트 추가: "후보만 계산하되 전역 최댓값으로 정규화". 매칭되지 않는 작품이 조회수 5000·좋아요 3으로 최댓값을 가지고, 블라인드 작품(좋아요 4)은 빠지는 상황을 만들었다. 이때 baseline이 helper로 구한 기준값과 같은지, 점수가 나오는 작품 집합이 helper의 공개 작품 집합과 같은지, `null`과 중복 id·블라인드 id를 넣어도 제대로 처리되는지, `search_public_works`와 `list_public_works_by_tag` 점수가 `list_public_author_works`와 1:1로 같은지 확인한다. 권한 테스트의 내부 함수 목록에도 `search_public_work_baseline`을 넣었다.
+- `verify-vitest-count --project db tests/search/search.database.test.ts`: **passed=11 failed=0 pending=0** (collected=11).
+- 일회용 DB에 0058을 dry-run → `--execute`로 다시 적용했다(1553ms, 같은 결과로 재실행 가능). UAT 데이터는 그대로 두었다. 적용 뒤 public 스키마에는 `search_public_work_baseline()`·`search_public_work_scores(uuid[])`만 남았다. anon으로 `search_public_works('uat')`는 2건이 나오고, baseline을 직접 호출하면 권한 거부된다.
+
+**남은 위험:**
+- 최댓값을 구하려면 여전히 호출마다 공개 작품의 회차 전체를 한 번 집계해야 한다(지금은 가볍지만 선형). 작품이 수만 개가 되면 pg_cron 같은 새로 고침 장치를 들인 뒤 최댓값만 캐시하는 방법을 검토한다.
+- 최악의 경우(후보가 아주 많을 때) `search_public_work_scores` 안 `unnest(p_ids)` 행 수를 planner가 추정하지 못한다.
+- 0033의 공개 조건을 두 곳에 직접 적었으므로, helper가 바뀌면 DB 테스트가 실패할 때 함께 고쳐야 한다.
