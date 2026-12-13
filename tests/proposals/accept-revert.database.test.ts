@@ -389,20 +389,49 @@ describe.skipIf(!ready)('MCP proposal decisions (0042)', () => {
       return { id: created.id, nodeId: (accepted.json as Decided).created_node_id! };
     }
 
-    it('restores the chapter once: reverted, undo cleared, no second revert and no re-accept', async () => {
+    it('BUG-05 (0046): restores the chapter and requeues the proposal; a re-accept cannot be undone again', async () => {
       const chapter = await insertChapter(fx, wA, 'revert original', { orderIndex: 50 });
       const { id } = await seedChapterProposal(chapter, wA, 'revert draft');
+      const before = await proposalRow(id);
       expect((await acceptChapter(fx.aBrowser, id, hashContent('revert original'), 'revert draft')).status).toBe(200);
       expect(await revert(fx.bBrowser, id)).toMatchObject({ status: 400, message: 'mcp_not_found' });
       const result = await revert(fx.aBrowser, id);
-      expect(result).toMatchObject({ status: 200, json: { id, status: 'reverted', changed_since_accept: false } });
+      expect(result).toMatchObject({ status: 200, json: { id, status: 'pending', requeued: true, changed_since_accept: false } });
       expect((await chapterBody(chapter)).content).toBe('revert original');
       const row = await proposalRow(id);
-      expect(row).toMatchObject({ status: 'reverted', undo_content: null });
-      expect(row.decision).toMatchObject({ changed_since_accept: false });
+      expect(row).toMatchObject({
+        status: 'pending', decided_at: null, decision: null, undo_content: null, undo_until: null, applied_hash: null,
+        source_client_name: before.source_client_name, source_host: before.source_host,
+      });
+      expect(row.reverted_at).not.toBeNull();
+      expect(String(row.expires_at)).toBe(String(before.expires_at));
+      // Pending again: a second revert is refused, a new accept works but has no undo window.
       expect(await revert(fx.aBrowser, id)).toMatchObject({ status: 400, message: 'mcp_not_revertible' });
-      expect((await acceptChapter(fx.aBrowser, id, hashContent('revert original'), 'again')).message).toBe('mcp_not_pending');
-      expect((await chapterBody(chapter)).content).toBe('revert original');
+      const again = await acceptChapter(fx.aBrowser, id, hashContent('revert original'), 'again');
+      expect(again).toMatchObject({ status: 200, json: { status: 'accepted', undo_until: null } });
+      expect(await proposalRow(id)).toMatchObject({ status: 'accepted', undo_until: null, undo_content: null });
+      expect((await chapterBody(chapter)).content).toBe('again');
+      expect(await revert(fx.aBrowser, id)).toMatchObject({ status: 400, message: 'mcp_undo_expired' });
+      expect((await chapterBody(chapter)).content).toBe('again');
+    });
+
+    it('BUG-05 (0046): ends as reverted when the proposal has expired or an identical pending draft exists', async () => {
+      const chapter = await insertChapter(fx, wA, 'requeue original', { orderIndex: 57 });
+      const old = await seedChapterProposal(chapter, wA, 'requeue draft');
+      expect((await acceptChapter(fx.aBrowser, old.id, hashContent('requeue original'), 'requeue draft')).status).toBe(200);
+      await fx.query("update public.mcp_proposals set expires_at = now() - interval '1 second' where id = $1", [old.id]);
+      expect(await revert(fx.aBrowser, old.id)).toMatchObject({ status: 200, json: { status: 'reverted', requeued: false } });
+      expect(await proposalRow(old.id)).toMatchObject({ status: 'reverted' });
+      expect((await proposalRow(old.id)).reverted_at).not.toBeNull();
+      expect((await chapterBody(chapter)).content).toBe('requeue original');
+
+      const first = await seedChapterProposal(chapter, wA, 'same text');
+      expect((await acceptChapter(fx.aBrowser, first.id, hashContent('requeue original'), 'same text')).status).toBe(200);
+      await fx.query("update public.chapters set content = 'requeue original' where id = $1", [chapter]);
+      const twin = await seedChapterProposal(chapter, wA, 'same text');
+      const done = await revert(fx.aBrowser, first.id, { seenHash: hashContent('requeue original') });
+      expect(done).toMatchObject({ status: 200, json: { status: 'reverted', requeued: false } });
+      expect((await proposalRow(twin.id)).status).toBe('pending');
     });
 
     it('warns when the target changed after the accept and restores only with the seen current_hash', async () => {
@@ -418,7 +447,7 @@ describe.skipIf(!ready)('MCP proposal decisions (0042)', () => {
       expect((await chapterBody(chapter)).content).toBe('warn draft + later edit');
       expect((await proposalRow(id)).status).toBe('accepted');
       const confirmed = await revert(fx.aBrowser, id, { seenHash: (warn.json as Reverted).current_hash });
-      expect(confirmed).toMatchObject({ status: 200, json: { status: 'reverted', changed_since_accept: true, current_hash: null } });
+      expect(confirmed).toMatchObject({ status: 200, json: { status: 'pending', requeued: true, changed_since_accept: true, current_hash: null } });
       expect((await chapterBody(chapter)).content).toBe('warn original');
     });
 
@@ -441,7 +470,7 @@ describe.skipIf(!ready)('MCP proposal decisions (0042)', () => {
       // A wrong hash is not a confirmation either; the fresh one is.
       expect((await revert(fx.aBrowser, id, { seenHash: 'f'.repeat(64) })).json).toMatchObject({ confirm_required: true });
       const ok = await revert(fx.aBrowser, id, { seenHash: (stale.json as Reverted).current_hash });
-      expect(ok).toMatchObject({ status: 200, json: { status: 'reverted' } });
+      expect(ok).toMatchObject({ status: 200, json: { status: 'pending', requeued: true } });
       expect((await chapterBody(chapter)).content).toBe('race original');
     });
 
@@ -472,7 +501,7 @@ describe.skipIf(!ready)('MCP proposal decisions (0042)', () => {
       const inside = await seedChapterProposal(chapter, wA, 'deadline draft');
       expect((await acceptChapter(fx.aBrowser, inside.id, hashContent('deadline original'), 'deadline draft')).status).toBe(200);
       await fx.query("update public.mcp_proposals set undo_until = now() + interval '10 seconds' where id = $1", [inside.id]);
-      expect(await revert(fx.aBrowser, inside.id)).toMatchObject({ status: 200, json: { status: 'reverted' } });
+      expect(await revert(fx.aBrowser, inside.id)).toMatchObject({ status: 200, json: { status: 'pending', requeued: true } });
       expect((await chapterBody(chapter)).content).toBe('deadline original');
 
       const { id, nodeId } = await acceptCreated('기한 신규', 'deadline doc');
@@ -504,7 +533,7 @@ describe.skipIf(!ready)('MCP proposal decisions (0042)', () => {
         expect((await nodeRow(nodeId)).deleted_at, label).toBeNull();
         expect((await proposalRow(id)).status, label).toBe('accepted');
         const done = await revert(fx.aBrowser, id, { seenHash: (warn.json as Reverted).current_hash });
-        expect(done, label).toMatchObject({ status: 200, json: { status: 'reverted', changed_since_accept: true } });
+        expect(done, label).toMatchObject({ status: 200, json: { status: 'pending', requeued: true, changed_since_accept: true } });
         expect((await nodeRow(nodeId)).deleted_at, label).not.toBeNull();
       }
     });
@@ -513,20 +542,20 @@ describe.skipIf(!ready)('MCP proposal decisions (0042)', () => {
       const node = await insertKbNode(fx, { ownerId: fx.writerA.id, workId: wA, parentId: people, category: '인물', name: '되돌릴 인물', content: 'kb before' });
       const edit = await seedKbEditProposal(node, wA, 'kb after');
       expect((await acceptKbEdit(fx.aBrowser, edit.id, hashContent('kb before'), 'kb after')).status).toBe(200);
-      expect(await revert(fx.aBrowser, edit.id)).toMatchObject({ status: 200, json: { status: 'reverted', changed_since_accept: false } });
+      expect(await revert(fx.aBrowser, edit.id)).toMatchObject({ status: 200, json: { status: 'pending', requeued: true, changed_since_accept: false } });
       expect((await nodeRow(node)).content).toBe('kb before');
-      expect((await proposalRow(edit.id)).status).toBe('reverted');
+      expect((await proposalRow(edit.id)).status).toBe('pending');
 
       const created = await seedKbCreateProposal(wA, '인물', '되돌릴 신규', 'created doc');
       const accepted = await fx.rpc('accept_mcp_kb_create', fx.aBrowser,
         { p_proposal_id: created.id, p_folder_id: people, p_folder_version: `${people}:인물` });
       expect(accepted.status, String(accepted.message)).toBe(200);
       const nodeId = (accepted.json as Decided).created_node_id!;
-      expect(await revert(fx.aBrowser, created.id)).toMatchObject({ status: 200, json: { status: 'reverted', changed_since_accept: false } });
+      expect(await revert(fx.aBrowser, created.id)).toMatchObject({ status: 200, json: { status: 'pending', requeued: true, changed_since_accept: false } });
       const gone = await nodeRow(nodeId);
       expect(gone.deleted_at).not.toBeNull();
       expect(gone.is_locked).toBe(false);
-      expect(await proposalRow(created.id)).toMatchObject({ status: 'reverted', created_node_id: nodeId });
+      expect(await proposalRow(created.id)).toMatchObject({ status: 'pending', created_node_id: null });
     });
 
     it('refuses after the 7-day window and drops expired undo snapshots opportunistically', async () => {

@@ -342,6 +342,26 @@ describe('rejectProposal', () => {
   });
 });
 
+describe('revertProposal (BUG-05 requeue)', () => {
+  beforeEach(() => {
+    fake.tables.mcp_proposals = [proposal(1, { status: 'accepted', undo_until: iso(DAY) })];
+  });
+
+  it('maps a requeued answer (status pending) to requeued: true', async () => {
+    fake.rpcHandlers.set('revert_mcp_proposal', () => ({
+      data: { id: P(1), status: 'pending', requeued: true, confirm_required: false, changed_since_accept: false, current_hash: null },
+    }));
+    await expect(revertProposal(fake.client, OWNER, { workId: WORK, proposalId: P(1) }))
+      .resolves.toEqual({ ok: true, status: 'pending', requeued: true, proposalId: P(1), changedSinceAccept: false });
+  });
+
+  it('treats a pending answer without requeued as a failure', async () => {
+    fake.rpcHandlers.set('revert_mcp_proposal', () => ({ data: { id: P(1), status: 'pending', confirm_required: false } }));
+    await expect(revertProposal(fake.client, OWNER, { workId: WORK, proposalId: P(1) }))
+      .resolves.toMatchObject({ ok: false, code: 'failed' });
+  });
+});
+
 describe('revertProposal', () => {
   const STATE_HASH = 'b'.repeat(64);
   beforeEach(() => {
@@ -357,7 +377,7 @@ describe('revertProposal', () => {
     const first = await revert();
     expect(first).toEqual({ ok: false, status: 'confirm_required', proposalId: P(1), confirmHash: STATE_HASH });
     const second = await revert({ confirm: true, seenHash: STATE_HASH });
-    expect(second).toEqual({ ok: true, status: 'reverted', proposalId: P(1), changedSinceAccept: true });
+    expect(second).toEqual({ ok: true, status: 'reverted', requeued: false, proposalId: P(1), changedSinceAccept: true });
     expect(fake.rpcCalls.map((c) => c.args)).toEqual([
       { p_proposal_id: P(1), p_confirm: false, p_seen_hash: null },
       { p_proposal_id: P(1), p_confirm: true, p_seen_hash: STATE_HASH },

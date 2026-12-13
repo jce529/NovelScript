@@ -292,7 +292,7 @@ function detail(over: Partial<ProposalDetail> = {}): ProposalDetail {
       { index: 1, kind: '삭제', before: '셋째 문단\n\n', after: '', applicable: true, anchor: { start: 2, end: 3 }, currentText: '셋째 문단\n\n' },
       { index: 2, kind: '추가', before: '', after: '다섯째 문단\n', applicable: true, anchor: { start: 4, end: 4 }, currentText: '' },
     ],
-    isStale: false, seenHash: HASH, undoUntil: null, canRevert: false, decision: null, folders: null,
+    isStale: false, seenHash: HASH, undoUntil: null, canRevert: false, revertedOnce: false, decision: null, folders: null,
     savedFolderId: null, createdNodeId: null,
     ...over,
   };
@@ -433,6 +433,13 @@ describe('ProposalDetailView: chapter and kb_edit chunks', () => {
     const html = detailHtml(detail({ status: 'accepted', seenHash: null, canRevert: false, undoUntil: '2026-10-01T00:00:00Z', decision: { acceptedIndexes: [0, 1, 2], editedIndexes: [] } }));
     expect(html).toContain('반영됨');
     expect(html).toContain('되돌릴 수 있는 기간이 지났어요.');
+    expect(html).not.toMatch(enabledButton('반영 되돌리기'));
+  });
+
+  it('BUG-05: a re-accepted proposal that was undone once says it cannot be undone again', () => {
+    const html = detailHtml(detail({ status: 'accepted', seenHash: null, canRevert: false, undoUntil: null, revertedOnce: true, decision: { acceptedIndexes: [0], editedIndexes: [] } }));
+    expect(html).toContain('이미 한 번 되돌린 제안이라 다시 되돌릴 수 없어요.');
+    expect(html).not.toContain('되돌릴 수 있는 기간이 지났어요.');
     expect(html).not.toMatch(enabledButton('반영 되돌리기'));
   });
 

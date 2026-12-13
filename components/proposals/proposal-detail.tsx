@@ -221,7 +221,18 @@ export function ProposalDetailView({ detail, arrivalLabel, aiSelection = null }:
       const result = await revertProposalAction(revertConfirmHash
         ? { workId: view.workId, proposalId: view.id, confirm: true, seenHash: revertConfirmHash }
         : { workId: view.workId, proposalId: view.id });
-      if (result.ok) {
+      if (result.ok && result.requeued) {
+        // BUG-05: back in review. The action refreshed the route, so the live detail (pending,
+        // re-compared against the restored original) replaces the frozen completed view.
+        setOutcome(null);
+        setStale(null);
+        resetChoices();
+        setFolderId(null);
+        setDialog(null);
+        setRevertConfirmHash(null);
+        setFlash({ tone: 'status', message: '반영을 되돌렸어요. 다시 골라 반영할 수 있어요.' });
+        setFocusTarget('flash');
+      } else if (result.ok) {
         setOutcome({ kind: 'reverted', prev: accepted });
         setDialog(null);
         setRevertConfirmHash(null);
@@ -296,7 +307,10 @@ export function ProposalDetailView({ detail, arrivalLabel, aiSelection = null }:
           {canRevert && undoUntil && (
             <p className="text-xs text-muted-foreground tabular-nums">{formatKstDate(undoUntil)}까지 되돌릴 수 있어요. 되돌리기는 한 번만 할 수 있어요.</p>
           )}
-          {status === 'accepted' && !canRevert && undoUntil && (
+          {status === 'accepted' && !canRevert && view.revertedOnce && (
+            <p className="text-xs text-muted-foreground">이미 한 번 되돌린 제안이라 다시 되돌릴 수 없어요.</p>
+          )}
+          {status === 'accepted' && !canRevert && undoUntil && !view.revertedOnce && (
             <p className="text-xs text-muted-foreground">되돌릴 수 있는 기간이 지났어요.</p>
           )}
         </section>

@@ -280,7 +280,8 @@ const revertSchema = z.strictObject({
 });
 
 export type RevertProposalResult =
-  | { ok: true; status: 'reverted'; proposalId: string; changedSinceAccept: boolean }
+  /** BUG-05 (0046): requeued = back in review (status pending); otherwise it ended as reverted. */
+  | { ok: true; status: 'reverted' | 'pending'; requeued: boolean; proposalId: string; changedSinceAccept: boolean }
   /** The original changed after accept: show the warning, then call again with
    * confirm: true and seenHash: confirmHash. A new confirm_required means it changed again. */
   | { ok: false; status: 'confirm_required'; proposalId: string; confirmHash: string }
@@ -310,12 +311,15 @@ export async function revertProposal(
       p_proposal_id: proposalId, p_confirm: confirm, p_seen_hash: confirm ? seenHash : null,
     });
     if (error) return mapRpcError(error.message, failed);
-    const row = (data ?? {}) as { status?: unknown; confirm_required?: unknown; changed_since_accept?: unknown; current_hash?: unknown };
+    const row = (data ?? {}) as { status?: unknown; requeued?: unknown; confirm_required?: unknown; changed_since_accept?: unknown; current_hash?: unknown };
     if (row.confirm_required === true && typeof row.current_hash === 'string') {
       return { ok: false, status: 'confirm_required', proposalId, confirmHash: row.current_hash };
     }
-    if (row.status === 'reverted') {
-      return { ok: true, status: 'reverted', proposalId, changedSinceAccept: row.changed_since_accept === true };
+    if (row.status === 'reverted' || (row.status === 'pending' && row.requeued === true)) {
+      return {
+        ok: true, status: row.status, requeued: row.status === 'pending', proposalId,
+        changedSinceAccept: row.changed_since_accept === true,
+      };
     }
     return fail('failed', failed);
   } catch {
