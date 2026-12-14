@@ -83,7 +83,7 @@ export async function listWorks(supabase: SupabaseClient, { ownerId }: { ownerId
 export async function getWork(supabase: SupabaseClient, { ownerId, workId }: { ownerId: string; workId: string }) {
   const { data } = await supabase
     .from('works')
-    .select('id, title, synopsis, cover_image_url, genre, owner_id')
+    .select('id, title, synopsis, cover_image_url, genre, owner_id, comments_enabled')
     .eq('id', workId)
     .eq('owner_id', ownerId)
     .is('deleted_at', null)
@@ -143,4 +143,43 @@ export async function getPublicWorkAuthor(
     if (result.ok) return { authorId: result.profile.authorId, penName: result.profile.penName };
   }
   return { authorId: null, penName: null };
+}
+
+export type SetWorkCommentsEnabledResult =
+  | { ok: true; commentsEnabled: boolean }
+  | {
+      ok: false;
+      code: WriteDenialCode | 'unauthenticated' | 'invalid_input' | 'forbidden' | 'update_failed';
+      error: string;
+    };
+
+const COMMENTS_SAVE_ERROR = '댓글 허용 설정을 저장하지 못했어요. 다시 시도해 주세요.';
+
+/** 29-07 (CMT-06): 작가 본인 작품의 `works.comments_enabled` 단일 boolean만 갱신하고 DB가 돌려준 실제 값을 반환한다.
+ * ownerId는 반드시 서버 세션에서 온 값이어야 한다. */
+export async function setWorkCommentsEnabled(
+  supabase: SupabaseClient,
+  input: { ownerId: string; workId: string; enabled: unknown },
+): Promise<SetWorkCommentsEnabledResult> {
+  const workId = typeof input.workId === 'string' ? input.workId.trim() : '';
+  if (!workId || typeof input.enabled !== 'boolean') {
+    return { ok: false, code: 'invalid_input', error: COMMENTS_SAVE_ERROR };
+  }
+  const ownerId = typeof input.ownerId === 'string' ? input.ownerId.trim() : '';
+  if (!ownerId) return { ok: false, code: 'unauthenticated', error: COMMENTS_SAVE_ERROR };
+
+  const access = await checkWriteAccess(supabase, ownerId);
+  if (!access.ok) return writeDenial(access);
+
+  const { data, error } = await supabase
+    .from('works')
+    .update({ comments_enabled: input.enabled })
+    .eq('id', workId)
+    .eq('owner_id', ownerId)
+    .is('deleted_at', null)
+    .select('id, comments_enabled')
+    .maybeSingle();
+  if (error) return { ok: false, code: 'update_failed', error: COMMENTS_SAVE_ERROR };
+  if (!data) return { ok: false, code: 'forbidden', error: COMMENTS_SAVE_ERROR };
+  return { ok: true, commentsEnabled: data.comments_enabled === true };
 }

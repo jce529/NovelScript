@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { checkWriteAccess } from '@/lib/auth/write-access';
 import {
-  acknowledgePublicationNotification, acknowledgeWarning, getAccountNotices, getReviewTargetState, requestReview,
+  acknowledgeCommentNotice, acknowledgePublicationNotification, acknowledgeWarning, getAccountNotices, getReviewTargetState, requestReview,
   NOTICE_ACK_ERROR, REVIEW_ERRORS,
   type AccountNoticesResult, type AcknowledgeResult, type ReviewRequestResult, type ReviewTargetResult,
 } from './user-actions';
@@ -40,6 +40,12 @@ export async function acknowledgePublicationNotificationAction(notificationId: s
   const { supabase, userId } = await session();
   if (!userId) return { ok: false, code: 'unauthenticated', error: NOTICE_ACK_ERROR };
   return acknowledgePublicationNotification(supabase, { userId, notificationId });
+}
+
+export async function acknowledgeCommentNoticeAction(noticeId: string): Promise<AcknowledgeResult> {
+  const { supabase, userId } = await session();
+  if (!userId) return { ok: false, code: 'unauthenticated', error: NOTICE_ACK_ERROR };
+  return acknowledgeCommentNotice(supabase, { userId, noticeId });
 }
 
 export interface ReviewPanelState {

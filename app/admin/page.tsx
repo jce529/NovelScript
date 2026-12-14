@@ -8,6 +8,8 @@ import { SanctionHistory } from '@/components/admin/sanction-history';
 import { requireAdminPage } from '@/lib/admin/auth';
 import { parseQueueParams } from '@/lib/admin/queue-params';
 import type { AdminErrorCode } from '@/lib/admin/types';
+import { listCommentReportGroups } from '@/lib/admin/comment-queries';
+import { CommentQueue } from '@/components/admin/comment-queue';
 import { notFound } from 'next/navigation';
 import { QueueTabs, ReportQueue, ReviewQueue } from '@/components/admin/report-queue';
 
@@ -24,6 +26,18 @@ export default async function AdminQueuePage({
 }) {
   await requireAdminPage();
   const state = parseQueueParams(await searchParams);
+
+  if (state.tab === 'comments') {
+    const result = await listCommentReportGroups({ status: state.status, page: state.page });
+    if (!result.ok) failLoad(result.error);
+    return (
+      <div className="flex flex-col gap-6">
+        <h1 className="text-2xl font-semibold">신고 관리</h1>
+        <QueueTabs state={state} />
+        <CommentQueue state={state} page={result.data} />
+      </div>
+    );
+  }
 
   if (state.tab === 'reviews') {
     const result = await listReviewRequests({ status: 'open', page: state.page });

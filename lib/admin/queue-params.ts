@@ -7,11 +7,11 @@ import { REPORT_QUEUE_FILTERS, type ReportQueueFilter } from '@/lib/admin/types'
  * never point outside /admin.
  */
 
-export type AdminQueueTab = 'reports' | 'reviews' | 'sanctions';
+export type AdminQueueTab = 'reports' | 'comments' | 'reviews' | 'sanctions';
 
 export interface AdminQueueState {
   tab: AdminQueueTab;
-  /** DB status or the read-only "all" view. Meaningful on the reports tab only. */
+  /** DB status or the read-only "all" view. Meaningful on the reports and comments tabs only. */
   status: ReportQueueFilter;
   /** List page (reports/reviews queue page, or sanction user list page). */
   page: number;
@@ -35,10 +35,10 @@ function pageOf(raw: string | undefined): number | undefined {
 
 export function parseQueueParams(params: RawParams): AdminQueueState {
   const rawTab = first(params.tab);
-  const tab: AdminQueueTab = rawTab === 'reviews' || rawTab === 'sanctions' ? rawTab : 'reports';
+  const tab: AdminQueueTab = rawTab === 'comments' || rawTab === 'reviews' || rawTab === 'sanctions' ? rawTab : 'reports';
   const rawStatus = first(params.status) ?? '';
   const status: ReportQueueFilter =
-    tab === 'reports' && (REPORT_QUEUE_FILTERS as readonly string[]).includes(rawStatus)
+    (tab === 'reports' || tab === 'comments') && (REPORT_QUEUE_FILTERS as readonly string[]).includes(rawStatus)
       ? (rawStatus as ReportQueueFilter)
       : 'open';
   const state: AdminQueueState = { tab, status, page: pageOf(first(params.page)) ?? 1 };
@@ -57,7 +57,7 @@ export function parseQueueParams(params: RawParams): AdminQueueState {
 export function queueQuery(state: AdminQueueState): string {
   const search = new URLSearchParams();
   if (state.tab !== 'reports') search.set('tab', state.tab);
-  if (state.tab === 'reports' && state.status !== 'open') search.set('status', state.status);
+  if ((state.tab === 'reports' || state.tab === 'comments') && state.status !== 'open') search.set('status', state.status);
   if (state.page !== 1) search.set('page', String(state.page));
   if (state.tab === 'sanctions' && state.userId && UUID.test(state.userId)) {
     search.set('user', state.userId);

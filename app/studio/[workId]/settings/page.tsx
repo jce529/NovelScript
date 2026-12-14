@@ -113,7 +113,12 @@ export default async function WorkSettingsPage({
       <div className="flex min-w-0 flex-col gap-4">
         {SETTINGS_SECTIONS.map((section) => (
           <div key={section.key} className="min-w-0">
-            {section.render({ workId, serialStatus, tags })}
+            {section.render({
+              workId,
+              serialStatus,
+              tags,
+              commentsEnabled: (work as { comments_enabled?: boolean }).comments_enabled !== false,
+            })}
           </div>
         ))}
       </div>

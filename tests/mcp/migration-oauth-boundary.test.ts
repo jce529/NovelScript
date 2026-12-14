@@ -44,6 +44,8 @@ const DEFINER_EXCEPTIONS: Record<string, Exception> = {
   search_assert_admin: { kind: 'private', why: '0058 helper of the guarded admin RPCs' },
   search_public_work_baseline: { kind: 'private', why: '0058 helper of the guarded search RPCs' },
   search_public_work_scores: { kind: 'private', why: '0058 helper of the guarded search RPCs' },
+  // 0059 redefines the 0001 auth.users trigger (nickname retry); EXECUTE is revoked from every API role.
+  handle_new_user: { kind: 'private', why: '0059 trigger function on auth.users (was read-boundary keep)' },
 };
 
 type Migration = { file: string; num: number; text: string; bare: string };

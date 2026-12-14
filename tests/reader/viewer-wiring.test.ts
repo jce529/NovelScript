@@ -12,6 +12,7 @@ const hoisted = vi.hoisted(() => ({
   subscription: vi.fn(),
   progressOptions: [] as Array<Record<string, unknown>>,
   toggle: vi.fn(),
+  rpc: vi.fn(),
 }));
 
 vi.mock('next/headers', () => ({
@@ -22,7 +23,7 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }),
 }));
 vi.mock('@/lib/supabase/server', () => ({
-  createClient: async () => ({ auth: { getUser: async () => ({ data: { user: hoisted.user } }) } }),
+  createClient: async () => ({ auth: { getUser: async () => ({ data: { user: hoisted.user } }) }, rpc: hoisted.rpc }),
 }));
 vi.mock('@/lib/chapters/actions', () => ({
   getPublicChapter: async () => hoisted.chapter,
@@ -35,6 +36,10 @@ vi.mock('@/app/works/[workId]/chapters/[chapterId]/actions', () => ({
   submitReportAction: vi.fn(),
   purchaseChapterAction: vi.fn(),
   trackChapterOpenAction: vi.fn(),
+}));
+vi.mock('@/app/works/[workId]/chapters/[chapterId]/comment-actions', () => ({
+  loadChapterCommentsAction: vi.fn(), loadCommentRepliesAction: vi.fn(), createCommentAction: vi.fn(),
+  editCommentAction: vi.fn(), deleteCommentAction: vi.fn(), toggleCommentLikeAction: vi.fn(), reportCommentAction: vi.fn(),
 }));
 vi.mock('@/app/works/[workId]/actions', () => ({ toggleSubscriptionAction: hoisted.toggle }));
 vi.mock('@/components/payment/token-topup-provider', () => ({ useTokenTopup: () => ({ openTopup: () => {} }) }));
@@ -82,6 +87,7 @@ beforeEach(() => {
   hoisted.subscription.mockReset().mockResolvedValue(false);
   hoisted.toggle.mockReset();
   hoisted.progressOptions.length = 0;
+  hoisted.rpc.mockReset().mockResolvedValue({ data: null, error: { message: 'boom' } });
 });
 
 async function pageElement() {
@@ -132,6 +138,25 @@ describe('ViewerPage wiring', () => {
     await expect(pageElement()).rejects.toThrow('NOT_FOUND');
   });
 
+  it('passes the first comment page (count + viewer state) to the shell; failures become load_failed', async () => {
+    const U1 = '11111111-1111-4111-8111-111111111111';
+    const U2 = '22222222-2222-4222-8222-222222222222';
+    hoisted.chapter = { ...baseChapter, id: U2, workId: U1 };
+    hoisted.toc = [item(U2, 0)];
+    hoisted.rpc.mockResolvedValue({
+      data: { total: 4, items: [], next_cursor: null, comments_enabled: true, viewer_blocker: null },
+      error: null,
+    });
+    const el = (await ViewerPage({ params: Promise.resolve({ workId: U1, chapterId: U2 }) })) as ReactElement<Record<string, unknown>>;
+    expect(el.props.initialComments).toMatchObject({ ok: true, page: { total: 4, viewer: { blocker: null, commentsEnabled: true } } });
+    expect(hoisted.rpc).toHaveBeenCalledWith('get_chapter_comments', expect.objectContaining({ p_work_id: U1, p_chapter_id: U2, p_sort: 'latest' }));
+
+    hoisted.rpc.mockRejectedValue(new Error('network'));
+    const failed = (await ViewerPage({ params: Promise.resolve({ workId: U1, chapterId: U2 }) })) as ReactElement<Record<string, unknown>>;
+    expect(failed.props.initialComments).toMatchObject({ ok: false, code: 'load_failed' });
+    expect(failed.key).toBe(U2);
+  });
+
   it('passes prev/next from the TOC', async () => {
     const el = await pageElement();
     expect((el.props.prev as { id: string }).id).toBe('c1');
@@ -155,7 +180,19 @@ describe('ViewerShell wiring', () => {
     expect(out).toContain('aria-hidden="true"');
     expect(out).toMatch(/<header[^>]*inert/);
     expect(out).toContain('-translate-y-full');
-    expect(out).toContain('댓글 (준비 중)');
+    expect(out).not.toContain('댓글 (준비 중)');
+  });
+
+  it('the bottom bar opens comments with the count (no more 준비 중 placeholder)', () => {
+    const okPage = {
+      ok: true,
+      page: { total: 12, viewer: { loggedIn: true, commentsEnabled: true, blocker: null, restriction: null }, items: [], nextCursor: null },
+    };
+    const out = html({ initialComments: okPage });
+    expect(out).toMatch(/<button[^>]*aria-haspopup="dialog"[^>]*>.*?댓글 12<\/button>/);
+    expect(out).not.toMatch(/<button[^>]*disabled[^>]*>[^<]*댓글/);
+    // Without a first page the entry still opens (to retry) and shows no stale count.
+    expect(html()).toMatch(/aria-haspopup="dialog"[^>]*>(?:(?!<\/button>).)*댓글<\/button>/);
   });
 
   it('hands the hook the same session id, body ref, sentinel and readable gate', () => {

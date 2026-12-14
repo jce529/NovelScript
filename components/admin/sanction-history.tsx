@@ -25,6 +25,8 @@ export const SANCTION_KIND_LABELS: Record<SanctionKind, string> = {
   suspension: '기간 정지',
   permanent_suspension: '영구 정지',
   lift: '제재 해제',
+  comment_suspension: '댓글 정지',
+  comment_permanent_suspension: '댓글 영구 정지',
 };
 
 const ROLE_LABELS = { reader: '독자', writer: '작가' } as const;
@@ -140,7 +142,7 @@ export function SanctionTimeline({ entries }: { entries: AdminSanctionHistoryEnt
                 <LocalTime value={item.entry.createdAt} />
               </span>
             </div>
-            {item.entry.kind === 'suspension' ? (
+            {item.entry.kind === 'suspension' || item.entry.kind === 'comment_suspension' ? (
               <p className="text-sm">
                 종료: <EndsAt value={item.entry.endsAt} empty="-" />
               </p>

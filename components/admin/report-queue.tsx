@@ -9,7 +9,6 @@ import { cn } from '@/lib/utils';
 import type {
   AdminActionRecord,
   AdminReportItem,
-  AdminActionType,
   AdminPage,
   ReportGroupSummary,
   ReportQueueFilter,
@@ -18,6 +17,7 @@ import type {
   ReviewRequestSummary,
 } from '@/lib/admin/types';
 import { queueHref, queueQuery, type AdminQueueState } from '@/lib/admin/queue-params';
+import { ACTION_TYPE_LABELS } from '@/lib/admin/display-labels';
 
 /*
  * Admin queue (ADMIN-01, D-16, D-18, D-20). Renders the grouped DTOs from lib/admin/queries.
@@ -42,22 +42,7 @@ export const REVIEW_STATUS_LABELS: Record<ReviewRequestStatus, string> = {
   unblinded: '블라인드 해제',
 };
 
-export const ACTION_TYPE_LABELS: Record<AdminActionType, string> = {
-  report_resolve: '신고 처리 완료',
-  report_dismiss: '신고 기각',
-  work_blind: '작품 블라인드',
-  work_unblind: '작품 블라인드 해제',
-  chapter_blind: '회차 블라인드',
-  chapter_unblind: '회차 블라인드 해제',
-  user_warn: '경고',
-  user_suspend: '기간 정지',
-  user_permanent_suspend: '영구 정지',
-  user_sanction_lift: '제재 해제',
-  review_maintain: '재검토 유지',
-  review_unblind: '재검토 블라인드 해제',
-  admin_grant: '관리자 지정',
-  admin_revoke: '관리자 해제',
-};
+export { ACTION_TYPE_LABELS };
 
 /** Local-time timestamp; the ISO value stays in dateTime for machines and tooltips. */
 export function LocalTime({ value, withZone = false }: { value: string; withZone?: boolean }) {
@@ -123,6 +108,7 @@ function Cover({ url }: { url: string | null }) {
 export function QueueTabs({ state }: { state: AdminQueueState }) {
   const tabs = [
     { tab: 'reports' as const, label: '작품·회차 신고' },
+    { tab: 'comments' as const, label: '댓글 신고' },
     { tab: 'reviews' as const, label: '작가 재검토' },
     { tab: 'sanctions' as const, label: '제재 이력' },
   ];
@@ -173,7 +159,7 @@ function StatusSelect({ state }: { state: AdminQueueState }) {
   );
 }
 
-function Pagination({ state, page }: { state: AdminQueueState; page: AdminPage<unknown> }) {
+export function Pagination({ state, page }: { state: AdminQueueState; page: AdminPage<unknown> }) {
   const hasPrev = state.page > 1;
   const iconClass = cn(buttonVariants({ variant: 'outline', size: 'icon' }), 'size-11');
   return (
