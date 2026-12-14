@@ -79,7 +79,15 @@ export interface CommentPanelState {
   viewer: CommentViewerState | null;
   items: CommentThread[];
   nextCursor: CommentCursor | null;
+  /** The write succeeded but re-reading the list failed: keep the list, offer a retry, never
+   * suggest re-submitting. `threadId`/`targetId` identify a reply refresh. */
+  refreshError: { message: string; threadId: string | null; targetId: string | null } | null;
 }
+
+export const COMMENT_REFRESH_FAILED = '댓글을 등록했어요. 목록을 불러오지 못했어요.';
+export const REPLY_REFRESH_FAILED = '답글을 등록했어요. 목록을 불러오지 못했어요.';
+/** Pages of replies read after posting a reply, until the new reply shows up (20 each). */
+export const REPLY_FOLLOW_PAGES = 10;
 
 export type CommentPanelEvent =
   | { type: 'load-start'; sort: CommentSort }
@@ -91,13 +99,18 @@ export type CommentPanelEvent =
   | { type: 'replies-loaded'; parentId: string; page: CommentRepliesPage }
   | { type: 'reply-created'; parentId: string }
   | { type: 'item-patch'; id: string; patch: Partial<Pick<VisibleComment, 'body' | 'edited' | 'liked' | 'likeCount'>> }
-  | { type: 'item-deleted'; id: string };
+  | { type: 'item-deleted'; id: string }
+  | { type: 'refresh-failed'; message: string; sort: CommentSort; threadId: string | null; targetId: string | null }
+  | { type: 'refresh-cleared' }
+  /** Fresh server props after a revalidate re-render (same ViewerShell, new `initial`). */
+  | { type: 'server-sync'; page: ChapterCommentsPage };
 
 export function initialCommentPanelState(
   initial: CommentResult<{ page: ChapterCommentsPage }> | null | undefined,
 ): CommentPanelState {
   const base: CommentPanelState = {
     sort: 'latest', status: 'ready', loadError: null, more: 'idle', total: null, viewer: null, items: [], nextCursor: null,
+    refreshError: null,
   };
   if (initial && initial.ok) {
     return { ...base, total: initial.page.total, viewer: initial.page.viewer, items: initial.page.items, nextCursor: initial.page.nextCursor };
@@ -116,13 +129,53 @@ function mapItems(items: CommentThread[], id: string, fn: (item: CommentItem) =>
   });
 }
 
+function syncThread(local: CommentThread, server: CommentThread): CommentThread {
+  const fresh = new Map(server.replies.map((reply) => [reply.id, reply]));
+  const replies = mergeCommentPages(local.replies.map((reply) => fresh.get(reply.id) ?? reply), server.replies);
+  const replyCount = Math.max(server.replyCount, replies.length);
+  const last = replies[replies.length - 1];
+  return {
+    ...server,
+    replies,
+    replyCount,
+    repliesCursor: replyCount > replies.length && last ? (local.repliesCursor ?? last.id) : null,
+  } as CommentThread;
+}
+
+/**
+ * Applies a fresh server first page without losing local work: viewer permissions and the count
+ * always follow the server (closed work, new blocker); threads on the server page replace their
+ * local copy by id (a comment hidden or deleted meanwhile becomes a placeholder) while keeping
+ * replies the reader already expanded; threads only loaded locally (더 보기) stay; on the latest
+ * sort, server threads the list does not have yet are put on top.
+ */
+export function syncWithServer(state: CommentPanelState, page: ChapterCommentsPage): CommentPanelState {
+  if (state.status === 'error' && state.viewer === null) {
+    return { ...state, status: 'ready', loadError: null, total: page.total, viewer: page.viewer, items: page.items, nextCursor: page.nextCursor };
+  }
+  const server = new Map(page.items.map((thread) => [thread.id, thread]));
+  const local = new Set(state.items.map((thread) => thread.id));
+  const synced = state.items.map((thread) => {
+    const fresh = server.get(thread.id);
+    return fresh ? syncThread(thread, fresh) : thread;
+  });
+  const added = state.sort === 'latest' ? page.items.filter((thread) => !local.has(thread.id)) : [];
+  return {
+    ...state,
+    total: page.total,
+    viewer: page.viewer,
+    items: [...added, ...synced],
+    nextCursor: state.items.length === 0 ? page.nextCursor : state.nextCursor,
+  };
+}
+
 export function commentPanelReducer(state: CommentPanelState, event: CommentPanelEvent): CommentPanelState {
   switch (event.type) {
     case 'load-start':
       return { ...state, sort: event.sort, status: 'loading', loadError: null, more: 'idle' };
     case 'load-success':
       return {
-        ...state, sort: event.sort, status: 'ready', loadError: null, more: 'idle',
+        ...state, sort: event.sort, status: 'ready', loadError: null, more: 'idle', refreshError: null,
         total: event.page.total, viewer: event.page.viewer, items: event.page.items, nextCursor: event.page.nextCursor,
       };
     case 'load-failure':
@@ -154,6 +207,15 @@ export function commentPanelReducer(state: CommentPanelState, event: CommentPane
         ...state,
         items: mapItems(state.items, event.id, (item) => (item.state === 'visible' ? { ...item, ...event.patch } : item)),
       };
+    case 'refresh-failed':
+      return {
+        ...state, sort: event.sort, status: 'ready',
+        refreshError: { message: event.message, threadId: event.threadId, targetId: event.targetId },
+      };
+    case 'refresh-cleared':
+      return { ...state, refreshError: null };
+    case 'server-sync':
+      return syncWithServer(state, event.page);
     case 'item-deleted': {
       let removed = false;
       const items = mapItems(state.items, event.id, (item) => {
@@ -230,7 +292,8 @@ export interface CommentNotifier {
   login(): void;
 }
 
-export type CommentOutcome = { ok: true } | { ok: false; code: CommentErrorCode; error: string };
+/** `refreshFailed`: the write is saved but the list could not be re-read (input is still cleared). */
+export type CommentOutcome = { ok: true; refreshFailed?: true } | { ok: false; code: CommentErrorCode; error: string };
 
 const unavailable = (): CommentOutcome => ({ ok: false, code: 'unavailable', error: COMMENT_ERROR_MESSAGES.unavailable });
 
@@ -263,6 +326,32 @@ export function createCommentController({
     return result.ok;
   }
 
+  /** Re-reads the latest first page but keeps the current list on failure (post-write refresh). */
+  async function refreshLatest(previousSort: CommentSort): Promise<boolean> {
+    dispatch({ type: 'load-start', sort: 'latest' });
+    const result = await call(() => actions.load({ ...ctx, sort: 'latest' }));
+    if (result.ok) {
+      dispatch({ type: 'load-success', sort: 'latest', page: result.page });
+      return true;
+    }
+    dispatch({ type: 'refresh-failed', message: COMMENT_REFRESH_FAILED, sort: previousSort, threadId: null, targetId: null });
+    return false;
+  }
+
+  /** Reads the thread forward from its last shown reply until `targetId` appears (bounded), so a
+   * new reply shows even when many older replies were still unloaded. */
+  async function followReplies(thread: CommentThread, targetId: string | null): Promise<boolean> {
+    let cursorId = thread.replies[thread.replies.length - 1]?.id ?? null;
+    for (let i = 0; i < REPLY_FOLLOW_PAGES; i += 1) {
+      const result = await call(() => actions.loadReplies({ parentId: thread.id, cursorId }));
+      if (!result.ok) return false;
+      dispatch({ type: 'replies-loaded', parentId: thread.id, page: result.page });
+      if (!targetId || !result.page.nextCursor || result.page.items.some((reply) => reply.id === targetId)) return true;
+      cursorId = result.page.nextCursor;
+    }
+    return true;
+  }
+
   async function loadReplies(thread: CommentThread): Promise<boolean> {
     const cursorId = thread.replies[thread.replies.length - 1]?.id ?? null;
     const result = await call(() => actions.loadReplies({ parentId: thread.id, cursorId }));
@@ -285,18 +374,39 @@ export function createCommentController({
 
     loadReplies,
 
+    /** Retry for the "등록했어요. 목록을 불러오지 못했어요." banner. */
+    async retryRefresh(state: Pick<CommentPanelState, 'refreshError' | 'items' | 'sort'>): Promise<boolean> {
+      const pending = state.refreshError;
+      if (!pending) return true;
+      if (pending.threadId === null) return refreshLatest(state.sort);
+      const thread = state.items.find((t) => t.id === pending.threadId);
+      if (!thread) {
+        dispatch({ type: 'refresh-cleared' });
+        return true;
+      }
+      const ok = await followReplies(thread, pending.targetId);
+      dispatch(ok ? { type: 'refresh-cleared' } : {
+        type: 'refresh-failed', message: REPLY_REFRESH_FAILED, sort: state.sort, threadId: thread.id, targetId: pending.targetId,
+      });
+      return ok;
+    },
+
     /** Top-level (thread = null) or reply. No optimistic insert: on success the latest page or the
      * thread's replies are re-read; on failure the caller keeps the input. */
-    async submit(body: string, thread: CommentThread | null): Promise<CommentOutcome> {
+    async submit(body: string, thread: CommentThread | null, currentSort: CommentSort = 'latest'): Promise<CommentOutcome> {
       const valid = validateCommentBody(body);
       if (!valid.ok) return { ok: false, code: valid.code, error: COMMENT_ERROR_MESSAGES[valid.code] };
       const result = await call(() => actions.create({ ...ctx, body: valid.body, parentId: thread?.id ?? null }));
       if (!result.ok) return { ok: false, code: result.code, error: result.error };
       if (thread) {
         dispatch({ type: 'reply-created', parentId: thread.id });
-        await loadReplies(thread);
-      } else {
-        await reload('latest');
+        if (!(await followReplies(thread, result.id))) {
+          dispatch({ type: 'refresh-failed', message: REPLY_REFRESH_FAILED, sort: currentSort, threadId: thread.id, targetId: result.id });
+          return { ok: true, refreshFailed: true };
+        }
+        dispatch({ type: 'refresh-cleared' });
+      } else if (!(await refreshLatest(currentSort))) {
+        return { ok: true, refreshFailed: true };
       }
       return { ok: true };
     },
@@ -396,6 +506,13 @@ export function CommentPanel({
 }) {
   const router = useRouter();
   const [state, dispatch] = useReducer(commentPanelReducer, initial, initialCommentPanelState);
+  // A revalidate re-render brings a new `initial` under the same key: merge it (permissions, count,
+  // hidden/deleted states) instead of resetting the list (render-time prop sync, no effect).
+  const [seenInitial, setSeenInitial] = useState(initial);
+  if (initial !== seenInitial) {
+    setSeenInitial(initial);
+    if (initial?.ok) dispatch({ type: 'server-sync', page: initial.page });
+  }
   // The top-level draft survives closing the sheet.
   const [draft, setDraft] = useState('');
   const [dragY, setDragY] = useState(0);
@@ -604,11 +721,18 @@ export function CommentPanelBody({
             draft={draft}
             onDraftChange={onDraftChange}
             onSubmit={async (body) => {
-              const result = await controller.submit(body, null);
-              if (result.ok) setAnnounce('댓글을 등록했어요');
+              const result = await controller.submit(body, null, state.sort);
+              if (result.ok && !result.refreshFailed) setAnnounce('댓글을 등록했어요');
               return result;
             }}
           />
+        </div>
+      )}
+
+      {state.refreshError && (
+        <div role="alert" className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2 text-sm md:px-6">
+          <p>{state.refreshError.message}</p>
+          <Button variant="outline" className="h-11 px-4" onClick={() => void controller.retryRefresh(state)}>다시 시도</Button>
         </div>
       )}
 
@@ -665,10 +789,10 @@ export function CommentPanelBody({
                       autoFocus
                       onCancel={() => setReplyTo(null)}
                       onSubmit={async (body) => {
-                        const result = await controller.submit(body, thread);
+                        const result = await controller.submit(body, thread, state.sort);
                         if (result.ok) {
                           setReplyTo(null);
-                          setAnnounce('답글을 등록했어요');
+                          if (!result.refreshFailed) setAnnounce('답글을 등록했어요');
                         }
                         return result;
                       }}

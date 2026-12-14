@@ -401,3 +401,105 @@ describe('comment row capabilities (markup)', () => {
     expect(account).not.toMatch(/>답글<|>신고<|aria-label="좋아요/);
   });
 });
+
+describe('29-04 cross-check fixes', () => {
+  const ok = <T extends object>(v: T) => ({ ok: true as const, ...v });
+
+  it('server-sync after a revalidate follows the server viewer/count and hidden state, keeping locally loaded pages and replies', () => {
+    const reply11 = visible(11, { parentId: id(1) });
+    let s = stateFrom(page([thread(visible(1), [reply11], 25), thread(visible(2))], { total: 30, nextCursor: { id: id(2), likeCount: null } }));
+    s = commentPanelReducer(s, { type: 'more-success', page: page([thread(visible(3))], { total: 30, nextCursor: null }) });
+    s = commentPanelReducer(s, { type: 'replies-loaded', parentId: id(1), page: { items: [visible(12, { parentId: id(1) })], nextCursor: id(12) } });
+
+    const closed = { ...open, commentsEnabled: false, blocker: 'comments_closed' as const };
+    s = commentPanelReducer(s, {
+      type: 'server-sync',
+      page: page([
+        thread(visible(9)), // new on the server
+        thread({ state: 'hidden', id: id(1), parentId: null, placeholder: '관리자에 의해 숨겨진 댓글' }, [reply11], 25),
+        thread(visible(2, { body: '고쳐진 본문', edited: true })),
+      ], { total: 29, viewer: closed, nextCursor: { id: id(2), likeCount: null } }),
+    });
+    expect(s.viewer).toEqual(closed);
+    expect(s.total).toBe(29);
+    expect(s.items.map((t) => t.id)).toEqual([id(9), id(1), id(2), id(3)]);
+    expect(s.items[1]).toMatchObject({ state: 'hidden', replyCount: 25 });
+    expect(s.items[1]).not.toHaveProperty('body');
+    expect(s.items[1].replies.map((r) => r.id)).toEqual([id(11), id(12)]);
+    expect(s.items[1].repliesCursor).toBe(id(12));
+    expect(s.items[2]).toMatchObject({ body: '고쳐진 본문', edited: true });
+    expect(s.nextCursor).toBeNull(); // the locally exhausted list stays exhausted
+
+    const out = body(s);
+    expect(out).toContain('작가가 댓글을 닫았어요');
+    expect(out).not.toContain('<textarea');
+    expect(out).not.toMatch(/>답글<|>신고</);
+    expect(out).not.toContain('본문 1<');
+  });
+
+  it('server-sync on the likes sort only updates known threads', () => {
+    const s0 = { ...stateFrom(page([thread(visible(2))])), sort: 'likes' as const };
+    const s = commentPanelReducer(s0, { type: 'server-sync', page: page([thread(visible(9)), thread(visible(2, { likeCount: 40 }))]) });
+    expect(s.items.map((t) => t.id)).toEqual([id(2)]);
+    expect(s.items[0]).toMatchObject({ likeCount: 40 });
+  });
+
+  it('CommentPanel renders with the render-time prop sync (SSR smoke; rerender itself is not testable without a DOM)', async () => {
+    const { CommentPanel } = await import('@/components/reader/comment-panel');
+    const first = { ok: true as const, page: page([thread(visible(1))], { total: 1 }) };
+    const out = renderToStaticMarkup(createElement(CommentPanel, {
+      workId: W, chapterId: C, initial: first, open: false, onOpenChange: () => {}, actions: fakeActions(),
+    }));
+    expect(out).toContain('댓글 1');
+  });
+
+  it('a saved comment whose list refresh fails clears the input, keeps the list and offers a retry (no re-submit)', async () => {
+    const load = vi.fn()
+      .mockResolvedValueOnce({ ok: false, code: 'load_failed', error: '댓글을 불러오지 못했어요.' })
+      .mockResolvedValueOnce(ok({ page: page([thread(visible(50)), thread(visible(1))], { total: 2 }) }));
+    const actions = fakeActions({
+      create: vi.fn(async () => ok({ id: id(50), parentId: null, createdAt: '2026-12-14T12:00:00Z' })),
+      load,
+    });
+    const h = harness({ ...stateFrom(page([thread(visible(1))])), sort: 'likes' }, actions);
+    expect(await h.controller.submit('새 댓글', null, 'likes')).toEqual({ ok: true, refreshFailed: true });
+    expect(h.state).toMatchObject({ status: 'ready', sort: 'likes', refreshError: { message: '댓글을 등록했어요. 목록을 불러오지 못했어요.' } });
+    expect(h.state.items.map((t) => t.id)).toEqual([id(1)]);
+    const out = body(h.state);
+    expect(out).toContain('댓글을 등록했어요. 목록을 불러오지 못했어요.');
+    expect(out).toContain('다시 시도');
+    expect(out).toContain('본문 1');
+
+    expect(await h.controller.retryRefresh(h.state)).toBe(true);
+    expect(actions.create).toHaveBeenCalledTimes(1);
+    expect(h.state.refreshError).toBeNull();
+    expect(h.state.items[0].id).toBe(id(50));
+  });
+
+  it('a new reply in a thread with many unloaded replies is read until it shows up', async () => {
+    const shown = [11, 12, 13].map((n) => visible(n, { parentId: id(1) }));
+    const t = thread(visible(1), shown, 50);
+    const pageOf = (from: number, to: number, next: string | null) => ok({
+      page: { items: Array.from({ length: to - from + 1 }, (_, i) => visible(from + i, { parentId: id(1) })), nextCursor: next },
+    });
+    const loadReplies = vi.fn()
+      .mockResolvedValueOnce(pageOf(14, 33, id(33)))
+      .mockResolvedValueOnce(pageOf(34, 51, null)); // 51 = the new reply
+    const actions = fakeActions({
+      create: vi.fn(async () => ok({ id: id(51), parentId: id(1), createdAt: '2026-12-14T12:00:00Z' })),
+      loadReplies,
+    });
+    const h = harness(stateFrom(page([t], { total: 51 })), actions);
+    expect(await h.controller.submit('늦은 답글', t)).toEqual({ ok: true });
+    expect(loadReplies.mock.calls.map((c) => c[0].cursorId)).toEqual([id(13), id(33)]);
+    expect(h.state.items[0].replies.some((r) => r.id === id(51))).toBe(true);
+    expect(h.state.items[0].replyCount).toBe(51);
+    expect(h.state.items[0].repliesCursor).toBeNull();
+
+    const failing = harness(stateFrom(page([t])), fakeActions({
+      create: vi.fn(async () => ok({ id: id(51), parentId: id(1), createdAt: '2026-12-14T12:00:00Z' })),
+    }));
+    expect(await failing.controller.submit('답글', t)).toEqual({ ok: true, refreshFailed: true });
+    expect(failing.state.refreshError).toEqual({ message: '답글을 등록했어요. 목록을 불러오지 못했어요.', threadId: id(1), targetId: id(51) });
+  });
+});
