@@ -153,7 +153,7 @@ describe.runIf(OPT_IN)('reader ranking snapshot (real DB, 0062)', () => {
       select reached_readers, total_reached::integer as total_reached, total_completed::integer as total_completed,
              pair_completed::integer as pair_completed, pair_next_opened::integer as pair_next_opened,
              completion_rate, retention_rate
-        from public.ranking_compute_metrics(${from}::timestamptz, ${to}::timestamptz)
+        from public.ranking_compute_metrics((${from}::text)::timestamptz, (${to}::text)::timestamptz)
        where work_id = ${workId}
     `;
     return rows[0];
