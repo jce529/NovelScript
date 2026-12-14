@@ -5,6 +5,8 @@ import { SiteHeader } from '@/components/layout/site-header';
 import { LibraryEmptyState, LibraryErrorCard } from '@/components/reader/library-row';
 import { LibraryReadingList } from '@/components/reader/library-reading-list';
 import { LibraryFavoritesList, LibrarySortChips } from '@/components/reader/library-favorites-list';
+import { LibrarySubscriptionsList } from '@/components/reader/library-subscriptions-list';
+import { LibraryOwnedFilterChips, LibraryOwnedList, buildOwnedLoadMoreHref } from '@/components/reader/library-owned-list';
 import { listLibraryReading, type LibraryReadingPage } from '@/lib/reader/library-reading';
 import {
   listLibraryFavorites,
@@ -13,9 +15,11 @@ import {
   type FavoriteSort,
   type LibraryFavoritesPage,
 } from '@/lib/reader/library-favorites';
+import { listLibrarySubscriptions, type LibrarySubscriptions } from '@/lib/reader/library-subscriptions';
+import { listLibraryOwned, normalizeOwnedFilter, type LibraryOwnedPage } from '@/lib/reader/library-owned';
 
 export type LibraryRawSearchParams = Record<string, string | string[] | undefined>;
-export type LibraryTab = 'reading' | 'favorites';
+export type LibraryTab = 'reading' | 'favorites' | 'subscriptions' | 'owned';
 
 export interface LibraryTabCopy {
   path: string;
@@ -24,7 +28,7 @@ export interface LibraryTabCopy {
   notice: string;
 }
 
-/** UI-SPEC 6절 카피. 알림 구독·소장함은 후속 plan(22-06·22-07)이 같은 셸로 추가한다. */
+/** UI-SPEC 6절 카피. */
 export const LIBRARY_TAB_COPY: Readonly<Record<LibraryTab, LibraryTabCopy>> = {
   reading: {
     path: '/library',
@@ -38,6 +42,18 @@ export const LIBRARY_TAB_COPY: Readonly<Record<LibraryTab, LibraryTabCopy>> = {
     title: '선호작',
     description: '하트를 누른 작품이에요. 새 회차가 올라온 작품에는 표시가 붙어요.',
     notice: '새 회차가 올라온 작품에는 표시가 붙어요.',
+  },
+  subscriptions: {
+    path: '/library/subscriptions',
+    title: '알림 구독',
+    description: '새 회차 알림을 받는 작품과 작가예요. 각각 켜고 끌 수 있어요.',
+    notice: '',
+  },
+  owned: {
+    path: '/library/owned',
+    title: '소장함',
+    description: '소장한 유료 회차를 작품별로 모아 볼 수 있어요.',
+    notice: '소장한 회차는 기간 제한 없이 언제든 다시 볼 수 있어요.',
   },
 };
 
@@ -114,6 +130,7 @@ export async function LibraryContent({ tab, searchParams, supabase: injected, no
   const raw = searchParams ? await searchParams : {};
   const nowMs = now === undefined ? currentTimeMs() : new Date(now).getTime();
   const sort = normalizeFavoriteSort(pickFirst(raw.sort));
+  const own = normalizeOwnedFilter(pickFirst(raw.own));
 
   let headerNode: ReactNode = null;
   try {
@@ -126,6 +143,8 @@ export async function LibraryContent({ tab, searchParams, supabase: injected, no
   let loadError = false;
   let reading: LibraryReadingPage | null = null;
   let favorites: LibraryFavoritesPage | null = null;
+  let subscriptions: LibrarySubscriptions | null = null;
+  let owned: LibraryOwnedPage | null = null;
 
   try {
     const supabase = injected ?? (await createClient());
@@ -134,7 +153,14 @@ export async function LibraryContent({ tab, searchParams, supabase: injected, no
     if (userId) {
       const page = normalizeLibraryPage(pickFirst(raw.page));
       if (tab === 'reading') reading = await listLibraryReading(supabase, { userId, page });
-      else favorites = await listLibraryFavorites(supabase, { userId, sort, page });
+      else if (tab === 'favorites') favorites = await listLibraryFavorites(supabase, { userId, sort, page });
+      else if (tab === 'subscriptions') {
+        subscriptions = await listLibrarySubscriptions(supabase, {
+          userId,
+          workPage: pickFirst(raw.workPage),
+          authorPage: pickFirst(raw.authorPage),
+        });
+      } else owned = await listLibraryOwned(supabase, { userId, own, page, now: new Date(nowMs) });
     }
   } catch {
     loadError = true;
@@ -158,7 +184,12 @@ export async function LibraryContent({ tab, searchParams, supabase: injected, no
     );
   }
 
-  const controls = tab === 'favorites' && userId ? <LibrarySortChips sort={sort} /> : null;
+  const controls =
+    tab === 'favorites' && userId ? (
+      <LibrarySortChips sort={sort} />
+    ) : tab === 'owned' && userId ? (
+      <LibraryOwnedFilterChips own={own} />
+    ) : null;
 
   let body: ReactNode;
   if (loadError) {
@@ -170,6 +201,24 @@ export async function LibraryContent({ tab, searchParams, supabase: injected, no
         total={reading.total}
         loadMoreHref={reading.hasMore ? buildLibraryLoadMoreHref('reading', reading.page + 1) : null}
         nowMs={nowMs}
+      />
+    );
+  } else if (tab === 'subscriptions' && subscriptions) {
+    body = (
+      <LibrarySubscriptionsList
+        works={subscriptions.works}
+        authors={subscriptions.authors}
+        authorsError={subscriptions.authorsError}
+        nowMs={nowMs}
+      />
+    );
+  } else if (tab === 'owned' && owned) {
+    body = (
+      <LibraryOwnedList
+        items={owned.items}
+        total={owned.total}
+        own={own}
+        loadMoreHref={owned.hasMore ? buildOwnedLoadMoreHref(own, owned.page + 1) : null}
       />
     );
   } else if (favorites) {
@@ -188,7 +237,7 @@ export async function LibraryContent({ tab, searchParams, supabase: injected, no
   return (
     <>
       {headerNode}
-      <LibraryShell tab={tab} controls={controls}>
+      <LibraryShell tab={tab} controls={controls} notice={tab !== 'subscriptions'}>
         {body}
       </LibraryShell>
     </>

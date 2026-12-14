@@ -6,6 +6,10 @@ const m = vi.hoisted(() => ({
   listReading: vi.fn(),
   listFavorites: vi.fn(),
   setHidden: vi.fn(),
+  listSubs: vi.fn(),
+  listOwned: vi.fn(),
+  toggleWork: vi.fn(),
+  toggleAuthor: vi.fn(),
   getUser: vi.fn(),
   toast: Object.assign(vi.fn(), { error: vi.fn(), dismiss: vi.fn() }),
 }));
@@ -30,8 +34,32 @@ vi.mock('@/lib/reader/library-favorites', async (importActual) => ({
   listLibraryFavorites: m.listFavorites,
 }));
 
+vi.mock('@/lib/reader/library-subscriptions', async (importActual) => ({
+  ...(await importActual<typeof import('@/lib/reader/library-subscriptions')>()),
+  listLibrarySubscriptions: m.listSubs,
+}));
+vi.mock('@/lib/reader/library-owned', async (importActual) => ({
+  ...(await importActual<typeof import('@/lib/reader/library-owned')>()),
+  listLibraryOwned: m.listOwned,
+}));
+vi.mock('@/lib/reader/subscriptions', () => ({ toggleSubscription: m.toggleWork }));
+vi.mock('@/lib/author/subscriptions', () => ({ toggleAuthorSubscription: m.toggleAuthor }));
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
+
 import { LibraryContent, buildLibraryLoadMoreHref, buildLibraryLoginHref } from '@/app/library/library-content';
-import { setReadingHiddenAction } from '@/app/library/actions';
+import { setReadingHiddenAction, toggleLibraryAuthorNotifyAction, toggleLibraryWorkNotifyAction } from '@/app/library/actions';
+import {
+  AUTHOR_NOTIFY_OFF_TOAST,
+  AUTHOR_NOTIFY_ON_TOAST,
+  WORK_NOTIFY_OFF_TOAST,
+  WORK_NOTIFY_ON_TOAST,
+  buildSubscriptionsLoadMoreHref,
+  buildWorkNotifyMeta,
+  runNotifyToggle,
+} from '@/components/reader/library-subscriptions-list';
+import { buildOwnedFilterHref, buildOwnedLoadMoreHref, buildOwnedMeta } from '@/components/reader/library-owned-list';
+import type { LibraryAuthorSubscriptionItem, LibraryWorkSubscriptionItem } from '@/lib/reader/library-subscriptions';
+import type { LibraryOwnedItem } from '@/lib/reader/library-owned';
 import { formatRelativeTime } from '@/components/reader/library-row';
 import {
   READING_HIDE_FAILURE,
@@ -80,7 +108,7 @@ function favorite(over: Partial<LibraryFavoriteItem> = {}): LibraryFavoriteItem 
   };
 }
 
-async function render(tab: 'reading' | 'favorites', searchParams: Record<string, string> = {}) {
+async function render(tab: 'reading' | 'favorites' | 'subscriptions' | 'owned', searchParams: Record<string, string> = {}) {
   return renderToStaticMarkup(
     await LibraryContent({ tab, searchParams: Promise.resolve(searchParams), now: NOW }),
   );
@@ -332,5 +360,223 @@ describe('hide server action', () => {
     m.setHidden.mockResolvedValueOnce({ updated: true });
     expect(await setReadingHiddenAction('w1', false)).toEqual({ ok: true });
     expect(m.setHidden).toHaveBeenLastCalledWith(expect.anything(), { workId: 'w1', userId: USER, hidden: false });
+  });
+});
+
+const AUTHOR = '22222222-2222-4222-8222-222222222222';
+
+function workSub(over: Partial<LibraryWorkSubscriptionItem> = {}): LibraryWorkSubscriptionItem {
+  return {
+    workId: 's1', title: '알림작', coverImageUrl: null, notify: true, completed: false,
+    publicChapterCount: 8, lastPublishedAt: '2026-12-14T09:00:00Z', subscribedAt: '2026-11-01T00:00:00Z', ...over,
+  };
+}
+function authorSub(over: Partial<LibraryAuthorSubscriptionItem> = {}): LibraryAuthorSubscriptionItem {
+  return {
+    authorId: AUTHOR, penName: '달빛작가', notify: true, subscribedAt: '2026-11-02T00:00:00Z',
+    metaLabel: '구독한 날 2026.11.02', linkable: true, ...over,
+  };
+}
+const sec = <T,>(items: T[], over: Partial<{ total: number; page: number; hasMore: boolean }> = {}) => ({
+  items, total: items.length, page: 1, hasMore: false, ...over,
+});
+
+describe('subscriptions tab (LIB-04)', () => {
+  it('renders both sections with role=switch, off rows kept, status text and independent more buttons', async () => {
+    m.listSubs.mockResolvedValue({
+      works: sec([workSub(), workSub({ workId: 's2', title: '꺼진작', notify: false }), workSub({ workId: 's3', title: '완결작', completed: true })], { total: 60, page: 2, hasMore: true }),
+      authors: sec([authorSub(), authorSub({ authorId: '33333333-3333-4333-8333-333333333333', penName: '알 수 없는 작가', linkable: false, notify: false })], { total: 40, hasMore: true }),
+      authorsError: null,
+    });
+    const html = await render('subscriptions', { workPage: '2', authorPage: 'x' });
+    expect(m.listSubs).toHaveBeenCalledWith(expect.anything(), { userId: USER, workPage: '2', authorPage: 'x' });
+    expect(html).toContain('알림 구독</h1>');
+    expect(html).toContain('작품 알림</h2>');
+    expect(html).toContain('작가 알림</h2>');
+    expect(html).toMatch(/<span[^>]*role="switch"[^>]*aria-checked="true"[^>]*aria-label="알림작 새 회차 알림"|role="switch"[^>]*aria-label="알림작 새 회차 알림"/);
+    expect(html).toContain('aria-label="꺼진작 새 회차 알림"');
+    expect(html).toContain('aria-label="달빛작가 작가 알림"');
+    expect(html).toContain('알림 켜짐');
+    expect(html).toContain('알림 꺼짐');
+    expect(html).toContain('꺼진작');
+    expect(html).toContain('최근 회차 8화 · 3시간 전');
+    expect(html).toContain('완결 · 알림 받을 회차 없음');
+    expect(html).toContain('href="/author/' + AUTHOR + '"');
+    expect(html).toContain('구독한 날 2026.11.02');
+    expect(html).toContain('작가 페이지가 없어요');
+    expect(html).not.toContain('href="/author/33333333');
+    expect(html).toContain('aria-label="작품 알림 더 보기"');
+    expect(html).toContain('aria-label="작가 알림 더 보기"');
+    expect(html).toContain('알림을 끄면 새 회차가 올라와도 알려드리지 않아요');
+    expect(html).toContain('작가 알림을 켜 두면');
+  });
+
+  it('shows a one-line note for a single empty section and a Bell card when both are empty', async () => {
+    m.listSubs.mockResolvedValue({ works: sec([]), authors: sec([authorSub()]), authorsError: null });
+    let html = await render('subscriptions');
+    expect(html).toContain('구독 중인 작품이 없어요');
+    expect(html).not.toContain('data-slot="library-empty"');
+    m.listSubs.mockResolvedValue({ works: sec([workSub()]), authors: sec([]), authorsError: null });
+    html = await render('subscriptions');
+    expect(html).toContain('구독 중인 작가가 없어요');
+    m.listSubs.mockResolvedValue({ works: sec([]), authors: sec([]), authorsError: null });
+    html = await render('subscriptions');
+    expect(html).toContain('data-slot="library-empty"');
+    expect(html).toContain('알림을 켜 두면 새 회차가 올라올 때 알려드려요.');
+    expect(html).toContain('작품 찾아보기');
+  });
+
+  it('keeps the work section when the author section failed to load', async () => {
+    m.listSubs.mockResolvedValue({ works: sec([]), authors: null, authorsError: '구독 설정을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.' });
+    const html = await render('subscriptions');
+    expect(html).not.toContain('data-slot="library-empty"');
+    expect(html).toContain('구독 설정을 불러오지 못했어요');
+  });
+
+  it('builds independent load-more hrefs and work meta', () => {
+    expect(buildSubscriptionsLoadMoreHref('work', 3, { workPage: 2, authorPage: 1 })).toBe('/library/subscriptions?workPage=3');
+    expect(buildSubscriptionsLoadMoreHref('author', 2, { workPage: 3, authorPage: 1 })).toBe('/library/subscriptions?workPage=3&authorPage=2');
+    expect(buildSubscriptionsLoadMoreHref('work', 1, { workPage: 1, authorPage: 1 })).toBe('/library/subscriptions');
+    expect(buildWorkNotifyMeta({ completed: false, publicChapterCount: 3, lastPublishedAt: null }, NOW)).toBe('최근 회차 3화');
+  });
+});
+
+describe('notify toggle flow', () => {
+  function setup(result: Parameters<typeof runNotifyToggle>[0]['action'], current = true) {
+    const log: string[] = [];
+    const toasts = { success: vi.fn(), error: vi.fn() };
+    const deps = {
+      current, action: result,
+      setNotify: (v: boolean) => log.push('notify:' + v),
+      setPending: (v: boolean) => log.push('pending:' + v),
+      setAlert: (v: string | null) => log.push('alert:' + v),
+      toast: toasts,
+      copy: { on: WORK_NOTIFY_ON_TOAST, off: WORK_NOTIFY_OFF_TOAST },
+    };
+    return { deps, log, toasts };
+  }
+
+  it('switches optimistically, disables while pending and toasts the committed state', async () => {
+    const t = setup(async () => ({ ok: true, notify: false }));
+    expect(await runNotifyToggle(t.deps)).toBe(true);
+    expect(t.log).toEqual(['alert:null', 'pending:true', 'notify:false', 'pending:false', 'notify:false']);
+    expect(t.toasts.success).toHaveBeenCalledWith(WORK_NOTIFY_OFF_TOAST);
+    const on = setup(async () => ({ ok: true, notify: true }), false);
+    await runNotifyToggle(on.deps);
+    expect(on.toasts.success).toHaveBeenCalledWith(WORK_NOTIFY_ON_TOAST);
+    expect(AUTHOR_NOTIFY_ON_TOAST).toBe('작가 알림을 켰어요.');
+    expect(AUTHOR_NOTIFY_OFF_TOAST).toBe('작가 알림을 껐어요.');
+  });
+
+  it('rolls back with a toast on failure or a thrown action', async () => {
+    const t = setup(async () => ({ ok: false, error: 'x', inline: false }));
+    expect(await runNotifyToggle(t.deps)).toBe(false);
+    expect(t.log.at(-1)).toBe('notify:true');
+    expect(t.toasts.error).toHaveBeenCalledWith('알림 설정을 바꾸지 못했어요. 다시 시도해 주세요.');
+    const th = setup(async () => { throw new Error('net'); });
+    await runNotifyToggle(th.deps);
+    expect(th.log.at(-1)).toBe('notify:true');
+    expect(th.toasts.error).toHaveBeenCalled();
+  });
+
+  it('rolls back and shows an inline alert for suspended accounts', async () => {
+    const t = setup(async () => ({ ok: false, error: '계정 정지 안내', inline: true }));
+    await runNotifyToggle(t.deps);
+    expect(t.log.at(-1)).toBe('alert:계정 정지 안내');
+    expect(t.log).toContain('notify:true');
+    expect(t.toasts.error).not.toHaveBeenCalled();
+  });
+});
+
+describe('notify server actions', () => {
+  it('work action requires login, preserves write denial and returns the committed notify', async () => {
+    m.getUser.mockResolvedValueOnce({ data: { user: null } });
+    expect(await toggleLibraryWorkNotifyAction('w1')).toMatchObject({ ok: false, inline: false });
+    expect(m.toggleWork).not.toHaveBeenCalled();
+    m.toggleWork.mockResolvedValueOnce({ denied: { error: '정지', code: 'write_suspended' }, subscribed: true });
+    expect(await toggleLibraryWorkNotifyAction('w1')).toEqual({ ok: false, error: '정지', inline: true });
+    m.toggleWork.mockResolvedValueOnce({ error: 'x' });
+    expect(await toggleLibraryWorkNotifyAction('w1')).toMatchObject({ ok: false, inline: false });
+    m.toggleWork.mockResolvedValueOnce({ subscribed: false });
+    expect(await toggleLibraryWorkNotifyAction('w1')).toEqual({ ok: true, notify: false });
+    expect(m.toggleWork).toHaveBeenLastCalledWith(expect.anything(), { workId: 'w1', userId: USER });
+  });
+
+  it('author action reuses toggleAuthorSubscription and maps suspension to the inline message', async () => {
+    expect(await toggleLibraryAuthorNotifyAction('bad')).toMatchObject({ ok: false, inline: false });
+    expect(m.toggleAuthor).not.toHaveBeenCalled();
+    m.toggleAuthor.mockResolvedValueOnce({ ok: false, code: 'write_suspended', error: 'z' });
+    expect(await toggleLibraryAuthorNotifyAction(AUTHOR)).toEqual({
+      ok: false, inline: true,
+      error: '계정이 정지되어 알림 구독을 바꿀 수 없어요. 문의가 필요하면 고객센터를 이용해 주세요',
+    });
+    m.toggleAuthor.mockResolvedValueOnce({ ok: false, code: 'unavailable', error: 'z' });
+    expect(await toggleLibraryAuthorNotifyAction(AUTHOR)).toMatchObject({ ok: false, inline: false });
+    m.toggleAuthor.mockResolvedValueOnce({ ok: true, notify: true, subscriberCount: 3 });
+    expect(await toggleLibraryAuthorNotifyAction(AUTHOR)).toEqual({ ok: true, notify: true });
+    expect(m.toggleAuthor).toHaveBeenLastCalledWith(expect.anything(), AUTHOR);
+  });
+});
+
+function ownedItem(over: Partial<LibraryOwnedItem> = {}): LibraryOwnedItem {
+  return {
+    workId: 'o1', title: '소장작', coverImageUrl: null, state: 'owned', ownedChapterCount: 3,
+    publicChapterCount: 10, lastOwnedAt: '2026-12-10T00:00:00Z', readHref: '/works/o1/chapters/oc2', ...over,
+  };
+}
+
+describe('owned tab (LIB-05)', () => {
+  it('shows only the 전체 and 소장중 chips, per-work rows, badge, read target and notice', async () => {
+    m.listOwned.mockResolvedValue({ items: [ownedItem(), ownedItem({ workId: 'o2', title: '둘째', ownedChapterCount: 1, publicChapterCount: 4, readHref: '/works/o2/chapters/x' })], total: 40, page: 2, hasMore: true });
+    const html = await render('owned', { own: 'owned', page: '2' });
+    expect(m.listOwned).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ userId: USER, own: 'owned', page: 2 }));
+    expect(html).toContain('소장함</h1>');
+    expect(html).toMatch(/aria-pressed="false"[^>]*>전체</);
+    expect(html).toMatch(/aria-pressed="true"[^>]*>소장중</);
+    expect(html).not.toContain('대여중');
+    expect(html).not.toContain('대여 만료');
+    expect(html).toContain('10화 · 소장중 회차 3개');
+    expect(html).toContain('4화 · 소장중 회차 1개');
+    expect(html).toContain('소장중</span>');
+    expect(html).toMatch(/<a[^>]*href="\/works\/o1\/chapters\/oc2"[^>]*>읽기<\/a>/);
+    expect(html).toContain('href="/works/o1"');
+    expect(html).toContain('소장한 회차는 기간 제한 없이 언제든 다시 볼 수 있어요.');
+    expect(html).toContain('aria-label="소장함 더 보기"');
+  });
+
+  it('normalizes unknown own values to all', async () => {
+    m.listOwned.mockResolvedValue({ items: [ownedItem()], total: 1, page: 1, hasMore: false });
+    const html = await render('owned', { own: 'rented' });
+    expect(m.listOwned).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ own: 'all' }));
+    expect(html).toMatch(/aria-pressed="true"[^>]*>전체</);
+  });
+
+  it('shows the empty state for all and the filter notice for 소장중', async () => {
+    m.listOwned.mockResolvedValue({ items: [], total: 0, page: 1, hasMore: false });
+    let html = await render('owned');
+    expect(html).toContain('소장한 회차가 없어요');
+    expect(html).toContain('유료 회차를 소장하면 여기서 다시 볼 수 있어요.');
+    expect(html).toContain('유료연재 보러 가기');
+    html = await render('owned', { own: 'owned' });
+    expect(html).toContain('소장중인 회차가 없어요');
+    expect(html).toContain('전체에서 다른 상태의 회차를 확인해 보세요.');
+    expect(html).toMatch(/<a[^>]*href="\/library\/owned"[^>]*>전체 보기<\/a>/);
+    expect(html).not.toContain('소장한 회차가 없어요');
+  });
+
+  it('builds filter and load-more hrefs', () => {
+    expect(buildOwnedFilterHref('all')).toBe('/library/owned');
+    expect(buildOwnedFilterHref('owned')).toBe('/library/owned?own=owned');
+    expect(buildOwnedLoadMoreHref('all', 2)).toBe('/library/owned?page=2');
+    expect(buildOwnedLoadMoreHref('owned', 3)).toBe('/library/owned?own=owned&page=3');
+    expect(buildOwnedMeta({ publicChapterCount: 5, ownedChapterCount: 2 })).toBe('5화 · 소장중 회차 2개');
+  });
+
+  it('asks for login on the new tabs and preserves the query', async () => {
+    m.getUser.mockResolvedValue({ data: { user: null } });
+    const html = await render('owned', { own: 'owned' });
+    expect(html).toContain('href="/login?next=%2Flibrary%2Fowned%3Fown%3Downed"');
+    expect(m.listOwned).not.toHaveBeenCalled();
+    expect(html).not.toContain('aria-label="소장 상태"');
   });
 });
