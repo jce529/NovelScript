@@ -148,3 +148,9 @@ metrics:
 - FOUND: lib/reader/comments.ts, app/works/[workId]/chapters/[chapterId]/comment-actions.ts, tests/reader/comments.test.ts
 - FOUND commits: 6e2af29, bc4fd40, abb22f2 (삭제된 추적 파일 없음)
 - STATE.md·ROADMAP.md·REQUIREMENTS.md·SSOT·graphify-out은 공통 지침대로 건드리지 않았다.
+
+## 교차 검증 (2026-12-14, 오케스트레이터)
+- 검증자: Codex `gpt-6-sol`(effort medium, 수정 금지; agy 폴백). 로그 `model: gpt-6-sol` 일치. **BLOCKER 0, WARNING 3.**
+- W1 `commentCapabilities`가 미인증·댓글 정지·계정 정지에도 `canReply: true` → 29-04 실행 중 수정(별도 `fix(29-03)` 커밋).
+- W2 수정·삭제 후 revalidate가 호출자가 보낸 workId/chapterId를 쓴다 → DB가 작성자 본인 댓글만 허용하므로 영향은 본인이 다른 회차 ID를 섞어 보낸 경우의 캐시 지연뿐. 수용(INFO로 기록).
+- W3 좋아요순 커서의 누락 가능성 → 29-01 W2와 같은 알려진 한계, 수용.
