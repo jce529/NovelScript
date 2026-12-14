@@ -76,3 +76,8 @@ metrics:
 ## Self-Check: PASSED
 - FOUND: 위 created 6개 파일, 커밋 `526c7a5`.
 - STATE.md·ROADMAP.md·REQUIREMENTS.md·SSOT·graphify-out 미수정.
+
+## 교차 검증 (2026-12-14, 오케스트레이터)
+- 검증자: Codex `gpt-6.1-terra`(effort medium, 수정 금지; agy 폴백). 로그 `model: gpt-6.1-terra` 일치. **BLOCKER 0, WARNING 2 — 둘 다 수용.**
+- W1 미처리 신고 501건 이상인 댓글은 처리 불가(DB·TS 모두 1~500) → Phase 7 `moderate_report_group`과 같은 상한. 신고는 사람당 1건이라 501명 이상이 한 댓글을 신고해야 발생. 남은 이슈로 기록(필요 시 배치 처리).
+- W2 기간 정지 성공 후 새로고침하면 폼의 확정 종료 시각 안내가 사라짐 → 상세의 작성자 현재 상태(`author_current`)와 작성자 운영 알림으로 확정값 확인 가능. UAT에서 체감 확인.
