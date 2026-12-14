@@ -109,7 +109,11 @@ export function RankingPage({ params, result, loadError = false, now }: RankingP
       ? buildRankingHref(params, { page: result.page + 1 })
       : null;
 
-  const emptyVariant = resolveRankingEmptyVariant(params);
+  // 스냅샷 자체가 없으면 필터·서브와 무관하게 '스냅샷 없음'이 우선한다.
+  const emptyVariant =
+    result?.emptyKind === 'snapshot-missing'
+      ? 'snapshot-missing'
+      : resolveRankingEmptyVariant(params);
   const resetHref = emptyVariant === 'filtered' ? buildRankingHref({}, { sub: params.sub }) : undefined;
   const reachedCap = Boolean(result) && (result?.shown ?? 0) >= RANKING_MAX_RANK;
 

@@ -85,9 +85,10 @@ describe('RankBadge / RatioBadge', () => {
   it('RatioBadge는 모바일 N% + sr-only 연독률, 데스크톱 연독률 N%', () => {
     const out = html(React.createElement(RatioBadge, { percent: 78.4 }));
     expect(out).toContain('78%');
-    expect(out).toContain('sr-only sm:hidden');
+    expect(out).toContain('class="sr-only">연독률 78%<');
+    expect(out).not.toContain('sm:hidden');
     expect(out).toContain('hidden sm:inline');
-    expect(out).toContain('연독률');
+    expect(out).toContain('aria-hidden="true">78%<');
   });
 
   it('RatioBadge는 null이면 렌더하지 않는다', () => {
@@ -191,6 +192,34 @@ describe('RankingPage', () => {
     expect(out).toContain('아직 집계된 순위가 없어요');
     expect(out).not.toContain('기준');
     expect(out).not.toContain('필터 초기화');
+  });
+
+  it('스냅샷 없음은 필터·서브와 무관하게 필터 0건/루키/완결 카드보다 우선한다', () => {
+    const missing = {
+      items: [],
+      total: 0,
+      shown: 0,
+      run: null,
+      emptyKind: 'snapshot-missing' as const,
+    };
+    const cases = [
+      params({ genre: '무협' }),
+      params({ status: 'ongoing' }),
+      params({ sub: 'rookie' }),
+      params({ sub: 'rookie', genre: '무협' }),
+      params({ sub: 'completed', status: 'completed' }),
+    ];
+    for (const p of cases) {
+      const out = render(p, result(missing));
+      expect(out).toContain('아직 집계된 순위가 없어요');
+      expect(out).toContain('순위는 매주 월요일에 집계돼요. 조금만 기다려 주세요.');
+      expect(out).not.toContain('조건에 맞는 작품이 없어요');
+      expect(out).not.toContain('지금은 루키 작품이 없어요');
+      expect(out).not.toContain('순위에 오른 완결작이 아직 없어요');
+      expect(out).not.toContain('필터 초기화');
+      expect(out).not.toContain('data-slot="ranking-empty-cta"');
+      expect(out).not.toContain('data-slot="ranking-basis"');
+    }
   });
 
   it('필터 0건: 필터 초기화가 현재 서브 행을 보존한 href로 간다', () => {

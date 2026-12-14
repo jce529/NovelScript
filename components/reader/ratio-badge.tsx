@@ -8,8 +8,8 @@ export interface RatioBadgeProps {
 
 /**
  * 연독률 pill (UI-SPEC §4, FLAG 2).
- * 모바일 3열(표지 약 109px)에서는 `N%`만 보이고 `연독률`은 sr-only,
- * 데스크톱(sm:)에서는 `연독률 N%`를 보여 RankBadge와 겹치지 않게 한다.
+ * 접근성 텍스트는 모든 브레이크포인트에서 `연독률 N%`(sr-only 한 개).
+ * 시각 표현은 모바일 3열(표지 약 109px)에서 `N%`, 데스크톱(sm:)에서 `연독률 N%`이며 aria-hidden이다.
  */
 export function RatioBadge({ percent, className }: RatioBadgeProps) {
   if (percent === null || percent === undefined || !Number.isFinite(percent)) {
@@ -24,13 +24,13 @@ export function RatioBadge({ percent, className }: RatioBadgeProps) {
         className,
       )}
     >
+      <span data-slot="ratio-badge-sr" className="sr-only">
+        {`연독률 ${value}%`}
+      </span>
       <span data-slot="ratio-badge-label-desktop" aria-hidden="true" className="hidden sm:inline">
-        {'연독률\u00A0'}
+        {'연독률 '}
       </span>
-      <span data-slot="ratio-badge-label-sr" className="sr-only sm:hidden">
-        {'연독률 '}
-      </span>
-      <span>{`${value}%`}</span>
+      <span data-slot="ratio-badge-value" aria-hidden="true">{`${value}%`}</span>
     </span>
   );
 }
