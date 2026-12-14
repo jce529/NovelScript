@@ -467,3 +467,21 @@ describe('moderateCommentReports', () => {
     expect(rpc.mock.calls[0]).toEqual(rpc.mock.calls[1]);
   });
 });
+
+describe('Phase 7 sanction history understands 0060 comment values', () => {
+  it('keeps comment_suspension / comment_permanent_suspension entries instead of dropping them', async () => {
+    const { getUserSanctionHistory } = await import('../../lib/admin/queries');
+    const entry = (kind: string, ends: string | null) => ({
+      id: `80000000-0000-4000-8000-00000000000${kind.length % 10}`, seq: '1', kind, public_reason: '공개',
+      internal_note: '내부', ends_at: ends, created_at: '2026-12-13T00:00:00+00:00', actor_id: adminId,
+      admin_action_id: actionId, metadata: null, total_events: 2,
+    });
+    const { deps } = world({ rpc: () => ok([entry('comment_suspension', '2026-12-20T00:00:00+00:00'), entry('comment_permanent_suspension', null)]) });
+    const result = await getUserSanctionHistory({ userId: authorId }, deps);
+    if (!result.ok) throw new Error('expected ok');
+    expect(result.data.items.map((i) => [i.kind, i.endsAt])).toEqual([
+      ['comment_suspension', '2026-12-20T00:00:00+00:00'],
+      ['comment_permanent_suspension', null],
+    ]);
+  });
+});
