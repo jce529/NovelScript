@@ -57,6 +57,10 @@ export const ACTION_TYPE_LABELS: Record<AdminActionType, string> = {
   review_unblind: '재검토 블라인드 해제',
   admin_grant: '관리자 지정',
   admin_revoke: '관리자 해제',
+  comment_hide: '댓글 숨김',
+  comment_report_dismiss: '댓글 신고 기각',
+  user_comment_suspend: '댓글 정지',
+  user_comment_permanent_suspend: '댓글 영구 정지',
 };
 
 /** Local-time timestamp; the ISO value stays in dateTime for machines and tooltips. */

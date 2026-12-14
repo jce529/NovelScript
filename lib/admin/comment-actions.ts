@@ -90,7 +90,22 @@ const commandSchema = z
     }
   });
 
-export type ModerateCommentReportsInput = z.input<typeof commandSchema>;
+/** Client-supplied command. There is deliberately no actor and no end-time field. */
+export interface ModerateCommentReportsInput {
+  idempotencyKey: string;
+  commentId: string;
+  /** CommentReportDetail.reviewedReportIds, unchanged. */
+  reportIds: string[];
+  /** CommentReportDetail.targetVersion, unchanged. */
+  targetVersion: string;
+  action: CommentModerationAction;
+  /** comment_suspend: 1|7|30, account_suspend: 7|30, otherwise omitted/null. Form strings accepted. */
+  durationDays?: number | string | null;
+  /** Internal reason (dismiss: optional memo). Trimmed, 1-2000 chars. */
+  reason?: string | null;
+  /** Reason shown to the author (ignored for dismiss). Trimmed, 1-500 chars. */
+  publicReason?: string | null;
+}
 
 type Failure = { ok: false; error: AdminErrorCode; fieldErrors?: Record<string, string> };
 

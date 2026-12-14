@@ -14,7 +14,15 @@ export type ReportStatus = (typeof REPORT_STATUSES)[number];
 export const REPORT_QUEUE_FILTERS = ['open', 'resolved', 'dismissed', 'all'] as const;
 export type ReportQueueFilter = (typeof REPORT_QUEUE_FILTERS)[number];
 
-export const SANCTION_KINDS =['warning', 'suspension', 'permanent_suspension', 'lift'] as const;
+export const SANCTION_KINDS = [
+  'warning',
+  'suspension',
+  'permanent_suspension',
+  'lift',
+  // 0060 (Phase 29): comment-only restrictions; they never change profiles.sanction_kind.
+  'comment_suspension',
+  'comment_permanent_suspension',
+] as const;
 export type SanctionKind = (typeof SANCTION_KINDS)[number];
 
 /** Effective cache value stored on profiles.sanction_kind. */
@@ -36,6 +44,11 @@ export const ADMIN_ACTION_TYPES = [
   'review_unblind',
   'admin_grant',
   'admin_revoke',
+  // 0060 (Phase 29) comment moderation audit types.
+  'comment_hide',
+  'comment_report_dismiss',
+  'user_comment_suspend',
+  'user_comment_permanent_suspend',
 ] as const;
 export type AdminActionType = (typeof ADMIN_ACTION_TYPES)[number];
 
