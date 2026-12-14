@@ -1,11 +1,40 @@
-# 29-09 Task 09-01 결과 (실DB 통합·회귀) — 2026-12-14
+---
+phase: 29-comments-and-comment-reports
+plan: "09"
+requirements: [CMT-01, CMT-02, CMT-03, CMT-04, CMT-05, CMT-06]
+key-files:
+  created:
+    - tests/comments/phase29-integration.database.test.ts
+    - tests/admin/server-client-boundary.test.ts
+    - lib/admin/display-labels.ts
+    - .planning/phases/29-comments-and-comment-reports/29-UAT.md
+    - .planning/phases/29-comments-and-comment-reports/bugs/BUG-01-admin-comment-detail-client-import.md
+  modified:
+    - app/admin/comments/[reportId]/page.tsx
+    - components/admin/comment-queue.tsx
+    - components/admin/report-queue.tsx
+---
 
-이 문서는 UAT(09-02) 뒤에 오케스트레이터가 `29-09-SUMMARY.md`로 합친다. 확정 마이그레이션 번호 **0059·0060**. 일회용 DB(`anzafn…`)에서만 실행했고, 마이그레이션과 공유 DB는 건드리지 않았다.
+# Phase 29 Plan 09: 종단 통합 · UAT Summary
 
-## 커밋
+Task 09-01(실DB 통합·회귀)과 09-02(브라우저 UAT)를 마쳤다. UAT에서 관리자 댓글 신고 상세가 렌더링되지 않는 결함(BUG-01)을 찾아 고쳤다. 브라우저 결과와 미검증 항목은 `29-UAT.md`에 있다.
+
+## Task 09-02 요약
+- 독자(데스크톱·375px), 관리자 큐·상세·숨김·확인 대화상자, 작성자 운영 알림, 숨김 자리표시, 작가 댓글 닫기, 다크 모드: 모두 통과
+- BUG-01 `2b9e205`: 서버 페이지가 `'use client'` 모듈의 값을 가져오던 문제를 `lib/admin/display-labels.ts`로 분리했다. `tests/admin/server-client-boundary.test.ts`가 `app/` 전체를 검사한다.
+- 수정 후 전체 unit **3974 passed**, tsc·eslint 0
+- 미검증(통과로 표시하지 않음): 390px, 200% 확대, 브라우저 두 탭 stale, 정지 화면, 실제 스크린리더
+- 편차: plan은 `graphify update .`과 요구사항 연결 스크립트를 요구한다. 이 phase 세션 규칙에 따라 총괄 세션 몫으로 넘겼다.
+
+
+## Task 09-01 결과 (실DB 통합·회귀)
+
+확정 마이그레이션 번호 **0059·0060**. 일회용 DB(`anzafn…`)에서만 실행했고, 마이그레이션과 공유 DB는 건드리지 않았다.
+
+### 커밋
 - `7920e7f` test(29-09): Phase 29 댓글 종단 실DB 통합 테스트 — `tests/comments/phase29-integration.database.test.ts` (13 tests)
 
-## 통합 테스트가 다루는 것 (순서대로 상태를 공유하는 한 흐름)
+### 통합 테스트가 다루는 것 (순서대로 상태를 공유하는 한 흐름)
 계정 8개(작가 A·B, 독자 3, 미인증 1, 관리자 2, 실제 Auth 가입 → handle_new_user 경유), 작품 2개(A: 무료·유료 회차, B: 무료 회차). 호출은 직접 Postgres 트랜잭션에서 `anon`/`authenticated`/`service_role` + PostgREST식 JWT claims.
 
 1. **0059·0060 재정의 무회귀**: handle_new_user(트리거 1개, 프로필·지갑·닉네임 생성, EXECUTE 비노출), guard_profile_sanction_cache(기존 `sanction_kind`와 새 댓글 캐시 둘 다 직접 변경 거부), apply_user_sanction(service_role만 EXECUTE, definer, OAuth 가드, `audit_action_mismatch` 유지), admin_actions CHECK(기존 14종 + 새 4종, 기존 행 위반 0), user_sanctions kind CHECK(기존 4종 유지), `chapters_verified_paid_gate`(미인증 작가 유료 발행 `verification_required_for_paid`), `user_is_verified` EXECUTE 비노출, 미인증 댓글 `verification_required`·읽기 허용.
@@ -24,7 +53,7 @@
 
 RED 단계: 기능(0059·0060)이 이미 적용돼 있어 처음부터 GREEN 대상이다. 첫 실행 1건 실패는 테스트 결함 — `on_auth_user_created` 트리거가 다른 테스트의 남은 격리 스키마(`admin_race_…test_users`)에도 있어 2개로 셌다 → `auth.users` + `public.handle_new_user()`로 좁혔다.
 
-## 실행 결과
+### 실행 결과
 | 명령 | 결과 |
 | --- | --- |
 | `… dbrun.mjs node node_modules/vitest/vitest.mjs run tests/comments/phase29-integration.database.test.ts --project db` | **13 passed, 0 skipped** (137s) |
@@ -43,14 +72,14 @@ RED 단계: 기능(0059·0060)이 이미 적용돼 있어 처음부터 GREEN 대
 
 각 phase 브랜치 커밋(`4389e2e`, `81cb169`, `478b816`)과 같은 분류(테이블 2개 blocked → 차단 47→49, RPC 2개 'block')를 임시로 넣어 재실행하면 20/20 통과. 임시 변경은 `git checkout -- tests/mcp/read-boundary.database.test.ts`로 되돌렸고 커밋하지 않았다. 병합 시 Phase 22/23 쪽 카탈로그 변경이 이 항목을 넣는다(Phase 29의 0059/0060 항목은 일치).
 
-## 발견한 결함
+### 발견한 결함 (09-01 범위)
 없음. 0059·0060 마이그레이션은 바꾸지 않았다.
 
-## 남은 픽스처 (일회용 DB)
+### 남은 픽스처 (일회용 DB)
 `admin_actions`·`user_sanctions`·`comment_moderation_notices`·`warning_acknowledgements`는 append-only 트리거로 지울 수 없고, 이들이 참조하는 댓글·회차·작품·프로필도 남는다. 테스트는 좋아요·댓글 신고·참조 없는 댓글(답글 먼저)·빈 회차/작품을 지우고 Auth 사용자 삭제를 시도한다(참조가 남은 계정은 best-effort 실패). 구매·집필·작품 신고 프로브는 롤백 트랜잭션이라 행이 남지 않는다.
 - 실행 1회당 남는 것: 작품 1(`통합 작품 A`)·회차 1(A 1화; 유료 회차·작품 B는 삭제), 댓글 5, admin_actions 7(조치 5 + lift 2), user_sanctions 5, comment_moderation_notices 2, warning_acknowledgements 1, admin_users 이력 2(부여·회수됨), 이 행들을 참조하는 테스트 계정 프로필.
 - 이번 세션 실행 3회(첫 실패 1 + 단독 통과 1 + 회귀 1) 누계: `통합 작품 A` 3, 해당 댓글 15, 관련 감사 행 15(제목·사유 `통합…`로 식별 가능).
 
-## 기타
+### 기타
 - 작업 트리의 `.claude/launch.json` 수정은 이 작업과 무관(건드리지 않음, 커밋하지 않음).
-- `graphify update`, STATE/ROADMAP/REQUIREMENTS/SSOT는 지침대로 건드리지 않았다. 29-UAT.md는 만들지 않았다(09-02는 오케스트레이터 몫).
+- `graphify update`, STATE/ROADMAP/REQUIREMENTS/SSOT는 지침대로 건드리지 않았다.
