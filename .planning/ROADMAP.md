@@ -743,12 +743,19 @@ Plans:
 **Requirements**: RANK-01, RANK-02, RANK-03, RANK-04
 **Depends on:** Phase 21 (공통 목록 구조), Phase 3 (랭킹 점수·홈 섹션), Phase 26 (완독·연독 지표 — 공유 DB에 0053~0056이 적용돼야 순위가 의미를 가진다)
 **Migration:** 0062 배정(2026-11-18, 랭킹 스냅샷·예약 작업)
-**Plans:** 0 plans
+**Plans:** 6/6 plans complete (브랜치 `claude/phase23-ranking-1f91b2`(HEAD `5816aa2`) master 미병합)
+
+**Status (2026-12-14):** Code complete — 사용자 검증 끝. plan은 Codex `gpt-6-sol` planner + sonnet checker(2회차 통과, 결정 16/16), 실행 23-01 opus·23-02~04 sonnet, 교차 검토 Codex `gpt-6-sol`. 0062(스냅샷 테이블 2개 `oauth_browser_only`, 공개 필명 RPC `ranking_public_pen_names` 가드) 일회용 DB만, 랭킹 DB 9/9·unit 467·tsc 0. 사용자 결정: 표본 충분하나 연독률 null이면 순위 제외, 홈 주간 슬라이더 유지(더보기 3개만), 0051 무의존(0052~0056 필요). 공유 DB 적용 후 pg_cron `0 15 * * 0`(월 0시 KST) 등록은 사용자 몫(`23-USER-SETUP.md`). 남은 것: Phase 21 `profiles(pen_name)` 임베드 필명 미표시·관계 모호 오류(bug-plan 필요), read-boundary 카탈로그 Phase 29와 같은 줄 충돌(병합 시 수동), 공용 파일 `navigation.ts`·`reader-header-frame.tsx`·`app/page.tsx`·`list-filter-bar.tsx` 변경, `reach_reference=50` 베타 가정값.
 
 **Status (2026-11-18):** discuss 완료(`23-CONTEXT.md`·`23-DISCUSSION-LOG.md`, 사용자 반영 승인), UI-SPEC 작성·checker 통과(BLOCK 0·FLAG 4, FLAG는 plan에서 흡수; 사용자 최종 승인 기록은 없음)와 목업 Artifact 4판 발행. 산출물은 브랜치 `claude/phase23-ranking-eed36d`(`64e5a4b`)에 있었고 2026-11-18 master에 병합(`671b54e`), phase 세션은 종료. 남은 일: plan, 공유 DB pg_cron 활성화와 월요일 0시 스케줄 등록(사용자 몫), 종합 점수 독자 수 보정식·홈 슬라이더 스냅샷 전환(plan에서 결정), 21·22와 `navigation.ts` 병합 순서 확인.
 
 Plans:
-- [ ] TBD (run /gsd:plan-phase 23 to break down)
+- [x] 23-01-PLAN.md — 0062 순위 스냅샷·기간별 지표·갱신 함수·MCP 경계, pg_cron 안내
+- [x] 23-02-PLAN.md — 랭킹 URL 정규화·스냅샷 읽기(100위 상한, 24개씩)
+- [x] 23-03-PLAN.md — 헤더 랭킹 탭·서브 행 4개·홈 더보기 3곳·필터 바 확장
+- [x] 23-04-PLAN.md — `/ranking` 화면·순위 숫자·배지·빈 상태·명예의 전당 안내
+- [x] 23-05-PLAN.md — 일회용 DB 0062 적용·DB·정적·타입 검증
+- [x] 23-06-PLAN.md — 데스크톱·375px 사람 확인
 
 ### Phase 24: 이메일 가입 · 비밀번호 로그인 (소셜 로그인과 병행)
 
@@ -996,7 +1003,7 @@ Plans:
 | 20. 최종 모바일 실기기 확인 | 0/0 | Not planned | - |
 | 21. 독자용 연재 목록 (무료·유료 연재, 서브 행 필터) | 4/4 | Code complete — 0056 일회용 DB 적용(2026-11-17). 브라우저 화면 확인 pending, 공유 DB 미적용. agy 구현·Claude 검수 | - |
 | 22. 독자용 내서재 (이어 읽기 · 선호작 · 알림 구독 · 소장함) | 0/0 | Discussed + UI-SPEC approved (master 병합) — plan 전, 28 병합 후 실행 | - |
-| 23. 독자용 랭킹 목록 (주간 랭킹 · 루키 쿼터존 · 명예의 전당 · 완결작) | 0/0 | Discussed + UI-SPEC (checker 통과, master 병합) — plan 전 | - |
+| 23. 독자용 랭킹 목록 (주간 랭킹 · 루키 쿼터존 · 명예의 전당 · 완결작) | 6/6 (브랜치) | Code complete — 사용자 검증 끝(2026-12-14), 브랜치 `claude/phase23-ranking-1f91b2`(HEAD `5816aa2`) master 미병합. 0062 일회용 DB만(랭킹 DB 9/9). 남은 것: Phase 21 필명 임베드 버그, read-boundary 카탈로그 29와 충돌, pg_cron 등록(사용자) | - |
 | 24. 이메일 가입 · 비밀번호 로그인 (+ 미인증 제한) | 0/0 | Code complete (GSD plan 없이 구현, 메일 가입 end-to-end 미검증) | - |
 | 25. 본인 확인 수단 연결 (번호 인증 · 소셜 연결) | 0/0 | Not planned | - |
 | 26. 독자 읽기 진도 · 완독 데이터 (스크롤 진도 · 완독 판정 · 완독률 · 연독률) | 3/3 | Code complete — 0053~0055 일회용 DB 적용·DB 테스트 26/26 통과(2026-11-17, 픽스처만 수정). 공유 DB 미적용, 사람 검증 전. agy 구현·Claude 검수 | - |
