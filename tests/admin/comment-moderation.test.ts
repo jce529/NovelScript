@@ -6,6 +6,9 @@ vi.mock('next/navigation', () => ({ notFound: vi.fn(), unstable_rethrow: vi.fn()
 import type { AdminAuthDeps } from '../../lib/admin/auth';
 import * as commentQueries from '../../lib/admin/comment-queries';
 import { getCommentReportDetail, listCommentReportGroups } from '../../lib/admin/comment-queries';
+import * as commentActions from '../../lib/admin/comment-actions';
+import { moderateCommentReports } from '../../lib/admin/comment-actions';
+import { COMMENT_MODERATION_ACTIONS } from '../../lib/admin/comment-types';
 
 /*
  * 29-05 (CMT-05): admin comment-report reads. Mocked Supabase; the real RPC contract is
@@ -270,5 +273,197 @@ describe('getCommentReportDetail', () => {
       .toEqual({ ok: false, error: 'not_found' });
     expect(await getCommentReportDetail(reportA, world({ rpc: () => fail('secret') }).deps))
       .toEqual({ ok: false, error: 'unavailable' });
+  });
+});
+
+/* ---------------- 05-02: moderation command ---------------- */
+
+const key = '70000000-0000-4000-8000-000000000001';
+const forgedActor = '10000000-0000-4000-8000-0000000000ff';
+
+function rpcResult(over: Record<string, unknown> = {}) {
+  return {
+    action_id: actionId, action_type: 'comment_hide', command: 'hide', comment_id: commentId,
+    report_ids: [reportA, reportB], status: 'resolved', ends_at: null, ...over,
+  };
+}
+
+const base = {
+  idempotencyKey: key, commentId, reportIds: [reportA, reportB], targetVersion: 'v-1',
+  reason: '  내부 사유 ', publicReason: ' 공개 사유 ',
+};
+
+describe('moderateCommentReports', () => {
+  it('is the only exported function and authorizes before any RPC', async () => {
+    const exported = Object.entries(commentActions)
+      .filter(([, value]) => typeof value === 'function').map(([name]) => name);
+    expect(exported).toEqual(['moderateCommentReports']);
+    for (const opts of [{ admin: false }, { authDown: true }]) {
+      const { deps, rpc } = world(opts);
+      const result = await moderateCommentReports({ ...base, action: 'hide' }, deps);
+      expect(result).toEqual({ ok: false, error: opts.admin === false ? 'not_found' : 'unavailable' });
+      expect(rpc).not.toHaveBeenCalled();
+    }
+  });
+
+  it('sends the session admin as actor, trims reasons and ignores forged actor/endsAt fields', async () => {
+    const { deps, rpc } = world({ rpc: () => ok(rpcResult()) });
+    const forged = {
+      ...base, action: 'hide', actorId: forgedActor, p_actor_id: forgedActor, actor: forgedActor,
+      endsAt: '2099-01-01T00:00:00Z', ends_at: '2099-01-01T00:00:00Z',
+    };
+    const result = await moderateCommentReports(forged as never, deps);
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(rpc).toHaveBeenCalledWith('moderate_comment_reports', {
+      p_actor_id: adminId, p_idempotency_key: key, p_comment_id: commentId, p_report_ids: [reportA, reportB],
+      p_expected_version: 'v-1', p_action: 'hide', p_reason: '내부 사유', p_public_reason: '공개 사유',
+      p_duration_days: null,
+    });
+    expect(JSON.stringify(rpc.mock.calls)).not.toContain(forgedActor);
+    expect(JSON.stringify(rpc.mock.calls)).not.toContain('2099');
+    expect(result).toEqual({
+      ok: true,
+      data: { actionId, actionType: 'comment_hide', commentId, reportIds: [reportA, reportB], status: 'resolved', endsAt: null },
+    });
+  });
+
+  it.each([
+    ['comment_suspend', 1], ['comment_suspend', 7], ['comment_suspend', 30],
+    ['account_suspend', 7], ['account_suspend', 30],
+  ] as const)('%s for %i days passes only the preset and returns the DB end time', async (action, days) => {
+    const dbEnd = '2026-12-21T03:04:05.123+00:00';
+    const { deps, rpc } = world({ rpc: () => ok(rpcResult({ action_type: 'x', command: action, ends_at: dbEnd })) });
+    const result = await moderateCommentReports({ ...base, action, durationDays: days }, deps);
+    expect(rpc).toHaveBeenCalledWith('moderate_comment_reports', expect.objectContaining({ p_action: action, p_duration_days: days }));
+    if (!result.ok) throw new Error('expected ok');
+    expect(result.data.endsAt).toBe(dbEnd);
+  });
+
+  it('accepts a preset given as a form string', async () => {
+    const { deps, rpc } = world({ rpc: () => ok(rpcResult()) });
+    await moderateCommentReports({ ...base, action: 'comment_suspend', durationDays: '7' as never }, deps);
+    expect(rpc).toHaveBeenCalledWith('moderate_comment_reports', expect.objectContaining({ p_duration_days: 7 }));
+  });
+
+  it.each(['warn', 'comment_permanent_suspend', 'account_permanent_suspend', 'hide'] as const)(
+    '%s takes no duration', async (action) => {
+      const { deps, rpc } = world({ rpc: () => ok(rpcResult()) });
+      expect((await moderateCommentReports({ ...base, action }, deps)).ok).toBe(true);
+      expect(rpc).toHaveBeenCalledWith('moderate_comment_reports', expect.objectContaining({ p_action: action, p_duration_days: null }));
+    }
+  );
+
+  it.each([
+    ['comment_suspend', undefined], ['comment_suspend', 3], ['comment_suspend', 0], ['comment_suspend', 1.5],
+    ['account_suspend', 1], ['account_suspend', 14], ['account_suspend', null],
+    ['warn', 7], ['hide', 1], ['comment_permanent_suspend', 30], ['account_permanent_suspend', 7], ['dismiss', 7],
+  ] as const)('%s with duration %s is rejected before the RPC', async (action, days) => {
+    const { deps, rpc } = world();
+    const result = await moderateCommentReports({ ...base, action, durationDays: days as never }, deps);
+    expect(result).toMatchObject({ ok: false, error: 'validation_failed', fieldErrors: { durationDays: expect.any(String) } });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it.each(['ban', 'resolve', 'blind', 'suspend', '', null])('rejects unknown action %s', async (action) => {
+    const { deps, rpc } = world();
+    expect(await moderateCommentReports({ ...base, action: action as never }, deps))
+      .toMatchObject({ ok: false, error: 'validation_failed' });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it.each(COMMENT_MODERATION_ACTIONS.filter((a) => a !== 'dismiss'))(
+    '%s requires both trimmed reasons', async (action) => {
+      const durationDays = action === 'comment_suspend' ? 1 : action === 'account_suspend' ? 7 : undefined;
+      for (const reasons of [
+        { reason: '   ', publicReason: '공개' },
+        { reason: '내부', publicReason: '' },
+        { reason: undefined, publicReason: undefined },
+      ]) {
+        const { deps, rpc } = world();
+        const result = await moderateCommentReports({ ...base, ...reasons, action, durationDays }, deps);
+        expect(result).toMatchObject({ ok: false, error: 'reason_required' });
+        expect(rpc).not.toHaveBeenCalled();
+      }
+    }
+  );
+
+  it('enforces trimmed length limits (2000 internal, 500 public)', async () => {
+    const okCase = world({ rpc: () => ok(rpcResult()) });
+    const edge = await moderateCommentReports(
+      { ...base, action: 'warn', reason: ` ${'가'.repeat(2000)} `, publicReason: ` ${'나'.repeat(500)} ` }, okCase.deps);
+    expect(edge.ok).toBe(true);
+    for (const over of [{ reason: '가'.repeat(2001) }, { publicReason: '나'.repeat(501) }]) {
+      const { deps, rpc } = world();
+      expect(await moderateCommentReports({ ...base, action: 'warn', ...over }, deps))
+        .toMatchObject({ ok: false, error: 'validation_failed' });
+      expect(rpc).not.toHaveBeenCalled();
+    }
+  });
+
+  it('dismiss takes an optional memo and never sends a public reason', async () => {
+    const { deps, rpc } = world({ rpc: () => ok(rpcResult({ action_type: 'comment_report_dismiss', status: 'dismissed' })) });
+    const result = await moderateCommentReports({ ...base, action: 'dismiss', reason: '  ', publicReason: '무시됨' }, deps);
+    expect(rpc).toHaveBeenCalledWith('moderate_comment_reports', expect.objectContaining({
+      p_action: 'dismiss', p_reason: null, p_public_reason: null, p_duration_days: null,
+    }));
+    expect(result).toMatchObject({ ok: true, data: { status: 'dismissed' } });
+    const memo = world({ rpc: () => ok(rpcResult({ status: 'dismissed' })) });
+    await moderateCommentReports({ ...base, action: 'dismiss', reason: ' 메모 ' }, memo.deps);
+    expect(memo.rpc).toHaveBeenCalledWith('moderate_comment_reports', expect.objectContaining({ p_reason: '메모' }));
+  });
+
+  it.each([
+    [{ idempotencyKey: 'nope' }],
+    [{ commentId: 'nope' }],
+    [{ reportIds: [] }],
+    [{ reportIds: [reportA, reportA] }],
+    [{ reportIds: ['x'] }],
+    [{ targetVersion: '' }],
+  ])('rejects malformed command %j', async (over) => {
+    const { deps, rpc } = world();
+    expect(await moderateCommentReports({ ...base, action: 'hide', ...over } as never, deps))
+      .toMatchObject({ ok: false, error: 'validation_failed' });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['stale_target', undefined, 'stale_target'],
+    ['idempotency_conflict', undefined, 'conflict'],
+    ['actor_not_admin', undefined, 'not_found'],
+    ['target_not_found', undefined, 'not_found'],
+    ['profile_not_found', undefined, 'not_found'],
+    ['self_sanction_forbidden', undefined, 'self_sanction_forbidden'],
+    ['reason_required', undefined, 'reason_required'],
+    ['reason_too_long', undefined, 'validation_failed'],
+    ['report_target_mismatch', undefined, 'validation_failed'],
+    ['invalid_report_ids', undefined, 'validation_failed'],
+    ['invalid_duration', undefined, 'validation_failed'],
+    ['invalid_action', undefined, 'validation_failed'],
+    ['invalid_arguments', undefined, 'validation_failed'],
+    ['duplicate key value', '23505', 'conflict'],
+    ['deadlock detected', '40P01', 'conflict'],
+    ['could not serialize', '40001', 'conflict'],
+    ['password=secret host=db', 'XX000', 'unavailable'],
+  ])('maps DB error %s (%s) to %s without leaking the message', async (message, code, expected) => {
+    const { deps } = world({ rpc: () => fail(message, code) });
+    const result = await moderateCommentReports({ ...base, action: 'hide' }, deps);
+    expect(result).toEqual({ ok: false, error: expected });
+  });
+
+  it('treats a thrown client or a malformed result as unavailable', async () => {
+    const thrown = world({ rpc: () => { throw new Error('network'); } });
+    expect(await moderateCommentReports({ ...base, action: 'hide' }, thrown.deps)).toEqual({ ok: false, error: 'unavailable' });
+    for (const data of [null, 'action-id', { action_id: 5 }, { action_id: actionId, status: 'pending' }]) {
+      const { deps } = world({ rpc: () => ok(data) });
+      expect(await moderateCommentReports({ ...base, action: 'hide' }, deps)).toEqual({ ok: false, error: 'unavailable' });
+    }
+  });
+
+  it('a retry with the same key replays the same command and gets the same result', async () => {
+    const { deps, rpc } = world({ rpc: () => ok(rpcResult()) });
+    const first = await moderateCommentReports({ ...base, action: 'hide' }, deps);
+    const second = await moderateCommentReports({ ...base, action: 'hide' }, deps);
+    expect(second).toEqual(first);
+    expect(rpc.mock.calls[0]).toEqual(rpc.mock.calls[1]);
   });
 });
