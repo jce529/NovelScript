@@ -97,12 +97,13 @@ function entry(over: Partial<AdminSanctionHistoryEntry> = {}): AdminSanctionHist
 }
 
 describe('admin tabs and all-status queue', () => {
-  it('links the three non-comment tabs with URL state and no comment tab', () => {
+  it('links the four tabs with URL state (Phase 29 adds the comment tab)', () => {
     const html = render(createElement(QueueTabs, { state: parseQueueParams({ tab: 'sanctions' }) }));
     expect(html).toContain('작품·회차 신고');
     expect(html).toContain('작가 재검토');
     expect(html).toContain('제재 이력');
-    expect(html).not.toContain('댓글');
+    expect(html).toContain('댓글 신고');
+    expect(html).toContain('href="/admin?tab=comments"');
     expect(html).toContain('href="/admin?tab=reviews"');
     expect(html).toContain('href="/admin?tab=sanctions"');
     expect(html).toMatch(/aria-current="page"[^>]*>제재 이력/);

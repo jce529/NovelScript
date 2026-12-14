@@ -127,6 +127,7 @@ function Cover({ url }: { url: string | null }) {
 export function QueueTabs({ state }: { state: AdminQueueState }) {
   const tabs = [
     { tab: 'reports' as const, label: '작품·회차 신고' },
+    { tab: 'comments' as const, label: '댓글 신고' },
     { tab: 'reviews' as const, label: '작가 재검토' },
     { tab: 'sanctions' as const, label: '제재 이력' },
   ];
@@ -177,7 +178,7 @@ function StatusSelect({ state }: { state: AdminQueueState }) {
   );
 }
 
-function Pagination({ state, page }: { state: AdminQueueState; page: AdminPage<unknown> }) {
+export function Pagination({ state, page }: { state: AdminQueueState; page: AdminPage<unknown> }) {
   const hasPrev = state.page > 1;
   const iconClass = cn(buttonVariants({ variant: 'outline', size: 'icon' }), 'size-11');
   return (
