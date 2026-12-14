@@ -57,7 +57,8 @@ import {
   buildWorkNotifyMeta,
   runNotifyToggle,
 } from '@/components/reader/library-subscriptions-list';
-import { buildOwnedFilterHref, buildOwnedLoadMoreHref, buildOwnedMeta } from '@/components/reader/library-owned-list';
+import { buildOwnedMeta } from '@/components/reader/library-owned-list';
+import { buildOwnedFilterHref, buildOwnedLoadMoreHref } from '@/lib/reader/library-owned-href';
 import type { LibraryAuthorSubscriptionItem, LibraryWorkSubscriptionItem } from '@/lib/reader/library-subscriptions';
 import type { LibraryOwnedItem } from '@/lib/reader/library-owned';
 import { formatRelativeTime } from '@/components/reader/library-row';
