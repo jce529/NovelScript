@@ -3,6 +3,15 @@ import { GENRES } from '@/lib/works/genres';
 
 export type ReaderMainTab = 'free' | 'paid' | 'ranking' | 'library';
 export type ReaderSeriesSubKey = 'all' | 'new' | 'popular' | 'completed';
+/** Ranking sub-row keys (Phase 23). Independent of ReaderSeriesSubKey. */
+export type RankingSubKey = 'weekly' | 'rookie' | 'hall' | 'completed';
+export const NAVIGATION_RANKING_SUB_KEYS: readonly RankingSubKey[] = [
+  'weekly',
+  'rookie',
+  'hall',
+  'completed',
+] as const;
+const RANKING_PERIOD_VALUES = ['weekly', 'monthly', 'all'] as const;
 
 export interface ReaderSubItem {
   key: string;
@@ -10,6 +19,7 @@ export interface ReaderSubItem {
   /** null = destination does not exist yet; rendered as a disabled "준비 중" item. */
   href: string | null;
   sub?: ReaderSeriesSubKey;
+  rankingSub?: RankingSubKey;
 }
 
 export interface ReaderMainTabDef {
@@ -21,7 +31,7 @@ export interface ReaderMainTabDef {
 export const READER_MAIN_TABS: readonly ReaderMainTabDef[] = [
   { key: 'free', label: '무료연재', href: '/series/free' },
   { key: 'paid', label: '유료연재', href: '/series/paid' },
-  { key: 'ranking', label: '랭킹', href: null },
+  { key: 'ranking', label: '랭킹', href: '/ranking' },
   { key: 'library', label: '내서재', href: '/library' },
 ] as const;
 
@@ -37,10 +47,10 @@ export const READER_SUB_ROWS: Readonly<Record<ReaderMainTab, readonly ReaderSubI
   free: LIST_SUB('free'),
   paid: LIST_SUB('paid'),
   ranking: [
-    { key: 'weekly', label: '주간 랭킹', href: '/#weekly-ranking' },
-    { key: 'rookie', label: '루키 쿼터존', href: null },
-    { key: 'hall', label: '명예의 전당', href: null },
-    { key: 'ranking-completed', label: '완결작', href: null },
+    { key: 'weekly', label: '주간 랭킹', href: '/ranking', rankingSub: 'weekly' },
+    { key: 'rookie', label: '루키 쿼터존', href: '/ranking?sub=rookie', rankingSub: 'rookie' },
+    { key: 'hall', label: '명예의 전당', href: '/ranking?sub=hall', rankingSub: 'hall' },
+    { key: 'ranking-completed', label: '완결작', href: '/ranking?sub=completed', rankingSub: 'completed' },
   ],
   library: [
     { key: 'continue', label: '이어 읽기', href: '/library' },
@@ -72,6 +82,7 @@ export function getHeaderVariant(pathname: string | null | undefined): HeaderVar
     /^\/works\/[^/]+$/.test(path) ||
     path === '/series/free' ||
     path === '/series/paid' ||
+    path === '/ranking' ||
     matchesPrefix(path, '/search') ||
     matchesPrefix(path, '/author') ||
     matchesPrefix(path, '/library')
@@ -95,6 +106,9 @@ export function getActiveMainTab(pathname: string | null | undefined): ReaderMai
   if (matchesPrefix(path, '/library')) {
     return 'library';
   }
+  if (matchesPrefix(path, '/ranking')) {
+    return 'ranking';
+  }
   if (matchesPrefix(path, '/series/paid')) {
     return 'paid';
   }
@@ -116,6 +130,42 @@ export function getActiveSubKey(subParam: string | null | undefined): ReaderSeri
   return 'all';
 }
 
+/** Whitelist-normalizes the ranking `sub` param; unknown values fall back to `weekly` (T-23-08). */
+export function getRankingSubKey(subParam: string | null | undefined): RankingSubKey {
+  if (subParam === 'rookie' || subParam === 'hall' || subParam === 'completed') {
+    return subParam;
+  }
+  return 'weekly';
+}
+
+function readParam(
+  searchParams: URLSearchParams | Pick<URLSearchParams, 'get'> | string | null | undefined,
+  name: string,
+): string | null {
+  if (typeof searchParams === 'string') return new URLSearchParams(searchParams).get(name);
+  if (searchParams && typeof searchParams.get === 'function') return searchParams.get(name);
+  return null;
+}
+
+/** Ranking sub-row href: keeps valid genre/period, drops sort/status/page; `hall` drops everything. */
+function buildRankingSubHref(
+  item: ReaderSubItem,
+  searchParams?: URLSearchParams | Pick<URLSearchParams, 'get'> | string | null,
+): string {
+  const params = new URLSearchParams();
+  if (item.rankingSub && item.rankingSub !== 'weekly') params.set('sub', item.rankingSub);
+  if (item.rankingSub !== 'hall') {
+    const genre = readParam(searchParams, 'genre');
+    if (genre && (GENRES as readonly string[]).includes(genre)) params.set('genre', genre);
+    const period = readParam(searchParams, 'period');
+    if (period && period !== 'weekly' && (RANKING_PERIOD_VALUES as readonly string[]).includes(period)) {
+      params.set('period', period);
+    }
+  }
+  const qs = params.toString();
+  return qs ? `/ranking?${qs}` : '/ranking';
+}
+
 /**
  * Builds the href for a sub-row item, preserving a valid `genre` query parameter
  * while removing `sort` and `page` (UI-SPEC §1 & §10).
@@ -125,6 +175,7 @@ export function buildSubRowHref(
   searchParams?: URLSearchParams | Pick<URLSearchParams, 'get'> | string | null,
 ): string | null {
   if (!item.href) return null;
+  if (item.rankingSub) return buildRankingSubHref(item, searchParams);
   if (!item.sub) return item.href;
 
   let rawGenre: string | null = null;

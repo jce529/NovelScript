@@ -10,6 +10,7 @@ import {
   buildSubRowHref,
   getActiveMainTab,
   getActiveSubKey,
+  getRankingSubKey,
   getHeaderVariant,
   getSubRow,
   type ReaderMainTab,
@@ -56,6 +57,7 @@ function ReaderHeaderSubRowNav({
   const activeSub = getActiveSubKey(searchParams?.get('sub'));
   const isLibrary = activeTab === 'library';
   const currentPath = (pathname ?? '/').split(/[?#]/)[0].replace(/\/+$/, '') || '/';
+  const activeRankingSub = getRankingSubKey(searchParams?.get('sub'));
 
   return (
     <nav aria-label={isLibrary ? '내서재 구분' : '서브 구분'} className={SCROLL_ROW} data-row="sub">
@@ -64,6 +66,8 @@ function ReaderHeaderSubRowNav({
         // 내서재 서브 행은 sub 쿼리가 아니라 pathname으로 활성 탭을 판정한다(22-05).
         const isActive = isLibrary
           ? href !== null && href === currentPath
+          : s.rankingSub
+          ? activeRankingSub === s.rankingSub
           : s.sub
             ? activeSub === s.sub
             : false;

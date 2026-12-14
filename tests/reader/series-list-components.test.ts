@@ -768,3 +768,106 @@ describe('ListFilterBar', () => {
     );
   });
 });
+
+describe('ListFilterBar Phase 23 ranking extension', () => {
+  const sortOptions = [
+    { value: 'overall', label: '종합순' },
+    { value: 'completion', label: '완독률순' },
+    { value: 'continuation', label: '연독률순' },
+  ];
+  const periodOptions = [
+    { value: 'weekly', label: '주간' },
+    { value: 'monthly', label: '월간' },
+    { value: 'all', label: '전체' },
+  ];
+  const statusOptions = [
+    { value: 'all', label: '연재 전체' },
+    { value: 'ongoing', label: '연재중' },
+    { value: 'completed', label: '완결만' },
+  ];
+  const base = {
+    genres: GENRES,
+    sortOptions,
+    periodOptions,
+    statusOptions,
+    statusAriaLabel: '연재',
+    statusResetsSort: false,
+    defaults: { sort: 'overall', genre: '전체', status: 'all', period: 'weekly' },
+    paramNames: { status: 'status' },
+  } satisfies ListFilterBarProps;
+
+  const selectsOf = (tree: React.ReactElement | null) =>
+    walkAll(tree, (el) => typeof el.props?.onValueChange === 'function');
+
+  beforeEach(() => {
+    navMock.pathname = '/ranking';
+  });
+
+  it('renders sort, period, status selects in order with aria-labels 정렬/기간/연재; omits 기간 without periodOptions', () => {
+    const html = renderToStaticMarkup(React.createElement(ListFilterBar, base));
+    const order = ['aria-label="정렬"', 'aria-label="기간"', 'aria-label="연재"'].map((l) => html.indexOf(l));
+    expect(order.every((i) => i >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(html).not.toContain('aria-label="상태"');
+    const legacy = renderToStaticMarkup(
+      React.createElement(ListFilterBar, { ...base, periodOptions: undefined, statusAriaLabel: undefined }),
+    );
+    expect(legacy).not.toContain('aria-label="기간"');
+    expect(legacy).toContain('aria-label="상태"');
+  });
+
+  it('period change sets/removes period and removes page while keeping sort and status', () => {
+    navMock.search = 'sub=rookie&sort=continuation&status=ongoing&page=3';
+    const { tree } = captureTree(ListFilterBar, base);
+    const [, periodSelect] = selectsOf(tree);
+    (periodSelect.props?.onValueChange as (v: string) => void)('monthly');
+    expect(navMock.push).toHaveBeenLastCalledWith(
+      '/ranking?sub=rookie&sort=continuation&status=ongoing&period=monthly',
+      { scroll: false },
+    );
+    navMock.search = 'period=monthly&page=2';
+    const second = captureTree(ListFilterBar, base);
+    (selectsOf(second.tree)[1].props?.onValueChange as (v: string) => void)('weekly');
+    expect(navMock.push).toHaveBeenLastCalledWith('/ranking', { scroll: false });
+  });
+
+  it('status change keeps sort when statusResetsSort=false, removes page, and uses independent status param', () => {
+    navMock.search = 'sub=completed&sort=continuation&page=4';
+    const { tree } = captureTree(ListFilterBar, base);
+    (selectsOf(tree)[2].props?.onValueChange as (v: string) => void)('ongoing');
+    expect(navMock.push).toHaveBeenLastCalledWith(
+      '/ranking?sub=completed&sort=continuation&status=ongoing',
+      { scroll: false },
+    );
+  });
+
+  it('statusResetsSort defaults to true (Phase 21 behavior removes sort)', () => {
+    navMock.search = 'sort=continuation&status=ongoing';
+    const { tree } = captureTree(ListFilterBar, { ...base, statusResetsSort: undefined });
+    (selectsOf(tree)[2].props?.onValueChange as (v: string) => void)('completed');
+    expect(navMock.push).toHaveBeenLastCalledWith('/ranking?status=completed', { scroll: false });
+  });
+
+  it('statusLocked=completed disables the status select, shows 완결만, ignores URL status, and never pushes', () => {
+    navMock.search = 'sub=completed&status=ongoing';
+    const { html, tree } = captureTree(ListFilterBar, { ...base, statusLocked: 'completed' });
+    expect(html).toMatch(/aria-label="연재"[^>]*/);
+    expect(html).toContain('aria-disabled="true"');
+    expect(html).toContain('완결만');
+    expect(html).not.toContain('연재중');
+    const statusSelect = selectsOf(tree)[2];
+    expect(statusSelect.props?.disabled).toBe(true);
+    (statusSelect.props?.onValueChange as (v: string) => void)('all');
+    expect(navMock.push).not.toHaveBeenCalled();
+  });
+
+  it('genre and sort changes remove page and keep period', () => {
+    navMock.search = 'period=monthly&page=3';
+    const { tree } = captureTree(ListFilterBar, base);
+    const chip = walkAll(tree, (el) => el.type === 'button' && el.props?.['data-genre-chip'] === '무협')[0];
+    (chip.props?.onClick as () => void)();
+    expect(decodeURIComponent(navMock.push.mock.lastCall?.[0] as string)).toBe('/ranking?period=monthly&genre=무협');
+    (selectsOf(tree)[0].props?.onValueChange as (v: string) => void)('completion');
+    expect(navMock.push).toHaveBeenLastCalledWith('/ranking?period=monthly&sort=completion', { scroll: false });
+  });
+});

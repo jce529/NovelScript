@@ -1,0 +1,40 @@
+import type { ReactNode } from 'react';
+import { SiteHeader } from '@/components/layout/site-header';
+import { RankingPage } from '@/components/reader/ranking-page';
+import { listRankingSnapshot, type RankingListResult } from '@/lib/discovery/ranking-list';
+import { normalizeRankingSearchParams } from '@/lib/reader/ranking';
+import { createClient } from '@/lib/supabase/server';
+
+export interface RankingRouteProps {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}
+
+export default async function RankingRoute({ searchParams }: RankingRouteProps) {
+  // T-23-10: 화이트리스트 정규화 후에만 조회에 사용한다.
+  const params = normalizeRankingSearchParams(await searchParams);
+
+  let headerNode: ReactNode = null;
+  try {
+    headerNode = await SiteHeader();
+  } catch {
+    headerNode = null;
+  }
+
+  let result: RankingListResult | null = null;
+  let loadError = false;
+  if (params.sub !== 'hall') {
+    try {
+      const supabase = await createClient();
+      result = await listRankingSnapshot(supabase, params);
+    } catch {
+      loadError = true;
+    }
+  }
+
+  return (
+    <>
+      {headerNode}
+      <RankingPage params={params} result={result} loadError={loadError} />
+    </>
+  );
+}
