@@ -81,7 +81,8 @@ describe('SiteHeader reader frame', () => {
     expect(freeHtml).toMatch(/<a[^>]*href="\/series\/paid"[^>]*>유료연재<\/a>/);
     expect(freeHtml).not.toMatch(/<a(?=[^>]*aria-current="page")[^>]*href="\/series\/paid"/);
     expect(freeHtml).toMatch(/<span[^>]*aria-disabled="true"[^>]*>랭킹<\/span>/);
-    expect(freeHtml).toMatch(/<span[^>]*aria-disabled="true"[^>]*>내서재<\/span>/);
+    expect(freeHtml).toMatch(/<a[^>]*href="\/library"[^>]*>내서재<\/a>/);
+    expect(freeHtml).not.toMatch(/<a(?=[^>]*aria-current="page")[^>]*>내서재<\/a>/);
 
     const decodedFree = decodeURIComponent(freeHtml);
     expect(decodedFree).toContain('href="/series/free?genre=판타지"');
@@ -97,6 +98,29 @@ describe('SiteHeader reader frame', () => {
     expect(paidHtml).toMatch(/<a(?=[^>]*aria-current="page")[^>]*href="\/series\/paid"[^>]*>유료연재<\/a>/);
     expect(paidHtml).not.toMatch(/<a(?=[^>]*aria-current="page")[^>]*href="\/series\/free"/);
     expect(paidHtml).toMatch(/<a(?=[^>]*aria-current="page")[^>]*href="\/series\/paid\?sub=completed"[^>]*>완결<\/a>/);
+  });
+
+  it('renders the library sub row with pathname-derived aria-current and drops every query (22-05)', async () => {
+    const cases: Array<[string, string]> = [
+      ['/library', '이어 읽기'],
+      ['/library/favorites', '선호작'],
+      ['/library/subscriptions', '알림 구독'],
+      ['/library/owned', '소장함'],
+    ];
+    for (const [path, label] of cases) {
+      const html = await render(path, true, 'sort=added&own=owned&page=3');
+      expect(html).toContain('data-header="reader"');
+      expect(html).toContain('aria-label="내서재 구분"');
+      expect(html).not.toContain('aria-label="서브 구분"');
+      expect(html).toMatch(/<a(?=[^>]*aria-current="page")[^>]*href="\/library"[^>]*>내서재<\/a>/);
+      expect(html.match(/aria-current="page"/g)?.length).toBe(2);
+      expect(html).toMatch(new RegExp(`<a(?=[^>]*aria-current="page")[^>]*>${label}</a>`));
+      expect(html).not.toContain('sort=added');
+      expect(html).not.toContain('page=3');
+    }
+    const html = await render('/library/favorites', false);
+    expect(html).toContain('href="/library/subscriptions"');
+    expect(html).toContain('href="/library/owned"');
   });
 
   it('hides the sub row and leaves all main tabs inactive on /search and /author/[id]', async () => {

@@ -22,7 +22,7 @@ export const READER_MAIN_TABS: readonly ReaderMainTabDef[] = [
   { key: 'free', label: '무료연재', href: '/series/free' },
   { key: 'paid', label: '유료연재', href: '/series/paid' },
   { key: 'ranking', label: '랭킹', href: null },
-  { key: 'library', label: '내서재', href: null },
+  { key: 'library', label: '내서재', href: '/library' },
 ] as const;
 
 const LIST_SUB = (kind: 'free' | 'paid'): ReaderSubItem[] => [
@@ -43,10 +43,10 @@ export const READER_SUB_ROWS: Readonly<Record<ReaderMainTab, readonly ReaderSubI
     { key: 'ranking-completed', label: '완결작', href: null },
   ],
   library: [
-    { key: 'continue', label: '이어 읽기', href: null },
-    { key: 'favorites', label: '선호작', href: null },
-    { key: 'alerts', label: '알림 구독', href: null },
-    { key: 'owned', label: '소장함', href: null },
+    { key: 'continue', label: '이어 읽기', href: '/library' },
+    { key: 'favorites', label: '선호작', href: '/library/favorites' },
+    { key: 'alerts', label: '알림 구독', href: '/library/subscriptions' },
+    { key: 'owned', label: '소장함', href: '/library/owned' },
   ],
 };
 
@@ -73,7 +73,8 @@ export function getHeaderVariant(pathname: string | null | undefined): HeaderVar
     path === '/series/free' ||
     path === '/series/paid' ||
     matchesPrefix(path, '/search') ||
-    matchesPrefix(path, '/author')
+    matchesPrefix(path, '/author') ||
+    matchesPrefix(path, '/library')
   ) {
     return 'reader';
   }
@@ -90,6 +91,9 @@ export function getActiveMainTab(pathname: string | null | undefined): ReaderMai
   const path = normalizePath(pathname);
   if (matchesPrefix(path, '/search') || matchesPrefix(path, '/author')) {
     return null;
+  }
+  if (matchesPrefix(path, '/library')) {
+    return 'library';
   }
   if (matchesPrefix(path, '/series/paid')) {
     return 'paid';
