@@ -129,3 +129,8 @@ interface ModerateCommentReportsInput {
 - FOUND: lib/admin/comment-types.ts, lib/admin/comment-queries.ts, lib/admin/comment-actions.ts, tests/admin/comment-moderation.test.ts
 - FOUND commits: 8d7edb8, 3803414, 2aca024, fd93fa6, a8cc226, 5620660
 - STATE.md·ROADMAP.md·REQUIREMENTS.md·SSOT·graphify-out은 공통 지침대로 건드리지 않았다.
+
+## 교차 검증 (2026-12-14, 오케스트레이터)
+- 검증자: Codex `gpt-6-sol`(effort medium, 수정 금지; agy 폴백). 로그 `model: gpt-6-sol` 일치. **BLOCKER 0, WARNING 2.**
+- W2 사유 길이를 JS `.length`(UTF-16)로 세어 이모지가 DB `char_length`보다 2배로 집계 → 코드 포인트(`Array.from`)로 세도록 수정, 테스트 추가.
+- W1 trim 전 20,000자 원문 상한 → 과대 페이로드 차단용 안전 상한이라 수용.

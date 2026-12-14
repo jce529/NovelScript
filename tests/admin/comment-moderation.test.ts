@@ -400,6 +400,17 @@ describe('moderateCommentReports', () => {
     }
   });
 
+  it('counts reason length in code points like DB char_length (emoji = 1)', async () => {
+    const okCase = world({ rpc: () => ok(rpcResult()) });
+    const edge = await moderateCommentReports(
+      { ...base, action: 'warn', reason: '😀'.repeat(2000), publicReason: '😀'.repeat(500) }, okCase.deps);
+    expect(edge.ok).toBe(true);
+    const { deps, rpc } = world();
+    expect(await moderateCommentReports({ ...base, action: 'warn', reason: '사유', publicReason: '😀'.repeat(501) }, deps))
+      .toMatchObject({ ok: false, error: 'validation_failed' });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
   it('dismiss takes an optional memo and never sends a public reason', async () => {
     const { deps, rpc } = world({ rpc: () => ok(rpcResult({ action_type: 'comment_report_dismiss', status: 'dismissed' })) });
     const result = await moderateCommentReports({ ...base, action: 'dismiss', reason: '  ', publicReason: '무시됨' }, deps);

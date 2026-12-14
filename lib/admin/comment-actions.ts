@@ -47,6 +47,9 @@ const text = z
     return trimmed ? trimmed : null;
   });
 
+/** DB char_length와 같은 기준(코드 포인트). JS .length는 이모지를 2로 센다. */
+const charLength = (value: string) => Array.from(value).length;
+
 const duration = z.preprocess((value) => {
   if (value === undefined || value === null || value === '') return null;
   if (typeof value === 'string') return Number(value);
@@ -78,14 +81,14 @@ const commandSchema = z
       ctx.addIssue({ code: 'custom', path: ['durationDays'], message: 'duration_not_allowed' });
     }
 
-    if (value.reason && value.reason.length > COMMENT_REASON_MAX) {
+    if (value.reason && charLength(value.reason) > COMMENT_REASON_MAX) {
       ctx.addIssue({ code: 'custom', path: ['reason'], message: REASON_TOO_LONG_MESSAGE });
     }
     if (value.action === 'dismiss') return; // memo optional, public reason ignored
     if (!value.reason) ctx.addIssue({ code: 'custom', path: ['reason'], message: REASON_REQUIRED_MESSAGE });
     if (!value.publicReason) {
       ctx.addIssue({ code: 'custom', path: ['publicReason'], message: REASON_REQUIRED_MESSAGE });
-    } else if (value.publicReason.length > COMMENT_PUBLIC_REASON_MAX) {
+    } else if (charLength(value.publicReason) > COMMENT_PUBLIC_REASON_MAX) {
       ctx.addIssue({ code: 'custom', path: ['publicReason'], message: REASON_TOO_LONG_MESSAGE });
     }
   });
