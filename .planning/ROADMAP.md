@@ -665,7 +665,7 @@ Plans:
 ## 구현 목표 (phase 없음)
 
 - **설정 문서 변경분만 출력 (토큰 절감)**: 현재 재생성은 문서 전체를 다시 쓴다([document-regenerate.ts](../lib/ai/document-regenerate.ts)). 목표는 AI가 바뀐 부분만 출력하고, 서버가 원문에 적용하도록 바꾸는 것이다. 성공 기준: 문서 수정 1건의 출력 토큰이 문서 전체 길이가 아니라 변경 분량에 비례한다. 근거·산정 가정은 `.planning/business/토큰단가-산정.md`(작성 예정)에 정리한다. 대략 월 AI 원가를 절반 가까이 낮출 것으로 추정한다(추정치, 실측 전).
-- **AI 호출 토큰 차감 환산값 조정**: 충전 묶음(100토큰 1,000원, 550토큰 5,000원)의 순매출이 AI 원가 환산값(1토큰 = 10원)보다 낮아 AI 사용분에서 손실이 난다. `lib/ai/cost.ts`의 `KRW_PER_WALLET_TOKEN`을 10에서 7로 낮춰(2026-10-27 확정) 같은 AI 호출에 토큰을 더 차감한다. 충전 묶음 가격 인상은 대안이다. 환산값 변경 시 관련 테스트·화면 문구를 함께 고친다. 근거는 `.planning/business/토큰단가-산정.md` 8-10.
+- ✅ **(2026-12-14 반영, master 병합 `prelaunch-fixes`: 10→7, 충전 묶음 불변, AI 차감 약 1.43배)** **AI 호출 토큰 차감 환산값 조정**: 충전 묶음(100토큰 1,000원, 550토큰 5,000원)의 순매출이 AI 원가 환산값(1토큰 = 10원)보다 낮아 AI 사용분에서 손실이 난다. `lib/ai/cost.ts`의 `KRW_PER_WALLET_TOKEN`을 10에서 7로 낮춰(2026-10-27 확정) 같은 AI 호출에 토큰을 더 차감한다. 충전 묶음 가격 인상은 대안이다. 환산값 변경 시 관련 테스트·화면 문구를 함께 고친다. 근거는 `.planning/business/토큰단가-산정.md` 8-10.
 
 ## 미배정 청사진 영역 — 2026-11-13 전부 배정됨
 
@@ -730,7 +730,7 @@ Plans:
 **Requirements**: LIB-01, LIB-02, LIB-03, LIB-04, LIB-05
 **Depends on:** Phase 21 (목록 구조), Phase 3 (독자 진도·선호작·구독), Phase 6 (소장함의 구매 상태), Phase 28 (작가 알림 스위치 — 구독 조회·토글 API. 22 실행은 28 병합 뒤)
 **Migration:** 0061 배정(2026-11-18, `work_subscriptions` 알림 여부·`reading_progress` 숨김 표시, 한 파일로 묶어도 됨)
-**Plans:** 7/7 plans complete (브랜치 `claude/phase22-library-5a8ff5`(HEAD `2f2c037`) master 미병합)
+**Plans:** 7/7 plans complete (master 병합(`556fa0f`·테스트 데이터 수정 재병합, 2026-12-14))
 
 **Status (2026-12-14):** Code complete — 사용자 검증 끝. plan은 Codex `gpt-6-sol` planner + sonnet checker(블로커 0, 경고 3건 반영), 실행 22-01 opus·22-02~06 sonnet, 교차 리뷰 Gemini(agy) 블로커 0. 0061(작품 알림 켜짐 플래그·이어 읽기 숨김, OAuth 경계) 일회용 DB만. unit 132·DB library 12/12·통합 10/10·tsc 0·webpack 빌드 통과, 테스트 계정 브라우저 UAT 10/11(나머지 1개 `새 회차` 배지는 DB 테스트로 대신). 남은 것: 소장함 `전체`에 대여 만료 작품이 '소장중 회차 0개'로 보임(Phase 33), 작가 알림 스위치 후 구독자 수 조회 실패 시 화면만 되돌아감(Phase 28 `toggleAuthorSubscription`), 전체 lint는 Phase 28 테스트 경고 1건으로 실패, 다크 모드·움직임 줄이기·키보드 포커스·정지 계정 화면·24개 초과 더보기 미확인, 작가 구독 변환 코드 사본(Phase 28과 중복), 공용 `navigation.ts`(23과 충돌 확인)·read-boundary 카탈로그(23·29 객체 미등록)
 
@@ -751,7 +751,7 @@ Plans:
 **Requirements**: RANK-01, RANK-02, RANK-03, RANK-04
 **Depends on:** Phase 21 (공통 목록 구조), Phase 3 (랭킹 점수·홈 섹션), Phase 26 (완독·연독 지표 — 공유 DB에 0053~0056이 적용돼야 순위가 의미를 가진다)
 **Migration:** 0062 배정(2026-11-18, 랭킹 스냅샷·예약 작업)
-**Plans:** 6/6 plans complete (브랜치 `claude/phase23-ranking-1f91b2`(HEAD `5816aa2`) master 미병합)
+**Plans:** 6/6 plans complete (master 병합(`fb8d999`, 2026-12-14, 22와 공용 파일 충돌 4개 수동 해소))
 
 **Status (2026-12-14):** Code complete — 사용자 검증 끝. plan은 Codex `gpt-6-sol` planner + sonnet checker(2회차 통과, 결정 16/16), 실행 23-01 opus·23-02~04 sonnet, 교차 검토 Codex `gpt-6-sol`. 0062(스냅샷 테이블 2개 `oauth_browser_only`, 공개 필명 RPC `ranking_public_pen_names` 가드) 일회용 DB만, 랭킹 DB 9/9·unit 467·tsc 0. 사용자 결정: 표본 충분하나 연독률 null이면 순위 제외, 홈 주간 슬라이더 유지(더보기 3개만), 0051 무의존(0052~0056 필요). 공유 DB 적용 후 pg_cron `0 15 * * 0`(월 0시 KST) 등록은 사용자 몫(`23-USER-SETUP.md`). 남은 것: Phase 21 `profiles(pen_name)` 임베드 필명 미표시·관계 모호 오류(bug-plan 필요), read-boundary 카탈로그 Phase 29와 같은 줄 충돌(병합 시 수동), 공용 파일 `navigation.ts`·`reader-header-frame.tsx`·`app/page.tsx`·`list-filter-bar.tsx` 변경, `reach_reference=50` 베타 가정값.
 
@@ -1002,7 +1002,7 @@ Plans:
 | 11. BYOK 호출 경로 · 사용 기록 · 실패 UX | 11/13 | Code complete — 11-08 Task 2(브라우저 UAT 6건)·11-12(실DB 회귀 + UAT) 대기. 11-09~11·13 완료(0030 공유 DB 적용 2026-11-05) | - |
 | 12. MCP OAuth 기반 · 연결/해제 | 6/6 | Complete — 12-06 Task 2 #3~#6·#10은 Phase 13 세션(`13-VALIDATION.md`), #7(동의 화면 상태)·#8(375px·접근성)·#9(1시간 후 refresh 회전·재호출)는 2026-12-13 Phase 14 인수 세션에서 PASS(사용자 판정, 근거 브랜치 `claude/phase14-accept-90de66`의 `14-09-SUMMARY.md`). 0037·0038 공유 DB 적용 2026-11-05 | 2026-12-13 |
 | 13. MCP 읽기 도구 + 집필 컨텍스트 번들 | 6/6 | Complete (2026-11-03 master 병합 6d69b29) — 일회용 DB에서 실제 Claude 커스텀 커넥터 인수 통과(연결·읽기 전용 그룹 인식·항상 허용 후 읽기 도구 무확인 실행·본인 데이터만 반환·해제 후 차단). 성공 기준 4는 사용자 판정으로 충족(메모: 기본 승인 카드는 Claude 클라이언트 정책). 0037~0040 공유 DB 적용 2026-11-05(백업 없이, 테스트 데이터만 있음). 근거 `13-VALIDATION.md` | 2026-11-03 |
-| 14. MCP 쓰기 도구 + 스튜디오 리뷰 큐 | 13/13 | Code complete — 14-09 수동 인수 사용자 판정 끝(2026-12-13), 후속 수정 브랜치 `claude/phase14-accept-90de66`(HEAD `a9130b6`) master 병합(`0d4f60e`, 2026-12-13), 병합 후 tsc 0·unit 3779/3779·일회용 DB read-boundary 20/20. 버그 5건 수정(`fixed/14-01~05`, 0045 `mcp_whoami`·0046 되돌리기 재대기, 공유 DB 적용 2026-12-13). VALIDATION Sign-Off pending(사이드 채팅 일부 미확인). 남은 것: 스크린리더는 접근성 트리·포커스·낭독 영역 기준 PASS(실제 음성 미청취, `a9130b6`; 관찰 3건 기록만: 체크박스 상태 이중 낭독·되돌리기 응답 대기 약 1초 포커스 body·앱 전체 문서 제목 "Create Next App"), 사이드 채팅 6회 상한·`empty_answer`·BYOK 경로 미확인, 5.14 다른 탭 에디터가 수락 내용을 경고 없이 덮어씀(후속 수정 후보) | - |
+| 14. MCP 쓰기 도구 + 스튜디오 리뷰 큐 | 13/13 | Code complete — 14-09 수동 인수 사용자 판정 끝(2026-12-13), 후속 수정 브랜치 `claude/phase14-accept-90de66`(HEAD `a9130b6`) master 병합(`0d4f60e`, 2026-12-13), 병합 후 tsc 0·unit 3779/3779·일회용 DB read-boundary 20/20. 버그 5건 수정(`fixed/14-01~05`, 0045 `mcp_whoami`·0046 되돌리기 재대기, 공유 DB 적용 2026-12-13). VALIDATION Sign-Off pending(사이드 채팅 일부 미확인). 남은 것: 스크린리더는 접근성 트리·포커스·낭독 영역 기준 PASS(실제 음성 미청취, `a9130b6`; 관찰 3건 기록만: 체크박스 상태 이중 낭독·되돌리기 응답 대기 약 1초 포커스 body·앱 전체 문서 제목 "Create Next App"), 사이드 채팅 6회 상한·`empty_answer`·BYOK 경로 미확인, 5.14 다른 탭 에디터 덮어쓰기는 BUG 14-06으로 수정·master 병합(2026-12-14, 저장 시 기준 본문 비교·충돌 대화상자) | - |
 | 15. Jev 선계획 기반 AI 문서 생성 · 저장 위치 선택 | 11/11 | Code complete (activation blocked) | 2026-09-27 |
 | 16. 스튜디오 작업 흐름 확장 (BYOK 요약 · 설정 문서 AI · 파일 업로드 · 모바일) | 2/3 | Code complete — 16-03(브라우저 UAT, 수동) 대기. 16-01·02 완료(모바일 탭 연결), STUDIO-04 범위 충돌 미결 | - |
 | 17. 버그 수정 통합 (Phase 16 UAT 갭 + 누적 미해결 버그) | 7/7 | Code complete — 수동 UAT(실키·실기기·E1·E2 등 `17-UAT.md` M1~M13) 대기. 코드 완료이며 검증 완료 아님 | - |
@@ -1010,8 +1010,8 @@ Plans:
 | 19. 작가용 작품 홈 디자인 (`/studio/[workId]`) | 4/4 | Complete (실화면 UAT pending) | 2026-11-01 |
 | 20. 최종 모바일 실기기 확인 | 0/0 | Not planned | - |
 | 21. 독자용 연재 목록 (무료·유료 연재, 서브 행 필터) | 4/4 | Code complete — 0056 일회용 DB 적용(2026-11-17). 브라우저 화면 확인 pending, 공유 DB 미적용. agy 구현·Claude 검수 | - |
-| 22. 독자용 내서재 (이어 읽기 · 선호작 · 알림 구독 · 소장함) | 7/7 (브랜치) | Code complete — 사용자 검증 끝(2026-12-14), 브랜치 `claude/phase22-library-5a8ff5`(HEAD `2f2c037`) master 미병합. 0061 일회용 DB만, UAT 10/11. 남은 것: 대여 만료 표시(33)·작가 알림 스위치 되돌림(28)·다크/키보드 미확인·`navigation.ts` 23과 충돌 확인 | - |
-| 23. 독자용 랭킹 목록 (주간 랭킹 · 루키 쿼터존 · 명예의 전당 · 완결작) | 6/6 (브랜치) | Code complete — 사용자 검증 끝(2026-12-14), 브랜치 `claude/phase23-ranking-1f91b2`(HEAD `5816aa2`) master 미병합. 0062 일회용 DB만(랭킹 DB 9/9). 남은 것: Phase 21 필명 임베드 버그, read-boundary 카탈로그 29와 충돌, pg_cron 등록(사용자) | - |
+| 22. 독자용 내서재 (이어 읽기 · 선호작 · 알림 구독 · 소장함) | 7/7 | Code complete — 사용자 검증 끝(2026-12-14), master 병합(`556fa0f`·테스트 데이터 수정 재병합, 2026-12-14). 0061 일회용 DB만, UAT 10/11. 남은 것: 대여 만료 표시(33)·작가 알림 스위치 되돌림(28)·다크/키보드 미확인·`navigation.ts` 23과 충돌 확인 | - |
+| 23. 독자용 랭킹 목록 (주간 랭킹 · 루키 쿼터존 · 명예의 전당 · 완결작) | 6/6 | Code complete — 사용자 검증 끝(2026-12-14), master 병합(`fb8d999`, 2026-12-14, 22와 공용 파일 충돌 4개 수동 해소). 0062 일회용 DB만(랭킹 DB 9/9). 남은 것: Phase 21 필명 임베드 버그, read-boundary 카탈로그 29와 충돌, pg_cron 등록(사용자) | - |
 | 24. 이메일 가입 · 비밀번호 로그인 (+ 미인증 제한) | 0/0 | Code complete (GSD plan 없이 구현, 메일 가입 end-to-end 미검증) | - |
 | 25. 본인 확인 수단 연결 (번호 인증 · 소셜 연결) | 0/0 | Not planned | - |
 | 26. 독자 읽기 진도 · 완독 데이터 (스크롤 진도 · 완독 판정 · 완독률 · 연독률) | 3/3 | Code complete — 0053~0055 일회용 DB 적용·DB 테스트 26/26 통과(2026-11-17, 픽스처만 수정). 공유 DB 미적용, 사람 검증 전. agy 구현·Claude 검수 | - |
