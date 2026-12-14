@@ -21,12 +21,14 @@ export interface ListFilterBarDefaults {
   sort: string;
   genre?: string;
   status?: string;
+  period?: string;
 }
 
 export interface ListFilterBarParamNames {
   genre?: string;
   sort?: string;
   status?: string;
+  period?: string;
 }
 
 export interface ListFilterBarProps {
@@ -37,6 +39,14 @@ export interface ListFilterBarProps {
   paramNames?: ListFilterBarParamNames;
   resetKeys?: readonly string[];
   scrollToTop?: boolean;
+  /** Optional period select (Phase 23). Rendered between sort and status when provided. */
+  periodOptions?: readonly ListFilterOption[];
+  /** aria-label of the status select (default `상태`). */
+  statusAriaLabel?: string;
+  /** When set, the status select is fixed to this value, disabled, and the URL status is ignored. */
+  statusLocked?: string;
+  /** Default true (Phase 21): changing status also removes sort. Ranking passes false. */
+  statusResetsSort?: boolean;
 }
 
 interface FilterResetBridgeGlobal {
@@ -60,6 +70,10 @@ export function ListFilterBar({
   paramNames,
   resetKeys,
   scrollToTop = false,
+  periodOptions,
+  statusAriaLabel = '상태',
+  statusLocked,
+  statusResetsSort = true,
 }: ListFilterBarProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -69,6 +83,7 @@ export function ListFilterBar({
   const genreParam = paramNames?.genre ?? 'genre';
   const sortParam = paramNames?.sort ?? 'sort';
   const statusParam = paramNames?.status ?? 'status';
+  const periodParam = paramNames?.period ?? 'period';
 
   const defaultGenre = defaults.genre ?? '전체';
   const defaultSort = defaults.sort;
@@ -109,9 +124,21 @@ export function ListFilterBar({
     [statusOptions, defaultStatus],
   );
 
+  const defaultPeriod = defaults.period ?? periodOptions?.[0]?.value ?? '';
+  const rawPeriod = searchParams.get(periodParam);
+  const currentPeriod =
+    rawPeriod && periodOptions?.some((opt) => opt.value === rawPeriod)
+      ? rawPeriod
+      : defaultPeriod;
+  const currentPeriodLabel =
+    periodOptions?.find((opt) => opt.value === currentPeriod)?.label ?? currentPeriod;
+
   const rawStatus = searchParams.get(statusParam);
-  const currentStatus =
-    rawStatus && nonDefaultStatusValues.has(rawStatus) ? rawStatus : defaultStatus;
+  const currentStatus = statusLocked
+    ? statusLocked
+    : rawStatus && nonDefaultStatusValues.has(rawStatus)
+      ? rawStatus
+      : defaultStatus;
   const currentStatusLabel =
     statusOptions?.find((opt) => opt.value === currentStatus)?.label ?? currentStatus;
 
@@ -185,7 +212,24 @@ export function ListFilterBar({
     pushParams(params);
   }
 
+  function handlePeriodChange(nextPeriod: string | null) {
+    const resolved = nextPeriod ?? defaultPeriod;
+    const params = new URLSearchParams(searchParams.toString());
+    if (!resolved || resolved === defaultPeriod) {
+      params.delete(periodParam);
+    } else {
+      params.set(periodParam, resolved);
+    }
+    for (const key of effectiveResetKeys) {
+      if (key !== periodParam) {
+        params.delete(key);
+      }
+    }
+    pushParams(params);
+  }
+
   function handleStatusChange(nextStatus: string | null) {
+    if (statusLocked) return;
     const resolved = nextStatus ?? defaultStatus;
     const params = new URLSearchParams(searchParams.toString());
     const beforeValue = params.get(statusParam);
@@ -210,7 +254,9 @@ export function ListFilterBar({
           params.delete(key);
         }
       }
-      params.delete(sortParam);
+      if (statusResetsSort) {
+        params.delete(sortParam);
+      }
       pushParams(params);
     }
   }
@@ -290,7 +336,10 @@ export function ListFilterBar({
 
       <div
         data-slot="list-filter-controls"
-        className="flex shrink-0 items-center justify-end gap-2"
+        className={cn(
+          'flex items-center justify-end gap-2',
+          periodOptions ? 'flex-wrap sm:shrink-0' : 'shrink-0',
+        )}
       >
         <Select value={currentSort} onValueChange={handleSortChange}>
           <SelectTrigger aria-label="정렬" className={selectTriggerClass}>
@@ -305,9 +354,32 @@ export function ListFilterBar({
           </SelectContent>
         </Select>
 
+        {periodOptions && periodOptions.length > 0 ? (
+          <Select value={currentPeriod} onValueChange={handlePeriodChange}>
+            <SelectTrigger aria-label="기간" className={selectTriggerClass}>
+              <SelectValue>{() => currentPeriodLabel}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {periodOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ) : null}
+
         {hasStatusSelect ? (
-          <Select value={currentStatus} onValueChange={handleStatusChange}>
-            <SelectTrigger aria-label="상태" className={selectTriggerClass}>
+          <Select
+            value={currentStatus}
+            onValueChange={handleStatusChange}
+            disabled={Boolean(statusLocked)}
+          >
+            <SelectTrigger
+              aria-label={statusAriaLabel}
+              aria-disabled={statusLocked ? 'true' : undefined}
+              className={selectTriggerClass}
+            >
               <SelectValue>{() => currentStatusLabel}</SelectValue>
             </SelectTrigger>
             <SelectContent>
