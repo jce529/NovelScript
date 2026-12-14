@@ -46,12 +46,14 @@ describe('home structure', () => {
     expect(html.indexOf('>주간 랭킹</h2>')).toBeGreaterThanOrEqual(0);
   });
 
-  it('has no promo banner or fake 더보기, and the banner file is gone', async () => {
+  it('has no promo banner, 더보기 links only go to /ranking (Phase 23), and the banner file is gone', async () => {
     m.user.mockReturnValue(null);
     m.feed.mockResolvedValue(Array.from({ length: 30 }, (_, i) => work(i)));
     const html = await render();
     expect(html).not.toContain('신작 프리미어 위크');
-    expect(html).not.toContain('더보기');
+    const moreLinks = [...html.matchAll(/<a[^>]*href="([^"]*)"[^>]*>[^<]*더보기/g)].map((x) => x[1].replace(/&amp;/g, '&'));
+    expect(moreLinks.sort()).toEqual(['/ranking', '/ranking?sub=hall', '/ranking?sub=rookie']);
+    expect(html.match(/>[^<]*더보기[^<]*</g)?.length).toBe(3); // 링크 글자 외 가짜 더보기 금지
     expect(html).not.toContain('limit=');
     expect(existsSync(resolve(process.cwd(), 'components/reader/promo-banner.tsx'))).toBe(false);
   });
