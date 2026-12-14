@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { LibraryOwnedItem, OwnedFilter } from '@/lib/reader/library-owned';
+import { OWNED_FILTER_OPTIONS, buildOwnedFilterHref } from '@/lib/reader/library-owned-href';
 import {
   LibraryEmptyState,
   LibraryMoreButton,
@@ -14,26 +15,6 @@ import {
 } from '@/components/reader/library-row';
 
 /** 내서재 소장함(22-06, UI-SPEC 3-4). 필터는 전체·소장중만 노출한다(대여 필터·팝업은 Phase 33). */
-
-const OWNED_PATH = '/library/owned';
-
-export const OWNED_FILTER_OPTIONS: ReadonlyArray<{ value: OwnedFilter; label: string }> = [
-  { value: 'all', label: '전체' },
-  { value: 'owned', label: '소장중' },
-];
-
-/** 기본값(all)은 URL에서 생략하고 page는 항상 제거한다. */
-export function buildOwnedFilterHref(own: OwnedFilter): string {
-  return own === 'owned' ? `${OWNED_PATH}?own=owned` : OWNED_PATH;
-}
-
-/** 더보기 href: 필터를 유지하고 누적 page를 둔다. */
-export function buildOwnedLoadMoreHref(own: OwnedFilter, page: number): string {
-  const params = new URLSearchParams();
-  if (own === 'owned') params.set('own', 'owned');
-  params.set('page', String(page));
-  return `${OWNED_PATH}?${params.toString()}`;
-}
 
 /** `{M}화 · 소장중 회차 {K}개` */
 export function buildOwnedMeta(item: Pick<LibraryOwnedItem, 'publicChapterCount' | 'ownedChapterCount'>): string {

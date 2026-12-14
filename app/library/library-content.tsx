@@ -6,7 +6,8 @@ import { LibraryEmptyState, LibraryErrorCard } from '@/components/reader/library
 import { LibraryReadingList } from '@/components/reader/library-reading-list';
 import { LibraryFavoritesList, LibrarySortChips } from '@/components/reader/library-favorites-list';
 import { LibrarySubscriptionsList } from '@/components/reader/library-subscriptions-list';
-import { LibraryOwnedFilterChips, LibraryOwnedList, buildOwnedLoadMoreHref } from '@/components/reader/library-owned-list';
+import { LibraryOwnedFilterChips, LibraryOwnedList } from '@/components/reader/library-owned-list';
+import { buildOwnedLoadMoreHref } from '@/lib/reader/library-owned-href';
 import { listLibraryReading, type LibraryReadingPage } from '@/lib/reader/library-reading';
 import {
   listLibraryFavorites,
