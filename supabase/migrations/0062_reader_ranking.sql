@@ -108,8 +108,19 @@ drop policy if exists ranking_runs_public_read on public.ranking_snapshot_runs;
 create policy ranking_runs_public_read on public.ranking_snapshot_runs
   for select to anon, authenticated using (true);
 drop policy if exists ranking_entries_public_read on public.ranking_snapshot_entries;
+-- 23-05 교차 검토(BLOCKER): 스냅샷 뒤에 삭제·블라인드·가지 초안이 된 작품의 지표가 직접 조회로
+-- 새지 않도록 현재 공개 상태를 정책에서 다시 본다. 행마다 함수를 부르지 않고 works PK 단건 조회로
+-- 인라인 검사한다(0050 피드 타임아웃 전례). works RLS(works_public_read)도 함께 적용된다.
 create policy ranking_entries_public_read on public.ranking_snapshot_entries
-  for select to anon, authenticated using (true);
+  for select to anon, authenticated using (
+    exists (
+      select 1 from public.works w
+       where w.id = ranking_snapshot_entries.work_id
+         and w.deleted_at is null
+         and not w.is_branch_draft
+         and not w.admin_blinded
+    )
+  );
 
 -- 0039 D-17: OAuth bearers (JWT client_id) are blocked on every table outside the four MCP read
 -- tables (restrictive, intersects the read policies above; browser sessions and anon unchanged).
@@ -394,6 +405,25 @@ $$;
 
 revoke all on function public.ranking_refresh_all(timestamptz)
   from public, anon, authenticated, service_role;
+
+-- 23-05 교차 검토: profiles RLS는 본인 행만 열어 두어 비로그인·다른 독자는 profiles(pen_name)
+-- 임베드로 작가 필명을 읽지 못한다(또 works↔profiles 관계가 여럿이라 임베드가 모호하다).
+-- 0057 get_public_author_profile과 같은 공개 기준(삭제되지 않은 프로필, 빈 필명 제외, 독자에게
+-- 보이는 작품 보유)으로 순위 카드에 필요한 필명만 묶어서 돌려준다. 한 번에 최대 100명.
+create or replace function public.ranking_public_pen_names(p_owner_ids uuid[])
+returns table (owner_id uuid, pen_name text)
+language sql stable security definer set search_path = '' as $$
+  select p.id, btrim(p.pen_name)
+  from public.profiles p
+  where public.mcp_reject_oauth_caller()
+    and p.id = any (p_owner_ids[1:100])
+    and p.deleted_at is null
+    and nullif(btrim(p.pen_name), '') is not null
+    and exists (select 1 from public.works w
+                where w.owner_id = p.id and public.world_work_reader_visible(w.id));
+$$;
+revoke all on function public.ranking_public_pen_names(uuid[]) from public, anon, authenticated, service_role;
+grant execute on function public.ranking_public_pen_names(uuid[]) to anon, authenticated;
 
 notify pgrst, 'reload schema';
 

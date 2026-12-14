@@ -66,7 +66,12 @@ interface RawRunRow {
 interface RawWorkEmbed {
   title: string;
   cover_image_url: string | null;
-  profiles?: { pen_name: string | null } | { pen_name: string | null }[] | null;
+  owner_id: string;
+}
+
+interface RawPenNameRow {
+  owner_id: string;
+  pen_name: string | null;
 }
 
 interface RawEntryRow {
@@ -80,7 +85,7 @@ interface RawEntryRow {
 }
 
 const ENTRY_SELECT =
-  'work_id, reached_readers, completion_rate, retention_rate, published_chapter_count, genre, works!inner(title, cover_image_url, profiles(pen_name))';
+  'work_id, reached_readers, completion_rate, retention_rate, published_chapter_count, genre, works!inner(title, cover_image_url, owner_id)';
 
 function emptyResult(
   page: number,
@@ -165,10 +170,25 @@ export async function listRankingSnapshot(
   const visibleLimit = Math.min(page * WORK_LIST_PAGE_SIZE, total);
 
   const rows = ((data ?? []) as unknown as RawEntryRow[]).slice(0, visibleLimit);
+
+  // 23-05 교차 검토: profiles RLS가 본인 행만 열어 두어 임베드로는 다른 작가 필명을 읽을 수 없다.
+  // 0062의 공개 필명 RPC(최대 100명, 공개 작품이 있는 삭제되지 않은 프로필만)로 한 번에 받는다.
+  const ownerIds = [...new Set(rows.map((row) => firstOf(row.works)?.owner_id).filter((id): id is string => !!id))];
+  const penNames = new Map<string, string>();
+  if (ownerIds.length > 0) {
+    const { data: nameData, error: nameError } = await supabase.rpc('ranking_public_pen_names', {
+      p_owner_ids: ownerIds,
+    });
+    if (nameError) throw new Error(nameError.message);
+    for (const row of (nameData ?? []) as RawPenNameRow[]) {
+      const name = row.pen_name?.trim();
+      if (name) penNames.set(row.owner_id, name);
+    }
+  }
+
   const items: RankingListItem[] = rows.map((row, index) => {
     const work = firstOf(row.works);
-    const profile = firstOf(work?.profiles);
-    const penName = profile?.pen_name?.trim();
+    const penName = work ? penNames.get(work.owner_id) : undefined;
     return {
       rank: index + 1,
       workId: row.work_id,

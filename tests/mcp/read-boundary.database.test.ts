@@ -119,6 +119,8 @@ const EXPOSED_DEFINER_RPCS: Record<string, RpcClass> = {
   'delete_search_featured_term(text)': 'block',
   'get_public_author_profile(uuid)': 'block',
   'get_public_author_stats(uuid)': 'block',
+  // 0062 (Phase 23): public pen names for ranking cards.
+  'ranking_public_pen_names(uuid[])': 'block',
   'get_search_counts(text)': 'block',
   'is_verified_account()': 'block',
   'list_my_author_subscriptions()': 'block',

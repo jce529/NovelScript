@@ -63,8 +63,13 @@ describe('0062 reader ranking migration (static)', () => {
     expect(SQL).not.toMatch(/0051|enforce_verified_for_paid_chapter/i);
   });
 
-  it('creates no SECURITY DEFINER function', () => {
-    expect(LOWER).not.toMatch(/security\s+definer/);
+  it('has exactly one SECURITY DEFINER function: the guarded public pen-name lookup (23-05 review)', () => {
+    const definers = [...new Set([...SQL.matchAll(/create or replace function public\.(\w+)\(/g)].map((m) => m[1]))]
+      .filter((name) => /security\s+definer/.test(functionDef(name).attrs));
+    expect(definers).toEqual(['ranking_public_pen_names']);
+    expect(SQL).toMatch(/where public\.mcp_reject_oauth_caller\(\)\s+and p\.id = any \(p_owner_ids\[1:100\]\)/);
+    expect(SQL).toMatch(/revoke all on function public\.ranking_public_pen_names\(uuid\[\]\) from public, anon, authenticated, service_role;/);
+    expect(SQL).toMatch(/grant execute on function public\.ranking_public_pen_names\(uuid\[\]\) to anon, authenticated;/);
   });
 
   it('defines both snapshot tables with the RESEARCH §1 shape', () => {
@@ -91,9 +96,14 @@ describe('0062 reader ranking migration (static)', () => {
         + `\\s+with\\s+check\\s*\\(\\s*\\(\\s*select\\s+auth\\.jwt\\(\\)\\s*->>\\s*'client_id'\\s*\\)\\s+is\\s+null\\s*\\)`));
     }
     expect(SQL).toMatch(/create policy ranking_runs_public_read on public\.ranking_snapshot_runs\s+for select to anon, authenticated using \(true\)/);
-    expect(SQL).toMatch(/create policy ranking_entries_public_read on public\.ranking_snapshot_entries\s+for select to anon, authenticated using \(true\)/);
-    // No per-row visibility helper on the read policies (0050 BUG-02 timeout).
-    expect(SQL).not.toMatch(/world_work_reader_visible/);
+    // 23-05 review: entries re-check the current public state of the work (deleted / branch draft / blinded)
+    // inline on the works PK, without a per-row helper function (0050 BUG-02 timeout).
+    const entriesPolicy = SQL.match(/create policy ranking_entries_public_read on public\.ranking_snapshot_entries[\s\S]*?\);\s*\n/)?.[0] ?? '';
+    expect(entriesPolicy).toMatch(/for select to anon, authenticated using \(\s*exists \(/);
+    for (const cond of [/w\.id = ranking_snapshot_entries\.work_id/, /w\.deleted_at is null/, /not w\.is_branch_draft/, /not w\.admin_blinded/]) {
+      expect(entriesPolicy).toMatch(cond);
+    }
+    expect(entriesPolicy).not.toMatch(/world_work_reader_visible/);
     expect(SQL).toMatch(/revoke all on table public\.ranking_snapshot_runs, public\.ranking_snapshot_entries\s+from public, anon, authenticated, service_role;/);
     expect(SQL).toMatch(/grant select on table public\.ranking_snapshot_runs, public\.ranking_snapshot_entries\s+to anon, authenticated;/);
     // Browsers never get write privileges on the snapshot.
@@ -114,7 +124,7 @@ describe('0062 reader ranking migration (static)', () => {
     for (const name of ['ranking_compute_metrics', 'ranking_refresh_snapshot', 'ranking_refresh_all']) {
       expect(functionDef(name).attrs, name).toMatch(/security invoker/);
     }
-    expect(LOWER).not.toMatch(/grant\s+execute/);
+    expect([...LOWER.matchAll(/grant\s+execute\s+on\s+function\s+public\.(\w+)/g)].map((m) => m[1])).toEqual(['ranking_public_pen_names']);
   });
 
   it('ranking_config() is the single source of the D-02 / D-11 / D-15 constants', () => {

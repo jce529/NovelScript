@@ -9,6 +9,8 @@ interface FakeDb {
   entries: Row[];
   runError?: string;
   entryError?: string;
+  penNames?: Record<string, string>;
+  nameError?: string;
 }
 
 interface Call {
@@ -23,6 +25,15 @@ interface Call {
 function makeFake(db: FakeDb) {
   const calls: Call[] = [];
   const client = {
+    rpc(fn: string, args: { p_owner_ids: string[] }) {
+      calls.push({ table: `rpc:${fn}`, eq: [['p_owner_ids', args.p_owner_ids]], is: [], order: [] });
+      if (db.nameError) return Promise.resolve({ data: null, error: { message: db.nameError } });
+      const names = db.penNames ?? {};
+      return Promise.resolve({
+        data: args.p_owner_ids.filter((id) => id in names).map((id) => ({ owner_id: id, pen_name: names[id] })),
+        error: null,
+      });
+    },
     from(table: string) {
       const call: Call = { table, eq: [], is: [], order: [] };
       calls.push(call);
@@ -111,7 +122,7 @@ function entry(i: number, over: Row = {}, workOver: Row = {}): Row {
     serial_status: 'ongoing',
     is_rookie: false,
     published_chapter_count: 12,
-    works: { title: `작품${i}`, cover_image_url: null, deleted_at: null, admin_blinded: false, is_branch_draft: false, profiles: { pen_name: '필명' }, ...workOver },
+    works: { title: `작품${i}`, cover_image_url: null, deleted_at: null, admin_blinded: false, is_branch_draft: false, owner_id: 'owner-1', ...workOver },
     ...over,
   };
 }
@@ -204,7 +215,7 @@ describe('listRankingSnapshot', () => {
     expect(p5.items).toHaveLength(100);
     expect(p5.items[99].rank).toBe(100);
     expect(p5.hasMore).toBe(false);
-    expect(calls[calls.length - 1].range).toEqual([0, 99]);
+    expect(calls.filter((c) => c.table === 'ranking_snapshot_entries').at(-1)?.range).toEqual([0, 99]);
 
     const p9 = await listRankingSnapshot(client, { ...base, page: 9 });
     expect(p9.items).toHaveLength(100);
@@ -220,9 +231,23 @@ describe('listRankingSnapshot', () => {
     expect(r.hasMore).toBe(false);
   });
 
-  it('필명이 없으면 작가로 대체하고 DB 오류는 던진다', async () => {
-    const { client } = makeFake({ runs: [RUN_NEW], entries: [entry(1, {}, { profiles: { pen_name: ' ' } })] });
+  it('필명은 공개 필명 RPC로 한 번에 받고, 없으면 작가로 대체하며 DB 오류는 던진다', async () => {
+    const named = makeFake({
+      runs: [RUN_NEW],
+      entries: [entry(1, {}, { owner_id: 'a' }), entry(2, {}, { owner_id: 'b' }), entry(3, {}, { owner_id: 'a' })],
+      penNames: { a: '가람' },
+    });
+    const r = await listRankingSnapshot(named.client, base);
+    expect(r.items.map((i) => i.authorName)).toEqual(['가람', '작가', '가람']);
+    const rpcCalls = named.calls.filter((c) => c.table === 'rpc:ranking_public_pen_names');
+    expect(rpcCalls).toHaveLength(1);
+    expect(rpcCalls[0].eq[0][1]).toEqual(['a', 'b']);
+
+    const { client } = makeFake({ runs: [RUN_NEW], entries: [entry(1)], penNames: { 'owner-1': ' ' } });
     expect((await listRankingSnapshot(client, base)).items[0].authorName).toBe('작가');
+    await expect(
+      listRankingSnapshot(makeFake({ runs: [RUN_NEW], entries: [entry(1)], nameError: 'names' }).client, base)
+    ).rejects.toThrow('names');
 
     await expect(listRankingSnapshot(makeFake({ runs: [], entries: [], runError: 'boom' }).client, base)).rejects.toThrow('boom');
     await expect(
