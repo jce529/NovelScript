@@ -47,7 +47,9 @@ import {
 
 export function CommentStatusMessage({ status, onRefresh }: { status: CommentFormStatus; onRefresh: () => void }) {
   return (
-    <div aria-live="polite" className="min-h-0">
+    // No aria-live wrapper: each message is a role="alert" region, which is already live.
+    // Nesting both made some screen readers announce the stale notice twice (29-UAT O3).
+    <div className="min-h-0">
       {status.kind === 'stale' ? (
         <div role="alert" className="flex flex-col items-start gap-2 text-sm">
           <p>{STALE_MESSAGE}</p>
@@ -248,7 +250,7 @@ export function CommentModerationForm({
   };
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4" aria-labelledby="comment-moderation-heading">
+    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4 [&_:is(select,textarea,input,button)]:scroll-mt-20" aria-labelledby="comment-moderation-heading">
       <h2 id="comment-moderation-heading" className="text-xl font-semibold">조치</h2>
       <p className="text-sm text-muted-foreground">검토한 미처리 신고 {reportIds.length}건에 적용됩니다.</p>
 

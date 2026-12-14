@@ -155,6 +155,15 @@ describe('comment panel markup', () => {
     expect(out).toMatch(/<button[^>]*disabled=""[^>]*>[^<]*댓글 등록/);
   });
 
+  it('on short viewports the composer scrolls with the list instead of squeezing it (29-UAT O1)', () => {
+    const out = body(stateFrom(page([thread(visible(1))], { total: 3 })));
+    expect(out).toContain('[@media(max-height:480px)]:overflow-y-auto');
+    expect(out).toContain('[@media(max-height:480px)]:overflow-visible');
+    const wrapper = out.indexOf('[@media(max-height:480px)]:overflow-y-auto');
+    expect(wrapper).toBeGreaterThan(-1);
+    expect(wrapper).toBeLessThan(out.indexOf('placeholder="댓글을 입력하세요"'));
+  });
+
   it('empty, loading and error states', () => {
     expect(body(stateFrom(page([])))).toContain('아직 댓글이 없어요. 첫 댓글을 남겨 보세요.');
     const loading = commentPanelReducer(stateFrom(page([])), { type: 'load-start', sort: 'likes' });

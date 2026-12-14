@@ -713,6 +713,9 @@ export function CommentPanelBody({
 
       <p role="status" aria-live="polite" className="sr-only">{announce}</p>
 
+      {/* Short viewports (≈200% zoom, landscape phones): the composer scrolls with the list so
+          the list is not squeezed to one row. Taller viewports keep the composer fixed. */}
+      <div className="flex min-h-0 flex-1 flex-col [@media(max-height:480px)]:overflow-y-auto [@media(max-height:480px)]:overscroll-contain">
       {viewer && (
         <div className="shrink-0 border-b border-border px-4 py-3 md:px-6">
           <TopComposer
@@ -736,7 +739,7 @@ export function CommentPanelBody({
         </div>
       )}
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6 md:px-6">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6 md:px-6 [@media(max-height:480px)]:flex-none [@media(max-height:480px)]:overflow-visible">
         {state.status === 'loading' ? (
           <ul aria-busy="true" aria-label="댓글 불러오는 중" className="flex flex-col">
             {[0, 1, 2].map((n) => (
@@ -818,6 +821,7 @@ export function CommentPanelBody({
             </Button>
           </div>
         )}
+      </div>
       </div>
 
       <DeleteCommentDialog

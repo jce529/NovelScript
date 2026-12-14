@@ -179,6 +179,8 @@ describe('comment moderation form', () => {
     expect(html).toContain('작성자에게 전달되는 사유');
     expect(html).toContain('min-h-11');
     expect(html).toContain('aria-live="polite"');
+    // 29-UAT O2: focused controls keep clear of the 56px sticky admin header.
+    expect(html).toContain('[&amp;_:is(select,textarea,input,button)]:scroll-mt-20');
     expect(html).toContain('이 댓글을 숨깁니다. 답글은 유지되고 작성자에게 사유가 전달돼요.');
     expect(html).toContain('검토한 미처리 신고 1건');
     expect(html).not.toMatch(/reporter/i);
@@ -193,6 +195,9 @@ describe('comment moderation form', () => {
       createElement(CommentStatusMessage, { status: { kind: 'error', message: '처리하지 못했습니다. 다시 시도해 주세요.' }, onRefresh: () => {} })
     );
     expect(error).toContain('role="alert"');
+    // 29-UAT O3: one live region only — role="alert" must not sit inside an aria-live wrapper.
+    expect(stale).toContain('role="alert"');
+    expect(stale).not.toContain('aria-live');
   });
 
   it('marks the duration preview as an estimate in UTC and local time', () => {
