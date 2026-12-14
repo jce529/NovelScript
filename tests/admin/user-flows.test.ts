@@ -83,7 +83,7 @@ export function seedDb(): FakeDb {
     fail: new Set(),
     calls: [],
     updates: [],
-    rpcHandlers: {},
+    rpcHandlers: { list_my_comment_notices: () => ({ data: [], error: null }) },
   };
 }
 

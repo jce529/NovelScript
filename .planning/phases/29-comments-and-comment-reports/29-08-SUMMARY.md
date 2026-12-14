@@ -37,5 +37,9 @@ key-files:
 - `AccountNoticesResult.ok`에 `commentNotices` 추가(타입 `CommentNotice`, `CommentNoticeKind`).
 - 정지 알림(`comment_*`)의 종료 시각은 알림 `ends_at` 기준. 제재 이력 타임라인 등은 Phase 35.
 
+## 교차 검증 후속 수정 (fix)
+
+Codex 교차 검증 WARNING 4건을 반영했다. (1) 댓글 알림을 확인해 목록이 줄면 남은 알림 버튼, 없으면 main으로 포커스를 옮긴다(section 소멸로 body에 떨어지던 문제). (2) 확인 완료 ID를 ref로 보관해 재조회 응답에서 제외하고, 조회 순번으로 오래된 응답을 버린다. (3) 댓글 RPC 실패를 `commentNoticesError: true`로 구분(정상이면 필드 없음)하고, 클라이언트는 다음 이동 때 다시 조회한다(추가 UI 없음). (4) endsAt이 지난 기간제 정지는 `{시각} 까지 댓글 작성이 제한됐었어요`로 표시한다. tests/admin(+topup wiring) 18파일 538개 통과. tsc 오류는 29-06/29-04 진행 중 파일(tests/reader/comment-panel.test.ts 등)뿐이다. user-flows 테스트 fake에 list_my_comment_notices 핸들러를 추가했다.
+
 ## Self-Check: PASSED
 커밋 3ed2a71, 파일 5개 존재 확인.

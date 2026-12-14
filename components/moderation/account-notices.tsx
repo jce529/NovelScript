@@ -41,18 +41,29 @@ export function publicationNoticeHref(notice: Pick<PublicationNotice, 'workId' |
 export function AccountNotices() {
   const pathname = usePathname();
   const [state, setState] = useState<LoadState>({ status: 'idle' });
-  const lastStatus = useRef<LoadState['status']>('idle');
+  const lastStatus = useRef<LoadState['status'] | 'partial'>('idle');
+  // 서버가 확인을 승인한 댓글 알림 ID. 오래된 재조회 응답이 되살리지 못하게 응답 적용 시 제외한다.
+  const ackedComments = useRef<Set<string>>(new Set());
+  const loadSeq = useRef(0);
+  const focusAfterAck = useRef(false);
 
   const load = useCallback(async () => {
+    const seq = ++loadSeq.current;
     setState({ status: 'loading' });
     try {
       const result = await getAccountNoticesAction();
+      if (seq !== loadSeq.current) return; // 더 새로운 조회가 있으면 이 응답은 버린다.
       const next: LoadState = result.ok
-        ? { status: 'ready', warnings: result.warnings, publicationNotices: result.publicationNotices, commentNotices: result.commentNotices }
+        ? {
+          status: 'ready', warnings: result.warnings, publicationNotices: result.publicationNotices,
+          commentNotices: result.commentNotices.filter((n) => !ackedComments.current.has(n.id)),
+        }
         : result.code === 'unauthenticated' ? { status: 'anonymous' } : { status: 'error' };
-      lastStatus.current = next.status;
+      // 댓글 알림만 실패했으면 다음 이동 때 다시 조회하도록 표시한다(조용한 재시도).
+      lastStatus.current = result.ok && result.commentNoticesError ? 'partial' : next.status;
       setState(next);
     } catch {
+      if (seq !== loadSeq.current) return;
       lastStatus.current = 'error';
       setState({ status: 'error' });
     }
@@ -60,10 +71,24 @@ export function AccountNotices() {
 
   // First access loads; later navigations only re-check when we had no session yet (login).
   useEffect(() => {
-    if (lastStatus.current === 'idle' || lastStatus.current === 'anonymous') {
+    if (lastStatus.current === 'idle' || lastStatus.current === 'anonymous' || lastStatus.current === 'partial') {
       void load();
     }
   }, [pathname, load]);
+
+  // 댓글 알림을 확인해 목록이 줄면 포커스를 남아 있는 요소로 옮긴다(없으면 main).
+  const commentCount = state.status === 'ready' ? state.commentNotices.length : 0;
+  useEffect(() => {
+    if (!focusAfterAck.current) return;
+    focusAfterAck.current = false;
+    const next = document.querySelector<HTMLElement>('[data-notice-kind] button:not([disabled])');
+    if (next) { next.focus(); return; }
+    const main = document.querySelector<HTMLElement>('main');
+    if (main) {
+      if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
+      main.focus();
+    }
+  }, [commentCount]);
 
   if (state.status === 'error') {
     return (
@@ -93,9 +118,13 @@ export function AccountNotices() {
       {state.commentNotices.length > 0 && (
         <CommentNoticeSection
           notices={state.commentNotices}
-          onAcknowledged={(id) => setState((current) => current.status === 'ready'
+          onAcknowledged={(id) => {
+            ackedComments.current.add(id);
+            focusAfterAck.current = true;
+            setState((current) => current.status === 'ready'
             ? { ...current, commentNotices: current.commentNotices.filter((n) => n.id !== id) }
-            : current)}
+            : current);
+          }}
         />
       )}
       {state.publicationNotices.length > 0 && (
@@ -114,25 +143,23 @@ export function AccountNotices() {
 export function commentNoticeHeadline(
   notice: Pick<CommentNotice, 'kind' | 'endsAt'>,
   formatTime: (iso: string) => string = (iso) => new Date(iso).toLocaleString(),
+  now: number = Date.now(),
 ): string {
   if (notice.kind === 'comment_hidden') return '작성한 댓글이 운영 정책에 따라 숨겨졌어요.';
   if (notice.kind === 'comment_permanent_suspension' || !notice.endsAt) return '댓글 작성이 제한된 계정이에요';
+  // 이미 끝난 기간제 정지는 현재 상태가 아니라 지난 조치임을 밝힌다.
+  if (new Date(notice.endsAt).getTime() <= now) return `${formatTime(notice.endsAt)} 까지 댓글 작성이 제한됐었어요`;
   return `댓글 작성이 제한된 계정이에요 (${formatTime(notice.endsAt)} 까지)`;
 }
 
 function CommentNoticeSection({ notices, onAcknowledged }: { notices: CommentNotice[]; onAcknowledged: (id: string) => void }) {
-  const sectionRef = useRef<HTMLElement>(null);
   return (
-    <section ref={sectionRef} tabIndex={-1} aria-label={NOTICE_TITLE} className="flex flex-col gap-2 border-b border-border bg-muted px-4 py-3 outline-none">
+    <section aria-label={NOTICE_TITLE} className="flex flex-col gap-2 border-b border-border bg-muted px-4 py-3">
       {notices.map((notice) => (
         <CommentNoticeItem
           key={notice.id}
           notice={notice}
-          onAcknowledged={() => {
-            onAcknowledged(notice.id);
-            // 확인한 항목이 사라지면 포커스가 body로 튀지 않게 알림 영역으로 되돌린다.
-            sectionRef.current?.focus();
-          }}
+          onAcknowledged={() => onAcknowledged(notice.id)}
         />
       ))}
     </section>

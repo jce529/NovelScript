@@ -171,6 +171,18 @@ describe('댓글 조치 알림 조회 (data layer)', () => {
     expect(view.commentNotices).toEqual([]);
   });
 
+  it('댓글 알림 RPC 실패는 commentNoticesError로 구분되고 정상 조회에는 플래그가 없다', async () => {
+    const ok = await getAccountNotices(useSession(READER), { userId: READER });
+    expect(ok.ok && 'commentNoticesError' in ok).toBe(false);
+    db.failList = true;
+    const failed = await getAccountNotices(useSession(READER), { userId: READER });
+    expect(failed).toMatchObject({ ok: true, commentNotices: [], commentNoticesError: true });
+    db.failList = false;
+    const retried = await getAccountNotices(useSession(READER), { userId: READER });
+    if (!retried.ok) throw new Error('expected ok');
+    expect(retried.commentNotices).toHaveLength(3);
+  });
+
   it('확인 실패·잘못된 입력·비로그인 오류 코드', async () => {
     db.failAck = true;
     const client = useSession(READER);
@@ -205,6 +217,14 @@ describe('댓글 조치 알림 UI (account-notices)', () => {
       .toBe('댓글 작성이 제한된 계정이에요');
   });
 
+  it('headline: 이미 만료된 기간제 정지는 지난 조치로 표시한다', () => {
+    const now = Date.parse('2026-12-21T00:00:00Z');
+    expect(commentNoticeHeadline({ kind: 'comment_suspension', endsAt: '2026-12-20T00:00:00Z' }, () => 'T', now))
+      .toBe('T 까지 댓글 작성이 제한됐었어요');
+    expect(commentNoticeHeadline({ kind: 'comment_suspension', endsAt: '2026-12-22T00:00:00Z' }, () => 'T', now))
+      .toBe('댓글 작성이 제한된 계정이에요 (T 까지)');
+  });
+
   it('공개 사유·운영 알림 제목·확인했습니다·aria-live를 렌더하고 내부 값은 DOM에 없다', () => {
     const html = renderToStaticMarkup(createElement(CommentNoticeItem, { notice: notice({}), onAcknowledged: () => {} }));
     expect(html).toContain(NOTICE_TITLE);
@@ -218,7 +238,7 @@ describe('댓글 조치 알림 UI (account-notices)', () => {
 
   it('정지는 종료 시각이, 영구 정지는 시각 없이 표시된다', () => {
     const timed = renderToStaticMarkup(createElement(CommentNoticeItem, {
-      notice: notice({ kind: 'comment_suspension', endsAt: '2026-12-20T00:00:00Z' }), onAcknowledged: () => {},
+      notice: notice({ kind: 'comment_suspension', endsAt: '2099-12-20T00:00:00Z' }), onAcknowledged: () => {},
     }));
     expect(timed).toContain('댓글 작성이 제한된 계정이에요 (');
     expect(timed).toContain('까지)');

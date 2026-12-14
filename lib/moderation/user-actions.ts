@@ -80,6 +80,8 @@ export type AccountNoticesResult =
   | {
     ok: true; warnings: WarningNotice[]; suspension: SuspensionNotice | null;
     publicationNotices: PublicationNotice[]; commentNotices: CommentNotice[];
+    /** 댓글 알림 조회만 실패했을 때 true(나머지 알림은 정상). 다음 조회에서 다시 시도하라는 신호. */
+    commentNoticesError?: true;
   }
   | { ok: false; code: 'unauthenticated' | 'unavailable' };
 
@@ -117,11 +119,13 @@ async function loadPublicationNotices(
  * 미확인 댓글 조치 알림(수신자 전용 RPC, 최신순을 오래된 순으로 뒤집음). 실패해도 경고를 가리지 않도록 빈 목록.
  * DTO는 화이트리스트 필드만 복사한다.
  */
-async function loadCommentNotices(supabase: SupabaseClient): Promise<CommentNotice[]> {
+async function loadCommentNotices(
+  supabase: SupabaseClient,
+): Promise<{ notices: CommentNotice[]; failed: boolean }> {
   try {
     const { data, error } = await supabase.rpc('list_my_comment_notices');
-    if (error || !Array.isArray(data)) return [];
-    return (data as Record<string, unknown>[])
+    if (error || !Array.isArray(data)) return { notices: [], failed: true };
+    const notices = (data as Record<string, unknown>[])
       .filter((row) => typeof row.id === 'string' && typeof row.kind === 'string'
         && COMMENT_NOTICE_KINDS.includes(row.kind))
       .map((row) => ({
@@ -132,8 +136,9 @@ async function loadCommentNotices(supabase: SupabaseClient): Promise<CommentNoti
         createdAt: typeof row.created_at === 'string' ? row.created_at : '',
       }))
       .reverse();
+    return { notices, failed: false };
   } catch {
-    return [];
+    return { notices: [], failed: true };
   }
 }
 
@@ -143,7 +148,7 @@ export async function getAccountNotices(
 ): Promise<AccountNoticesResult> {
   if (!UUID.safeParse(userId).success) return { ok: false, code: 'unauthenticated' };
   try {
-    const [sanctions, acks, access, publicationNotices, commentNotices] = await Promise.all([
+    const [sanctions, acks, access, publicationNotices, commentResult] = await Promise.all([
       supabase.from('user_sanctions')
         .select('id, kind, public_reason, created_at')
         .eq('user_id', userId).eq('kind', 'warning')
@@ -167,7 +172,10 @@ export async function getAccountNotices(
     const suspension = !access.ok && access.code === 'write_suspended'
       ? { permanent: access.permanent, sanctionedUntil: access.sanctionedUntil }
       : null;
-    return { ok: true, warnings, suspension, publicationNotices, commentNotices };
+    return {
+      ok: true, warnings, suspension, publicationNotices, commentNotices: commentResult.notices,
+      ...(commentResult.failed ? { commentNoticesError: true as const } : {}),
+    };
   } catch {
     return { ok: false, code: 'unavailable' };
   }
