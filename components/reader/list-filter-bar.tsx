@@ -57,6 +57,8 @@ interface FilterResetBridgeGlobal {
 const focusRingClass =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
+const mobileEqualClass = 'max-sm:min-w-0 max-sm:flex-1';
+
 const selectTriggerClass = cn(
   'min-h-11 min-w-11 data-[size=default]:h-11 text-sm leading-[1.5] motion-reduce:transition-none',
   focusRingClass,
@@ -287,6 +289,10 @@ export function ListFilterBar({
     }
   }
 
+  const controlTriggerClass = periodOptions
+    ? cn(selectTriggerClass, mobileEqualClass)
+    : selectTriggerClass;
+
   const hasStatusSelect = Boolean(statusOptions && statusOptions.length > 0);
 
   return (
@@ -338,11 +344,11 @@ export function ListFilterBar({
         data-slot="list-filter-controls"
         className={cn(
           'flex items-center justify-end gap-2',
-          periodOptions ? 'flex-wrap sm:shrink-0' : 'shrink-0',
+          periodOptions ? 'w-full sm:w-auto sm:shrink-0' : 'shrink-0',
         )}
       >
         <Select value={currentSort} onValueChange={handleSortChange}>
-          <SelectTrigger aria-label="정렬" className={selectTriggerClass}>
+          <SelectTrigger aria-label="정렬" className={controlTriggerClass}>
             <SelectValue>{() => currentSortLabel}</SelectValue>
           </SelectTrigger>
           <SelectContent>
@@ -356,7 +362,7 @@ export function ListFilterBar({
 
         {periodOptions && periodOptions.length > 0 ? (
           <Select value={currentPeriod} onValueChange={handlePeriodChange}>
-            <SelectTrigger aria-label="기간" className={selectTriggerClass}>
+            <SelectTrigger aria-label="기간" className={controlTriggerClass}>
               <SelectValue>{() => currentPeriodLabel}</SelectValue>
             </SelectTrigger>
             <SelectContent>
@@ -378,7 +384,7 @@ export function ListFilterBar({
             <SelectTrigger
               aria-label={statusAriaLabel}
               aria-disabled={statusLocked ? 'true' : undefined}
-              className={selectTriggerClass}
+              className={controlTriggerClass}
             >
               <SelectValue>{() => currentStatusLabel}</SelectValue>
             </SelectTrigger>
