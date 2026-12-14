@@ -839,7 +839,7 @@ Plans:
 **UI hint**: yes
 **Plans:** 9/9 plans complete (master 병합(`97fd7b2`, 2026-12-14))
 
-**Status (2026-12-14):** Code complete — 사용자 검증 끝. plan은 실행 전 master 대조로 최소 수정(`edc864c`: 새 테이블 `oauth_browser_only`·definer 가드, 재정의 기준 0001·0006·0008·0039, 스튜디오 `SETTINGS_SECTIONS`). 0059·0060 일회용 DB만. unit 3975·tsc·eslint 0, Phase 29 통합 13/13, 브라우저 UAT(데스크톱·375/390px·200% 확대·다크·관리자 두 탭 stale·댓글/계정 정지 화면) 통과. UAT 중 BUG-01(관리자 신고 상세가 client 모듈 값 import로 렌더링 실패) 수정(`fixed/29-01`)·재발 방지 검사 `tests/admin/server-client-boundary.test.ts`, 관찰 O1~O3 개선. 남은 것: 실제 스크린리더 낭독·영구 정지 화면 미확인(DB 테스트만), O4 계정 정지가 운영 알림 배너에 안 나옴(Phase 7 설계), 받아들인 경고(좋아요순 커서 누락 가능성·신고 500건 상한), UI 목업 Artifact 미작성. 0059가 `handle_new_user()` EXECUTE를 회수해 read-boundary 카탈로그에서 빠짐.
+**Status (2026-12-14):** Code complete — 사용자 검증 끝. plan은 실행 전 master 대조로 최소 수정(`edc864c`: 새 테이블 `oauth_browser_only`·definer 가드, 재정의 기준 0001·0006·0008·0039, 스튜디오 `SETTINGS_SECTIONS`). 0059·0060 일회용 DB만. unit 3975·tsc·eslint 0, Phase 29 통합 13/13, 브라우저 UAT(데스크톱·375/390px·200% 확대·다크·관리자 두 탭 stale·댓글/계정 정지 화면) 통과. UAT 중 BUG-01(관리자 신고 상세가 client 모듈 값 import로 렌더링 실패) 수정(`fixed/29-01`)·재발 방지 검사 `tests/admin/server-client-boundary.test.ts`, 관찰 O1~O3 개선. 남은 것: 실제 스크린리더 낭독 미확인(영구 정지 화면은 2026-12-14 브라우저 통과), O4 계정 정지가 운영 알림 배너에 안 나옴(Phase 7 설계), 받아들인 경고(좋아요순 커서 누락 가능성·신고 500건 상한), UI 목업 Artifact는 2026-11-13 발행본 있음. 0059가 `handle_new_user()` EXECUTE를 회수해 read-boundary 카탈로그에서 빠짐.
 
 Plans:
 - [x] 29-01-PLAN.md — 회차 댓글의 신뢰 가능한 DB 경계와 계정·작품 필드를 만든다.
@@ -1019,7 +1019,7 @@ Plans:
 | 26. 독자 읽기 진도 · 완독 데이터 (스크롤 진도 · 완독 판정 · 완독률 · 연독률) | 3/3 | Code complete — 0053~0055 일회용 DB 적용·DB 테스트 26/26 통과(2026-11-17, 픽스처만 수정). 공유 DB 미적용, 사람 검증 전. agy 구현·Claude 검수 | - |
 | 27. 독자 검색 (작품 · 태그 · 작가, 최근·추천 검색어) | 6/6 | Code complete — 사용자 검증 끝(2026-12-12), master 병합(`f03c55f`, 후속 `08cc34a`, 2026-12-13). 0058 일회용 DB만(DB 11/11, 후속에서 후보 작품만 점수 계산하도록 제자리 수정), 공유 DB 미적용. 후속에서 관리자 메뉴 이동(Phase 29 충돌 해소)·UI-SPEC 차이 3건·360px 관리자/스튜디오·태그 저장 실패 확인 완료. 남은 것: 검색어 남용 제한·점수 최댓값 집계 전체 스캔·작가 대표작 미표시·키보드/스크린리더 세부·20개 초과 더보기 미확인, `27-VERIFICATION.md` | - |
 | 28. 작가 페이지 · 작가 알림 구독 | 4/4 | Code complete — 단위 63/63·DB 16/16(일회용 DB, 0057 일회용만 적용)·익명 브라우저 UAT 통과. 로그인 상태 UAT(구독 토글·본인 페이지·정지 계정·더보기) 미검증. 브랜치 `claude/phase28-author-page-fdeb9c`(`812b22f`~`d312a39`) master 병합(`19e4627`, 2026-11-18), 공유 DB 미적용 | - |
-| 29. 댓글 · 댓글 신고 처리 | 9/9 | Code complete — 사용자 검증 끝(2026-12-14), master 병합(`97fd7b2`, 2026-12-14). 0059·0060 일회용 DB만, UAT 통과, BUG-01 수정. 남은 것: 스크린리더 낭독·영구 정지 화면, O4 계정 정지 배너, UI 목업 Artifact | - |
+| 29. 댓글 · 댓글 신고 처리 | 9/9 | Code complete — 사용자 검증 끝(2026-12-14), master 병합(`97fd7b2`, 2026-12-14). 0059·0060 일회용 DB만, UAT 통과, BUG-01 수정. 남은 것: 스크린리더 낭독, O4 계정 정지 배너 (목업 Artifact는 2026-11-13 발행본) | - |
 | 30. 작가 대시보드 (작품 카드 · 완독률 · 이탈 구간) | 0/0 | Not planned (v1.1) | - |
 | 31. 작가 경제 관리 · 정산 화면 | 0/0 | Not planned (v1.1) | - |
 | 32. 통합 설정 허브 (계정 · AI · 작품) | 0/0 | Not planned (v1.1) | - |
