@@ -74,7 +74,7 @@ describe.each(toggles)('%s toggle failure handling (BUG-01/02)', (_n, run, key, 
   it('pre-check denial skips the toggle RPC and reports the current state', async () => {
     const { client, calls } = fake({
       access: { data: { can_write: false, reason: 'permanent_suspension', sanctioned_until: null }, error: null },
-      select: { data: { work_id: workId }, error: null },
+      select: { data: { work_id: workId, notify: true }, error: null },
     });
     const result = await call(client);
     expect(result.denied).toMatchObject({ code: 'write_suspended' });
@@ -90,5 +90,18 @@ describe.each(toggles)('%s toggle failure handling (BUG-01/02)', (_n, run, key, 
     const result = await call(client);
     expect(result.denied).toBeDefined();
     expect(result[key]).toBeUndefined();
+  });
+});
+
+describe('subscription denial reports the notify flag, not row existence (Phase 22 D-02)', () => {
+  it('reports false for a kept row whose notify is off', async () => {
+    const { client, calls } = fake({
+      access: { data: { can_write: false, reason: 'permanent_suspension', sanctioned_until: null }, error: null },
+      select: { data: { work_id: workId, notify: false }, error: null },
+    });
+    const result = await toggleSubscription(client, { workId, userId }) as Record<string, unknown>;
+    expect(result.denied).toMatchObject({ code: 'write_suspended' });
+    expect(result.subscribed).toBe(false);
+    expect(calls).toEqual(['get_write_access']);
   });
 });

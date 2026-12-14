@@ -198,7 +198,7 @@ describe('reader toggles cannot bypass suspension by un-toggling', () => {
   ] as const;
 
   it.each(toggles)('%s: existing row is not deleted and state is reported unchanged', async (_n, table, run, key) => {
-    const fake = fakeClient({ access: ACCESS.suspended, rows: { [table]: { work_id: workId } } });
+    const fake = fakeClient({ access: ACCESS.suspended, rows: { [table]: { work_id: workId, notify: true } } });
     const result = await run(fake.client) as Record<string, unknown>;
     expect(result[key]).toBe(true);
     expect(result.denied).toMatchObject({ code: 'write_suspended' });
