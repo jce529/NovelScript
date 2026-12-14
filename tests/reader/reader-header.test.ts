@@ -80,7 +80,7 @@ describe('SiteHeader reader frame', () => {
     expect(freeHtml).toMatch(/<a(?=[^>]*aria-current="page")[^>]*href="\/series\/free"[^>]*>무료연재<\/a>/);
     expect(freeHtml).toMatch(/<a[^>]*href="\/series\/paid"[^>]*>유료연재<\/a>/);
     expect(freeHtml).not.toMatch(/<a(?=[^>]*aria-current="page")[^>]*href="\/series\/paid"/);
-    expect(freeHtml).toMatch(/<span[^>]*aria-disabled="true"[^>]*>랭킹<\/span>/);
+    expect(freeHtml).toMatch(/<a[^>]*href="\/ranking"[^>]*>랭킹<\/a>/);
     expect(freeHtml).toMatch(/<span[^>]*aria-disabled="true"[^>]*>내서재<\/span>/);
 
     const decodedFree = decodeURIComponent(freeHtml);
@@ -97,6 +97,28 @@ describe('SiteHeader reader frame', () => {
     expect(paidHtml).toMatch(/<a(?=[^>]*aria-current="page")[^>]*href="\/series\/paid"[^>]*>유료연재<\/a>/);
     expect(paidHtml).not.toMatch(/<a(?=[^>]*aria-current="page")[^>]*href="\/series\/free"/);
     expect(paidHtml).toMatch(/<a(?=[^>]*aria-current="page")[^>]*href="\/series\/paid\?sub=completed"[^>]*>완결<\/a>/);
+  });
+
+  it('renders ranking tab, 4 sub links, and exactly one aria-current sub item on /ranking (D-10, D-14)', async () => {
+    const html = await render('/ranking', true, 'sub=rookie&genre=판타지&period=monthly&sort=completion&status=ongoing&page=2');
+    expect(html).toContain('data-header="reader"');
+    expect(html).toMatch(/<a(?=[^>]*aria-current="page")[^>]*href="\/ranking"[^>]*>랭킹<\/a>/);
+    expect(html).not.toMatch(/<span[^>]*aria-disabled="true"[^>]*>랭킹<\/span>/);
+    const decoded = decodeURIComponent(html);
+    expect(decoded).toContain('href="/ranking?genre=판타지&amp;period=monthly"');
+    expect(decoded).toContain('href="/ranking?sub=hall"');
+    expect(decoded).toContain('href="/ranking?sub=completed&amp;genre=판타지&amp;period=monthly"');
+    expect(decoded).not.toContain('sort=completion');
+    expect(decoded).not.toContain('status=ongoing');
+    expect(decoded).not.toContain('page=2');
+    expect(html).toMatch(/<a(?=[^>]*aria-current="page")[^>]*>루키 쿼터존<\/a>/);
+    const subRow = html.slice(html.indexOf('data-row="sub"'));
+    expect(subRow.match(/aria-current="page"/g)?.length).toBe(1);
+
+    const unknown = await render('/ranking', true, 'sub=bogus');
+    expect(unknown).toMatch(/<a(?=[^>]*aria-current="page")[^>]*>주간 랭킹<\/a>/);
+    const hall = await render('/ranking', true, 'sub=hall');
+    expect(hall).toMatch(/<a(?=[^>]*aria-current="page")[^>]*>명예의 전당<\/a>/);
   });
 
   it('hides the sub row and leaves all main tabs inactive on /search and /author/[id]', async () => {

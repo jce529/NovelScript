@@ -10,6 +10,7 @@ import {
   buildSubRowHref,
   getActiveMainTab,
   getActiveSubKey,
+  getRankingSubKey,
   getHeaderVariant,
   getSubRow,
   type ReaderMainTab,
@@ -52,12 +53,17 @@ function ReaderHeaderSubRowNav({
 }) {
   const subRow = getSubRow(activeTab);
   const activeSub = getActiveSubKey(searchParams?.get('sub'));
+  const activeRankingSub = getRankingSubKey(searchParams?.get('sub'));
 
   return (
     <nav aria-label="서브 구분" className={SCROLL_ROW} data-row="sub">
       {subRow.map((s) => {
         const href = buildSubRowHref(s, searchParams);
-        const isActive = s.sub ? activeSub === s.sub : false;
+        const isActive = s.rankingSub
+          ? activeRankingSub === s.rankingSub
+          : s.sub
+            ? activeSub === s.sub
+            : false;
         return href ? (
           <Link
             key={s.key}

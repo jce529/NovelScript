@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   READER_MAIN_TABS,
@@ -6,7 +8,9 @@ import {
   getActiveSubKey,
   getHeaderVariant,
   getMainTabHref,
+  getRankingSubKey,
   getSubRow,
+  NAVIGATION_RANKING_SUB_KEYS,
 } from '@/lib/reader/navigation';
 
 describe('reader navigation', () => {
@@ -20,12 +24,12 @@ describe('reader navigation', () => {
     expect(READER_MAIN_TABS.map((t) => t.href)).toEqual([
       '/series/free',
       '/series/paid',
-      null,
+      '/ranking',
       null,
     ]);
     expect(getMainTabHref('free')).toBe('/series/free');
     expect(getMainTabHref('paid')).toBe('/series/paid');
-    expect(getMainTabHref('ranking')).toBeNull();
+    expect(getMainTabHref('ranking')).toBe('/ranking');
     expect(getMainTabHref('library')).toBeNull();
   });
 
@@ -46,7 +50,7 @@ describe('reader navigation', () => {
     ]);
   });
 
-  it('connects all 8 free/paid sub-row hrefs while preserving null on unimplemented ranking/library items', () => {
+  it('connects free/paid and ranking sub-row hrefs while preserving null on unimplemented library items', () => {
     expect(getSubRow('free').map((s) => s.href)).toEqual([
       '/series/free',
       '/series/free?sub=new',
@@ -60,10 +64,10 @@ describe('reader navigation', () => {
       '/series/paid?sub=completed',
     ]);
     expect(getSubRow('ranking').map((s) => s.href)).toEqual([
-      '/#weekly-ranking',
-      null,
-      null,
-      null,
+      '/ranking',
+      '/ranking?sub=rookie',
+      '/ranking?sub=hall',
+      '/ranking?sub=completed',
     ]);
     expect(getSubRow('library').every((s) => s.href === null)).toBe(true);
   });
@@ -144,8 +148,40 @@ describe('reader navigation', () => {
     expect(buildSubRowHref(freeSub[1], invalidGenreQuery)).toBe('/series/free?sub=new');
 
     // Non-series sub items stay untouched
-    expect(buildSubRowHref(getSubRow('ranking')[0], query)).toBe('/#weekly-ranking');
-    expect(buildSubRowHref(getSubRow('ranking')[1], query)).toBeNull();
+    expect(getSubRow('library').every((s) => buildSubRowHref(s, query) === null)).toBe(true);
+  });
+
+  it('classifies /ranking as reader header with ranking active tab (D-10, D-14)', () => {
+    expect(getHeaderVariant('/ranking')).toBe('reader');
+    expect(getHeaderVariant('/ranking/')).toBe('reader');
+    expect(getActiveMainTab('/ranking')).toBe('ranking');
+    expect(getActiveMainTab('/ranking?sub=rookie')).toBe('ranking');
+    expect(getActiveMainTab('/rankings')).toBe('free');
+  });
+
+  it('normalizes ranking sub key with whitelist and weekly fallback (T-23-08)', () => {
+    expect(getRankingSubKey(null)).toBe('weekly');
+    expect(getRankingSubKey('weekly')).toBe('weekly');
+    expect(getRankingSubKey('unknown')).toBe('weekly');
+    expect(getRankingSubKey('new')).toBe('weekly');
+    expect(getRankingSubKey('rookie')).toBe('rookie');
+    expect(getRankingSubKey('hall')).toBe('hall');
+    expect(getRankingSubKey('completed')).toBe('completed');
+    expect([...NAVIGATION_RANKING_SUB_KEYS]).toEqual(['weekly', 'rookie', 'hall', 'completed']);
+  });
+
+  it('ranking sub-row hrefs keep valid genre/period, drop sort/status/page, and hall drops all', () => {
+    const row = getSubRow('ranking');
+    const q = new URLSearchParams('sub=rookie&genre=판타지&period=monthly&sort=completion&status=ongoing&page=3');
+    expect(row.map((s) => decodeURIComponent(buildSubRowHref(s, q)!))).toEqual([
+      '/ranking?genre=판타지&period=monthly',
+      '/ranking?sub=rookie&genre=판타지&period=monthly',
+      '/ranking?sub=hall',
+      '/ranking?sub=completed&genre=판타지&period=monthly',
+    ]);
+    const bad = new URLSearchParams('genre=없는장르&period=weekly');
+    expect(buildSubRowHref(row[0], bad)).toBe('/ranking');
+    expect(buildSubRowHref(row[1], 'period=bogus')).toBe('/ranking?sub=rookie');
   });
 
   it('keeps /search (any query, tag filter, trailing slash) on the reader header with no active main tab (27-03)', () => {
@@ -159,5 +195,18 @@ describe('reader navigation', () => {
     // Lookalike paths are not treated as the search route.
     expect(getActiveMainTab('/searching')).toBe('free');
     expect(getHeaderVariant('/searching')).toBe('compact');
+  });
+
+  it('home page links three 더보기 anchors to distinct ranking destinations (D-16, U-02)', () => {
+    const src = readFileSync(path.resolve(process.cwd(), 'app/page.tsx'), 'utf8');
+    for (const [href, label] of [
+      ['/ranking', '주간 랭킹'],
+      ['/ranking?sub=rookie', '루키 쿼터존'],
+      ['/ranking?sub=hall', '명예의 전당'],
+    ]) {
+      expect(src).toContain('href="' + href + '" aria-label="' + label + ' 더보기"');
+    }
+    expect(src.match(/더보기 ›/g)?.length).toBe(3);
+    expect(src).toContain('HorizontalSlider');
   });
 });
