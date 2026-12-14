@@ -223,3 +223,181 @@ describe('comment panel markup', () => {
     expect(out).toContain('댓글 더 보기');
   });
 });
+
+describe('comment row interactions (controller)', () => {
+  const ok = <T extends object>(v: T) => ({ ok: true as const, ...v });
+  const failure = (code: string, error: string) => ({ ok: false as const, code, error }) as never;
+
+  it('top-level submit re-reads the latest first page; failure keeps the input (returns the error)', async () => {
+    const fresh = page([thread(visible(50)), thread(visible(1))], { total: 2 });
+    const actions = fakeActions({
+      create: vi.fn(async () => ok({ id: id(50), parentId: null, createdAt: '2026-12-14T12:00:00Z' })),
+      load: vi.fn(async () => ok({ page: fresh })),
+    });
+    const h = harness({ ...stateFrom(page([thread(visible(1))])), sort: 'likes' }, actions);
+    expect(await h.controller.submit('  새 댓글  ', null)).toEqual({ ok: true });
+    expect(actions.create).toHaveBeenCalledWith({ workId: W, chapterId: C, body: '새 댓글', parentId: null });
+    expect(actions.load).toHaveBeenCalledWith({ workId: W, chapterId: C, sort: 'latest' });
+    expect(h.state).toMatchObject({ sort: 'latest', total: 2 });
+    expect(h.state.items[0].id).toBe(id(50));
+
+    const limited = harness(stateFrom(page([])), fakeActions({
+      create: vi.fn(async () => failure('comment_rate_limited', '잠시 후 다시 시도해 주세요. 댓글은 1분에 5개까지 쓸 수 있어요.')),
+    }));
+    expect(await limited.controller.submit('또', null)).toMatchObject({ ok: false, code: 'comment_rate_limited' });
+    expect(limited.actions.load).not.toHaveBeenCalled();
+    expect(await limited.controller.submit('   ', null)).toMatchObject({ ok: false, code: 'invalid_comment_body' });
+    expect(await limited.controller.submit('가'.repeat(801), null)).toMatchObject({ ok: false, code: 'comment_too_long' });
+  });
+
+  it('a reply attaches to the same parent, bumps counts and reads the thread tail', async () => {
+    const parent = thread(visible(1), [visible(11, { parentId: id(1) })]);
+    const actions = fakeActions({
+      create: vi.fn(async () => ok({ id: id(12), parentId: id(1), createdAt: '2026-12-14T12:00:00Z' })),
+      loadReplies: vi.fn(async () => ok({ page: { items: [visible(12, { parentId: id(1) })], nextCursor: null } })),
+    });
+    const h = harness(stateFrom(page([parent], { total: 2 })), actions);
+    expect(await h.controller.submit('답글', parent)).toEqual({ ok: true });
+    expect(actions.create).toHaveBeenCalledWith(expect.objectContaining({ parentId: id(1), body: '답글' }));
+    expect(actions.loadReplies).toHaveBeenCalledWith({ parentId: id(1), cursorId: id(11) });
+    expect(h.state.total).toBe(3);
+    expect(h.state.items[0].replyCount).toBe(2);
+    expect(h.state.items[0].replies.map((r) => r.id)).toEqual([id(11), id(12)]);
+  });
+
+  it('like toggles optimistically, settles to the server value and rolls back on failure', async () => {
+    let resolveLike: (v: unknown) => void = () => {};
+    const actions = fakeActions({ toggleLike: vi.fn(() => new Promise((r) => { resolveLike = r; })) as never });
+    const item = visible(1, { likeCount: 4 });
+    const h = harness(stateFrom(page([thread(item)])), actions);
+    const pending = h.controller.toggleLike(item, open);
+    expect(h.state.items[0]).toMatchObject({ liked: true, likeCount: 5 });
+    await h.controller.toggleLike(item, open); // second press while pending is ignored
+    expect(actions.toggleLike).toHaveBeenCalledTimes(1);
+    resolveLike(ok({ liked: true, likeCount: 9 }));
+    await pending;
+    expect(h.state.items[0]).toMatchObject({ liked: true, likeCount: 9 });
+
+    const broken = harness(stateFrom(page([thread(item)])));
+    await broken.controller.toggleLike(item, open);
+    expect(broken.state.items[0]).toMatchObject({ liked: false, likeCount: 4 });
+    expect(broken.notify.error).toHaveBeenCalled();
+
+    const thrown = harness(stateFrom(page([thread(item)])), fakeActions({ toggleLike: vi.fn(async () => { throw new Error('net'); }) }));
+    await thrown.controller.toggleLike(item, open);
+    expect(thrown.state.items[0]).toMatchObject({ liked: false, likeCount: 4 });
+
+    const anon = harness(stateFrom(page([thread(item)])));
+    await anon.controller.toggleLike(item, { loggedIn: false });
+    expect(anon.notify.login).toHaveBeenCalled();
+    expect(anon.actions.toggleLike).not.toHaveBeenCalled();
+  });
+
+  it('edit patches body and the edited marker; delete leaves a placeholder and keeps replies', async () => {
+    const reply = visible(11, { parentId: id(1) });
+    const mine = visible(1, { isMine: true });
+    const actions = fakeActions({
+      edit: vi.fn(async () => ok({ id: id(1), body: '고친 글', editedAt: '2026-12-14T12:00:00Z' })),
+      remove: vi.fn(async () => ok({ id: id(1) })),
+    });
+    const h = harness(stateFrom(page([thread(mine, [reply])], { total: 2 })), actions);
+    expect(await h.controller.saveEdit(mine, ' 고친 글 ')).toEqual({ ok: true });
+    expect(h.state.items[0]).toMatchObject({ body: '고친 글', edited: true });
+    expect(await h.controller.remove(mine)).toEqual({ ok: true });
+    expect(h.state.items[0]).toEqual({
+      state: 'deleted', id: id(1), parentId: null, placeholder: '삭제된 댓글', replyCount: 1, replies: [reply], repliesCursor: null,
+    });
+    expect(h.state.total).toBe(1);
+    const out = body(h.state);
+    expect(out).toContain('삭제된 댓글');
+    expect(out).not.toContain('고친 글');
+    expect(out).toContain('본문 11');
+
+    const failedEdit = harness(stateFrom(page([thread(mine)])), fakeActions({
+      edit: vi.fn(async () => failure('comment_unavailable', '삭제되었거나 숨겨진 댓글이에요.')),
+    }));
+    expect(await failedEdit.controller.saveEdit(mine, '새 글')).toMatchObject({ ok: false, error: '삭제되었거나 숨겨진 댓글이에요.' });
+    expect(failedEdit.state.items[0]).toMatchObject({ body: '본문 1' });
+  });
+
+  it('report sends one of the four reasons; duplicates come back as already_reported', async () => {
+    const item = visible(2);
+    const h = harness(stateFrom(page([thread(item)])), fakeActions({ report: vi.fn(async () => ok({ id: id(2) })) }));
+    expect(await h.controller.report(item, '스포일러', open)).toEqual({ ok: true });
+    expect(h.actions.report).toHaveBeenCalledWith({ workId: W, chapterId: C, commentId: id(2), reasonCategory: '스포일러' });
+    expect(h.notify.success).toHaveBeenCalledWith('신고가 접수됐어요');
+
+    const dup = harness(stateFrom(page([thread(item)])), fakeActions({
+      report: vi.fn(async () => failure('already_reported', '이미 신고한 댓글이에요')),
+    }));
+    expect(await dup.controller.report(item, '기타', open)).toMatchObject({ ok: false, code: 'already_reported', error: '이미 신고한 댓글이에요' });
+
+    const anon = harness(stateFrom(page([thread(item)])));
+    expect(await anon.controller.report(item, '기타', { loggedIn: false })).toMatchObject({ ok: false, code: 'auth_required' });
+    expect(anon.notify.login).toHaveBeenCalled();
+  });
+
+  it('loads more replies from the last shown reply and merges without duplicates', async () => {
+    const replies = [visible(11, { parentId: id(1) }), visible(12, { parentId: id(1) }), visible(13, { parentId: id(1) })];
+    const t = thread(visible(1), replies, 5);
+    const actions = fakeActions({
+      loadReplies: vi.fn(async () => ok({ page: { items: [replies[2], visible(14, { parentId: id(1) }), visible(15, { parentId: id(1) })], nextCursor: null } })),
+    });
+    const h = harness(stateFrom(page([t])), actions);
+    expect(await h.controller.loadReplies(t)).toBe(true);
+    expect(actions.loadReplies).toHaveBeenCalledWith({ parentId: id(1), cursorId: id(13) });
+    expect(h.state.items[0].replies.map((r) => r.id)).toEqual([id(11), id(12), id(13), id(14), id(15)]);
+    expect(h.state.items[0].repliesCursor).toBeNull();
+    expect(body(h.state)).not.toContain('더 보기</button>');
+  });
+});
+
+describe('comment row capabilities (markup)', () => {
+  it('own comments show 수정·삭제 and no 신고; others show 답글·신고; like is aria-pressed with its count', () => {
+    const out = body(stateFrom(page([thread(visible(1, { isMine: true, liked: true, likeCount: 3 }))])));
+    expect(out).toContain('수정');
+    expect(out).toContain('삭제');
+    expect(out).not.toMatch(/>신고</);
+    expect(out).toMatch(/aria-pressed="true"[^>]*aria-label="좋아요 3"/);
+
+    const other = body(stateFrom(page([thread(visible(2))])));
+    expect(other).toMatch(/>답글</);
+    expect(other).toMatch(/>신고</);
+    expect(other).not.toMatch(/>수정</);
+  });
+
+  it('placeholders have no actions, likes, author or original body', () => {
+    const out = body(stateFrom(page([
+      thread({ state: 'hidden', id: id(1), parentId: null, placeholder: '관리자에 의해 숨겨진 댓글' }, [visible(11, { parentId: id(1) })]),
+    ])));
+    expect(out).toContain('관리자에 의해 숨겨진 댓글');
+    const placeholderRow = out.slice(out.indexOf('data-comment-placeholder'), out.indexOf('본문 11'));
+    expect(placeholderRow).not.toMatch(/좋아요|답글|신고|수정|삭제/);
+    // A reply under a hidden parent cannot be answered (parent_unavailable) but can still be liked.
+    expect(out).toMatch(/aria-label="좋아요 11"/);
+    expect(out).not.toMatch(/>답글</);
+  });
+
+  it('a closed work keeps the list read-only: like counts shown, no like/reply/report/compose controls', () => {
+    const closed = { ...open, commentsEnabled: false, blocker: 'comments_closed' as const };
+    const out = body(stateFrom(page([thread(visible(1, { likeCount: 7 }), [visible(11, { parentId: id(1) })])], { viewer: closed })));
+    expect(out).toContain('좋아요 7');
+    expect(out).not.toContain('aria-pressed="false" aria-label');
+    expect(out).not.toMatch(/aria-label="좋아요/);
+    expect(out).not.toMatch(/>답글<|>신고<|>수정<|>삭제</);
+    expect(out).not.toContain('<textarea');
+  });
+
+  it('blocked writers (unverified, comment-suspended) get no reply button; anonymous keep it for the login prompt', () => {
+    for (const blocker of ['verification_required', 'comment_suspended'] as const) {
+      const out = body(stateFrom(page([thread(visible(2))], { viewer: { ...open, blocker } })));
+      expect(out).not.toMatch(/>답글</);
+      expect(out).toMatch(/>신고</);
+      expect(out).toMatch(/aria-label="좋아요 2"/);
+    }
+    const anon = body(stateFrom(page([thread(visible(2))], { viewer: { ...open, loggedIn: false, blocker: 'auth_required' } })));
+    expect(anon).toMatch(/>답글</);
+    const account = body(stateFrom(page([thread(visible(2))], { viewer: { ...open, blocker: 'write_suspended' } })));
+    expect(account).not.toMatch(/>답글<|>신고<|aria-label="좋아요/);
+  });
+});
