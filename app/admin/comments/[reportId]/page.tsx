@@ -5,9 +5,9 @@ import { requireAdminPage } from '@/lib/admin/auth';
 import { getCommentReportDetail } from '@/lib/admin/comment-queries';
 import { parseQueueParams, queueHref } from '@/lib/admin/queue-params';
 import { Badge } from '@/components/ui/badge';
-import { ACTION_TYPE_LABELS, LocalTime } from '@/components/admin/report-queue';
+import { LocalTime } from '@/components/admin/report-queue';
 import { CommentModerationForm } from '@/components/admin/comment-moderation-form';
-import { COMMENT_ROLE_LABELS, commentLocation } from '@/components/admin/comment-queue';
+import { ACTION_TYPE_LABELS, COMMENT_ROLE_LABELS, commentLocation } from '@/lib/admin/display-labels';
 
 const STATE_LABELS = { visible: '노출 중', deleted: '작성자 삭제', hidden: '관리자 숨김' } as const;
 

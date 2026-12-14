@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
 import type { CommentReportGroupSummary } from '@/lib/admin/comment-types';
+import { COMMENT_ROLE_LABELS, commentLocation } from '@/lib/admin/display-labels';
 import type { AdminPage, ReportQueueFilter } from '@/lib/admin/types';
 import { queueHref, queueQuery, type AdminQueueState } from '@/lib/admin/queue-params';
 import {
@@ -19,13 +20,7 @@ import {
  * rendered as a React text node.
  */
 
-export const COMMENT_ROLE_LABELS = { reader: '독자', writer: '작가' } as const;
-
-export function commentLocation(group: Pick<CommentReportGroupSummary, 'workTitle' | 'chapterOrderIndex' | 'chapterTitle'>): string {
-  const chapter =
-    group.chapterOrderIndex !== null ? `${group.chapterOrderIndex + 1}화` : (group.chapterTitle ?? '');
-  return `${group.workTitle} ${chapter} 댓글`.replace(/\s+/g, ' ').trim();
-}
+export { COMMENT_ROLE_LABELS, commentLocation };
 
 export function commentDetailHref(state: AdminQueueState, group: Pick<CommentReportGroupSummary, 'anchorReportId'>): string {
   return `/admin/comments/${group.anchorReportId}${queueQuery(state)}`;
