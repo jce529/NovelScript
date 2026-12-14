@@ -151,6 +151,6 @@ metrics:
 
 ## 교차 검증 (2026-12-14, 오케스트레이터)
 - 검증자: Codex `gpt-6-sol`(effort medium, 수정 금지; agy 폴백). 로그 `model: gpt-6-sol` 일치. **BLOCKER 0, WARNING 3.**
-- W1 `commentCapabilities`가 미인증·댓글 정지·계정 정지에도 `canReply: true` → 29-04 실행 중 수정(별도 `fix(29-03)` 커밋).
+- W1 `commentCapabilities`가 미인증·댓글 정지·계정 정지에도 `canReply: true` → 29-04 실행 중 수정(별도 `fix(29-03)` 커밋 `21c08d1`). **반영됨:** `canReply`는 blocker가 없거나 `auth_required`(로그인 안내)일 때만 true. 좋아요·신고는 미인증·댓글 정지 가능, 계정 정지 불가(D-01/D-08/D-12) — 기존 동작이 이미 맞았음을 테스트로 고정(`tests/reader/comments.test.ts` 34 passed).
 - W2 수정·삭제 후 revalidate가 호출자가 보낸 workId/chapterId를 쓴다 → DB가 작성자 본인 댓글만 허용하므로 영향은 본인이 다른 회차 ID를 섞어 보낸 경우의 캐시 지연뿐. 수용(INFO로 기록).
 - W3 좋아요순 커서의 누락 가능성 → 29-01 W2와 같은 알려진 한계, 수용.
