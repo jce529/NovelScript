@@ -23,7 +23,7 @@ Task 09-01(실DB 통합·회귀)과 09-02(브라우저 UAT)를 마쳤다. UAT에
 - 독자(데스크톱·375px), 관리자 큐·상세·숨김·확인 대화상자, 작성자 운영 알림, 숨김 자리표시, 작가 댓글 닫기, 다크 모드: 모두 통과
 - BUG-01 `2b9e205`: 서버 페이지가 `'use client'` 모듈의 값을 가져오던 문제를 `lib/admin/display-labels.ts`로 분리했다. `tests/admin/server-client-boundary.test.ts`가 `app/` 전체를 검사한다.
 - 수정 후 전체 unit **3974 passed**, tsc·eslint 0
-- 미검증(통과로 표시하지 않음): 390px, 200% 확대, 브라우저 두 탭 stale, 정지 화면, 실제 스크린리더
+- 추가 확인: 390px, 200% 확대, 브라우저 두 탭 stale, 댓글·계정 정지 화면 통과. 관찰 4건(O1~O4)은 29-UAT.md. 미검증: 실제 스크린리더, 영구 정지 화면
 - 편차: plan은 `graphify update .`과 요구사항 연결 스크립트를 요구한다. 이 phase 세션 규칙에 따라 총괄 세션 몫으로 넘겼다.
 
 
