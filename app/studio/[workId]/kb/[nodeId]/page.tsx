@@ -16,7 +16,8 @@ import { useStudioWorkspace } from '@/components/studio/workspace/mobile-tabs';
 import { SaveStatusChip } from '@/components/studio/save-status-chip';
 import { TemplateEditorToolbar } from '@/components/studio/template-editor-toolbar';
 import { createEditorState, editorReducer, selectSaveStatus } from '@/lib/studio/editor-state';
-import { applyEdit, performSave, spliceAtSelection } from '@/lib/studio/editor-session';
+import { applyEdit, performSave, spliceAtSelection, type SaveBase } from '@/lib/studio/editor-session';
+import { CONFLICT_COPY, SaveConflictDialog, copyDraftToClipboard, useSaveConflict } from '@/components/studio/save-conflict-dialog';
 import type { DefaultFallback, ProviderModelPair } from '@/lib/ai/providers/settings';
 import type { ByokModelMap } from '@/lib/ai/providers/selection';
 
@@ -49,6 +50,12 @@ export default function KbNodeEditorPage({
   const [mentionedNodes, setMentionedNodes] = useState<MentionedNode[]>([]);
   const editorRef = useRef(editor);
   const requestCounter = useRef(0);
+  const activeKeyRef = useRef(resourceKey);
+  const saveConflict = useSaveConflict(resourceKey);
+
+  useEffect(() => {
+    activeKeyRef.current = resourceKey;
+  }, [resourceKey]);
 
   useEffect(() => {
     editorRef.current = editor;
@@ -146,17 +153,43 @@ export default function KbNodeEditorPage({
 
   const saving = selectSaveStatus(editor) === 'saving';
 
-  function save() {
+  /** BUG-06: `base` is only passed by "내 내용으로 덮어쓰기"; normal saves use the loaded/saved body. */
+  function save(base?: SaveBase) {
     requestCounter.current += 1;
     void performSave({
       state: editorRef.current,
       readOnly,
       requestId: `${resourceKey}#${requestCounter.current}`,
       dispatch,
-      save: (content) => saveNodeContentAction(workId, nodeId, content),
+      base,
+      save: (content, saveBase) => saveNodeContentAction(workId, nodeId, content, saveBase),
       onSuccess: () => toast.success('저장했어요.'),
       onFailure: (message) => toast.error(message),
+      onConflict: (currentHash) => saveConflict.report(currentHash),
     });
+  }
+
+  async function reloadLatest() {
+    const key = resourceKey;
+    if (!(await copyDraftToClipboard(editorRef.current.currentContent))) {
+      toast.error(CONFLICT_COPY.copyFailed);
+      return;
+    }
+    const latest = await getNodeContentAction(nodeId, workId);
+    if (activeKeyRef.current !== key) return;
+    if (!(latest.ok)) {
+      toast.error(CONFLICT_COPY.reloadFailed);
+      return;
+    }
+    saveConflict.clear();
+    dispatch({ type: 'load', resourceKey: key, content: latest.content });
+    toast.success(CONFLICT_COPY.reloaded);
+  }
+
+  function overwriteWithDraft() {
+    const currentHash = saveConflict.currentHash;
+    saveConflict.clear();
+    save(currentHash ? { hash: currentHash } : undefined);
   }
 
   if (current?.status === 'error') {
@@ -168,7 +201,7 @@ export default function KbNodeEditorPage({
   }
 
   const saveButton = (
-    <Button size="sm" disabled={saving || !loaded || readOnly} onClick={save}>
+    <Button size="sm" disabled={saving || !loaded || readOnly} onClick={() => save()}>
       문서 저장
     </Button>
   );
@@ -232,6 +265,13 @@ export default function KbNodeEditorPage({
               onMention={addMention}
             />
           )}
+          <SaveConflictDialog
+            open={saveConflict.open}
+            subject="문서"
+            onOpenChange={(open) => { if (!open) saveConflict.clear(); }}
+            onReload={() => void reloadLatest()}
+            onOverwrite={overwriteWithDraft}
+          />
         </StudioPane>
       }
       ai={

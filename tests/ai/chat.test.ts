@@ -88,7 +88,7 @@ describe('lib/ai/chat.ts — chat() (this session: unified chat, D-13 wallet lif
 
     const { data: after } = await admin.from('wallets').select('balance').eq('id', owner.id).single();
     // computeDebitAmount({modelTier:'lite', promptTokenCount:100, candidatesTokenCount:200})
-    // = ceil(100*0.00021 + 200*0.00126) = ceil(0.273) = 1
+    // = ceil(100*0.0003 + 200*0.0018) = ceil(0.39) = 1  (KRW_PER_WALLET_TOKEN = 7)
     expect(Number(before!.balance) - Number(after!.balance)).toBe(1);
   });
 
@@ -152,7 +152,7 @@ describe('lib/ai/chat.ts — chat() (this session: unified chat, D-13 wallet lif
       idempotencyKey: crypto.randomUUID(),
     });
 
-    expect(capturedMaxOutputTokens).toBe(793);
+    expect(capturedMaxOutputTokens).toBe(555);
     expect(result.ok).toBe(true);
     expect(result.wasCapped).toBe(true);
     expect(result.reply).toBe('일부만 생성됨');
