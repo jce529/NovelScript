@@ -43,3 +43,6 @@ Codex 교차 검증 WARNING 4건을 반영했다. (1) 댓글 알림을 확인해
 
 ## Self-Check: PASSED
 커밋 3ed2a71, 파일 5개 존재 확인.
+
+## 교차 검증 기록 (오케스트레이터)
+- 검증자: Codex `gpt-6.1-terra`(effort medium; agy 폴백), 로그 `model:` 일치, BLOCKER 0 · WARNING 4 → 위 후속 수정(`63deddf`)으로 모두 반영. 포커스 이동·오래된 응답 차단은 브라우저 UAT 확인 대상.
