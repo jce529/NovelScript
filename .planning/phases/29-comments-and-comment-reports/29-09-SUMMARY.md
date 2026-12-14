@@ -8,7 +8,7 @@ key-files:
     - tests/admin/server-client-boundary.test.ts
     - lib/admin/display-labels.ts
     - .planning/phases/29-comments-and-comment-reports/29-UAT.md
-    - .planning/phases/29-comments-and-comment-reports/bugs/BUG-01-admin-comment-detail-client-import.md
+    - .planning/fixed/29-01 관리자 댓글 신고 상세 client 모듈 import 수정.md
   modified:
     - app/admin/comments/[reportId]/page.tsx
     - components/admin/comment-queue.tsx

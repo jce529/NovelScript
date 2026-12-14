@@ -3,7 +3,7 @@ phase: 29-comments-and-comment-reports
 date: 2026-12-14
 environment: "일회용 DB(anzafn…, 0059·0060 + 병렬 0061·0062 적용), next dev --webpack :3129, 내장 브라우저"
 tester: Claude (Phase 29 세션) — 사용자 확인 대기
-status: passed-pending-user  # 사용자 "검증 끝" 전
+status: passed  # 사용자 "검증 끝" 2026-12-14
 requirements: [CMT-01, CMT-02, CMT-03, CMT-04, CMT-05, CMT-06]
 ---
 
@@ -49,7 +49,7 @@ requirements: [CMT-01, CMT-02, CMT-03, CMT-04, CMT-05, CMT-06]
 `/admin/comments/{reportId}`가 오류 경계(`목록을 불러오지 못했습니다`)만 보였다. 원인은 서버 페이지가 `'use client'` 모듈에서 `commentLocation`·`COMMENT_ROLE_LABELS`·`ACTION_TYPE_LABELS`를 가져온 것이다. 단위 테스트는 client 경계가 없어서 잡지 못했다.
 - 수정 `2b9e205`: 값을 `lib/admin/display-labels.ts`로 옮겼다. 기존 client 모듈은 다시 export한다.
 - 회귀 테스트 `tests/admin/server-client-boundary.test.ts`: `app/` 아래 서버 파일이 client 모듈에서 컴포넌트가 아닌 값을 가져오면 실패한다. 수정 전 코드에서 정확히 3건을 잡는 것을 확인했다.
-- 문서 `bugs/BUG-01-admin-comment-detail-client-import.md`(fixed, 사용자 검증 후 bug-complete)
+- 정리 문서 `.planning/fixed/29-01 관리자 댓글 신고 상세 client 모듈 import 수정.md`
 
 ## 관찰 (결함으로 분류하지 않음) — O1~O3는 개선 완료
 
