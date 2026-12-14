@@ -256,6 +256,26 @@ describe('pure helpers', () => {
       .toMatchObject({ canLike: false, canReport: false });
   });
 
+  it('commentCapabilities: only anonymous viewers keep the reply button (login prompt); blocked writers do not', () => {
+    const other = { state: 'visible', id: id(2), parentId: null, isMine: false } as never;
+    const reply = { state: 'visible', id: id(3), parentId: id(9), isMine: false } as never;
+    // Anonymous: reply/like/report stay visible so the UI can ask for login.
+    expect(lib.commentCapabilities(other, { commentsEnabled: true, blocker: 'auth_required' }))
+      .toEqual({ canLike: true, canReply: true, canReport: true, canEdit: false, canDelete: false });
+    // D-01: unverified readers like and report but cannot reply.
+    expect(lib.commentCapabilities(other, { commentsEnabled: true, blocker: 'verification_required' }))
+      .toEqual({ canLike: true, canReply: false, canReport: true, canEdit: false, canDelete: false });
+    // D-12: comment suspension blocks replies only; like and report remain.
+    expect(lib.commentCapabilities(other, { commentsEnabled: true, blocker: 'comment_suspended' }))
+      .toEqual({ canLike: true, canReply: false, canReport: true, canEdit: false, canDelete: false });
+    // Account suspension blocks every write, including like and report.
+    expect(lib.commentCapabilities(other, { commentsEnabled: true, blocker: 'write_suspended' }))
+      .toEqual({ canLike: false, canReply: false, canReport: false, canEdit: false, canDelete: false });
+    for (const blocker of ['verification_required', 'comment_suspended', 'write_suspended'] as const) {
+      expect(lib.commentCapabilities(reply, { commentsEnabled: true, blocker }).canReply).toBe(false);
+    }
+  });
+
   it('validateCommentBody trims and counts code points up to 800', () => {
     expect(lib.validateCommentBody('  안녕  ')).toEqual({ ok: true, body: '안녕' });
     expect(lib.validateCommentBody('   ')).toEqual({ ok: false, code: 'invalid_comment_body' });

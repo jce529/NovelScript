@@ -362,9 +362,12 @@ export function commentCapabilities(
 ): CommentCapabilities {
   if (item.state !== 'visible' || !viewer.commentsEnabled) return NONE;
   const accountBlocked = viewer.blocker === 'write_suspended';
+  // Replies are writes: only an open viewer or an anonymous one (login prompt) gets the button.
+  // Unverified (D-01), comment-suspended (D-12) and account-suspended viewers cannot reply.
+  const replyAllowed = viewer.blocker === null || viewer.blocker === 'auth_required';
   return {
     canLike: !accountBlocked,
-    canReply: item.parentId === null ? true : threadParentVisible,
+    canReply: replyAllowed && (item.parentId === null ? true : threadParentVisible),
     canReport: !item.isMine && !accountBlocked,
     canEdit: item.isMine && viewer.blocker === null,
     canDelete: item.isMine && !accountBlocked,
