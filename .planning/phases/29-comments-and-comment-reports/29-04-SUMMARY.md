@@ -103,3 +103,11 @@ metrics:
 ## Self-Check: PASSED
 - FOUND: components/reader/comment-panel.tsx, tests/reader/comment-panel.test.ts
 - FOUND commits: 21c08d1, 410adc9, 09a593b, 798cbfa, 68b250c, d62621a (삭제된 추적 파일 없음)
+
+## 교차 검증 (2026-12-14, 오케스트레이터)
+- 검증자: Codex `gpt-6-sol`. **BLOCKER 0, WARNING 3** → 전부 `ef79ada` fix(29-04)로 반영.
+- W1 (revalidate 뒤 옛 권한·본문): `CommentPanel`이 새 `initial`을 렌더 중 감지해 `server-sync`를 보낸다(`syncWithServer`). viewer(commentsEnabled·blocker·restriction)와 `total`은 서버 값을 따르고, 첫 페이지 스레드는 id로 서버 값으로 바뀐다(숨김·삭제는 자리표시가 되고 로컬 본문은 남지 않음). 로컬 `더 보기` 페이지·펼친 답글·초안·패널 상태는 유지된다. 최신순이면 서버에만 있는 새 스레드를 맨 위에 붙이고, 좋아요순이면 알려진 스레드만 갱신한다. 첫 로드에 실패했던 상태라면 서버 페이지로 채운다.
+- W2 (등록 성공 + 재조회 실패): `submit`이 `{ ok: true, refreshFailed: true }`를 돌려준다. 입력은 비우고, 목록·이전 정렬은 그대로 둔 채 `댓글을 등록했어요. 목록을 불러오지 못했어요.`(답글은 `답글을 …`) 배너(role=alert)와 `다시 시도`(`retryRefresh`, 재조회만 하고 재제출은 없음)를 띄운다.
+- W3 (남은 답글 20개 초과 스레드의 새 답글): 답글 등록 뒤 마지막으로 보인 답글부터 새 답글 id가 나올 때까지 최대 `REPLY_FOLLOW_PAGES`=10페이지(200개)를 이어 읽는다. 그보다 많으면 `답글 더 보기`로 남는다(한계).
+- 검증: `tests/reader/comment-panel.test.ts` 27 passed(+5). `tests/reader` unit 31개 파일 **457 passed**. `npx tsc --noEmit` 0. eslint 경고 없음.
+- 미검증: prop 재수신 자체(렌더 중 동기화)는 DOM이 없어 재렌더 테스트를 못 했고, 리듀서(`server-sync`)와 SSR 스모크만 확인했다.
