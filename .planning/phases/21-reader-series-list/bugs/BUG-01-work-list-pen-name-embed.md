@@ -51,3 +51,24 @@ files:
 - `tests/discovery/work-list.test.ts`: 가짜 클라이언트에 `rpc()`를 넣고, select 문자열에 `profiles(`가 없고 `owner_id`가 있는지, 100개 초과 작가가 청크로 나뉘는지, RPC 오류 시 throw, 누락 작가 "작가" 대체를 확인.
 - 일회용 DB에서 anon으로 `listWorkSeries` 호출 → 오류 없이 목록, 다른 작가 필명 표시.
 - `/series` 브라우저 확인(일회용 DB 서버).
+
+## 적용한 수정 (2026-12-14, bug-execute)
+
+- `lib/discovery/work-list.ts`
+  - select의 `profiles(pen_name)`를 `owner_id`로 바꿨다.
+  - `WORK_AUTHOR_NAME_BATCH_SIZE = 100`을 추가했다.
+  - 고유 작가 ID를 100개씩 `ranking_public_pen_names`로 조회해 `profiles: { pen_name }` 모양으로 채운 뒤 기존 `buildWorkSeriesResult`에 넘긴다. 순수 함수와 기존 테스트는 바꾸지 않았다.
+  - RPC 오류는 throw하고, 맵에 없는 작가는 "작가"로 둔다. 상단 주석도 고쳤다.
+- `tests/discovery/work-list-query.test.ts` (신규, 4개)
+  - select에 `owner_id`가 있고 `profiles(`가 없다.
+  - RPC 이름과 고유 ID, 필명 매핑, 누락 작가의 "작가" 대체를 확인한다.
+  - 105명이면 100+5로 나눠 호출한다.
+  - RPC 오류 시 throw한다.
+  - 작품이 없으면 RPC를 호출하지 않는다.
+- 결과
+  - `tests/discovery`: 39 통과. DB 파일 2개(feed, public-read-rls)는 env 없이 수집 실패하며, 이는 이번 수정 전에도 같은 기존 동작이다.
+  - `tsc --noEmit`: 0 오류.
+  - 일회용 DB(anzafn)에서 anon으로 `listWorkSeries` 실호출: 오류 없이 total 41, 첫 페이지 24개 모두 공개 필명이 채워졌다.
+- 남은 것
+  - `/series` 브라우저 화면은 따로 열어 보지 않았다(화면 코드 변경 없음, 데이터 경로만 수정).
+  - 이 수정은 0062가 있는 DB에서만 동작한다. 공유 DB에는 0062 적용 뒤 배포해야 한다.
