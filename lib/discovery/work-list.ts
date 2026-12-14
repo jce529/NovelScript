@@ -12,6 +12,8 @@ export const WORK_LIST_QUERY_BATCH_SIZE = 1000;
 
 /** URL/헤더 16KB 한도 초과를 피하기 위한 work_likes IN 질의 배치 크기 */
 export const WORK_LIKE_QUERY_BATCH_SIZE = 150;
+/** `ranking_public_pen_names`(0062) 입력 상한과 같은 작가 ID 청크 크기. */
+export const WORK_AUTHOR_NAME_BATCH_SIZE = 100;
 
 export type WorkSeriesKind = 'free' | 'paid';
 export type WorkListKindFilter = WorkSeriesKind | 'all';
@@ -49,6 +51,7 @@ export interface RawWorkListRow {
   cover_image_url: string | null;
   genre: string | null;
   serial_status?: WorkSerialStatus | string | null;
+  owner_id?: string | null;
   profiles?: RawWorkProfileInput | RawWorkProfileInput[] | null;
   chapters?: WorkListChapterInput[] | null;
 }
@@ -530,7 +533,9 @@ export function buildWorkSeriesResult(
  * 1. 무료/유료 단일 분류(`price_tier`), 연재 시작일(최초 공개 `published_at`), 최근 업데이트일(마지막 공개 `published_at`),
  *    다음화 이동률(`ctr`)이 모두 `chapters` 집계에 의존하므로 단일 PostgREST range 슬라이싱으로는 정확한 정렬·필터·총 건수(`total`)를 구할 수 없다.
  * 2. 따라서 `works`와 공개 판정에 필요한 최소 회차 필드(`order_index, is_published, deleted_at, published_at, price_tier, view_count`) 및
- *    작가 필명(`profiles(pen_name)` 조인으로 N+1 회피)을 안정적인 `id` 순서로 1000행(`WORK_LIST_QUERY_BATCH_SIZE`)씩 반복 조회한다.
+ *    작가 ID(`owner_id`)를 안정적인 `id` 순서로 1000행(`WORK_LIST_QUERY_BATCH_SIZE`)씩 반복 조회한다.
+ *    작가 필명은 `profiles` 임베드를 쓰지 않는다(works↔profiles 경로가 여럿이라 PGRST201, profiles RLS는 본인 행만 허용 — Phase 21 BUG-01).
+ *    대신 고유 `owner_id`를 100개씩 `ranking_public_pen_names`(0062) RPC로 조회해 공개 필명만 채운다.
  * 3. 삭제(`deleted_at IS NULL`)·관리자 블라인드(`admin_blinded = false`)·세계수 가지 초안(`is_branch_draft = false`, 0050 공개 정책 정합)을 명시적으로 제외한다.
  * 4. `work_likes`는 URL/헤더 길이 한도를 넘지 않도록 150개(`WORK_LIKE_QUERY_BATCH_SIZE`) 단위로 배치 조회한다.
  * 5. 한계 및 전환 지점: 작품·회차 수가 크게 증가하면 전체 읽기 응답 크기·메모리·지연이 선형 증가하므로,
@@ -548,7 +553,7 @@ export async function listWorkSeries(
     let query = supabase
       .from('works')
       .select(
-        'id, title, cover_image_url, genre, serial_status, profiles(pen_name), chapters(order_index, is_published, deleted_at, published_at, price_tier, view_count)'
+        'id, title, cover_image_url, genre, serial_status, owner_id, chapters(order_index, is_published, deleted_at, published_at, price_tier, view_count)'
       )
       .is('deleted_at', null)
       .eq('admin_blinded', false)
@@ -593,5 +598,35 @@ export async function listWorkSeries(
     }
   }
 
-  return buildWorkSeriesResult(rawWorks, likeCounts, params);
+  const ownerIds = [
+    ...new Set(
+      rawWorks
+        .map((work) => work.owner_id)
+        .filter((id): id is string => typeof id === 'string' && id.length > 0)
+    ),
+  ];
+  const penNames = new Map<string, string>();
+
+  for (let i = 0; i < ownerIds.length; i += WORK_AUTHOR_NAME_BATCH_SIZE) {
+    const batchIds = ownerIds.slice(i, i + WORK_AUTHOR_NAME_BATCH_SIZE);
+    const { data: nameRows, error: nameError } = await supabase.rpc(
+      'ranking_public_pen_names',
+      { p_owner_ids: batchIds }
+    );
+
+    if (nameError) {
+      throw new Error(nameError.message);
+    }
+
+    for (const row of (nameRows ?? []) as { owner_id: string; pen_name: string | null }[]) {
+      if (row.pen_name) penNames.set(row.owner_id, row.pen_name);
+    }
+  }
+
+  const worksWithNames = rawWorks.map((work) => ({
+    ...work,
+    profiles: { pen_name: (work.owner_id && penNames.get(work.owner_id)) || null },
+  }));
+
+  return buildWorkSeriesResult(worksWithNames, likeCounts, params);
 }
