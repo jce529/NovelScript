@@ -5,7 +5,7 @@
  */
 
 export const TAP_MOVE_LIMIT_PX = 10;
-export type ChromeOverlay = 'toc' | 'settings' | 'report';
+export type ChromeOverlay = 'toc' | 'settings' | 'report' | 'comments';
 
 export interface ChromeState {
   visible: boolean;

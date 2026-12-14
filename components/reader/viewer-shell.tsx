@@ -12,6 +12,7 @@ import { TocSheet } from '@/components/reader/toc-sheet';
 import { ViewerSettingsPopover } from '@/components/reader/viewer-settings-sheet';
 import { useViewerDark } from '@/components/reader/viewer-dark';
 import { ViewTracker, chapterVisitKey } from '@/components/reader/view-tracker';
+import { CommentPanel } from '@/components/reader/comment-panel';
 import { useReadingProgress } from '@/components/reader/use-reading-progress';
 import styles from '@/components/reader/viewer.module.css';
 import { trackChapterOpenAction } from '@/app/works/[workId]/chapters/[chapterId]/actions';
@@ -19,6 +20,7 @@ import { toggleSubscriptionAction } from '@/app/works/[workId]/actions';
 import { UNAVAILABLE_CONTENT_MESSAGE } from '@/lib/access/actions';
 import { viewerLockModel } from '@/lib/moderation/user-actions';
 import type { ChapterReadingState } from '@/lib/reader/chapter-reading';
+import type { ChapterCommentsPage, CommentResult } from '@/lib/reader/comments';
 import type { ViewerPreferences } from '@/lib/reader/viewer-preferences';
 import {
   END_DIALOG_COPY,
@@ -29,6 +31,7 @@ import {
   nextControl,
   prevControl,
   shouldCallToggleSubscription,
+  type ChromeState,
 } from '@/lib/reader/viewer-chrome';
 
 const END_SENTINEL_MS = 1000;
@@ -36,7 +39,7 @@ const BAR_TRANSITION = 'transition-transform duration-200 motion-reduce:transiti
 
 export function ViewerShell({
   workId, chapter, prev, next, toc, loggedIn, onSubmitReport,
-  initialPreferences, initialReadingState, initialSubscribed,
+  initialPreferences, initialReadingState: serverReadingState, initialSubscribed, initialComments,
 }: {
   workId: string;
   chapter: PublicChapter;
@@ -48,7 +51,12 @@ export function ViewerShell({
   initialPreferences: ViewerPreferences;
   initialReadingState: ChapterReadingState | null;
   initialSubscribed: boolean;
+  /** 29-04: first comment page from the server; read once by the panel. */
+  initialComments?: CommentResult<{ page: ChapterCommentsPage }>;
 }) {
+  // A comment create/edit/delete revalidates this route and re-renders the page with fresh props
+  // under the same key. Freeze the saved position so that re-render cannot re-run the restore.
+  const [initialReadingState] = useState(serverReadingState);
   const [chrome, dispatch] = useReducer(chromeReducer, INITIAL_CHROME);
   const [preferences, setPreferences] = useState(initialPreferences);
   const dark = useViewerDark(preferences.mode);
@@ -60,6 +68,10 @@ export function ViewerShell({
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
   const interacted = useRef(false);
+  // Esc that closes an overlay (comments, TOC) must not also hide the bars: the overlay's focus
+  // returns to its trigger inside the bar. Mirrors chrome.overlay as of the last commit.
+  const overlayRef = useRef<ChromeState['overlay']>(null);
+  useEffect(() => { overlayRef.current = chrome.overlay; }, [chrome.overlay]);
   // D-13: blind wins over entitlement and payment; only purchase_required may show a purchase CTA.
   const lock = viewerLockModel(chapter);
   const readable = lock.kind === 'content';
@@ -87,7 +99,7 @@ export function ViewerShell({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') dispatch({ type: 'hide' });
+      if (e.key === 'Escape' && !overlayRef.current) dispatch({ type: 'hide' });
     };
     const mark = () => { interacted.current = true; };
     window.addEventListener('keydown', onKey);
@@ -144,7 +156,7 @@ export function ViewerShell({
   }
 
   const onOverlay = useCallback(
-    (overlay: 'toc' | 'settings') => (open: boolean) =>
+    (overlay: 'toc' | 'settings' | 'comments') => (open: boolean) =>
       dispatch(open ? { type: 'open-overlay', overlay } : { type: 'close-overlay' }),
     [],
   );
@@ -284,9 +296,14 @@ export function ViewerShell({
               이전화
             </Link>
           )}
-          <button type="button" disabled aria-disabled="true" className="text-sm text-muted-foreground opacity-60">
-            댓글 (준비 중)
-          </button>
+          <CommentPanel
+            workId={workId}
+            chapterId={chapter.id}
+            initial={initialComments}
+            dark={dark}
+            open={chrome.overlay === 'comments'}
+            onOpenChange={onOverlay('comments')}
+          />
           {nextState.kind === 'navigate' ? (
             <Link
               href={`/works/${workId}/chapters/${next!.id}`}

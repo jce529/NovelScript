@@ -6,6 +6,7 @@ import { getPublicChapter, listPublicChapters } from '@/lib/chapters/actions';
 import { getPublicWork } from '@/lib/works/actions';
 import { getChapterReadingState } from '@/lib/reader/chapter-reading';
 import { getSubscriptionState } from '@/lib/reader/subscriptions';
+import { commentFailure, getChapterComments, type ChapterCommentsPage, type CommentResult } from '@/lib/reader/comments';
 import { VIEWER_COOKIE, parseViewerPreferences } from '@/lib/reader/viewer-preferences';
 import { ViewerShell } from '@/components/reader/viewer-shell';
 import { submitReportAction } from './actions';
@@ -53,6 +54,15 @@ export default async function ViewerPage({
     }
   }
 
+  // 29-04: first comment page (latest, 20) for the bottom-bar count and the panel. Works for guests;
+  // a closed work still lists its comments (D-14). Failure never blocks the chapter itself.
+  let initialComments: CommentResult<{ page: ChapterCommentsPage }>;
+  try {
+    initialComments = await getChapterComments(supabase, { workId, chapterId });
+  } catch {
+    initialComments = commentFailure('load_failed');
+  }
+
   return (
     <ViewerShell
       // A new chapter is a new visit: remount for a fresh session id and scroll start.
@@ -63,6 +73,7 @@ export default async function ViewerPage({
       initialPreferences={initialPreferences}
       initialReadingState={initialReadingState}
       initialSubscribed={initialSubscribed}
+      initialComments={initialComments}
     />
   );
 }
