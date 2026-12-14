@@ -29,7 +29,9 @@ const ready = Boolean(process.env.MCP_DISPOSABLE_PROJECT_REF?.trim() && dbUrl &&
 const READ_TABLES = ['works', 'chapters', 'kb_nodes', 'work_ai_instructions'] as const;
 /**
  * 13-PLAN-NOTES catalog (40 permanent public tables) + 14-01 mcp_proposals = 41, + 0057 author_subscriptions
- * and 0058 work_tags / search_* (5) = 47, confirmed against the disposable DB.
+ * and 0058 work_tags / search_* (5) = 47, confirmed against the disposable DB. + 0062 (Phase 23)
+ * ranking_snapshot_entries / ranking_snapshot_runs = 49 on this branch (51 + 2 = 53 once Phase 29's
+ * 0059/0060 comment tables merge; Phase 22's 0061 adds no table).
  */
 const EXPECTED_PUBLIC_TABLES = [
   'admin_actions', 'admin_users', 'ai_doc_activation_approvals', 'ai_doc_activation_evidence',
@@ -37,7 +39,8 @@ const EXPECTED_PUBLIC_TABLES = [
   'byok_keys', 'byok_validation_log', 'chapter_reading_state', 'chapters', 'entitlements',
   'kb_nodes', 'kb_template_backfill_copies', 'kb_template_seed_catalog', 'ledger_entries',
   'mcp_connections', 'mcp_proposals', 'moderation_review_requests', 'order_items', 'orders', 'payment_orders',
-  'payment_topup_tiers', 'profiles', 'publication_notifications', 'reading_progress', 'reports',
+  'payment_topup_tiers', 'profiles', 'publication_notifications',
+  'ranking_snapshot_entries', 'ranking_snapshot_runs', 'reading_progress', 'reports',
   'search_featured_terms', 'search_hidden_terms', 'search_queries', 'search_settings',
   'user_sanctions', 'wallets', 'warning_acknowledgements', 'work_ai_instructions',
   'work_bookmarks', 'work_likes', 'work_subscriptions', 'work_tags', 'works', 'world_branch_docs',
@@ -290,11 +293,11 @@ describe.skipIf(!ready)('MCP D-17 read boundary on disposable Supabase (0039)', 
   }, 180_000);
 
   describe('catalog', () => {
-    it('classifies every permanent public table (47) into blocked or owner-read', async () => {
+    it('classifies every permanent public table (49) into blocked or owner-read', async () => {
       const tables = await query(`select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
         where n.nspname = 'public' and c.relkind in ('r', 'p') and c.relpersistence = 'p' order by 1`);
       expect(tables.map((row) => row.relname as string).sort()).toEqual(EXPECTED_PUBLIC_TABLES);
-      expect(BLOCKED_TABLES).toHaveLength(43);
+      expect(BLOCKED_TABLES).toHaveLength(45);
       expect(BLOCKED_TABLES).toContain('mcp_proposals');
       for (const table of SENSITIVE_0038) expect(BLOCKED_TABLES).toContain(table);
 
@@ -485,7 +488,7 @@ describe.skipIf(!ready)('MCP D-17 read boundary on disposable Supabase (0039)', 
   });
 
   describe('blocked tables', () => {
-    it('OAuth claims see 0 rows (or are denied) on all 43 blocked tables while browser claims see own rows', async () => {
+    it('OAuth claims see 0 rows (or are denied) on all 45 blocked tables while browser claims see own rows', async () => {
       const oauthClaims = { ...aTok.claims, role: 'authenticated' };
       const browserClaims = { ...decodeClaims(aBrowser), role: 'authenticated' };
       const oauthCounts = await asClaims(oauthClaims, async () => {
