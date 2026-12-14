@@ -178,16 +178,73 @@ describe('listLibraryReading (D-05·D-06·D-08)', () => {
   });
 });
 
+describe('listLibraryReading: 순번을 알 수 없는 회차', () => {
+  it('RLS로 마지막 읽은 회차가 보이지 않으면 chapterNumber=null, unavailable=true (1화로 표시하지 않음)', async () => {
+    const works = [work('a', 'A')];
+    const chapters = [ch('a1', 'a', 0)];
+    const r = await listLibraryReading(
+      build([rp('a', 'ghost', '2026-01-01T00:00:00Z')], works, chapters) as never,
+      { userId: U }
+    );
+    expect(r.items[0]).toMatchObject({
+      chapterNumber: null, unavailable: true, readHref: null, progressPercent: null, totalChapters: null,
+    });
+  });
+});
+
 describe('setLibraryReadingHidden', () => {
+  const UID = '11111111-1111-4111-8111-111111111111';
+  const okAccess = { can_write: true, reason: 'ok' };
+
   it('RPC set_reading_progress_hidden을 호출하고 행 존재 여부를 돌려준다', async () => {
     const seen: { fn: string; args: Row }[] = [];
-    const supa = fakeSupabase({}, (fn, args) => { seen.push({ fn, args }); return true; });
-    await expect(setLibraryReadingHidden(supa as never, { workId: 'w1', hidden: true })).resolves.toBe(true);
-    expect(seen).toEqual([{ fn: 'set_reading_progress_hidden', args: { p_work_id: 'w1', p_hidden: true } }]);
+    const supa = fakeSupabase({}, (fn, args) => {
+      seen.push({ fn, args });
+      return fn === 'get_write_access' ? okAccess : true;
+    });
+    await expect(setLibraryReadingHidden(supa as never, { workId: 'w1', userId: UID, hidden: true }))
+      .resolves.toEqual({ updated: true });
+    expect(seen.find((c) => c.fn === 'set_reading_progress_hidden')).toEqual(
+      { fn: 'set_reading_progress_hidden', args: { p_work_id: 'w1', p_hidden: true } });
   });
 
-  it('행이 없으면 false', async () => {
-    const supa = fakeSupabase({}, () => false);
-    await expect(setLibraryReadingHidden(supa as never, { workId: 'w1', hidden: false })).resolves.toBe(false);
+  it('행이 없으면 updated=false', async () => {
+    const supa = fakeSupabase({}, (fn) => (fn === 'get_write_access' ? okAccess : false));
+    await expect(setLibraryReadingHidden(supa as never, { workId: 'w1', userId: UID, hidden: false }))
+      .resolves.toEqual({ updated: false });
+  });
+
+  it('정지 계정은 사전 점검에서 denied로 돌려주고 숨김 RPC를 호출하지 않는다', async () => {
+    const seen: string[] = [];
+    const supa = fakeSupabase({}, (fn) => {
+      seen.push(fn);
+      return { can_write: false, reason: 'permanent_suspension' };
+    });
+    const res = await setLibraryReadingHidden(supa as never, { workId: 'w1', userId: UID, hidden: true });
+    expect(res.denied?.code).toBe('write_suspended');
+    expect(res.updated).toBeUndefined();
+    expect(seen).not.toContain('set_reading_progress_hidden');
+  });
+
+  it('DB write_access_denied 예외는 원문 메시지 없이 denied로 변환한다', async () => {
+    const supa = {
+      rpc: async (fn: string) => fn === 'get_write_access'
+        ? { data: okAccess, error: null }
+        : { data: null, error: { message: 'write_access_denied: secret detail' } },
+    };
+    const res = await setLibraryReadingHidden(supa as never, { workId: 'w1', userId: UID, hidden: true });
+    expect(res.denied?.code).toBe('write_forbidden');
+    expect(JSON.stringify(res)).not.toContain('secret detail');
+  });
+
+  it('그 밖의 DB 오류는 안전한 일반 메시지로 돌려준다', async () => {
+    const supa = {
+      rpc: async (fn: string) => fn === 'get_write_access'
+        ? { data: okAccess, error: null }
+        : { data: null, error: { message: 'relation x exploded' } },
+    };
+    const res = await setLibraryReadingHidden(supa as never, { workId: 'w1', userId: UID, hidden: true });
+    expect(res.error).toBeTruthy();
+    expect(JSON.stringify(res)).not.toContain('exploded');
   });
 });

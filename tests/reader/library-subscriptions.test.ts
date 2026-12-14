@@ -13,7 +13,10 @@ interface Fixture {
   subsError?: boolean;
 }
 
+interface FilterCall { table: string; method: string; args: unknown[] }
+
 function makeClient(f: Fixture) {
+  const filters: FilterCall[] = [];
   const rpc = vi.fn(async (name: string) => {
     if (name !== 'list_my_author_subscriptions') return { data: null, error: { message: 'unexpected' } };
     if (f.authors === 'error') return { data: null, error: { message: 'boom' } };
@@ -25,12 +28,14 @@ function makeClient(f: Fixture) {
       : table === 'works' ? { data: f.works ?? [], error: null }
         : { data: f.chapters ?? [], error: null };
     const chain: Record<string, unknown> = {};
-    for (const m of ['select', 'eq', 'in', 'is']) chain[m] = vi.fn(() => chain);
+    for (const m of ['select', 'eq', 'in', 'is']) {
+      chain[m] = vi.fn((...args: unknown[]) => { filters.push({ table, method: m, args }); return chain; });
+    }
     chain.then = (resolve: (v: unknown) => unknown) => resolve(result);
     return chain;
   });
   const auth = { getUser: vi.fn(async () => ({ data: { user: { id: UID } }, error: null })) };
-  return { client: { rpc, from, auth } as unknown as SupabaseClient, rpc };
+  return { client: { rpc, from, auth } as unknown as SupabaseClient, rpc, filters };
 }
 
 const authorRow = (n: number, penName: string | null, notify = true, day = 10) => ({
@@ -93,7 +98,7 @@ describe('listLibrarySubscriptions (22-04, LIB-04)', () => {
     expect(third.authors!.hasMore).toBe(false);
   });
 
-  it('shows 알 수 없는 작가 without a link when penName is null, and uses one raw RPC for visibility', async () => {
+  it('shows 알 수 없는 작가 without a link when penName is null, using a single RPC call', async () => {
     const { client, rpc } = makeClient({
       authors: [authorRow(1, null, false), authorRow(2, '공개 작가'), authorRow(3, null)],
     });
@@ -102,8 +107,7 @@ describe('listLibrarySubscriptions (22-04, LIB-04)', () => {
     expect(items[0]).toMatchObject({ penName: '알 수 없는 작가', linkable: false, notify: false });
     expect(items[1]).toMatchObject({ penName: '공개 작가', linkable: true });
     expect(items[2].linkable).toBe(false);
-    // Phase 28 listMyAuthorSubscriptions 1회 + 일괄 공개 여부 조회 1회, 작가 수와 무관.
-    expect(rpc.mock.calls.filter(([n]) => n === 'list_my_author_subscriptions')).toHaveLength(2);
+    expect(rpc.mock.calls.filter(([n]) => n === 'list_my_author_subscriptions')).toHaveLength(1);
   });
 
   it('formats the author meta as 구독한 날 YYYY.MM.DD in KST', async () => {
@@ -125,7 +129,7 @@ describe('listLibrarySubscriptions (22-04, LIB-04)', () => {
     expect(res.authorsError).toBe('구독 설정을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
   });
 
-  it('drops links for every author when the bulk visibility lookup fails', async () => {
+  it('keeps valid pen names even if a second RPC call would fail (only one call is made)', async () => {
     let call = 0;
     const base = makeClient({ authors: [authorRow(1, '작가')] });
     const rpc = vi.fn(async () => {
@@ -134,7 +138,24 @@ describe('listLibrarySubscriptions (22-04, LIB-04)', () => {
     });
     const client = { ...(base.client as unknown as object), rpc } as unknown as SupabaseClient;
     const res = await listLibrarySubscriptions(client, { userId: UID });
-    expect(res.authors!.items[0]).toMatchObject({ penName: '알 수 없는 작가', linkable: false });
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(res.authors!.items[0]).toMatchObject({ penName: '작가', linkable: true });
+  });
+
+  it('records the visibility filters used for works and chapters', async () => {
+    const { client, filters } = makeClient({
+      subs: [{ work_id: 'w1', notify: true, created_at: '2026-12-01T00:00:00Z' }],
+      works: [{ id: 'w1', title: '작품', cover_image_url: null, serial_status: 'ongoing' }],
+    });
+    await listLibrarySubscriptions(client, { userId: UID });
+    const f = (table: string, method: string) => filters.filter((c) => c.table === table && c.method === method).map((c) => c.args);
+    expect(f('work_subscriptions', 'eq')).toContainEqual(['user_id', UID]);
+    expect(f('works', 'in')).toContainEqual(['id', ['w1']]);
+    expect(f('works', 'eq')).toContainEqual(['admin_blinded', false]);
+    expect(f('works', 'is')).toContainEqual(['deleted_at', null]);
+    expect(f('chapters', 'in')).toContainEqual(['work_id', ['w1']]);
+    expect(f('chapters', 'eq')).toEqual(expect.arrayContaining([['is_published', true], ['admin_blinded', false]]));
+    expect(f('chapters', 'is')).toContainEqual(['deleted_at', null]);
   });
 
   it('throws when the work subscription query fails', async () => {

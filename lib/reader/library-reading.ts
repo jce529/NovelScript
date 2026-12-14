@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { checkWriteAccess, isWriteAccessDbError, WRITE_FORBIDDEN_MESSAGE, type ToggleDenial } from '../auth/write-access';
 import { LIBRARY_PAGE_SIZE, normalizeLibraryPage } from './library-favorites';
 
 /** D-05·D-06·D-08: 내서재 이어 읽기 탭 조회. 숨김(hidden_at)은 페이지 제한 전에 제외한다. */
@@ -7,8 +8,9 @@ export interface LibraryReadingItem {
   title: string;
   coverImageUrl: string | null;
   chapterId: string;
-  /** 마지막으로 읽은 회차 순번(order_index + 1). 재번호화하지 않는다. */
-  chapterNumber: number;
+  /** 마지막으로 읽은 회차 순번(order_index + 1). 재번호화하지 않는다.
+   * RLS로 순번을 알 수 없으면 null(unavailable=true) — UI는 번호를 표시하지 않는다. */
+  chapterNumber: number | null;
   /** 블라인드·미발행을 제외한 공개 회차 수. unavailable이면 표시하지 않는다. */
   totalChapters: number | null;
   /** 0~100. unavailable이면 null(진도 바 숨김). */
@@ -87,10 +89,11 @@ export async function listLibraryReading(
   for (const c of (readRes.data ?? []) as ChapterRow[]) readOrder.set(c.id, c.order_index);
 
   const items: LibraryReadingItem[] = rows.map((row) => {
-    const chapterNumber = (readOrder.get(row.chapter_id) ?? 0) + 1;
-    const readable = publicIds.has(row.chapter_id);
+    const order = readOrder.get(row.chapter_id);
+    const chapterNumber = order === undefined ? null : order + 1;
+    const readable = publicIds.has(row.chapter_id) && chapterNumber !== null;
     const totalChapters = publicCount.get(row.work_id) ?? 0;
-    const percent = readable && totalChapters > 0
+    const percent = readable && chapterNumber !== null && totalChapters > 0
       ? Math.max(0, Math.min(100, Math.round((chapterNumber / totalChapters) * 100)))
       : null;
     return {
@@ -111,15 +114,36 @@ export async function listLibraryReading(
   return { items, total, page: pageNo, hasMore: total > end };
 }
 
-/** D-06: X 숨기기 / 실행 취소. 진도·완독 기록은 건드리지 않는다(0061 RPC). 행이 없으면 false. */
+export interface SetLibraryReadingHiddenResult {
+  /** RPC가 행을 찾아 갱신했는지. 실패·거부 시 undefined. */
+  updated?: boolean;
+  /** 정지 계정 등 쓰기 거부. DB 메시지는 노출하지 않는다. */
+  denied?: ToggleDenial;
+  error?: string;
+}
+
+const HIDE_FAILURE_MESSAGE = '숨김 설정을 변경하지 못했어요.';
+
+/** D-06: X 숨기기 / 실행 취소. 진도·완독 기록은 건드리지 않는다(0061 RPC). 정지 계정은 denied로 돌려준다. */
 export async function setLibraryReadingHidden(
   supabase: SupabaseClient,
-  { workId, hidden }: { workId: string; hidden: boolean }
-): Promise<boolean> {
-  const { data, error } = await supabase.rpc('set_reading_progress_hidden', {
-    p_work_id: workId,
-    p_hidden: hidden,
-  });
-  if (error) throw new Error(error.message);
-  return data === true;
+  { workId, userId, hidden }: { workId: string; userId: string; hidden: boolean }
+): Promise<SetLibraryReadingHiddenResult> {
+  const access = await checkWriteAccess(supabase, userId);
+  if (!access.ok) return { denied: { error: access.error, code: access.code } };
+  try {
+    const { data, error } = await supabase.rpc('set_reading_progress_hidden', {
+      p_work_id: workId,
+      p_hidden: hidden,
+    });
+    if (error) {
+      if (isWriteAccessDbError(error.message)) {
+        return { denied: { error: WRITE_FORBIDDEN_MESSAGE, code: 'write_forbidden' } };
+      }
+      return { error: HIDE_FAILURE_MESSAGE };
+    }
+    return { updated: data === true };
+  } catch {
+    return { error: HIDE_FAILURE_MESSAGE };
+  }
 }

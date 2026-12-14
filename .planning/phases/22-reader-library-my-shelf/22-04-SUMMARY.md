@@ -44,3 +44,8 @@ metrics:
 - 작품 메타의 `매주 월·목 연재` 같은 연재 주기 데이터는 없어 `completed`·`lastPublishedAt`·`publicChapterCount`만 제공한다.
 
 ## Self-Check: PASSED
+
+## 리뷰 수정
+
+- `list_my_author_subscriptions`를 한 번만 호출한다. `listAuthorProfileVisibility`를 제거하고, library-subscriptions 안에서 Phase 28과 같은 검증·실패 문구로 항목을 만들며 `linkable`은 원본 penName 유무로 정한다. 두 번째 호출 실패로 유효한 penName이 `알 수 없는 작가`로 덮어써지던 문제를 없앴다.
+- 테스트의 fake client가 eq/is/in 인자를 기록하고, 작품·회차 가시성 필터(admin_blinded=false, deleted_at is null, is_published=true)와 RPC 1회 호출을 검증한다.

@@ -49,3 +49,9 @@ None - plan executed as written. (UI 연결·액션은 후속 plan 범위라 `se
 - 마지막 회차 접근 판정은 공개(is_published, 비블라인드, 비삭제) 기준이다. 유료 잠금 여부는 "볼 수 없음"과 무관하다고 보았다(UI-SPEC 기준 블라인드·비공개만).
 
 ## Self-Check: PASSED
+
+## 리뷰 수정
+
+- `setLibraryReadingHidden`: `checkWriteAccess` 사전 점검과 `write_access_denied` DB 오류 분기를 추가했다. 시그니처는 `(supabase, { workId, userId, hidden }) => Promise<{ updated?: boolean; denied?: ToggleDenial; error?: string }>`이며 DB 원문 메시지는 노출하지 않는다. 호출부는 아직 없다.
+- `LibraryReadingItem.chapterNumber`를 `number | null`로 변경했다. RLS로 순번을 알 수 없으면 null이고 `unavailable=true`다(기존에는 1화로 표시됨). 후속 UI(22-05)는 null이면 회차 번호를 표시하지 않아야 한다.
+- 테스트: 순번 null, 정지 계정 denied, DB 예외 변환, 일반 오류 케이스 추가.

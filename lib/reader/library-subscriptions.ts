@@ -1,5 +1,4 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { listMyAuthorSubscriptions } from '../author/subscriptions';
 import { LIBRARY_PAGE_SIZE, normalizeLibraryPage } from './library-favorites';
 
 /** D-01·D-02: 내서재 알림 구독 탭의 두 섹션(작품 알림·작가 알림). notify=false 항목도 목록에 남는다. */
@@ -65,23 +64,44 @@ function section<T>(all: T[], page: number): LibrarySubscriptionSection<T> {
   return { items: all.slice(0, end), total: all.length, page, hasMore: all.length > end };
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const AUTHORS_AUTH_REQUIRED = '로그인 후 이용해 주세요.';
+const AUTHORS_UNAVAILABLE = '구독 설정을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.';
+
+type AuthorListResult = { ok: true; items: LibraryAuthorSubscriptionItem[] } | { ok: false; error: string };
+
 /**
- * list_my_author_subscriptions 원본 결과를 한 번에 읽어 authorId별 공개 프로필 존재 여부를 매핑한다.
- * penName=null(삭제·탈퇴·비공개)과 조회 실패는 모두 링크 없음으로 처리한다.
+ * list_my_author_subscriptions를 정확히 한 번 호출해(Phase 28 listMyAuthorSubscriptions와 같은 검증·실패 문구)
+ * 작가 섹션 항목과 링크 가능 여부(원본 penName !== null)를 함께 만든다.
+ * penName=null(삭제·탈퇴·비공개)만 `알 수 없는 작가`·링크 없음이고, 유효한 penName은 절대 덮어쓰지 않는다.
  */
-export async function listAuthorProfileVisibility(supabase: SupabaseClient): Promise<Map<string, boolean>> {
-  const visible = new Map<string, boolean>();
+async function listAuthorSubscriptionItems(supabase: SupabaseClient): Promise<AuthorListResult> {
   try {
+    const { data: auth, error: authError } = await supabase.auth.getUser();
+    if (authError || !auth.user?.id) return { ok: false, error: AUTHORS_AUTH_REQUIRED };
     const { data, error } = await supabase.rpc('list_my_author_subscriptions');
-    if (error || !Array.isArray(data)) return visible;
+    if (error || !Array.isArray(data)) return { ok: false, error: AUTHORS_UNAVAILABLE };
+    const items: LibraryAuthorSubscriptionItem[] = [];
     for (const value of data) {
-      if (!value || typeof value !== 'object') continue;
+      if (!value || typeof value !== 'object') return { ok: false, error: AUTHORS_UNAVAILABLE };
       const row = value as Record<string, unknown>;
-      if (typeof row.authorId !== 'string') continue;
-      visible.set(row.authorId, typeof row.penName === 'string' && row.penName.trim().length > 0);
+      if (typeof row.authorId !== 'string' || !UUID.test(row.authorId) ||
+        !(row.penName === null || typeof row.penName === 'string') ||
+        typeof row.notify !== 'boolean' || typeof row.subscribedAt !== 'string') {
+        return { ok: false, error: AUTHORS_UNAVAILABLE };
+      }
+      const trimmed = row.penName?.trim() ?? '';
+      items.push({
+        authorId: row.authorId,
+        penName: trimmed || UNKNOWN_AUTHOR_NAME,
+        notify: row.notify,
+        subscribedAt: row.subscribedAt,
+        metaLabel: formatSubscribedDate(row.subscribedAt),
+        linkable: trimmed.length > 0,
+      });
     }
-  } catch { /* 링크 없음으로 처리 */ }
-  return visible;
+    return { ok: true, items };
+  } catch { return { ok: false, error: AUTHORS_UNAVAILABLE }; }
 }
 
 async function listWorkSubscriptions(supabase: SupabaseClient, userId: string): Promise<LibraryWorkSubscriptionItem[]> {
@@ -142,24 +162,12 @@ export async function listLibrarySubscriptions(
 
   const [workAll, authorRes] = await Promise.all([
     listWorkSubscriptions(supabase, userId),
-    listMyAuthorSubscriptions(supabase),
+    listAuthorSubscriptionItems(supabase),
   ]);
   const works = section(workAll, workPageNo);
 
   if (!authorRes.ok) return { works, authors: null, authorsError: authorRes.error };
 
-  // 작가 행 수와 관계없이 공개 여부 조회는 일괄 RPC 한 번이다.
-  const visibility = authorRes.items.length > 0 ? await listAuthorProfileVisibility(supabase) : new Map<string, boolean>();
-  const authorAll: LibraryAuthorSubscriptionItem[] = authorRes.items.map((a) => {
-    const linkable = visibility.get(a.authorId) === true;
-    return {
-      authorId: a.authorId,
-      penName: linkable ? a.penName : UNKNOWN_AUTHOR_NAME,
-      notify: a.notify,
-      subscribedAt: a.subscribedAt,
-      metaLabel: formatSubscribedDate(a.subscribedAt),
-      linkable,
-    };
-  });
+  const authorAll = authorRes.items;
   return { works, authors: section(authorAll, authorPageNo), authorsError: null };
 }
