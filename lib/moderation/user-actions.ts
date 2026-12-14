@@ -65,8 +65,22 @@ export interface PublicationNotice {
 
 export const PUBLICATION_NOTICE_LIMIT = 25;
 
+/** 29-08: 댓글 조치 알림 DTO. 공개 사유·종류·종료·시각만 담는다(내부 사유·신고자·관리자 없음). */
+export type CommentNoticeKind = 'comment_hidden' | 'comment_suspension' | 'comment_permanent_suspension';
+export interface CommentNotice {
+  id: string;
+  kind: CommentNoticeKind;
+  publicReason: string;
+  endsAt: string | null;
+  createdAt: string;
+}
+const COMMENT_NOTICE_KINDS: readonly string[] = ['comment_hidden', 'comment_suspension', 'comment_permanent_suspension'];
+
 export type AccountNoticesResult =
-  | { ok: true; warnings: WarningNotice[]; suspension: SuspensionNotice | null; publicationNotices: PublicationNotice[] }
+  | {
+    ok: true; warnings: WarningNotice[]; suspension: SuspensionNotice | null;
+    publicationNotices: PublicationNotice[]; commentNotices: CommentNotice[];
+  }
   | { ok: false; code: 'unauthenticated' | 'unavailable' };
 
 /**
@@ -99,13 +113,37 @@ async function loadPublicationNotices(
   }
 }
 
+/**
+ * 미확인 댓글 조치 알림(수신자 전용 RPC, 최신순을 오래된 순으로 뒤집음). 실패해도 경고를 가리지 않도록 빈 목록.
+ * DTO는 화이트리스트 필드만 복사한다.
+ */
+async function loadCommentNotices(supabase: SupabaseClient): Promise<CommentNotice[]> {
+  try {
+    const { data, error } = await supabase.rpc('list_my_comment_notices');
+    if (error || !Array.isArray(data)) return [];
+    return (data as Record<string, unknown>[])
+      .filter((row) => typeof row.id === 'string' && typeof row.kind === 'string'
+        && COMMENT_NOTICE_KINDS.includes(row.kind))
+      .map((row) => ({
+        id: row.id as string,
+        kind: row.kind as CommentNoticeKind,
+        publicReason: typeof row.public_reason === 'string' ? row.public_reason : '',
+        endsAt: typeof row.ends_at === 'string' ? row.ends_at : null,
+        createdAt: typeof row.created_at === 'string' ? row.created_at : '',
+      }))
+      .reverse();
+  } catch {
+    return [];
+  }
+}
+
 /** Outstanding (unacknowledged) warnings for the session user only, oldest first. */
 export async function getAccountNotices(
   supabase: SupabaseClient, { userId }: { userId: string },
 ): Promise<AccountNoticesResult> {
   if (!UUID.safeParse(userId).success) return { ok: false, code: 'unauthenticated' };
   try {
-    const [sanctions, acks, access, publicationNotices] = await Promise.all([
+    const [sanctions, acks, access, publicationNotices, commentNotices] = await Promise.all([
       supabase.from('user_sanctions')
         .select('id, kind, public_reason, created_at')
         .eq('user_id', userId).eq('kind', 'warning')
@@ -113,6 +151,7 @@ export async function getAccountNotices(
       supabase.from('warning_acknowledgements').select('sanction_id').eq('user_id', userId),
       checkWriteAccess(supabase, userId),
       loadPublicationNotices(supabase, userId),
+      loadCommentNotices(supabase),
     ]);
     if (sanctions.error || acks.error) return { ok: false, code: 'unavailable' };
     const acknowledged = new Set(
@@ -128,7 +167,7 @@ export async function getAccountNotices(
     const suspension = !access.ok && access.code === 'write_suspended'
       ? { permanent: access.permanent, sanctionedUntil: access.sanctionedUntil }
       : null;
-    return { ok: true, warnings, suspension, publicationNotices };
+    return { ok: true, warnings, suspension, publicationNotices, commentNotices };
   } catch {
     return { ok: false, code: 'unavailable' };
   }
@@ -146,6 +185,25 @@ export async function acknowledgePublicationNotification(
     });
     if (error) {
       if (error.message?.includes('notification_not_found')) return { ok: false, code: 'not_found', error: NOTICE_ACK_ERROR };
+      if (error.message?.includes('authentication_required')) return { ok: false, code: 'unauthenticated', error: NOTICE_ACK_ERROR };
+      return { ok: false, code: 'unavailable', error: NOTICE_ACK_ERROR };
+    }
+    return data === true ? { ok: true } : { ok: false, code: 'unavailable', error: NOTICE_ACK_ERROR };
+  } catch {
+    return { ok: false, code: 'unavailable', error: NOTICE_ACK_ERROR };
+  }
+}
+
+/** 본인 댓글 조치 알림 확인(auth.uid 소유자 검사는 DB RPC). 계정 정지 중에도 허용. */
+export async function acknowledgeCommentNotice(
+  supabase: SupabaseClient, { userId, noticeId }: { userId: string; noticeId: string },
+): Promise<AcknowledgeResult> {
+  if (!UUID.safeParse(userId).success) return { ok: false, code: 'unauthenticated', error: NOTICE_ACK_ERROR };
+  if (!UUID.safeParse(noticeId).success) return { ok: false, code: 'not_found', error: NOTICE_ACK_ERROR };
+  try {
+    const { data, error } = await supabase.rpc('acknowledge_comment_notice', { p_notice_id: noticeId });
+    if (error) {
+      if (error.message?.includes('notice_not_found')) return { ok: false, code: 'not_found', error: NOTICE_ACK_ERROR };
       if (error.message?.includes('authentication_required')) return { ok: false, code: 'unauthenticated', error: NOTICE_ACK_ERROR };
       return { ok: false, code: 'unavailable', error: NOTICE_ACK_ERROR };
     }

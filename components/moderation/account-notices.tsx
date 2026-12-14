@@ -3,14 +3,14 @@
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { AlertTriangle, BookOpenCheck } from 'lucide-react';
+import { AlertTriangle, BookOpenCheck, MessageSquareOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
-  acknowledgePublicationNotificationAction, acknowledgeWarningAction, getAccountNoticesAction,
+  acknowledgeCommentNoticeAction, acknowledgePublicationNotificationAction, acknowledgeWarningAction, getAccountNoticesAction,
 } from '@/lib/moderation/actions';
 import {
   NOTICE_ACK_ERROR, NOTICE_ACK_LABEL, NOTICE_LOAD_ERROR, NOTICE_TITLE,
-  type PublicationNotice, type WarningNotice,
+  type CommentNotice, type PublicationNotice, type WarningNotice,
 } from '@/lib/moderation/user-actions';
 
 /*
@@ -23,7 +23,7 @@ import {
 type LoadState =
   | { status: 'idle' | 'loading' | 'anonymous' }
   | { status: 'error' }
-  | { status: 'ready'; warnings: WarningNotice[]; publicationNotices: PublicationNotice[] };
+  | { status: 'ready'; warnings: WarningNotice[]; publicationNotices: PublicationNotice[]; commentNotices: CommentNotice[] };
 
 export const PUBLICATION_NOTICE_TITLE = '공개 알림';
 
@@ -48,7 +48,7 @@ export function AccountNotices() {
     try {
       const result = await getAccountNoticesAction();
       const next: LoadState = result.ok
-        ? { status: 'ready', warnings: result.warnings, publicationNotices: result.publicationNotices }
+        ? { status: 'ready', warnings: result.warnings, publicationNotices: result.publicationNotices, commentNotices: result.commentNotices }
         : result.code === 'unauthenticated' ? { status: 'anonymous' } : { status: 'error' };
       lastStatus.current = next.status;
       setState(next);
@@ -73,7 +73,7 @@ export function AccountNotices() {
       </div>
     );
   }
-  if (state.status !== 'ready' || (state.warnings.length === 0 && state.publicationNotices.length === 0)) return null;
+  if (state.status !== 'ready' || (state.warnings.length === 0 && state.publicationNotices.length === 0 && state.commentNotices.length === 0)) return null;
 
   return (
     <>
@@ -90,6 +90,14 @@ export function AccountNotices() {
           ))}
         </section>
       )}
+      {state.commentNotices.length > 0 && (
+        <CommentNoticeSection
+          notices={state.commentNotices}
+          onAcknowledged={(id) => setState((current) => current.status === 'ready'
+            ? { ...current, commentNotices: current.commentNotices.filter((n) => n.id !== id) }
+            : current)}
+        />
+      )}
       {state.publicationNotices.length > 0 && (
         <section aria-label={PUBLICATION_NOTICE_TITLE} className="flex flex-col gap-2 border-b border-border bg-muted px-4 py-3">
           {state.publicationNotices.map((notice) => (
@@ -99,6 +107,73 @@ export function AccountNotices() {
         </section>
       )}
     </>
+  );
+}
+
+/** 29-UI-SPEC 문구와 같은 계열. 숨김은 공개 사유만, 정지는 종료 시각(영구면 없음)을 보여준다. */
+export function commentNoticeHeadline(
+  notice: Pick<CommentNotice, 'kind' | 'endsAt'>,
+  formatTime: (iso: string) => string = (iso) => new Date(iso).toLocaleString(),
+): string {
+  if (notice.kind === 'comment_hidden') return '작성한 댓글이 운영 정책에 따라 숨겨졌어요.';
+  if (notice.kind === 'comment_permanent_suspension' || !notice.endsAt) return '댓글 작성이 제한된 계정이에요';
+  return `댓글 작성이 제한된 계정이에요 (${formatTime(notice.endsAt)} 까지)`;
+}
+
+function CommentNoticeSection({ notices, onAcknowledged }: { notices: CommentNotice[]; onAcknowledged: (id: string) => void }) {
+  const sectionRef = useRef<HTMLElement>(null);
+  return (
+    <section ref={sectionRef} tabIndex={-1} aria-label={NOTICE_TITLE} className="flex flex-col gap-2 border-b border-border bg-muted px-4 py-3 outline-none">
+      {notices.map((notice) => (
+        <CommentNoticeItem
+          key={notice.id}
+          notice={notice}
+          onAcknowledged={() => {
+            onAcknowledged(notice.id);
+            // 확인한 항목이 사라지면 포커스가 body로 튀지 않게 알림 영역으로 되돌린다.
+            sectionRef.current?.focus();
+          }}
+        />
+      ))}
+    </section>
+  );
+}
+
+export function CommentNoticeItem({ notice, onAcknowledged }: { notice: CommentNotice; onAcknowledged: () => void }) {
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+
+  function acknowledge() {
+    startTransition(async () => {
+      setError(null);
+      try {
+        const result = await acknowledgeCommentNoticeAction(notice.id);
+        if (result.ok) onAcknowledged();
+        else setError(result.error);
+      } catch {
+        setError(NOTICE_ACK_ERROR);
+      }
+    });
+  }
+
+  return (
+    <div role="alert" data-notice-kind={notice.kind} className="mx-auto flex w-full max-w-3xl flex-col gap-2 rounded-lg border border-border bg-background p-3 sm:flex-row sm:items-center">
+      <MessageSquareOff className="size-4 shrink-0 text-destructive" aria-hidden />
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <strong className="text-sm">{NOTICE_TITLE}</strong>
+        <p className="text-sm">{commentNoticeHeadline(notice)}</p>
+        {notice.publicReason && <p className="text-sm whitespace-pre-wrap break-words">{notice.publicReason}</p>}
+        {notice.createdAt && (
+          <time dateTime={notice.createdAt} className="text-xs text-muted-foreground">
+            {new Date(notice.createdAt).toLocaleString()}
+          </time>
+        )}
+        <p className="text-sm text-destructive" aria-live="polite">{error}</p>
+      </div>
+      <Button size="sm" disabled={pending} onClick={acknowledge} className="min-h-11 sm:min-h-7">
+        {pending ? '처리 중…' : error ? '다시 시도' : NOTICE_ACK_LABEL}
+      </Button>
+    </div>
   );
 }
 
