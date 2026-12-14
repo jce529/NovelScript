@@ -436,11 +436,11 @@ Explicitly excluded. Documented to prevent scope creep.
 | LIST-02 | Phase 21 | Code complete (0056 일회용 DB 적용, 브라우저 화면 확인 pending, 공유 DB 미적용) |
 | LIST-03 | Phase 21 | Code complete (0056 일회용 DB 적용, 브라우저 화면 확인 pending, 공유 DB 미적용) |
 | LIST-04 | Phase 21 | Code complete (0056 일회용 DB 적용, 브라우저 화면 확인 pending, 공유 DB 미적용) |
-| LIB-01 | Phase 22 | Discussed + UI-SPEC approved (plan 전, Phase 28 병합 후 실행, 마이그레이션 0061 배정) |
-| LIB-02 | Phase 22 | Discussed + UI-SPEC approved (plan 전, Phase 28 병합 후 실행, 마이그레이션 0061 배정) |
-| LIB-03 | Phase 22 | Discussed + UI-SPEC approved (plan 전, Phase 28 병합 후 실행, 마이그레이션 0061 배정) |
-| LIB-04 | Phase 22 | Discussed + UI-SPEC approved (plan 전, Phase 28 병합 후 실행, 마이그레이션 0061 배정) |
-| LIB-05 | Phase 22 | Discussed + UI-SPEC approved (plan 전, Phase 28 병합 후 실행, 마이그레이션 0061 배정) |
+| LIB-01 | Phase 22 | Code complete (사용자 검증 끝 2026-12-14, 브랜치 `claude/phase22-library-5a8ff5`(HEAD `2f2c037`) master 미병합, 0061 일회용 DB만) |
+| LIB-02 | Phase 22 | Code complete (사용자 검증 끝 2026-12-14, 브랜치 `claude/phase22-library-5a8ff5`(HEAD `2f2c037`) master 미병합, 0061 일회용 DB만) |
+| LIB-03 | Phase 22 | Code complete (사용자 검증 끝 2026-12-14, 브랜치 `claude/phase22-library-5a8ff5`(HEAD `2f2c037`) master 미병합, 0061 일회용 DB만) |
+| LIB-04 | Phase 22 | Code complete (사용자 검증 끝 2026-12-14, 브랜치 `claude/phase22-library-5a8ff5`(HEAD `2f2c037`) master 미병합, 0061 일회용 DB만) |
+| LIB-05 | Phase 22 | Code complete (사용자 검증 끝 2026-12-14, 브랜치 `claude/phase22-library-5a8ff5`(HEAD `2f2c037`) master 미병합, 0061 일회용 DB만) |
 | RANK-01 | Phase 23 | Code complete (사용자 검증 끝 2026-12-14, 브랜치 `claude/phase23-ranking-1f91b2`(HEAD `5816aa2`) master 미병합, 0062 일회용 DB만) |
 | RANK-02 | Phase 23 | Code complete (사용자 검증 끝 2026-12-14, 브랜치 `claude/phase23-ranking-1f91b2`(HEAD `5816aa2`) master 미병합, 0062 일회용 DB만) |
 | RANK-03 | Phase 23 | Code complete (사용자 검증 끝 2026-12-14, 브랜치 `claude/phase23-ranking-1f91b2`(HEAD `5816aa2`) master 미병합, 0062 일회용 DB만) |

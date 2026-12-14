@@ -730,12 +730,20 @@ Plans:
 **Requirements**: LIB-01, LIB-02, LIB-03, LIB-04, LIB-05
 **Depends on:** Phase 21 (목록 구조), Phase 3 (독자 진도·선호작·구독), Phase 6 (소장함의 구매 상태), Phase 28 (작가 알림 스위치 — 구독 조회·토글 API. 22 실행은 28 병합 뒤)
 **Migration:** 0061 배정(2026-11-18, `work_subscriptions` 알림 여부·`reading_progress` 숨김 표시, 한 파일로 묶어도 됨)
-**Plans:** 0 plans
+**Plans:** 7/7 plans complete (브랜치 `claude/phase22-library-5a8ff5`(HEAD `2f2c037`) master 미병합)
+
+**Status (2026-12-14):** Code complete — 사용자 검증 끝. plan은 Codex `gpt-6-sol` planner + sonnet checker(블로커 0, 경고 3건 반영), 실행 22-01 opus·22-02~06 sonnet, 교차 리뷰 Gemini(agy) 블로커 0. 0061(작품 알림 켜짐 플래그·이어 읽기 숨김, OAuth 경계) 일회용 DB만. unit 132·DB library 12/12·통합 10/10·tsc 0·webpack 빌드 통과, 테스트 계정 브라우저 UAT 10/11(나머지 1개 `새 회차` 배지는 DB 테스트로 대신). 남은 것: 소장함 `전체`에 대여 만료 작품이 '소장중 회차 0개'로 보임(Phase 33), 작가 알림 스위치 후 구독자 수 조회 실패 시 화면만 되돌아감(Phase 28 `toggleAuthorSubscription`), 전체 lint는 Phase 28 테스트 경고 1건으로 실패, 다크 모드·움직임 줄이기·키보드 포커스·정지 계정 화면·24개 초과 더보기 미확인, 작가 구독 변환 코드 사본(Phase 28과 중복), 공용 `navigation.ts`(23과 충돌 확인)·read-boundary 카탈로그(23·29 객체 미등록)
 
 **Status (2026-11-18):** discuss(`22-CONTEXT.md` D-01~D-09)·UI-SPEC(checker 승인, 목업 Artifact) 완료, 사용자 검증 끝. 산출물은 브랜치 `claude/phase22-my-shelf-161f84`(`2a27757`·`beaebdc`)에 있었고 2026-11-18 master에 병합(`bcb4428`). 소장함 대여 필터·팝업은 Phase 33으로 미룸.
 
 Plans:
-- [ ] TBD (run /gsd:plan-phase 22 to break down — Phase 28 PLAN의 함수명·DTO에 맞춘다)
+- [x] 22-01-PLAN.md — 0061 작품 알림 플래그·이어 읽기 숨김·DB 보안 경계
+- [x] 22-02-PLAN.md — 이어 읽기 조회·숨김·다시 읽으면 복귀
+- [x] 22-03-PLAN.md — 선호작 정렬·`새 회차` 배지·소장함 소유 상태
+- [x] 22-04-PLAN.md — 작품 알림 끄면 행 유지·Phase 28 작가 구독 재사용
+- [x] 22-05-PLAN.md — 내서재 헤더·공통 화면·이어 읽기·선호작 탭
+- [x] 22-06-PLAN.md — 알림 구독 탭(작품·작가)·소장함 탭
+- [x] 22-07-PLAN.md — 전체 검증·브라우저 UAT
 
 ### Phase 23: 독자용 랭킹 목록 (주간 랭킹 · 루키 쿼터존 · 명예의 전당 · 완결작)
 
@@ -1002,7 +1010,7 @@ Plans:
 | 19. 작가용 작품 홈 디자인 (`/studio/[workId]`) | 4/4 | Complete (실화면 UAT pending) | 2026-11-01 |
 | 20. 최종 모바일 실기기 확인 | 0/0 | Not planned | - |
 | 21. 독자용 연재 목록 (무료·유료 연재, 서브 행 필터) | 4/4 | Code complete — 0056 일회용 DB 적용(2026-11-17). 브라우저 화면 확인 pending, 공유 DB 미적용. agy 구현·Claude 검수 | - |
-| 22. 독자용 내서재 (이어 읽기 · 선호작 · 알림 구독 · 소장함) | 0/0 | Discussed + UI-SPEC approved (master 병합) — plan 전, 28 병합 후 실행 | - |
+| 22. 독자용 내서재 (이어 읽기 · 선호작 · 알림 구독 · 소장함) | 7/7 (브랜치) | Code complete — 사용자 검증 끝(2026-12-14), 브랜치 `claude/phase22-library-5a8ff5`(HEAD `2f2c037`) master 미병합. 0061 일회용 DB만, UAT 10/11. 남은 것: 대여 만료 표시(33)·작가 알림 스위치 되돌림(28)·다크/키보드 미확인·`navigation.ts` 23과 충돌 확인 | - |
 | 23. 독자용 랭킹 목록 (주간 랭킹 · 루키 쿼터존 · 명예의 전당 · 완결작) | 6/6 (브랜치) | Code complete — 사용자 검증 끝(2026-12-14), 브랜치 `claude/phase23-ranking-1f91b2`(HEAD `5816aa2`) master 미병합. 0062 일회용 DB만(랭킹 DB 9/9). 남은 것: Phase 21 필명 임베드 버그, read-boundary 카탈로그 29와 충돌, pg_cron 등록(사용자) | - |
 | 24. 이메일 가입 · 비밀번호 로그인 (+ 미인증 제한) | 0/0 | Code complete (GSD plan 없이 구현, 메일 가입 end-to-end 미검증) | - |
 | 25. 본인 확인 수단 연결 (번호 인증 · 소셜 연결) | 0/0 | Not planned | - |
