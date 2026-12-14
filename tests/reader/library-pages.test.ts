@@ -276,8 +276,12 @@ describe('formatting helpers', () => {
 });
 
 describe('reading hide controller (D-06)', () => {
-  function setup(results: Array<{ ok: boolean; error?: string }>) {
-    const action = vi.fn(async () => results.shift() ?? { ok: true });
+  function setup(results: Array<{ ok: boolean; error?: string } | Error>) {
+    const action = vi.fn(async (): Promise<{ ok: boolean; error?: string }> => {
+      const next = results.shift() ?? { ok: true };
+      if (next instanceof Error) throw next;
+      return next;
+    });
     const hidden = new Set<string>();
     const focus: unknown[] = [];
     const shown: Array<{ message: string; options: { duration: number; action: { label: string; onClick: () => void } } }> = [];
@@ -318,12 +322,39 @@ describe('reading hide controller (D-06)', () => {
   });
 
   it('restores the row, dismisses the undo toast and reports failure', async () => {
-    const t = setup([{ ok: false, error: 'x' }]);
+    const t = setup([{ ok: false }]);
     await t.controller.hide('w1', 'w2');
     expect(t.hidden.has('w1')).toBe(false);
     expect(t.notify.dismiss).toHaveBeenCalledWith('toast-1');
     expect(t.notify.error).toHaveBeenCalledWith(READING_HIDE_FAILURE);
     expect(t.focus.at(-1)).toEqual({ kind: 'hide', id: 'w1' });
+  });
+
+  it('shows the denial reason from the server action instead of the generic failure', async () => {
+    const t = setup([{ ok: false, error: '계정 이용이 제한되어요' }]);
+    await t.controller.hide('w1', 'w2');
+    expect(t.hidden.has('w1')).toBe(false);
+    expect(t.notify.error).toHaveBeenCalledWith('계정 이용이 제한되어요');
+  });
+
+  it('restores the row when the action throws and keeps later requests working', async () => {
+    const t = setup([new Error('network'), { ok: true }]);
+    await t.controller.hide('w1', 'w2');
+    expect(t.hidden.has('w1')).toBe(false);
+    expect(t.notify.dismiss).toHaveBeenCalledWith('toast-1');
+    expect(t.notify.error).toHaveBeenCalledWith(READING_HIDE_FAILURE);
+    await t.controller.hide('w1', 'w2');
+    expect(t.hidden.has('w1')).toBe(true);
+    expect(t.action).toHaveBeenCalledTimes(2);
+    expect(t.notify.error).toHaveBeenCalledTimes(1);
+  });
+
+  it('undo re-hides and reports failure when the action throws', async () => {
+    const t = setup([{ ok: true }, new Error('network')]);
+    await t.controller.hide('w1', 'w2');
+    await t.controller.undo('w1');
+    expect(t.hidden.has('w1')).toBe(true);
+    expect(t.notify.error).toHaveBeenCalledWith(READING_HIDE_FAILURE);
   });
 
   it('undo restores the row, returns focus and confirms; a failed undo re-hides', async () => {
@@ -360,6 +391,9 @@ describe('hide server action', () => {
     m.setHidden.mockResolvedValueOnce({ updated: true });
     expect(await setReadingHiddenAction('w1', false)).toEqual({ ok: true });
     expect(m.setHidden).toHaveBeenLastCalledWith(expect.anything(), { workId: 'w1', userId: USER, hidden: false });
+
+    m.setHidden.mockRejectedValueOnce(new Error('boom'));
+    expect(await setReadingHiddenAction('w1', true)).toEqual({ ok: false, error: READING_HIDE_FAILURE });
   });
 });
 

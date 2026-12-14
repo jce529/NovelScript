@@ -20,13 +20,17 @@ export async function setReadingHiddenAction(workId: string, hidden: boolean): P
   if (typeof workId !== 'string' || workId.length === 0 || typeof hidden !== 'boolean') {
     return { ok: false, error: failure };
   }
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { ok: false, error: '로그인이 필요해요.' };
-  const result = await setLibraryReadingHidden(supabase, { workId, userId: user.id, hidden });
-  if (result.denied) return { ok: false, error: result.denied.error };
-  if (result.error || result.updated !== true) return { ok: false, error: failure };
-  return { ok: true };
+  try {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return { ok: false, error: '로그인이 필요해요.' };
+    const result = await setLibraryReadingHidden(supabase, { workId, userId: user.id, hidden });
+    if (result.denied) return { ok: false, error: result.denied.error };
+    if (result.error || result.updated !== true) return { ok: false, error: failure };
+    return { ok: true };
+  } catch {
+    return { ok: false, error: failure };
+  }
 }
 
 /** 알림 스위치 서버 액션 결과. inline=true면 행 아래 role="alert"(정지 계정), false면 토스트로 알린다. */

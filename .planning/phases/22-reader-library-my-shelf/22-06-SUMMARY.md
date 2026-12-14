@@ -63,3 +63,7 @@ metrics:
 ## Self-Check: PASSED
 
 생성 파일 5개와 커밋 0966752 확인.
+
+## 리뷰 수정
+
+- `library-subscriptions-list.tsx`의 `InlineAlert`가 `text-destructive`를 써서 UI-SPEC(이 화면에서 destructive 색 금지)에 어긋났다. `text-foreground` + 테두리(`border-border`)로 고쳤다. 다른 library 컴포넌트에는 destructive 사용이 없음을 확인했다.

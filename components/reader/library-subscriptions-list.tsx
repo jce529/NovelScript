@@ -147,7 +147,11 @@ function NotifyControl({
 function InlineAlert({ message }: { message: string | null }) {
   if (!message) return null;
   return (
-    <p role="alert" className="text-xs leading-[1.5] font-normal text-destructive" data-slot="notify-alert">
+    <p
+      role="alert"
+      className="rounded-md border border-border px-2 py-1 text-xs leading-[1.5] font-normal text-foreground"
+      data-slot="notify-alert"
+    >
       {message}
     </p>
   );

@@ -73,9 +73,13 @@ export interface ReadingHideDeps {
 export function createReadingHideController(deps: ReadingHideDeps) {
   const inflight = new Map<string, Promise<unknown>>();
 
-  function run(workId: string, hidden: boolean) {
+  /** 던져진 오류도 실패 결과로 바꿔, 같은 작품의 다음 요청이 막히지 않게 한다. */
+  function run(workId: string, hidden: boolean): Promise<{ ok: boolean; error?: string }> {
     const prior = inflight.get(workId) ?? Promise.resolve();
-    const task = prior.then(() => deps.action(workId, hidden));
+    const task = prior
+      .catch(() => undefined)
+      .then(() => deps.action(workId, hidden))
+      .catch((): { ok: boolean; error?: string } => ({ ok: false }));
     inflight.set(workId, task);
     return task;
   }
@@ -104,7 +108,7 @@ export function createReadingHideController(deps: ReadingHideDeps) {
       deps.notify.dismiss(toastId);
       deps.setHidden(workId, false);
       deps.requestFocus({ kind: 'hide', id: workId });
-      deps.notify.error(READING_HIDE_FAILURE);
+      deps.notify.error(result.error ?? READING_HIDE_FAILURE);
     }
   }
 
@@ -238,7 +242,7 @@ export function LibraryReadingList({ items, total, loadMoreHref, nowMs }: Librar
                           disabled
                           focusableWhenDisabled
                           aria-disabled="true"
-                          aria-describedby={reasonId}
+                          aria-describedby={item.unavailable ? reasonId : undefined}
                           className="min-h-11 flex-1 px-4 text-sm font-semibold sm:flex-none"
                         >
                           이어 읽기

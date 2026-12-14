@@ -98,3 +98,11 @@ reader-header-frame.tsx: `ReaderHeaderSubRowNav`가 `pathname`을 받아 library
 ## Self-Check: PASSED
 
 생성 파일 8개와 커밋 192c7f2, 334aad9 존재 확인.
+
+## 리뷰 수정
+
+- 숨기기 서버 액션 `setReadingHiddenAction`에 try/catch를 추가해 예외 시 안전한 `{ ok: false, error }`를 돌려준다.
+- 숨기기 컨트롤러 `run()`이 이전·현재 요청의 reject를 실패 결과로 바꿔 작품별 큐가 막히지 않게 했고, 실패 시 행을 복원한다.
+- 실패 토스트는 `result.error ?? READING_HIDE_FAILURE`로 표시해 정지 계정 거부 사유가 사용자에게 전달된다.
+- 비활성 `이어 읽기` 버튼의 `aria-describedby`는 사유 문구가 렌더될 때(`item.unavailable`)만 설정한다.
+- 테스트: 거부 사유 표시, 예외 시 복원, 이후 요청 정상 동작, 실행 취소 예외 케이스 추가.
