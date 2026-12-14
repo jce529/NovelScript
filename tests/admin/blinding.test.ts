@@ -204,7 +204,7 @@ describe('work entry points', () => {
     await getWork(fake.client, { ownerId: userId, workId });
     expect(fake.selects.map(s => s.columns)).toEqual([
       'id, title, synopsis, cover_image_url, genre, created_at',
-      'id, title, synopsis, cover_image_url, genre, owner_id',
+      'id, title, synopsis, cover_image_url, genre, owner_id, comments_enabled', // 29-07: 댓글 허용 스위치 현재값
     ]);
   });
 
