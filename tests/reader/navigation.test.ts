@@ -10,7 +10,7 @@ import {
 } from '@/lib/reader/navigation';
 
 describe('reader navigation', () => {
-  it('has four main tabs in order with connected free/paid hrefs and null for unimplemented tabs', () => {
+  it('has four main tabs in order with connected free/paid/library hrefs and null for the unimplemented ranking tab', () => {
     expect(READER_MAIN_TABS.map((t) => t.label)).toEqual([
       '무료연재',
       '유료연재',
@@ -21,12 +21,12 @@ describe('reader navigation', () => {
       '/series/free',
       '/series/paid',
       null,
-      null,
+      '/library',
     ]);
     expect(getMainTabHref('free')).toBe('/series/free');
     expect(getMainTabHref('paid')).toBe('/series/paid');
     expect(getMainTabHref('ranking')).toBeNull();
-    expect(getMainTabHref('library')).toBeNull();
+    expect(getMainTabHref('library')).toBe('/library');
   });
 
   it('returns confirmed sub rows per tab', () => {
@@ -46,7 +46,7 @@ describe('reader navigation', () => {
     ]);
   });
 
-  it('connects all 8 free/paid sub-row hrefs while preserving null on unimplemented ranking/library items', () => {
+  it('connects all 8 free/paid sub-row hrefs and the 4 library hrefs while preserving null on unimplemented ranking items', () => {
     expect(getSubRow('free').map((s) => s.href)).toEqual([
       '/series/free',
       '/series/free?sub=new',
@@ -65,7 +65,12 @@ describe('reader navigation', () => {
       null,
       null,
     ]);
-    expect(getSubRow('library').every((s) => s.href === null)).toBe(true);
+    expect(getSubRow('library').map((s) => s.href)).toEqual([
+      '/library',
+      '/library/favorites',
+      '/library/subscriptions',
+      '/library/owned',
+    ]);
   });
 
   it('classifies routes including /series/free and /series/paid as reader', () => {
@@ -146,6 +151,22 @@ describe('reader navigation', () => {
     // Non-series sub items stay untouched
     expect(buildSubRowHref(getSubRow('ranking')[0], query)).toBe('/#weekly-ranking');
     expect(buildSubRowHref(getSubRow('ranking')[1], query)).toBeNull();
+  });
+
+  it('treats the whole /library subtree as the reader header with the library tab active (22-05)', () => {
+    for (const p of ['/library', '/library/', '/library/favorites', '/library/subscriptions', '/library/owned', '/library?page=3', '/library/favorites?sort=added']) {
+      expect(getHeaderVariant(p)).toBe('reader');
+      expect(getActiveMainTab(p)).toBe('library');
+    }
+    // Lookalike paths are not library routes.
+    expect(getHeaderVariant('/libraryx')).toBe('compact');
+    expect(getActiveMainTab('/libraryx')).toBe('free');
+    // Sub-row hrefs drop every query (sort/own/page/workPage/authorPage).
+    const q = new URLSearchParams('sort=added&own=owned&page=3&workPage=2&authorPage=2');
+    for (const item of getSubRow('library')) expect(buildSubRowHref(item, q)).toBe(item.href);
+    // Other tabs keep their Phase 21 behavior.
+    expect(getActiveMainTab('/series/paid')).toBe('paid');
+    expect(getActiveMainTab('/series/free')).toBe('free');
   });
 
   it('keeps /search (any query, tag filter, trailing slash) on the reader header with no active main tab (27-03)', () => {

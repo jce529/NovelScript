@@ -154,6 +154,81 @@ describe('reading progress (D-14/D-15: one row per user+work, chapter-level gran
     expect(list[0].workId).toBe(workC.workId);
     expect(list[1].workId).toBe(workB.workId);
   });
+
+  it('22-02 D-06: 숨긴 작품은 홈 목록에서 빠지고 limit 전에 제외되며, 상세 이어보기는 유지, 다시 읽으면 복귀', async () => {
+    const reader = await createReader();
+    const workA = await createWorkWithChapters(2);
+    const workB = await createWorkWithChapters(1);
+
+    await upsertReadingProgress(admin, { userId: reader.id, workId: workA.workId, chapterId: workA.chapterIds[0] });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await upsertReadingProgress(admin, { userId: reader.id, workId: workB.workId, chapterId: workB.chapterIds[0] });
+
+    // B(가장 최근)를 숨기면 limit=1에서도 A가 나와야 한다(숨김은 limit 전 필터).
+    const { error } = await admin
+      .from('reading_progress')
+      .update({ hidden_at: new Date().toISOString() })
+      .eq('user_id', reader.id)
+      .eq('work_id', workB.workId);
+    if (error) throw error;
+
+    const hiddenList = await listRecentlyRead(admin, { userId: reader.id, limit: 1 });
+    expect(hiddenList.map((i) => i.workId)).toEqual([workA.workId]);
+    // 숨김과 무관하게 작품 상세 이어보기 데이터는 그대로다.
+    expect(await getReadingProgress(admin, { userId: reader.id, workId: workB.workId })).toEqual({
+      chapterId: workB.chapterIds[0],
+    });
+
+    // 다시 읽기(upsert, 같은 회차여도 updated_at이 바뀜) → 복귀.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await upsertReadingProgress(admin, { userId: reader.id, workId: workB.workId, chapterId: workB.chapterIds[0] });
+    const back = await listRecentlyRead(admin, { userId: reader.id, limit: 10 });
+    expect(back.map((i) => i.workId)).toContain(workB.workId);
+    const { data: row } = await admin
+      .from('reading_progress')
+      .select('hidden_at')
+      .eq('user_id', reader.id)
+      .eq('work_id', workB.workId)
+      .single();
+    expect(row?.hidden_at).toBeNull();
+  });
+});
+
+describe('22-02 D-06: progress.ts 숨김 필터 (DB 없이 호출 형태 검증)', () => {
+  function recorder() {
+    const filters: Array<[string, ...unknown[]]> = [];
+    let upsertPayload: Record<string, unknown> | null = null;
+    const q: Record<string, unknown> = {
+      select: () => q,
+      eq: (...a: unknown[]) => { filters.push(['eq', ...a]); return q; },
+      is: (...a: unknown[]) => { filters.push(['is', ...a]); return q; },
+      order: () => q,
+      limit: (...a: unknown[]) => { filters.push(['limit', ...a]); return q; },
+      upsert: (payload: Record<string, unknown>) => { upsertPayload = payload; return Promise.resolve({ error: null }); },
+      then: (res: (v: unknown) => unknown) => res({ data: [], error: null }),
+    };
+    const client = {
+      from: () => q,
+      rpc: async () => ({ data: { can_write: true, reason: 'ok' }, error: null }),
+    } as unknown as SupabaseClient;
+    return { client, filters, payload: () => upsertPayload };
+  }
+
+  it('listRecentlyRead는 hidden_at IS NULL을 limit 호출 전에 적용한다', async () => {
+    const r = recorder();
+    await listRecentlyRead(r.client, { userId: 'u1', limit: 5 });
+    const hiddenIdx = r.filters.findIndex((f) => f[0] === 'is' && f[1] === 'hidden_at' && f[2] === null);
+    const limitIdx = r.filters.findIndex((f) => f[0] === 'limit');
+    expect(hiddenIdx).toBeGreaterThanOrEqual(0);
+    expect(hiddenIdx).toBeLessThan(limitIdx);
+  });
+
+  it('upsertReadingProgress는 hidden_at: null을 함께 저장한다', async () => {
+    const r = recorder();
+    const userId = '11111111-1111-4111-8111-111111111111';
+    await upsertReadingProgress(r.client, { userId, workId: 'w1', chapterId: 'c1' });
+    expect(r.payload()).toMatchObject({ user_id: userId, work_id: 'w1', chapter_id: 'c1', hidden_at: null });
+  });
 });
 
 describe('RDATA-01: chapter scroll progress save, restore, reverse-scroll max retention, and account gates', () => {

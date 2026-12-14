@@ -44,8 +44,10 @@ describe('atomic reader toggles (BUG-02)', () => {
     });
   }
 
+  /** "On" rows. 0061 (22-01 D-02): a work subscription that is turned off keeps its row with notify=false. */
   async function rowCount(table: string, workId: string, userId: string) {
-    const rows = await sql.unsafe(`select count(*)::int as n from ${table} where work_id = $1 and user_id = $2`, [workId, userId]);
+    const on = table === 'work_subscriptions' ? ' and notify' : '';
+    const rows = await sql.unsafe(`select count(*)::int as n from ${table} where work_id = $1 and user_id = $2${on}`, [workId, userId]);
     return rows[0].n as number;
   }
 

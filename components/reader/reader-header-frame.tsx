@@ -46,18 +46,27 @@ function handleItemFocus(event: FocusEvent<HTMLElement>) {
 function ReaderHeaderSubRowNav({
   activeTab,
   searchParams,
+  pathname = null,
 }: {
   activeTab: ReaderMainTab;
   searchParams: Pick<URLSearchParams, 'get'> | null;
+  pathname?: string | null;
 }) {
   const subRow = getSubRow(activeTab);
   const activeSub = getActiveSubKey(searchParams?.get('sub'));
+  const isLibrary = activeTab === 'library';
+  const currentPath = (pathname ?? '/').split(/[?#]/)[0].replace(/\/+$/, '') || '/';
 
   return (
-    <nav aria-label="서브 구분" className={SCROLL_ROW} data-row="sub">
+    <nav aria-label={isLibrary ? '내서재 구분' : '서브 구분'} className={SCROLL_ROW} data-row="sub">
       {subRow.map((s) => {
         const href = buildSubRowHref(s, searchParams);
-        const isActive = s.sub ? activeSub === s.sub : false;
+        // 내서재 서브 행은 sub 쿼리가 아니라 pathname으로 활성 탭을 판정한다(22-05).
+        const isActive = isLibrary
+          ? href !== null && href === currentPath
+          : s.sub
+            ? activeSub === s.sub
+            : false;
         return href ? (
           <Link
             key={s.key}
@@ -87,10 +96,18 @@ function ReaderHeaderSubRowNav({
   );
 }
 
-function ReaderHeaderSubRow({ activeTab }: { activeTab: ReaderMainTab }) {
+function ReaderHeaderSubRow({
+  activeTab,
+  pathname,
+}: {
+  activeTab: ReaderMainTab;
+  pathname: string | null;
+}) {
   const searchParams = useSearchParams();
 
-  return <ReaderHeaderSubRowNav activeTab={activeTab} searchParams={searchParams} />;
+  return (
+    <ReaderHeaderSubRowNav activeTab={activeTab} searchParams={searchParams} pathname={pathname} />
+  );
 }
 
 export function ReaderHeaderFrame({
@@ -185,9 +202,9 @@ export function ReaderHeaderFrame({
       </nav>
       {activeTab !== null ? (
         <Suspense
-          fallback={<ReaderHeaderSubRowNav activeTab={activeTab} searchParams={null} />}
+          fallback={<ReaderHeaderSubRowNav activeTab={activeTab} searchParams={null} pathname={pathname} />}
         >
-          <ReaderHeaderSubRow activeTab={activeTab} />
+          <ReaderHeaderSubRow activeTab={activeTab} pathname={pathname} />
         </Suspense>
       ) : null}
     </header>
