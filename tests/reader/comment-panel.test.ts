@@ -218,7 +218,7 @@ describe('comment panel markup', () => {
   it('nests replies one level and offers the remaining count; 더 보기 for more parents', () => {
     const replies = [visible(11, { parentId: id(1) }), visible(12, { parentId: id(1) }), visible(13, { parentId: id(1) })];
     const out = body(stateFrom(page([thread(visible(1), replies, 5)], { nextCursor: { id: id(1), likeCount: null } })));
-    expect(out).toMatch(/<ul[^>]*>.*<li.*<ul[^>]*>.*본문 11/s);
+    expect(out).toMatch(/<ul[^>]*>[\s\S]*<li[\s\S]*<ul[^>]*>[\s\S]*본문 11/);
     expect(out).toContain('답글 2개 더 보기');
     expect(out).toContain('댓글 더 보기');
   });
