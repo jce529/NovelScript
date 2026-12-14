@@ -173,3 +173,7 @@ metrics:
 - FOUND: supabase/migrations/0060_comment_moderation.sql, tests/comments/moderation.database.test.ts, tests/mcp/read-boundary.database.test.ts
 - FOUND commits: 526d457, 61c8f56, a01384f (삭제된 추적 파일 없음)
 - STATE.md·ROADMAP.md·REQUIREMENTS.md·SSOT·graphify-out은 공통 지침대로 건드리지 않았다.
+
+## 교차 검증 (2026-12-14, 오케스트레이터)
+- 검증자: Codex `gpt-6-sol`(effort medium, 수정 금지; agy는 headless 명령 권한 거부로 폴백). 로그 `model: gpt-6-sol` 일치. **BLOCKER 0, WARNING 1.**
+- W1 `report_comment`가 잠금 없이 숨김 여부를 읽어, 관리자 숨김과 경합하면 숨겨진 댓글에 open 신고가 남을 수 있음 → 댓글 행을 `for share`로 읽도록 수정(관리자 조치는 `for update`, 잠금 순서 충돌 없음). 일회용 DB에 함수만 재적용 후 `moderation.database.test.ts` 15/15, 정적 경계 5/5.

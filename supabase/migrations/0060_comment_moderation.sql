@@ -320,7 +320,9 @@ begin
     or p_reason_category not in ('욕설·비하·혐오', '스포일러', '광고·도배', '기타') then
     raise exception 'invalid_report_reason';
   end if;
-  select * into v_row from public.comments c where c.id = p_comment_id;
+  -- FOR SHARE: moderate_comment_reports가 댓글 행을 FOR UPDATE로 잡는 동안 기다렸다가 숨김 결과를
+  -- 보고 판단한다(숨김 처리 직후 숨겨진 댓글에 open 신고가 남는 경합 방지).
+  select * into v_row from public.comments c where c.id = p_comment_id for share;
   if not found then
     raise exception 'comment_not_found';
   end if;
