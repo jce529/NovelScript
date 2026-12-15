@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>통합 설정 허브 모바일 계정</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#f7f7f9;color:#18181b}
+a{color:#18181b}a:hover{color:#3730a3}
+button,input,textarea{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 1260px; box-sizing: border-box; background: #f7f7f9; display: flex; flex-direction: column; overflow: hidden">
+  <header style="height: 56px; flex-shrink: 0; background: #fff; border-bottom: 1px solid #e4e4e7; display: flex; align-items: center; gap: 12px; padding: 0 16px">
+    <span style="font-size: 16px; font-weight: 600">NovelScript</span>
+    <span style="flex: 1"></span>
+    <span aria-label="계정 메뉴" style="width: 32px; height: 32px; border-radius: 999px; background: #e0e7ff; color: #3730a3; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center">김</span>
+  </header>
+  <h1 style="margin: 0; padding: 16px 16px 8px; font-size: 24px; font-weight: 600">설정</h1>
+  <nav aria-label="설정 메뉴" style="flex-shrink: 0; background: #f7f7f9; border-bottom: 1px solid #e4e4e7; padding: 8px 0 12px; overflow-x: auto">
+    <div style="display: flex; gap: 8px; padding: 0 16px; width: max-content">
+      <a href="#" aria-current="page" style="height: 44px; padding: 0 16px; border-radius: 999px; background: #4f46e5; color: #fff; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; text-decoration: none">프로필</a>
+      <a href="#" style="height: 44px; padding: 0 16px; border-radius: 999px; background: #fff; border: 1px solid #e4e4e7; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; text-decoration: none">지갑</a>
+      <a href="#" style="height: 44px; padding: 0 16px; border-radius: 999px; background: #fff; border: 1px solid #e4e4e7; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; text-decoration: none">키·모델</a>
+      <a href="#" style="height: 44px; padding: 0 16px; border-radius: 999px; background: #fff; border: 1px solid #e4e4e7; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; text-decoration: none">AI 커넥터</a>
+      <a href="#" style="height: 44px; padding: 0 16px; border-radius: 999px; background: #fff; border: 1px solid #e4e4e7; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; text-decoration: none">작품</a>
+    </div>
+  </nav>
+  <main style="padding: 16px; display: flex; flex-direction: column; gap: 16px">
+    <section style="background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 20px; font-weight: 600">작가 프로필</h2>
+      <label for="mpen" style="font-size: 14px; font-weight: 600">작가 이름</label>
+      <input id="mpen" value="김서연" disabled aria-describedby="mpen-h" style="height: 44px; border: 1px solid #d4d4d8; border-radius: 8px; padding: 0 12px; font-size: 16px; background: #f4f4f5; color: #52525b">
+      <p id="mpen-h" style="margin: 0; font-size: 14px; color: #52525b; line-height: 1.5">작가 이름은 14일에 한 번만 바꿀 수 있어요. 9일 뒤에 다시 바꿀 수 있어요.</p>
+      <label for="mbio" style="font-size: 14px; font-weight: 600">작가 소개</label>
+      <textarea id="mbio" rows="4" style="border: 1px solid #d4d4d8; border-radius: 8px; padding: 12px; font-size: 16px; line-height: 1.5">달빛이 드는 서고에서 이야기를 씁니다.</textarea>
+      <span style="align-self: flex-end; font-size: 14px; color: #71717a">20/300</span>
+      <div style="border-top: 1px solid #f1f1f3; padding-top: 12px; display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 14px; font-weight: 600">독자 닉네임 <span style="font-weight: 400">책벌레서연</span></span>
+        <span style="font-size: 14px; color: #52525b">독자 닉네임은 나중에 계정 설정에서 바꿀 수 있어요.</span>
+      </div>
+      <button type="button" disabled style="height: 44px; width: 100%; border-radius: 8px; border: 0; background: #e4e4e7; color: #71717a; font-size: 14px; font-weight: 600">프로필 저장</button>
+    </section>
+    <section style="background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 20px; font-weight: 600">로그인 계정</h2>
+      <dl style="margin: 0; display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; font-size: 14px">
+        <dt style="color: #52525b">로그인 방식</dt><dd style="margin: 0; font-weight: 600">카카오</dd>
+        <dt style="color: #52525b">이메일</dt><dd style="margin: 0">se***@kakao.com</dd>
+        <dt style="color: #52525b">본인 확인</dt>
+        <dd style="margin: 0; display: flex; flex-direction: column; gap: 8px; align-items: flex-start">
+          <span style="font-size: 14px; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: #fef3c7; color: #92400e">미확인</span>
+          <span style="color: #52525b; line-height: 1.5">미확인 계정은 유료 회차 발행·랭킹 집계에서 빠져요.</span>
+          <a href="#" style="height: 44px; padding: 0 16px; border-radius: 8px; background: #4f46e5; color: #fff; display: inline-flex; align-items: center; font-weight: 600; text-decoration: none">본인 확인하기</a>
+        </dd>
+      </dl>
+      <p style="margin: 0; font-size: 14px; color: #71717a">버튼은 Phase 25 화면이 생긴 뒤에만 보여요.</p>
+    </section>
+    <section style="background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 20px; font-weight: 600">계정 탈퇴</h2>
+      <p style="margin: 0; font-size: 14px; color: #52525b">탈퇴하면 되돌릴 수 없어요.</p>
+      <button type="button" style="align-self: flex-start; height: 44px; padding: 0; border: 0; background: none; color: #b91c1c; font-size: 14px; font-weight: 600; text-decoration: underline">계정 탈퇴하기</button>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1260}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
