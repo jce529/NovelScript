@@ -10,6 +10,7 @@ import {
   DashboardWorkGrid,
   buildWorkCardView,
   formatKstMonthDay,
+  resolveWorkGridState,
   workHomeHref,
   workSelectionHref,
 } from '../../components/studio/dashboard-work-grid';
@@ -171,5 +172,62 @@ describe('DashboardWorkGrid list', () => {
     for (const segment of html.split('<button').slice(1)) {
       expect(segment.slice(0, segment.indexOf('</button>'))).not.toContain('<a');
     }
+  });
+});
+
+describe('empty and error states', () => {
+  it('resolveWorkGridState distinguishes list / empty / error', () => {
+    expect(resolveWorkGridState({ status: 'ok', works: [work()] })).toBe('list');
+    expect(resolveWorkGridState({ status: 'ok', works: [draft()] })).toBe('list');
+    expect(resolveWorkGridState({ status: 'ok', works: [] })).toBe('empty');
+    expect(resolveWorkGridState({ status: 'error' })).toBe('error');
+    expect(resolveWorkGridState(null)).toBe('error');
+  });
+
+  it('renders the board-30 empty panel with a /studio/works/new CTA and no editor tour', () => {
+    const html = renderToStaticMarkup(
+      createElement(DashboardWorkGrid, {
+        works: { status: 'ok', works: [] },
+        selectedWorkId: null,
+        onSelectWork: noop,
+        onRetry: noop,
+      }),
+    );
+    expect(html).toContain('아직 작품이 없어요');
+    expect(html).toContain('첫 작품을 만들고 설정집과 회차를 쓰기 시작해 보세요.');
+    expect(html).toContain('href="/studio/works/new"');
+    expect(html).toContain('새 작품 만들기');
+    expect(html).not.toContain('에디터 먼저 둘러보기');
+    expect(html).not.toContain('다시 시도');
+    expect(html).not.toContain('aria-pressed');
+  });
+
+  it('renders the list error block with a 다시 시도 button and no CTA', () => {
+    const html = renderToStaticMarkup(
+      createElement(DashboardWorkGrid, {
+        works: { status: 'error' },
+        selectedWorkId: null,
+        onSelectWork: noop,
+        onRetry: noop,
+      }),
+    );
+    expect(html).toContain('작품을 불러오지 못했어요');
+    expect(html).toContain('새로고침해 주세요.');
+    expect(html).toMatch(/<button[^>]*>[^<]*다시 시도<\/button>/);
+    expect(html).not.toContain('/studio/works/new');
+    expect(html).not.toContain('아직 작품이 없어요');
+  });
+
+  it('disables 다시 시도 while retrying', () => {
+    const html = renderToStaticMarkup(
+      createElement(DashboardWorkGrid, {
+        works: { status: 'error' },
+        selectedWorkId: null,
+        onSelectWork: noop,
+        onRetry: noop,
+        retrying: true,
+      }),
+    );
+    expect(html).toMatch(/<button[^>]*disabled/);
   });
 });
