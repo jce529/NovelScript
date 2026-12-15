@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>통합 설정 허브 데스크톱</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#f7f7f9;color:#18181b}
+a{color:#18181b}a:hover{color:#3730a3}
+button,input,textarea,select{font-family:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #4f46e5;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100%; display: flex; flex-direction: column">
+  <header style="height: 56px; background: #fff; border-bottom: 1px solid #e4e4e7; display: flex; align-items: center; gap: 16px; padding: 0 24px">
+    <span style="font-size: 16px; font-weight: 600">NovelScript</span>
+    <span style="flex: 1"></span>
+    <span style="font-size: 14px; color: #52525b">보유 토큰 1,500</span>
+    <span aria-label="계정 메뉴" style="width: 32px; height: 32px; border-radius: 999px; background: #e0e7ff; color: #3730a3; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{initial}}</span>
+  </header>
+  <div style="width: 100%; max-width: 1024px; margin: 0 auto; box-sizing: border-box; padding: 24px; display: flex; flex-direction: column; gap: 24px">
+    <h1 style="margin: 0; font-size: 24px; font-weight: 600">설정</h1>
+    <div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+      <nav aria-label="설정 메뉴" style="flex: 0 0 240px; background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 8px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px">
+        <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 14px; font-weight: 600; color: #71717a; padding: 8px 12px 4px">{{g.name}}</span>
+            <sc-for list="{{g.items}}" as="it" hint-placeholder-count="2">
+              <button type="button" onClick="{{it.pick}}" aria-current="{{it.current}}" style="{{it.style}}">{{it.label}}</button>
+            </sc-for>
+          </div>
+        </sc-for>
+      </nav>
+      <main style="flex: 999 1 560px; min-width: 0; max-width: 672px; display: flex; flex-direction: column; gap: 24px">
+
+        <sc-if value="{{isWriterProfile}}" hint-placeholder-val="{{ false }}">
+            <section style="background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+              <h2 style="margin: 0; font-size: 20px; font-weight: 600">작가 프로필</h2>
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <label for="pen" style="font-size: 14px; font-weight: 600">작가 이름</label>
+                <input id="pen" maxlength="20" value="{{pen}}" onChange="{{onPen}}" disabled="{{locked}}" aria-describedby="pen-help" style="{{penStyle}}">
+                <p id="pen-help" style="{{penHelpStyle}}">{{penHelp}}</p>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <label for="bio" style="font-size: 14px; font-weight: 600">작가 소개</label>
+                <textarea id="bio" rows="4" maxlength="300" onChange="{{onBio}}" value="{{bio}}" style="border: 1px solid #d4d4d8; border-radius: 8px; padding: 12px; font-size: 16px; line-height: 1.5; resize: vertical"></textarea>
+                <span style="align-self: flex-end; font-size: 14px; color: #71717a">{{bioCount}}/300</span>
+              </div>
+              <div style="display: flex; justify-content: flex-end; border-top: 1px solid #f1f1f3; padding-top: 16px">
+                <button type="button" onClick="{{saveProfile}}" disabled="{{saveDisabled}}" style="{{saveStyle}}">프로필 저장</button>
+              </div>
+            </section>
+        </sc-if>
+
+        <sc-if value="{{isAccount}}" hint-placeholder-val="{{ true }}">
+          <sc-if value="{{isReader}}" hint-placeholder-val="{{ false }}">
+            <section style="background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+              <h2 style="margin: 0; font-size: 20px; font-weight: 600">작가로 시작하기</h2>
+              <p style="margin: 0; font-size: 14px; color: #52525b">작품을 쓰고 싶다면 작가로 시작해 보세요.</p>
+              <a href="#" style="align-self: flex-start; height: 44px; padding: 0 16px; border: 1px solid #d4d4d8; border-radius: 8px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; text-decoration: none">글쓰기 시작하기</a>
+            </section>
+          </sc-if>
+          <section style="background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+            <h2 style="margin: 0; font-size: 20px; font-weight: 600">로그인 계정</h2>
+            <dl style="margin: 0; display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px 16px; font-size: 14px">
+              <dt style="color: #52525b">로그인 방식</dt><dd style="margin: 0; font-weight: 600">카카오</dd>
+              <dt style="color: #52525b">이메일</dt><dd style="margin: 0">se***@kakao.com</dd>
+              <dt style="color: #52525b">본인 확인</dt>
+              <dd style="margin: 0; display: flex; flex-direction: column; gap: 8px; align-items: flex-start">
+                <span style="{{verifyBadge}}">{{verifyLabel}}</span>
+                <sc-if value="{{showVerifyNote}}" hint-placeholder-val="{{ true }}">
+                  <span style="color: #52525b">미확인 계정은 유료 회차 발행·랭킹 집계에서 빠져요.</span>
+                </sc-if>
+                <sc-if value="{{showVerifyBtn}}" hint-placeholder-val="{{ false }}">
+                  <a href="#" style="height: 44px; padding: 0 16px; border-radius: 8px; background: #4f46e5; color: #fff; display: inline-flex; align-items: center; font-weight: 600; text-decoration: none">본인 확인하기</a>
+                </sc-if>
+              </dd>
+              <dt style="color: #52525b">독자 닉네임</dt>
+              <dd style="margin: 0; display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 600">책벌레서연</span><span style="color: #52525b">독자 닉네임은 나중에 계정 설정에서 바꿀 수 있어요.</span></dd>
+            </dl>
+          </section>
+          <section style="background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 8px">
+            <h2 style="margin: 0; font-size: 20px; font-weight: 600">계정 탈퇴</h2>
+            <p style="margin: 0; font-size: 14px; color: #52525b">탈퇴하면 되돌릴 수 없어요.</p>
+            <button type="button" onClick="{{openLeave}}" style="align-self: flex-start; height: 44px; padding: 0; border: 0; background: none; color: #b91c1c; font-size: 14px; font-weight: 600; text-decoration: underline; cursor: pointer">계정 탈퇴하기</button>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{isWallet}}" hint-placeholder-val="{{ false }}">
+          <section style="background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+            <h2 style="margin: 0; font-size: 20px; font-weight: 600">내 지갑</h2>
+            <dl style="margin: 0; display: flex; flex-wrap: wrap; gap: 12px">
+              <div style="flex: 1 1 160px; border: 1px solid #f1f1f3; background: #fafafa; border-radius: 8px; padding: 16px"><dt style="font-size: 14px; color: #52525b">잔액</dt><dd style="margin: 4px 0 0; font-size: 20px; font-weight: 600">1,500 <span style="font-size: 14px; font-weight: 400">토큰</span></dd></div>
+              <sc-if value="{{isWriter}}" hint-placeholder-val="{{ true }}">
+                <div style="flex: 1 1 160px; border: 1px solid #f1f1f3; background: #fafafa; border-radius: 8px; padding: 16px"><dt style="font-size: 14px; color: #52525b">누적 작가 크레딧</dt><dd style="margin: 4px 0 0; font-size: 20px; font-weight: 600">2,340 <span style="font-size: 14px; font-weight: 400">토큰</span></dd><dd style="margin: 4px 0 0; font-size: 14px; color: #52525b">잔액에 포함돼요.</dd></div>
+              </sc-if>
+              <div style="flex: 1 1 160px; border: 1px solid #f1f1f3; background: #fafafa; border-radius: 8px; padding: 16px"><dt style="font-size: 14px; color: #52525b">이번 달 소모</dt><dd style="margin: 4px 0 0; font-size: 20px; font-weight: 600">318 <span style="font-size: 14px; font-weight: 400">토큰</span></dd></div>
+            </dl>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px">
+              <a href="#" style="height: 44px; padding: 0 16px; border-radius: 8px; background: #4f46e5; color: #fff; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; text-decoration: none">토큰 충전</a>
+              <sc-if value="{{showP31}}" hint-placeholder-val="{{ false }}">
+                <a href="#" style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #d4d4d8; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; text-decoration: none">토큰 소모 상세</a>
+              </sc-if>
+              <sc-if value="{{showSettle}}" hint-placeholder-val="{{ false }}">
+                <a href="#" style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #d4d4d8; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; text-decoration: none">정산·수익</a>
+              </sc-if>
+            </div>
+          </section>
+          <section style="background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+            <h2 style="margin: 0; font-size: 20px; font-weight: 600">최근 결제</h2>
+            <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+              <sc-for list="{{payments}}" as="p" hint-placeholder-count="3">
+                <li style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #f1f1f3; flex-wrap: wrap">
+                  <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">{{p.what}}</span><span style="font-size: 14px; color: #52525b">{{p.at}}</span></div>
+                  <div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 16px; font-weight: 600">{{p.amt}}</span><span style="font-size: 14px; padding: 2px 8px; border-radius: 999px; background: #f4f4f5; color: #3f3f46">{{p.state}}</span></div>
+                </li>
+              </sc-for>
+            </ul>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border-top: 1px solid #f1f1f3; padding-top: 12px">
+              <button type="button" disabled style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #e4e4e7; background: #fafafa; color: #71717a; font-size: 14px; font-weight: 600">구독 · 결제 내역 보기</button>
+              <span style="font-size: 14px; padding: 2px 8px; border-radius: 999px; border: 1px dashed #a1a1aa; color: #3f3f46">준비 중</span>
+              <span style="font-size: 14px; color: #52525b">영수증 확인과 환불 요청은 준비 중이에요.</span>
+            </div>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{isAi}}" hint-placeholder-val="{{ false }}">
+          <section style="background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+            <h2 style="margin: 0; font-size: 20px; font-weight: 600">AI 키 관리 <span style="font-size: 14px; font-weight: 400; color: #52525b">작가 전용</span></h2>
+            <p style="margin: 0; font-size: 14px; color: #52525b">기존 키 관리 화면(Phase 10)을 기능·문구 그대로 허브 안에서 보여 줘요. 아래는 자리만 요약한 그림이에요.</p>
+            <sc-for list="{{keys}}" as="k" hint-placeholder-count="3">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid #f1f1f3; padding-top: 12px; flex-wrap: wrap">
+                <span style="font-size: 16px; font-weight: 600">{{k.name}}</span>
+                <span style="font-size: 14px; color: #3f3f46">{{k.state}}</span>
+              </div>
+            </sc-for>
+          </section>
+          <section style="background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+            <h2 style="margin: 0; font-size: 20px; font-weight: 600">기본 모델 · 이번 달 사용량</h2>
+            <label for="model" style="font-size: 14px; font-weight: 600">기본 모델</label>
+            <select id="model" style="height: 44px; border: 1px solid #d4d4d8; border-radius: 8px; padding: 0 12px; font-size: 16px; max-width: 320px"><option>서비스 · Gemini 표준</option><option>내 키 · OpenAI</option></select>
+            <p style="margin: 0; font-size: 14px; color: #52525b">OpenAI 42회 · 입력 98k · 출력 20k 토큰</p>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{isConn}}" hint-placeholder-val="{{ false }}">
+          <section style="background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+            <h2 style="margin: 0; font-size: 20px; font-weight: 600">AI 커넥터</h2>
+            <p style="margin: 0; font-size: 14px; color: #52525b">Claude 같은 외부 AI가 내 NovelScript 계정에 연결된 목록이에요. 연결을 해제하면 다음 호출부터 차단돼요.</p>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid #f1f1f3; padding-top: 12px; flex-wrap: wrap">
+              <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">Claude</span><span style="font-size: 14px; color: #52525b">연결됨 · 12/02 연결</span></div>
+              <button type="button" style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #d4d4d8; background: #fff; font-size: 14px; font-weight: 600">연결 해제</button>
+            </div>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{isWorks}}" hint-placeholder-val="{{ false }}">
+          <section style="background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+            <h2 style="margin: 0; font-size: 20px; font-weight: 600">새 작품 기본값</h2>
+            <p style="margin: 0; font-size: 14px; color: #52525b">새로 만드는 작품에 처음 적용돼요. 기존 작품에는 영향을 주지 않아요.</p>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; border-top: 1px solid #f1f1f3; padding-top: 12px">
+              <div style="display: flex; flex-direction: column; gap: 4px">
+                <span id="cmt-l" style="font-size: 16px; font-weight: 600">댓글 허용</span>
+                <span style="font-size: 14px; color: #52525b">켜 두면 새 작품에서 독자가 댓글을 남길 수 있어요. 작품마다 따로 바꿀 수 있어요.</span>
+              </div>
+              <button type="button" role="switch" aria-checked="{{cmtAria}}" aria-labelledby="cmt-l" onClick="{{toggleCmt}}" style="min-width: 44px; height: 44px; border: 0; background: none; display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 0">
+                <span style="{{swStyle}}"><span style="{{knobStyle}}"></span></span>
+                <span style="font-size: 14px; color: #3f3f46">{{cmtLabel}}</span>
+              </button>
+            </div>
+            <p style="margin: 0; font-size: 14px; color: #52525b">기존 작품은 각 작품 설정에서 바꿔요.</p>
+          </section>
+          <section style="background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 4px">
+            <h2 style="margin: 0 0 8px; font-size: 20px; font-weight: 600">내 작품</h2>
+            <sc-if value="{{hasWorks}}" hint-placeholder-val="{{ true }}">
+              <ul style="list-style: none; margin: 0; padding: 0">
+                <sc-for list="{{works}}" as="w" hint-placeholder-count="3">
+                  <li style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #f1f1f3; flex-wrap: wrap">
+                    <div style="display: flex; align-items: center; gap: 8px; min-width: 0"><span style="font-size: 16px; font-weight: 600">{{w.title}}</span><span style="font-size: 14px; padding: 2px 8px; border-radius: 999px; background: #f4f4f5; color: #3f3f46">{{w.status}}</span></div>
+                    <a href="#" style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #d4d4d8; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; text-decoration: none">작품 설정</a>
+                  </li>
+                </sc-for>
+              </ul>
+            </sc-if>
+            <sc-if value="{{noWorks}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 32px 0; text-align: center">
+                <span style="font-size: 16px; font-weight: 600">아직 작품이 없어요.</span>
+                <span style="font-size: 14px; color: #52525b">첫 작품을 만들면 여기에 모여요.</span>
+                <a href="#" style="height: 44px; padding: 0 16px; border-radius: 8px; background: #4f46e5; color: #fff; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; text-decoration: none">새 작품 만들기</a>
+              </div>
+            </sc-if>
+          </section>
+        </sc-if>
+      </main>
+    </div>
+  </div>
+
+  <sc-if value="{{confirmName}}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.4)"></div>
+    <div role="dialog" aria-modal="true" aria-labelledby="dn" style="position: fixed; z-index: 51; left: 50%; top: 50%; transform: translate(-50%,-50%); width: min(420px, calc(100vw - 32px)); box-sizing: border-box; background: #fff; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+      <h2 id="dn" style="margin: 0; font-size: 20px; font-weight: 600">작가 이름을 바꿀까요?</h2>
+      <p style="margin: 0; font-size: 14px; color: #52525b">바꾸면 14일 동안 다시 바꿀 수 없어요.</p>
+      <div style="display: flex; justify-content: flex-end; gap: 8px">
+        <button type="button" onClick="{{closeAll}}" style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #d4d4d8; background: #fff; font-size: 14px; font-weight: 600">취소</button>
+        <button type="button" onClick="{{doRename}}" style="height: 44px; padding: 0 16px; border-radius: 8px; border: 0; background: #4f46e5; color: #fff; font-size: 14px; font-weight: 600">작가 이름 바꾸기</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{leaveOpen}}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.4)"></div>
+    <div role="dialog" aria-modal="true" aria-labelledby="dl" style="position: fixed; z-index: 51; left: 50%; top: 50%; transform: translate(-50%,-50%); width: min(440px, calc(100vw - 32px)); box-sizing: border-box; background: #fff; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+      <h2 id="dl" style="margin: 0; font-size: 20px; font-weight: 600">정말 탈퇴할까요?</h2>
+      <p style="margin: 0; font-size: 16px; font-weight: 600">{{leaveSummary}}</p>
+      <p style="margin: 0; font-size: 14px; color: #52525b; line-height: 1.6">탈퇴하면 되돌릴 수 없어요. {{leaveDetail}} 결제·토큰 사용 기록은 법적·정산 목적으로 남아요.</p>
+      <label for="lv" style="font-size: 14px; font-weight: 600">확인을 위해 아래에 탈퇴를 입력해 주세요.</label>
+      <input id="lv" autocomplete="off" placeholder="탈퇴" value="{{leaveText}}" onChange="{{onLeave}}" style="height: 44px; border: 1px solid #d4d4d8; border-radius: 8px; padding: 0 12px; font-size: 16px">
+      <div style="display: flex; justify-content: flex-end; gap: 8px">
+        <button type="button" onClick="{{closeAll}}" style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #d4d4d8; background: #fff; font-size: 14px; font-weight: 600">취소</button>
+        <button type="button" disabled="{{leaveDisabled}}" onClick="{{doLeave}}" style="{{leaveBtnStyle}}">탈퇴하기</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: fixed; z-index: 60; left: 50%; transform: translateX(-50%); bottom: 32px; padding: 12px 16px; border-radius: 12px; font-size: 14px; font-weight: 600; background: rgba(24,24,27,0.92); color: #fff">{{toast}}</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"role":{"editor":"enum","options":["writer","reader"],"default":"writer","section":"계정 상태"},"nameLocked":{"editor":"boolean","default":true,"section":"계정 상태"},"verified":{"editor":"boolean","default":false,"section":"계정 상태"},"phase25":{"editor":"boolean","default":false,"section":"다른 phase 병합 여부"},"phase31":{"editor":"boolean","default":false,"section":"다른 phase 병합 여부"},"emptyWorks":{"editor":"boolean","default":false,"section":"계정 상태"},"$preview":{"width":1280,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state || {};
+    const writer = (this.props.role ?? 'writer') === 'writer';
+    let sec = st.sec || 'account';
+    if (!writer && sec !== 'account' && sec !== 'wallet') sec = 'account';
+    const say = (m) => { this.setState({ toast: m }); setTimeout(() => this.setState({ toast: '' }), 2400); };
+    const item = (id, label) => {
+      const on = sec === id;
+      return { label, current: on ? 'page' : 'false', pick: () => this.setState({ sec: id }),
+        style: 'height: 44px; width: 100%; text-align: left; border: 0; border-radius: 8px; padding: 0 12px; font-size: 14px; font-weight: 600; cursor: pointer; ' + (on ? 'background: #eef2ff; color: #3730a3; box-shadow: inset 2px 0 0 #4f46e5' : 'background: transparent; color: #27272a') };
+    };
+    const groups = [{ name: '계정', items: [item('account', '내 계정'), item('wallet', '지갑')] }];
+    if (writer) {
+      groups.push({ name: '작가', items: [item('profile', '작가 프로필'), item('ai', 'AI 키 · 모델 · 사용량'), item('conn', 'AI 커넥터'), item('works', '작품 기본값 · 내 작품')] });
+    }
+    const pen0 = st.penSaved || '김서연';
+    const pen = st.pen !== undefined ? st.pen : pen0;
+    const locked = st.justRenamed ? true : (this.props.nameLocked ?? true);
+    const lockDays = st.justRenamed ? 14 : 9;
+    const bad = pen.trim().length < 2 || pen.trim().length > 20;
+    const bio0 = st.bioSaved || '달빛이 드는 서고에서 이야기를 씁니다.';
+    const bio = st.bio !== undefined ? st.bio : bio0;
+    const nameChanged = pen.trim() !== pen0;
+    const dirty = nameChanged || bio !== bio0;
+    const saveDisabled = !dirty || bad;
+    let penHelp = '2~20자예요. 작가 페이지와 작품 상세에 표시돼요. 독자 닉네임과는 따로 쓰여요.';
+    let penHelpColor = '#52525b';
+    if (locked) penHelp = '작가 이름은 14일에 한 번만 바꿀 수 있어요. ' + lockDays + '일 뒤에 다시 바꿀 수 있어요.';
+    else if (bad) { penHelp = '2~20자로 입력해 주세요.'; penHelpColor = '#b91c1c'; }
+    const verified = this.props.verified ?? false;
+    const p25 = this.props.phase25 ?? false;
+    const p31 = this.props.phase31 ?? false;
+    const cmt = st.cmt !== undefined ? st.cmt : true;
+    const leaveText = st.leaveText || '';
+    const leaveOk = leaveText.trim() === '탈퇴';
+    const empty = this.props.emptyWorks ?? false;
+    const closeAll = () => this.setState({ confirmName: false, leaveOpen: false, leaveText: '' });
+    return {
+      initial: writer ? '김' : '책',
+      groups, isWriter: writer, isReader: !writer,
+      isAccount: sec === 'account', isWriterProfile: sec === 'profile', isWallet: sec === 'wallet', isAi: sec === 'ai', isConn: sec === 'conn', isWorks: sec === 'works',
+      pen, locked, onPen: (e) => this.setState({ pen: e.target.value }),
+      penStyle: 'height: 44px; border: 1px solid ' + (bad && !locked ? '#b91c1c' : '#d4d4d8') + '; border-radius: 8px; padding: 0 12px; font-size: 16px; ' + (locked ? 'background: #f4f4f5; color: #52525b' : 'background: #fff'),
+      penHelp, penHelpStyle: 'margin: 0; font-size: 14px; color: ' + penHelpColor,
+      bio, bioCount: bio.length, onBio: (e) => this.setState({ bio: e.target.value }),
+      saveDisabled,
+      saveStyle: 'height: 44px; padding: 0 16px; border-radius: 8px; border: 0; font-size: 14px; font-weight: 600; ' + (saveDisabled ? 'background: #e4e4e7; color: #71717a' : 'background: #4f46e5; color: #fff; cursor: pointer'),
+      saveProfile: () => { if (nameChanged) { this.setState({ confirmName: true }); } else { this.setState({ bioSaved: bio }); say('프로필을 저장했어요.'); } },
+      doRename: () => { this.setState({ confirmName: false, penSaved: pen.trim(), pen: undefined, bioSaved: bio, justRenamed: true }); say('프로필을 저장했어요.'); },
+      confirmName: !!st.confirmName, closeAll,
+      verifyLabel: verified ? '완료' : '미확인',
+      verifyBadge: 'font-size: 14px; font-weight: 600; padding: 2px 10px; border-radius: 999px; ' + (verified ? 'background: #dcfce7; color: #166534' : 'background: #fef3c7; color: #92400e'),
+      showVerifyNote: !verified, showVerifyBtn: !verified && p25,
+      showP31: p31, showSettle: p31 && writer,
+      payments: [
+        { what: '토큰 충전 550개', at: '12/12 21:04 · 카드', amt: '5,500원', state: '완료' },
+        { what: '토큰 충전 100개', at: '12/03 09:41 · 카카오페이', amt: '1,000원', state: '실패 · 청구 안 됨' },
+        { what: '토큰 충전 100개', at: '11/28 18:20 · 카드', amt: '1,000원', state: '완료' }
+      ],
+      keys: [
+        { name: 'OpenAI', state: '연결됨 · •••• 1a2b' },
+        { name: 'Anthropic', state: '확인 필요 · •••• 9z8y' },
+        { name: 'Gemini', state: '등록 안 됨' }
+      ],
+      cmtAria: cmt ? 'true' : 'false', cmtLabel: cmt ? '켜짐' : '꺼짐',
+      swStyle: 'width: 40px; height: 22px; border-radius: 999px; position: relative; display: inline-block; background: ' + (cmt ? '#4f46e5' : '#d4d4d8'),
+      knobStyle: 'position: absolute; top: 3px; left: ' + (cmt ? '21px' : '3px') + '; width: 16px; height: 16px; border-radius: 999px; background: #fff',
+      toggleCmt: () => { this.setState({ cmt: !cmt }); say('새 작품 기본값을 저장했어요.'); },
+      hasWorks: !empty, noWorks: empty,
+      works: [
+        { title: '달빛 서고의 기록관', status: '연재 중' },
+        { title: '소금꽃 항구', status: '완결' },
+        { title: '이름 없는 초안', status: '비공개' }
+      ],
+      leaveOpen: !!st.leaveOpen, openLeave: () => this.setState({ leaveOpen: true }),
+      leaveSummary: writer ? '작품 3개, 잔액 1,500토큰이 삭제돼요.' : '잔액 1,500토큰이 삭제돼요.',
+      leaveDetail: writer ? '필명과 소개, 등록한 AI API 키가 삭제되고, 같은 소셜 계정으로 다시 로그인하면 새 계정으로 시작해요.' : '같은 소셜 계정으로 다시 로그인하면 새 계정으로 시작해요.',
+      leaveText, onLeave: (e) => this.setState({ leaveText: e.target.value }),
+      leaveDisabled: !leaveOk,
+      leaveBtnStyle: 'height: 44px; padding: 0 16px; border-radius: 8px; border: 0; font-size: 14px; font-weight: 600; ' + (leaveOk ? 'background: #b91c1c; color: #fff; cursor: pointer' : 'background: #fecaca; color: #7f1d1d'),
+      doLeave: () => { closeAll(); say('목업: 실제로는 탈퇴 처리 후 로그인 화면으로 이동해요.'); },
+      hasToast: !!st.toast, toast: st.toast || ''
+    };
+  }
+}
+</script>
+</body>
+</html>
