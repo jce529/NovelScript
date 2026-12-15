@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>정산·수익 (모바일)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#f4f4f5;color:#18181b}
+a{color:#4338ca}a:hover{color:#3730a3}
+button,select{font-family:inherit;cursor:pointer}
+.card{background:#fff;border:1px solid #e4e4e7;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.sub{margin:0;font-size:12px;color:#52525b;line-height:1.5}
+.sg{height:36px;padding:0 12px;border:1px solid #d4d4d8;border-radius:8px;background:#fff;font-size:14px;font-weight:600;color:#27272a}
+.sg.on{background:#4f46e5;border-color:#4f46e5;color:#fff}
+.btn{height:36px;padding:0 12px;border-radius:8px;border:1px solid #d4d4d8;background:#fff;color:#27272a;font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.kpi{display:flex;flex-direction:column;gap:4px;padding:16px;border:1px solid #e4e4e7;border-radius:12px;background:#fff}
+.badge{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap;background:#fef3c7;color:#78350f}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px}
+.t th{text-align:left;font-size:12px;color:#71717a;font-weight:600;padding:8px;border-bottom:1px solid #e4e4e7;white-space:nowrap}
+.t td{padding:8px;border-bottom:1px solid #f4f4f5;vertical-align:middle}
+.t tfoot td{border-top:1px solid #e4e4e7;border-bottom:0;font-weight:600}
+.num,.t th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;border:0;border-top:2px solid transparent;background:transparent;padding:0;border-radius:4px 4px 0 0}
+.bar.on{background:#f4f4f5;border-top-color:#4f46e5}
+.toast{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:24px;padding:8px 16px;border-radius:8px;font-size:14px;background:#18181b;color:#fff}
+</style>
+</helmet>
+<div style="min-height:100%">
+  <header style="height:56px;background:#fff;border-bottom:1px solid #e4e4e7;display:flex;align-items:center;gap:16px;padding:0 16px">
+    <b style="font-size:16px">NovelScript</b>
+    <span style="flex-grow:1"></span>
+    <span style="display:inline-flex;align-items:center;gap:8px;border:1px solid #d4d4d8;border-radius:999px;padding:4px 4px 4px 12px;font-size:14px;font-weight:600">1,840 토큰<span style="width:24px;height:24px;border-radius:999px;background:#4f46e5;color:#fff;display:inline-flex;align-items:center;justify-content:center">+</span></span>
+    <span style="width:32px;height:32px;border-radius:999px;background:#e0e7ff;color:#3730a3;font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center">한</span>
+  </header>
+  <main style="max-width:1200px;margin:0 auto;padding:16px 16px 48px;display:flex;flex-direction:column;gap:16px">
+    <nav aria-label="경로" style="font-size:12px;color:#52525b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><a href="https://claude.ai/artifact/J22VqM5gJT7CkgynN8dvM1">내 스튜디오</a> / <a href="https://claude.ai/artifact/J22VqM5gJT7CkgynN8dvM1" title="/studio/dashboard (Phase 30 목업)">대시보드</a> / <span aria-current="page" style="color:#18181b">정산·수익</span></nav>
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap">
+      <div style="display:flex;flex-direction:column;gap:4px;min-width:0"><h1 style="margin:0;font-size:24px;font-weight:600;line-height:1.2">정산·수익</h1><p class="sub">독자가 유료 회차를 소장할 때 쌓이는 작가 크레딧이에요.</p><a href="EconomyMobile.dc.html" style="font-size:14px">경제 관리 상세 ›</a></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;{{actionsW}}">
+        <div role="radiogroup" aria-label="기간" style="display:flex;gap:8px;{{fullW}}"><sc-for list="{{periods}}" as="p" hint-placeholder-count="3"><button class="{{p.cls}}" type="button" role="radio" aria-checked="{{p.on}}" style="{{p.st}}" onClick="{{p.pick}}">{{p.label}}</button></sc-for></div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#52525b;{{fullW}}">작품<select aria-label="작품" style="height:{{ctlH}};border:1px solid #d4d4d8;border-radius:8px;padding:0 8px;font-size:14px;background:#fff;flex:1" onChange="{{pickWork}}"><sc-for list="{{workOpts}}" as="o"><option value="{{o.id}}" selected="{{o.on}}">{{o.label}}</option></sc-for></select></label>
+        <button class="btn" type="button" style="{{csvW}}" onClick="{{csv}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/></svg>CSV 내려받기</button>
+      </div>
+    </div>
+
+    <div role="note" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fef3c7;color:#78350f;border-radius:12px;padding:12px 16px;font-size:14px;line-height:1.5">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+      <span style="flex:999 1 320px">작가 <b>{{authorPct}}%</b> · 플랫폼 <b>{{platformPct}}%</b>는 잠정 비율이에요. 크레딧은 토큰으로 지갑에 쌓이고 AI 사용·회차 구매에 쓸 수 있어요. 현금 환전은 아직 지원하지 않아요.</span>
+      <button type="button" disabled aria-disabled="true" aria-describedby="cashout-why" style="height:{{ctlH}};{{cashW}}padding:0 12px;border-radius:8px;border:1px solid #e4e4e7;background:#fafafa;color:#a1a1aa;font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:not-allowed">현금 환전 <span class="badge">준비 중</span></button>
+      <span id="cashout-why" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">현금 환전은 아직 지원하지 않아요</span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:{{kpiCols}};gap:16px">
+      <div class="kpi" style="border-color:#c7d2fe"><span style="font-size:12px;color:#52525b">{{periodName}} 작가 크레딧</span><b style="font-size:24px;font-weight:600">+{{credit}} <span style="font-size:12px;font-weight:400">토큰</span></b></div>
+      <div class="kpi"><span style="font-size:12px;color:#52525b">소장 결제</span><b style="font-size:24px;font-weight:600">{{ownN}}건</b><span style="font-size:12px;color:#52525b">크레딧 +{{credit}}</span></div>
+      <div class="kpi"><span style="font-size:12px;color:#52525b;display:flex;justify-content:space-between;gap:8px">대여 결제 <span class="badge">준비 중</span></span><b style="font-size:24px;font-weight:600">0건</b><span style="font-size:12px;color:#52525b">대여는 준비 중</span></div>
+      <div class="kpi"><span style="font-size:12px;color:#52525b">누적 크레딧</span><b style="font-size:24px;font-weight:600">+{{cum}} <span style="font-size:12px;font-weight:400">토큰</span></b><span style="font-size:12px;color:#52525b">지갑에 반영됨</span></div>
+      <div class="kpi" style="{{lastKpi}}"><span style="font-size:12px;color:#52525b">결제한 독자 수</span><b style="font-size:24px;font-weight:600">{{readers}}명</b></div>
+    </div>
+
+    <section class="card">
+      <div style="display:flex;flex-direction:column;gap:4px"><h2 style="margin:0;font-size:16px;font-weight:600">일별 크레딧</h2><p class="sub">막대를 누르면 그날 크레딧이 아래에 나와요.</p></div>
+      <div role="group" aria-label="일별 크레딧, 막대를 선택하면 그날의 상세가 아래에 표시됩니다" style="display:flex;height:{{chartH}};border-bottom:1px solid #e4e4e7;gap:4px">
+        <sc-for list="{{days}}" as="d" hint-placeholder-count="30"><button class="{{d.cls}}" type="button" aria-label="{{d.aria}}" aria-pressed="{{d.on}}" onClick="{{d.pick}}"><div style="height:{{d.h}}%;background:#4f46e5"></div><div style="height:2px;background:#e4e4e7"></div></button></sc-for>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:#71717a;margin-top:-8px"><span>{{firstDay}}</span><span>{{lastDay}}</span></div>
+      <div aria-live="polite" style="background:#f4f4f5;border-radius:8px;padding:8px 12px;font-size:14px">{{pickLine}}</div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin:0;font-size:16px;font-weight:600">회차별 수익</h2>
+      <sc-if value="{{isDesk}}" hint-placeholder-val="{{true}}">
+        <table class="t">
+          <thead><tr><th scope="col" style="width:16%">회차</th><th scope="col" style="width:22%">작품</th><th scope="col" class="num" style="width:12%">소장가</th><th scope="col" class="num" style="width:12%">대여가</th><th scope="col" class="num" style="width:10%">소장</th><th scope="col" class="num" style="width:10%">대여</th><th scope="col" class="num" style="width:18%">작가 크레딧</th></tr></thead>
+          <tbody><sc-for list="{{rows}}" as="r" hint-placeholder-count="6"><tr><th scope="row" style="text-align:left;font-weight:400;padding:8px;border-bottom:1px solid #f4f4f5">{{r.ch}}</th><td>{{r.work}}</td><td class="num">{{r.price}}토큰</td><td class="num" style="color:#71717a">—</td><td class="num">{{r.n}}</td><td class="num" style="color:#71717a">0</td><td class="num" style="font-weight:600">+{{r.cr}}</td></tr></sc-for></tbody>
+          <tfoot><tr><td>합계</td><td><br></td><td><br></td><td><br></td><td class="num">{{ownN}}</td><td class="num">0</td><td class="num">+{{credit}}</td></tr></tfoot>
+        </table>
+      </sc-if>
+      <sc-if value="{{mobile}}" hint-placeholder-val="{{false}}">
+        <ul style="list-style:none;margin:0;padding:0"><sc-for list="{{rows}}" as="r"><li style="padding:8px 0;border-bottom:1px solid #f4f4f5;display:flex;flex-direction:column;gap:4px"><div style="display:flex;justify-content:space-between;font-size:14px;font-weight:600"><span>{{r.ch}}</span><span class="num">+{{r.cr}}</span></div><span style="font-size:12px;color:#52525b">{{r.work}}</span><span style="font-size:12px;color:#52525b">소장가 {{r.price}}토큰 · 소장 {{r.n}}건 · 대여 0건 · 대여가 —</span></li></sc-for></ul>
+        <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:600"><span>합계 · 소장 {{ownN}}건</span><span class="num">+{{credit}}</span></div>
+      </sc-if>
+      <p class="sub">대여 크레딧 처리 규칙은 대여 기능과 함께 정해져요.</p>
+    </section>
+
+    <section class="card">
+      <h2 style="margin:0;font-size:16px;font-weight:600">크레딧 내역</h2>
+      <sc-if value="{{isDesk}}" hint-placeholder-val="{{true}}">
+        <table class="t">
+          <thead><tr><th scope="col" style="width:14%">날짜</th><th scope="col" style="width:50%">내역</th><th scope="col" class="num" style="width:18%">결제 토큰</th><th scope="col" class="num" style="width:18%">크레딧</th></tr></thead>
+          <tbody><sc-for list="{{hist}}" as="h" hint-placeholder-count="8"><tr><td style="color:#52525b">{{h.date}}</td><td>{{h.what}}</td><td class="num">{{h.paid}}</td><td class="num" style="font-weight:600;color:{{h.c}}">{{h.cr}}</td></tr></sc-for></tbody>
+        </table>
+      </sc-if>
+      <sc-if value="{{mobile}}" hint-placeholder-val="{{false}}">
+        <ul style="list-style:none;margin:0;padding:0"><sc-for list="{{hist}}" as="h"><li style="padding:8px 0;border-bottom:1px solid #f4f4f5;display:flex;flex-direction:column;gap:4px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:600"><span>{{h.date}} · {{h.what}}</span><span class="num" style="color:{{h.c}}">{{h.cr}}</span></div><span style="font-size:12px;color:#52525b">결제 토큰 {{h.paid}}</span></li></sc-for></ul>
+      </sc-if>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <p class="sub">독자 닉네임은 보여주지 않고 건수로만 알려요. 환불된 결제는 크레딧에서 차감되고 내역에 환불 차감으로 표시돼요.</p>
+        <p class="sub" style="display:flex;gap:4px;align-items:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>정산 도입 전 판매는 크레딧에 포함되지 않아요.</p>
+      </div>
+    </section>
+  </main>
+  <sc-if value="{{toast}}" hint-placeholder-val="{{false}}"><div class="toast" role="status">{{toast}}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mobile":{"editor":"boolean","default":true},"$preview":{"width":390,"height":3000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state || {};
+    const mobile = this.props.mobile ?? true;
+    const RATE = 9000;
+    const N = 30, days = [];
+    for (let i = 0; i < N; i++) { const d = new Date(2026, 11, 15 - (N - 1 - i)); days.push({ m: d.getMonth() + 1, dd: d.getDate(), a: i % 3 === 0 ? 0 : 1 + (i * 7) % 4, b: i % 5 === 1 ? 1 + (i % 2) : 0 }); }
+    const period = st.period || '30';
+    const work = st.work || 'all';
+    const count = period === '7' ? 7 : period === 'm' ? 15 : 30;
+    const shown = days.slice(N - count);
+    const fmt = (n) => n.toLocaleString('ko-KR');
+    const cr = (price, n) => Math.floor(price * n * RATE / 10000);
+    const W = { a: { name: '달빛 서고', price: 30, base: 12 }, b: { name: '잿빛 항구의 밤', price: 50, base: 4 } };
+    const keys = work === 'all' ? ['a', 'b'] : [work];
+    const dayCr = (d) => keys.reduce((s, k) => s + cr(W[k].price, d[k]), 0);
+    const max = Math.max.apply(null, shown.map(dayCr).concat([1]));
+    const pickIdx = st.pick === undefined || st.pick >= count ? count - 1 : st.pick;
+    const periodName = period === '7' ? '최근 7일' : period === 'm' ? '이번 달' : '최근 30일';
+    const label = (d) => d.m + '월 ' + d.dd + '일';
+    const rowsMap = {};
+    const hist = [];
+    for (let i = count - 1; i >= 0; i--) {
+      const d = shown[i];
+      keys.forEach((k) => { if (!d[k]) return; const ch = (W[k].base + (i % 4)) + '화'; const key = k + ch; rowsMap[key] = rowsMap[key] || { ch: ch, work: W[k].name, price: W[k].price, n: 0 }; rowsMap[key].n += d[k]; hist.push({ date: d.m + '/' + d.dd, what: W[k].name + ' ' + ch + ' 소장 ' + d[k] + '건', paid: fmt(W[k].price * d[k]), cr: '+' + cr(W[k].price, d[k]), c: '#18181b' }); });
+      if (i === count - 4 && keys.indexOf('a') >= 0) hist.push({ date: d.m + '/' + d.dd, what: '환불 차감 · 달빛 서고 11화 1건', paid: '−30', cr: '−27', c: '#b91c1c' });
+    }
+    const rows = Object.keys(rowsMap).map((k) => rowsMap[k]).map((r) => Object.assign(r, { crN: cr(r.price, r.n) })).sort((x, y) => y.crN - x.crN).map((r) => ({ ch: r.ch, work: r.work, price: r.price, n: r.n, cr: fmt(r.crN) }));
+    const ownN = shown.reduce((s, d) => s + keys.reduce((a, k) => a + d[k], 0), 0);
+    const credit = shown.reduce((s, d) => s + dayCr(d), 0) - (keys.indexOf('a') >= 0 ? 27 : 0);
+    const say = (m) => { this.setState({ toast: m }); setTimeout(() => this.setState({ toast: '' }), 2400); };
+    const ctlH = mobile ? '44px' : '36px';
+    return {
+      mobile: mobile, isDesk: !mobile, ctlH: ctlH,
+      actionsW: mobile ? 'width:100%;flex-direction:column;align-items:stretch' : '',
+      fullW: mobile ? 'width:100%' : '', csvW: mobile ? 'width:100%;height:44px' : '', cashW: mobile ? 'width:100%;' : '',
+      kpiCols: mobile ? 'repeat(2,minmax(0,1fr))' : 'repeat(5,minmax(0,1fr))', lastKpi: mobile ? 'grid-column:1 / -1' : '', chartH: mobile ? '160px' : '200px',
+      authorPct: RATE / 100, platformPct: 100 - RATE / 100,
+      periods: [['7', '7일'], ['m', '이번 달'], ['30', '30일']].map((p) => ({ cls: period === p[0] ? 'sg on' : 'sg', on: period === p[0] ? 'true' : 'false', st: mobile ? 'flex:1;height:44px' : '', label: p[1], pick: () => this.setState({ period: p[0], pick: undefined }) })),
+      workOpts: [['all', '전체 작품'], ['a', '달빛 서고'], ['b', '잿빛 항구의 밤']].map((o) => ({ id: o[0], label: o[1], on: work === o[0] })).concat([{ id: 'c', label: '새벽의 편지 (무료)', on: false }]),
+      pickWork: (e) => this.setState({ work: e.target.value === 'c' ? 'all' : e.target.value, pick: undefined }),
+      csv: () => say('earnings-20261215.csv 내려받기를 시작해요.'),
+      periodName: periodName, credit: fmt(credit), ownN: fmt(ownN), cum: fmt(4210 + credit), readers: fmt(Math.max(1, Math.round(ownN * 0.45))),
+      days: shown.map((d, i) => ({ cls: i === pickIdx ? 'bar on' : 'bar', on: i === pickIdx ? 'true' : 'false', h: (dayCr(d) / max) * 100, aria: label(d) + ', 크레딧 ' + dayCr(d) + '토큰', pick: () => this.setState({ pick: i }) })),
+      firstDay: label(shown[0]), lastDay: label(shown[count - 1]),
+      pickLine: label(shown[pickIdx]) + ' · 크레딧 +' + fmt(dayCr(shown[pickIdx])),
+      rows: rows, hist: hist.slice(0, 50),
+      toast: st.toast || ''
+    };
+  }
+}
+</script>
+</body>
+</html>

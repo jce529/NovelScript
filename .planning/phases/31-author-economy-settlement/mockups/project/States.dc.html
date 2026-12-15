@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>빈 상태 · 읽기 실패 · 프로필 메뉴</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#4338ca}a:hover{color:#3730a3}
+</style>
+</helmet>
+<div style="width:1280px;min-height:1500px;box-sizing:border-box;padding:48px;background:#f4f4f5;font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:#18181b;display:flex;flex-direction:column;gap:32px">
+  <h1 style="margin:0;font-size:24px;font-weight:600">빈 상태 · 읽기 실패 · 진입</h1>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
+    <sc-for list="{{empties}}" as="e" hint-placeholder-count="6">
+      <section style="background:#fff;border:1px solid #e4e4e7;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px">
+        <span style="font-size:12px;color:#71717a">{{e.where}}</span>
+        <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:32px 0">
+          <span style="width:52px;height:52px;border-radius:999px;background:{{e.bg}};display:inline-flex;align-items:center;justify-content:center;color:{{e.fg}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="{{e.icon}}"/></svg></span>
+          <b style="font-size:16px;font-weight:600">{{e.title}}</b>
+          <sc-if value="{{e.body}}" hint-placeholder-val="{{true}}"><p style="margin:0;font-size:14px;color:#52525b;max-width:320px;line-height:1.5">{{e.body}}</p></sc-if>
+          <sc-if value="{{e.cta}}" hint-placeholder-val="{{true}}"><a href="#" style="{{e.ctaSt}}">{{e.cta}}</a></sc-if>
+        </div>
+      </section>
+    </sc-for>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start">
+    <section style="background:#fff;border:1px solid #e4e4e7;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px">
+      <span style="font-size:12px;color:#71717a">차트 · 기간 내 모든 값 0</span>
+      <div style="height:200px;display:flex;align-items:center;justify-content:center;background:#f4f4f5;border-radius:8px;font-size:14px;color:#52525b">이 기간에는 표시할 데이터가 없어요</div>
+    </section>
+    <section style="background:#fff;border:1px solid #e4e4e7;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px">
+      <span style="font-size:12px;color:#71717a">더보기 실패 (기존 행 유지)</span>
+      <div style="height:36px;background:#f4f4f5;border-radius:6px"></div>
+      <div style="height:36px;background:#f4f4f5;border-radius:6px"></div>
+      <p role="alert" style="margin:0;font-size:14px;color:#b91c1c;text-align:center">내역을 더 불러오지 못했어요. 다시 시도해 주세요.</p>
+      <button type="button" aria-label="거래 내역 다시 불러오기" style="align-self:center;height:44px;padding:0 16px;border-radius:8px;border:1px solid #d4d4d8;background:#fff;font-size:14px;font-weight:600">다시 시도</button>
+    </section>
+    <section style="background:#fff;border:1px solid #e4e4e7;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px">
+      <span style="font-size:12px;color:#71717a">CSV 실패 토스트</span>
+      <div role="status" style="background:#18181b;color:#fff;border-radius:8px;padding:12px 16px;font-size:14px">CSV를 만들지 못했어요. 잠시 후 다시 시도해 주세요.</div>
+      <span style="font-size:12px;color:#71717a;margin-top:16px">로딩: KPI 5칸 · 차트 · 표 5행 스켈레톤 (높이 유지)</span>
+      <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px"><div style="height:56px;background:#e4e4e7;border-radius:8px"></div><div style="height:56px;background:#e4e4e7;border-radius:8px"></div><div style="height:56px;background:#e4e4e7;border-radius:8px"></div><div style="height:56px;background:#e4e4e7;border-radius:8px"></div><div style="height:56px;background:#e4e4e7;border-radius:8px"></div></div>
+      <div style="height:80px;background:#e4e4e7;border-radius:8px"></div>
+    </section>
+  </div>
+
+  <div style="display:flex;gap:24px;align-items:flex-start">
+    <section style="width:300px;background:#fff;border:1px solid #e4e4e7;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.08);padding:8px;display:flex;flex-direction:column">
+      <div style="padding:8px 12px;display:flex;flex-direction:column;gap:2px"><b style="font-size:14px">한결</b><span style="font-size:12px;color:#52525b">작가 · 1,840 토큰</span></div>
+      <div style="height:1px;background:#e4e4e7;margin:4px 0"></div>
+      <a href="#" style="min-height:44px;display:flex;align-items:center;padding:0 12px;border-radius:6px;color:#18181b;text-decoration:none;font-size:14px">계정 설정</a>
+      <a href="#" style="min-height:44px;display:flex;align-items:center;padding:0 12px;border-radius:6px;color:#18181b;text-decoration:none;font-size:14px">작품 관리하기</a>
+      <a href="Main.dc.html" style="min-height:44px;display:flex;align-items:center;padding:0 12px;border-radius:6px;color:#18181b;text-decoration:none;font-size:14px;background:#eef2ff">경제 관리 <span style="margin-left:auto;font-size:12px;color:#4338ca">새 항목</span></a>
+      <a href="Earnings.dc.html" style="min-height:44px;display:flex;align-items:center;padding:0 12px;border-radius:6px;color:#18181b;text-decoration:none;font-size:14px;background:#eef2ff">정산·수익 <span style="margin-left:auto;font-size:12px;color:#4338ca">새 항목</span></a>
+      <div style="height:1px;background:#e4e4e7;margin:4px 0"></div>
+      <a href="#" style="min-height:44px;display:flex;align-items:center;padding:0 12px;border-radius:6px;color:#52525b;text-decoration:none;font-size:14px">로그아웃</a>
+    </section>
+    <div style="display:flex;flex-direction:column;gap:8px;max-width:640px;font-size:14px;color:#3f3f46;line-height:1.6">
+      <b style="font-size:16px;color:#18181b">진입 경로 (D-03)</b>
+      <span>프로필 메뉴는 작가일 때만 ‘작품 관리하기’ 아래에 두 항목을 보여요. 독자에게는 보이지 않아요.</span>
+      <span>Phase 30 대시보드 /studio/dashboard: 경제 관리 카드 ‘상세 보기 ›’ → /studio/economy, 이번 달 크레딧 카드 → /studio/earnings. <a href="https://claude.ai/artifact/J22VqM5gJT7CkgynN8dvM1">30 목업 열기</a></span>
+      <span>Phase 32 설정 허브 지갑 /settings/wallet: 소모 상세 → /studio/economy, 정산 → /studio/earnings. <a href="https://claude.ai/artifact/3YoUEifZ8HJXtgJi9Tf92m">32 목업 열기</a></span>
+      <span>빵부스러기 ‘대시보드’는 /studio/dashboard로 가요.</span>
+      <span>두 화면은 서로 링크하고 기간을 유지해요.</span>
+    </div>
+  </div>
+
+  <section role="alert" style="background:#fff;border:1px solid #e4e4e7;border-radius:12px;padding:32px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px">
+    <span style="font-size:12px;color:#71717a;align-self:flex-start">페이지 단위 오류 (error.tsx)</span>
+    <span style="width:52px;height:52px;border-radius:999px;background:#fee2e2;color:#b91c1c;display:inline-flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 2 21h20L12 3zM12 10v5M12 18h.01"/></svg></span>
+    <b style="font-size:16px;font-weight:600">화면을 불러오지 못했어요</b>
+    <p style="margin:0;font-size:14px;color:#52525b">잠시 후 다시 시도해 주세요. 지갑과 크레딧에는 영향이 없어요.</p>
+    <div style="display:flex;gap:16px;align-items:center"><button type="button" style="height:44px;padding:0 16px;border-radius:8px;border:1px solid #d4d4d8;background:#fff;font-size:14px;font-weight:600">다시 시도</button><a href="#" style="font-size:14px">스튜디오로 돌아가기</a></div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const P = 'background:#4f46e5;color:#fff;height:44px;padding:0 16px;border-radius:8px;display:inline-flex;align-items:center;font-size:14px;font-weight:600;text-decoration:none';
+    const S = 'border:1px solid #d4d4d8;color:#27272a;height:44px;padding:0 16px;border-radius:8px;display:inline-flex;align-items:center;font-size:14px;font-weight:600;text-decoration:none';
+    const coin = 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9 12h6';
+    const list = 'M4 6h16M4 12h16M4 18h10';
+    const warn = 'M12 3 2 21h20L12 3zM12 10v5M12 18h.01';
+    const g = { bg: '#f4f4f5', fg: '#52525b' };
+    return {
+      empties: [
+        Object.assign({ where: '정산 · 누적도 0', icon: coin, title: '아직 쌓인 크레딧이 없어요', body: '유료 회차를 발행하고 독자가 소장하면 여기에 쌓여요.', cta: '회차 발행 설정 보기', ctaSt: P }, g),
+        Object.assign({ where: '정산 · 선택 기간·작품에 0건', icon: coin, title: '이 기간에는 쌓인 크레딧이 없어요', body: '기간을 넓혀 보거나 작품 필터를 바꿔 보세요.', cta: '30일로 보기', ctaSt: S }, g),
+        Object.assign({ where: '거래 내역 · 거래 0건(신규 작가)', icon: list, title: '아직 거래가 없어요', body: '토큰을 충전하거나 AI 코워커를 쓰면 여기에 기록돼요.', cta: '스튜디오로 가기', ctaSt: P }, g),
+        Object.assign({ where: '거래 내역 · 선택 기간·필터에 0건', icon: list, title: '이 기간에는 거래가 없어요', body: '기간을 넓혀 보거나 필터를 바꿔 보세요.', cta: '30일로 보기', ctaSt: S }, g),
+        Object.assign({ where: '작품별·모델별 · 기간 내 소모 0', icon: list, title: '이 기간에 소모한 토큰이 없어요', body: '', cta: '', ctaSt: '' }, g),
+        { where: '카드 단위 읽기 실패', icon: warn, bg: '#fee2e2', fg: '#b91c1c', title: '거래 내역을 불러오지 못했어요', body: '잠시 후 다시 시도해 주세요. 내역은 그대로예요.', cta: '다시 시도', ctaSt: S }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
