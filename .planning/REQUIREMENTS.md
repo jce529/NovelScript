@@ -342,9 +342,9 @@ Explicitly excluded. Documented to prevent scope creep.
 | AUTH-06 | Phase 24 | Code complete (일회용 DB 검증: 로그인·트리거·유료 발행·집계 제외. 메일 가입 end-to-end는 SMTP 제한으로 미검증) |
 | AUTH-07 | Phase 24 | Code complete (일회용 DB 검증: 로그인·트리거·유료 발행·집계 제외. 메일 가입 end-to-end는 SMTP 제한으로 미검증) |
 | AUTH-08 | Phase 24 | Code complete (일회용 DB 검증: 로그인·트리거·유료 발행·집계 제외. 메일 가입 end-to-end는 SMTP 제한으로 미검증) |
-| AUTH-09 | Phase 25 | Discussed + UI-SPEC approved (2026-12-15 사용자 검증 끝, plan 전) |
-| AUTH-10 | Phase 25 | Discussed + UI-SPEC approved (2026-12-15 사용자 검증 끝, plan 전) |
-| AUTH-11 | Phase 25 | Discussed + UI-SPEC approved (2026-12-15 사용자 검증 끝, plan 전) |
+| AUTH-09 | Phase 25 | Planned (2026-12-15 PLAN 사용자 검증 끝, 실행 전) |
+| AUTH-10 | Phase 25 | Planned (2026-12-15 PLAN 사용자 검증 끝, 실행 전) |
+| AUTH-11 | Phase 25 | Planned (2026-12-15 PLAN 사용자 검증 끝, 실행 전) |
 | KB-01 | Phase 2 | Complete (Phase 2 재개 보완 02-07~13: 일회용 DB·브라우저 UAT 통과 2026-10-19) |
 | KB-02 | Phase 2 | Complete (Phase 2 재개 보완 02-07~13: 일회용 DB·브라우저 UAT 통과 2026-10-19) |
 | KB-03 | Phase 04.1 | Complete |
@@ -468,15 +468,15 @@ Explicitly excluded. Documented to prevent scope creep.
 | CMT-04 | Phase 29 | Code complete (사용자 검증 끝 2026-12-14, master 병합(`97fd7b2`, 2026-12-14), 0059·0060 일회용 DB만) |
 | CMT-05 | Phase 29 | Code complete (사용자 검증 끝 2026-12-14, master 병합(`97fd7b2`, 2026-12-14), 0059·0060 일회용 DB만) |
 | CMT-06 | Phase 29 | Code complete (사용자 검증 끝 2026-12-14, master 병합(`97fd7b2`, 2026-12-14), 0059·0060 일회용 DB만) |
-| HUB-01 | Phase 30 | Discussed + UI-SPEC approved (2026-12-15 사용자 검증 끝, plan 전) |
-| HUB-02 | Phase 30 | Discussed + UI-SPEC approved (2026-12-15 사용자 검증 끝, plan 전) |
-| HUB-03 | Phase 30 | Discussed + UI-SPEC approved (2026-12-15 사용자 검증 끝, plan 전) |
-| HUB-04 | Phase 31 | Discussed + UI-SPEC approved (2026-12-15 사용자 검증 끝, plan 전) |
-| HUB-05 | Phase 31 | Discussed + UI-SPEC approved (2026-12-15 사용자 검증 끝, plan 전) |
-| HUB-06 | Phase 31 | Discussed + UI-SPEC approved (2026-12-15 사용자 검증 끝, plan 전) |
-| HUB-07 | Phase 32 | Discussed + UI-SPEC approved (2026-12-15 사용자 검증 끝, plan 전) |
-| HUB-08 | Phase 32 | Discussed + UI-SPEC approved (2026-12-15 사용자 검증 끝, plan 전) |
-| HUB-09 | Phase 32 | Discussed + UI-SPEC approved (2026-12-15 사용자 검증 끝, plan 전) |
+| HUB-01 | Phase 30 | Planned (2026-12-15 PLAN 사용자 검증 끝, 실행 전) |
+| HUB-02 | Phase 30 | Planned (2026-12-15 PLAN 사용자 검증 끝, 실행 전) |
+| HUB-03 | Phase 30 | Planned (2026-12-15 PLAN 사용자 검증 끝, 실행 전) |
+| HUB-04 | Phase 31 | Planned (2026-12-15 PLAN 사용자 검증 끝, 실행 전) |
+| HUB-05 | Phase 31 | Planned (2026-12-15 PLAN 사용자 검증 끝, 실행 전) |
+| HUB-06 | Phase 31 | Planned (2026-12-15 PLAN 사용자 검증 끝, 실행 전) |
+| HUB-07 | Phase 32 | Planned (2026-12-15 PLAN 사용자 검증 끝, 실행 전) |
+| HUB-08 | Phase 32 | Planned (2026-12-15 PLAN 사용자 검증 끝, 실행 전) |
+| HUB-09 | Phase 32 | Planned (2026-12-15 PLAN 사용자 검증 끝, 실행 전) |
 | RENT-01 | Phase 33 | Not started (v1.2 후보) |
 | RENT-02 | Phase 33 | Not started (v1.2 후보) |
 | RENT-03 | Phase 33 | Not started (v1.2 후보) |

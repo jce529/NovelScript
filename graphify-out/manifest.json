@@ -912,21 +912,21 @@
     "semantic_hash": ""
   },
   ".planning/REQUIREMENTS.md": {
-    "mtime": 1797307059.6241744,
-    "seen": 1797307129.0442293,
-    "ast_hash": "f463e6f340613cb4bb0dc7d57b868c48",
+    "mtime": 1797336870.2714698,
+    "seen": 1797336996.1307902,
+    "ast_hash": "b1fa6a4225850fd35e5acfca6295fad4",
     "semantic_hash": ""
   },
   ".planning/ROADMAP.md": {
-    "mtime": 1797307059.625695,
-    "seen": 1797307129.0442317,
-    "ast_hash": "9ed53a26d17ea68114fdd7ad344c2df1",
+    "mtime": 1797336870.2634552,
+    "seen": 1797336996.1307917,
+    "ast_hash": "95eb5f4ce9e8b00e3ec0391bdc2c2835",
     "semantic_hash": ""
   },
   ".planning/STATE.md": {
-    "mtime": 1797307059.6267,
-    "seen": 1797307129.0442326,
-    "ast_hash": "a9bfca7a289dd8649f915078ed998cf3",
+    "mtime": 1797336870.280028,
+    "seen": 1797336996.1307929,
+    "ast_hash": "46437e01c94787cf2f9a441b3b9003ab",
     "semantic_hash": ""
   },
   ".planning/phases/01-foundation-wallet-infrastructure/01-01-PLAN.md": {
@@ -1458,9 +1458,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1792737710.9684305,
-    "seen": 1797072783.8859959,
-    "ast_hash": "87474e916c6e300b6c6a1654b7045053",
+    "mtime": 1797329101.6281648,
+    "seen": 1797336996.132167,
+    "ast_hash": "7722ac13efdd367057dd6f0dcbde18bc",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1476,9 +1476,9 @@
     "semantic_hash": ""
   },
   "docs/SSOT-PLANNING-IMPLEMENTATION.md": {
-    "mtime": 1797307059.625695,
-    "seen": 1797307129.0450263,
-    "ast_hash": "412eca06113f49a064c86401a9b40e35",
+    "mtime": 1797336870.2790248,
+    "seen": 1797336996.1321898,
+    "ast_hash": "68b13643764f58ec20dff50347baed96",
     "semantic_hash": ""
   },
   "docs/Template/\uc0ac\uac74 \ud15c\ud50c\ub9bf.md": {
@@ -5376,9 +5376,9 @@
     "semantic_hash": ""
   },
   ".planning/design/UI-DESIGN-BACKLOG.md": {
-    "mtime": 1792581191.426537,
-    "seen": 1797072783.8852751,
-    "ast_hash": "5239611fb0f46a20fcf1db11dca94dd8",
+    "mtime": 1797307638.5236764,
+    "seen": 1797336996.1308181,
+    "ast_hash": "b57998edb57c22c0473ac4a192012021",
     "semantic_hash": ""
   },
   ".planning/design/UI-DESIGN-RESUME.md": {
@@ -5826,9 +5826,9 @@
     "semantic_hash": ""
   },
   ".planning/model-routing/log.md": {
-    "mtime": 1797068807.635147,
-    "seen": 1797072783.885365,
-    "ast_hash": "59204d69c07eb4897124232e356938b7",
+    "mtime": 1797336879.8827481,
+    "seen": 1797336996.130982,
+    "ast_hash": "71839fac72c0572c40832a59c8fa25d6",
     "semantic_hash": ""
   },
   ".planning/model-routing/models.md": {
@@ -6282,9 +6282,9 @@
     "semantic_hash": ""
   },
   ".planning/skills/jev-model-routing.md": {
-    "mtime": 1797077656.0807354,
-    "seen": 1797082377.6668112,
-    "ast_hash": "a636eee50f685b2a1ce9e84abac95364",
+    "mtime": 1797329101.6281648,
+    "seen": 1797336996.1321585,
+    "ast_hash": "73cea4bd63eff17d88839bcc3d0b39b5",
     "semantic_hash": ""
   },
   ".claude/settings.json": {
@@ -11613,6 +11613,180 @@
     "mtime": 1797259427.7961948,
     "seen": 1797306072.8943336,
     "ast_hash": "91fc345987f38ae6e61bceda0cb1d7cb",
+    "semantic_hash": ""
+  },
+  ".planning/phases/25-identity-verification/mockup/canvas.json": {
+    "mtime": 1797307622.742135,
+    "seen": 1797336996.129425,
+    "ast_hash": "f897a43e26c9dda68346d3a98b9261f1",
+    "semantic_hash": ""
+  },
+  ".planning/phases/30-author-dashboard/mockups/canvas.json": {
+    "mtime": 1797307623.989254,
+    "seen": 1797336996.1294277,
+    "ast_hash": "bb6c1cf1cf23c43ac7e7415275780615",
+    "semantic_hash": ""
+  },
+  ".planning/phases/31-author-economy-settlement/mockups/project/canvas.json": {
+    "mtime": 1797307625.5671084,
+    "seen": 1797336996.1294308,
+    "ast_hash": "03e5fa2185e148b945a0927878fd3bff",
+    "semantic_hash": ""
+  },
+  ".planning/phases/32-settings-hub/mockup/canvas.json": {
+    "mtime": 1797307627.476751,
+    "seen": 1797336996.1294332,
+    "ast_hash": "576dcb811a8070f6926b0230a60ac0e2",
+    "semantic_hash": ""
+  },
+  ".planning/phases/25-identity-verification/25-CONTEXT.md": {
+    "mtime": 1797307622.738625,
+    "seen": 1797336996.131986,
+    "ast_hash": "41ef791b1ddc57c6c895513568963059",
+    "semantic_hash": ""
+  },
+  ".planning/phases/25-identity-verification/25-DISCUSSION-LOG.md": {
+    "mtime": 1797307622.7391288,
+    "seen": 1797336996.131988,
+    "ast_hash": "adfb44bd3635df30d1d711f5621f50bd",
+    "semantic_hash": ""
+  },
+  ".planning/phases/25-identity-verification/25-UI-SPEC.md": {
+    "mtime": 1797307622.7401347,
+    "seen": 1797336996.1319895,
+    "ast_hash": "e1c8dc4e9a3f5d96b455712d80977f34",
+    "semantic_hash": ""
+  },
+  ".planning/phases/25-identity-verification/mockup/AccountMobile.dc.html": {
+    "mtime": 1797307622.7401347,
+    "seen": 1797336996.1319907,
+    "ast_hash": "666dc8383d423e2e05988c028166a6f5",
+    "semantic_hash": ""
+  },
+  ".planning/phases/25-identity-verification/mockup/Main.dc.html": {
+    "mtime": 1797307622.7411351,
+    "seen": 1797336996.1319919,
+    "ast_hash": "38d549834aa3599ac3e5710033a00b18",
+    "semantic_hash": ""
+  },
+  ".planning/phases/25-identity-verification/mockup/Publish.dc.html": {
+    "mtime": 1797307622.7411351,
+    "seen": 1797336996.1319933,
+    "ast_hash": "f34cfff9f42283bba145308623784146",
+    "semantic_hash": ""
+  },
+  ".planning/phases/25-identity-verification/mockup/README.md": {
+    "mtime": 1797307622.742135,
+    "seen": 1797336996.131995,
+    "ast_hash": "05cf2233f1311ff3ce58f379b8efaf50",
+    "semantic_hash": ""
+  },
+  ".planning/phases/30-author-dashboard/30-CONTEXT.md": {
+    "mtime": 1797307623.9847343,
+    "seen": 1797336996.1320982,
+    "ast_hash": "995198dda5be014d98d9f298e746efe1",
+    "semantic_hash": ""
+  },
+  ".planning/phases/30-author-dashboard/30-DISCUSSION-LOG.md": {
+    "mtime": 1797307623.985239,
+    "seen": 1797336996.1321,
+    "ast_hash": "d0e7c63faa521ca488bc592739965fd4",
+    "semantic_hash": ""
+  },
+  ".planning/phases/30-author-dashboard/30-UI-SPEC.md": {
+    "mtime": 1797307623.9877496,
+    "seen": 1797336996.132101,
+    "ast_hash": "0b2ce9f1ecf01fb0005aa5a89eca5a5a",
+    "semantic_hash": ""
+  },
+  ".planning/phases/30-author-dashboard/mockups/Main.dc.html": {
+    "mtime": 1797307623.9877496,
+    "seen": 1797336996.1321027,
+    "ast_hash": "e545bb4d71f407de16eb1dbfbee3b196",
+    "semantic_hash": ""
+  },
+  ".planning/phases/30-author-dashboard/mockups/Mobile.dc.html": {
+    "mtime": 1797307623.989254,
+    "seen": 1797336996.1321042,
+    "ast_hash": "eb49c06bc7c998173ef6684a9cc64c39",
+    "semantic_hash": ""
+  },
+  ".planning/phases/31-author-economy-settlement/31-CONTEXT.md": {
+    "mtime": 1797307625.5550249,
+    "seen": 1797336996.1321056,
+    "ast_hash": "4d28aeafff33cdfa601242bf4a457d45",
+    "semantic_hash": ""
+  },
+  ".planning/phases/31-author-economy-settlement/31-DISCUSSION-LOG.md": {
+    "mtime": 1797307625.5565288,
+    "seen": 1797336996.1321068,
+    "ast_hash": "2fdcc79a0c2e9cda78f2800bd9c61b5b",
+    "semantic_hash": ""
+  },
+  ".planning/phases/31-author-economy-settlement/31-UI-SPEC.md": {
+    "mtime": 1797307625.5565288,
+    "seen": 1797336996.132108,
+    "ast_hash": "b26f29be87d18ef920d3b2fbacdf9069",
+    "semantic_hash": ""
+  },
+  ".planning/phases/31-author-economy-settlement/mockups/project/Earnings.dc.html": {
+    "mtime": 1797307625.5580447,
+    "seen": 1797336996.1321094,
+    "ast_hash": "b997e00f58d34198544b607295e032a9",
+    "semantic_hash": ""
+  },
+  ".planning/phases/31-author-economy-settlement/mockups/project/EarningsMobile.dc.html": {
+    "mtime": 1797307625.5580447,
+    "seen": 1797336996.1321106,
+    "ast_hash": "786fd0811de7e2c04e275f53d573b795",
+    "semantic_hash": ""
+  },
+  ".planning/phases/31-author-economy-settlement/mockups/project/EconomyMobile.dc.html": {
+    "mtime": 1797307625.5615718,
+    "seen": 1797336996.1321118,
+    "ast_hash": "5cc54163a1ecc0a1e7a6d2f3c5ac1890",
+    "semantic_hash": ""
+  },
+  ".planning/phases/31-author-economy-settlement/mockups/project/Main.dc.html": {
+    "mtime": 1797307625.5615718,
+    "seen": 1797336996.132113,
+    "ast_hash": "f5949946a25271e49cba33319d5b568e",
+    "semantic_hash": ""
+  },
+  ".planning/phases/31-author-economy-settlement/mockups/project/States.dc.html": {
+    "mtime": 1797307625.5630763,
+    "seen": 1797336996.1321142,
+    "ast_hash": "c282ecf570f4141a5d47b66e0a971015",
+    "semantic_hash": ""
+  },
+  ".planning/phases/32-settings-hub/32-CONTEXT.md": {
+    "mtime": 1797307627.473742,
+    "seen": 1797336996.1321156,
+    "ast_hash": "38220f956ec98566054333d8a682ed6d",
+    "semantic_hash": ""
+  },
+  ".planning/phases/32-settings-hub/32-DISCUSSION-LOG.md": {
+    "mtime": 1797307627.474743,
+    "seen": 1797336996.1321168,
+    "ast_hash": "2d6e8cf1e23e2933e74b5ee35f124cc9",
+    "semantic_hash": ""
+  },
+  ".planning/phases/32-settings-hub/32-UI-SPEC.md": {
+    "mtime": 1797307627.4752476,
+    "seen": 1797336996.1321182,
+    "ast_hash": "1496ee4f4cdf711ad44918a2609f039f",
+    "semantic_hash": ""
+  },
+  ".planning/phases/32-settings-hub/mockup/Main.dc.html": {
+    "mtime": 1797307627.4752476,
+    "seen": 1797336996.1321192,
+    "ast_hash": "8af2e239d59bfe37bab3cf60a629ae4e",
+    "semantic_hash": ""
+  },
+  ".planning/phases/32-settings-hub/mockup/Mobile.dc.html": {
+    "mtime": 1797307627.4752476,
+    "seen": 1797336996.1321206,
+    "ast_hash": "5367c9c2afa6f68772689ce5ac5412f9",
     "semantic_hash": ""
   }
 }
