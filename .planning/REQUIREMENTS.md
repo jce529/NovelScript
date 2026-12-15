@@ -465,9 +465,9 @@ Explicitly excluded. Documented to prevent scope creep.
 | HUB-01 | Phase 30 | Not started (v1.1 확장) |
 | HUB-02 | Phase 30 | Not started (v1.1 확장) |
 | HUB-03 | Phase 30 | Not started (v1.1 확장) |
-| HUB-04 | Phase 31 | Not started (v1.1 확장) |
-| HUB-05 | Phase 31 | Not started (v1.1 확장) |
-| HUB-06 | Phase 31 | Not started (v1.1 확장) |
+| HUB-04 | Phase 31 | Discussed + UI-SPEC approved (2026-12-15 사용자 검증 끝, plan 전) |
+| HUB-05 | Phase 31 | Discussed + UI-SPEC approved (2026-12-15 사용자 검증 끝, plan 전) |
+| HUB-06 | Phase 31 | Discussed + UI-SPEC approved (2026-12-15 사용자 검증 끝, plan 전) |
 | HUB-07 | Phase 32 | Not started (v1.1 확장) |
 | HUB-08 | Phase 32 | Not started (v1.1 확장) |
 | HUB-09 | Phase 32 | Not started (v1.1 확장) |

@@ -25,7 +25,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [ ] **Phase 4: AI Gateway (Mention-Based Generation)** - Writers generate AI-assisted prose from mentioned KB docs, with cost guardrails from the start (completed 2026-08-30 — live GEMINI_API_KEY round-trip deferred, see 04-VERIFICATION.md) — **재개(청사진 갭, 2026-10-12): EDIT-03 자유형 지시 입력 없음(문서와 코드 불일치)·⚙ 모달**
 - [x] **Phase 04.1: 사용자 정의 폴더 기능 (KB 커스텀 폴더 + 회차 폴더 트리)** (INSERTED) - Custom folder creation anywhere in the KB tree, 회차 as a fixed tree folder, account-shared folder space mentionable from any work (completed 2026-08-31)
 - [x] **Phase 5: Real Payment Integration** (8/8 plans) (completed 2026-12-13) - Users convert real money into tokens via a verified, non-spoofable Toss Payments flow
-- [ ] **Phase 6: Paid Chapter Unlock** - Users spend real tokens to unlock paid chapters (completed 2026-10-01; shipped outside GSD, live-DB/E2E verification pending — see Phase 6 detail) — **재개(청사진 갭, 2026-10-12): 대여·정주행·소장함·정산 화면**
+- [ ] **Phase 6: Paid Chapter Unlock** - Users spend real tokens to unlock paid chapters (completed 2026-10-01; shipped outside GSD, live-DB/E2E verification pending — see Phase 6 detail) — **재개(청사진 갭, 2026-10-12): 대여·정주행·소장함** (정산 화면은 2026-12-15 Phase 31로 이관, Phase 6에는 정산 DB 동시성·E2E 검증만 남음)
 - [ ] **Phase 7: Admin Moderation Surface** - Admins review reports and take corrective action, closing the loop opened by reader reports (completed 2026-09-17) — **재개(청사진 갭, 2026-10-12): 관리자 탭 4개·제재 이력·프리셋**
 
 **v1.1 (멀티 프로바이더 AI · BYOK · 구독형 AI MCP) — 1단계: NovelScript가 LLM을 호출한다**
@@ -247,7 +247,7 @@ Plans:
 
 ### Phase 6: Paid Chapter Unlock
 
-> **재개 표시 (2026-10-12)** — 청사진 갭으로 완료 취소: 대여·정주행·소장함·정산 화면. 갭 목록·이어갈 단계(discuss/research/plan)는 `.planning/gaps/2026-10-12-blueprint-reconcile.md`의 Phase 6 절.
+> **재개 표시 (2026-10-12)** — 청사진 갭으로 완료 취소: 대여·정주행·소장함·정산 화면. **2026-12-15:** 정산 화면은 Phase 31(31-CONTEXT D-01)이 가져감 — Phase 6에는 정산 DB 검증(동시성·E2E)만 남는다. 갭 목록·이어갈 단계(discuss/research/plan)는 `.planning/gaps/2026-10-12-blueprint-reconcile.md`의 Phase 6 절.
 
 **Goal**: Users can spend real, purchased tokens to unlock paid chapters, combining the proven wallet (Phase 1), paid-chapter metadata (Phase 2), and real payments (Phase 5).
 **Depends on**: Phase 1, Phase 2, Phase 5
@@ -873,6 +873,8 @@ Plans:
 **UI hint**: yes
 **Plans:** 0 plans
 
+**Status (2026-12-15):** Discussed + UI-SPEC approved — 사용자 검증 끝. 산출물 `31-CONTEXT.md`(D-01~D-20)·`31-DISCUSSION-LOG.md`·`31-UI-SPEC.md`(ui-checker 통과)·목업 https://claude.ai/artifact/P7MPvp268FxWQWwRh2vV5z, 브랜치 `refs/heads/claude/phase31-economy-67a85e`(HEAD `f520342`, 미병합). 주소 `/studio/economy`·`/studio/earnings`, 빵부스러기 → `/studio/dashboard`(30), 32 지갑 `/settings/wallet`에서 진입. 대시보드 요약 숫자는 31 소유 `lib/economy/summary.ts`를 30이 재사용. plan 때 회차별 정산용 SECURITY DEFINER 읽기 RPC 마이그레이션 필요(`order_items` RLS, `mcp_reject_oauth_caller` 가드, 번호는 0063~ 중 30·32와 조율). AI 이미지 생성·대여·환불은 후속 phase.
+
 Plans:
 - [ ] TBD (run /gsd:plan-phase 31 to break down)
 
@@ -996,7 +998,7 @@ Plans:
 | 4. AI Gateway (Mention-Based Generation) | 11/12 | Code complete — 04-12(체크포인트, 수동) 대기. 2026-10-12 재개 보완 04-07~11 완료(0026 공유 DB 적용 2026-11-05, 실제 키·실DB 미검증) | - |
 | 04.1. 사용자 정의 폴더 기능 (KB 커스텀 폴더 + 회차 폴더 트리) | 5/5 | Complete    | 2026-08-31 |
 | 5. Real Payment Integration | 8/8 | Complete — 05-07 Toss 테스트 키·샌드박스 흐름 사용자 확인(2026-12-13). 05-03~06·05-08 완료(0027 공유 DB 적용 2026-11-05) | 2026-12-13 |
-| 6. Paid Chapter Unlock | n/a (outside GSD) | Reopened — 대여·정주행·소장함·정산 화면 미구현(기존 소장·90/10은 유효, E2E 대기); discuss (이전: Complete (live-DB/E2E verification pending)) | 2026-10-01 (최초) |
+| 6. Paid Chapter Unlock | n/a (outside GSD) | Reopened — 대여·정주행·소장함 미구현(정산 화면은 2026-12-15 Phase 31로 이관, 정산 DB 동시성·E2E 검증은 여기 남음)(기존 소장·90/10은 유효, E2E 대기); discuss (이전: Complete (live-DB/E2E verification pending)) | 2026-10-01 (최초) |
 | 7. Admin Moderation Surface | 14/15 | Code complete — 07-15(실DB·브라우저, 수동) 대기. 2026-10-12 재개 보완 07-08~14 완료(0029 공유 DB 적용 2026-11-05) | - |
 | 8. 프로바이더 어댑터 기반 · 멱등 차감 수정 | 9/9 | Complete (BUG-03 빌드 실패는 07-03으로 수정) | 2026-09-18 |
 | 9. OpenAI · Anthropic 어댑터 + 제공자별 단가 | 6/6 | Complete (라이브 키·브라우저 UAT 통과; Gemini 라이브는 Phase 4 UAT) | 2026-09-29 |
@@ -1021,7 +1023,7 @@ Plans:
 | 28. 작가 페이지 · 작가 알림 구독 | 4/4 | Code complete — 단위 63/63·DB 16/16(일회용 DB, 0057 일회용만 적용)·익명 브라우저 UAT 통과. 로그인 상태 UAT(구독 토글·본인 페이지·정지 계정·더보기) 미검증. 브랜치 `claude/phase28-author-page-fdeb9c`(`812b22f`~`d312a39`) master 병합(`19e4627`, 2026-11-18), 공유 DB 미적용 | - |
 | 29. 댓글 · 댓글 신고 처리 | 9/9 | Code complete — 사용자 검증 끝(2026-12-14), master 병합(`97fd7b2`, 2026-12-14). 0059·0060 일회용 DB만, UAT 통과, BUG-01 수정. 남은 것: 스크린리더 낭독, O4 계정 정지 배너 (목업 Artifact는 2026-11-13 발행본) | - |
 | 30. 작가 대시보드 (작품 카드 · 완독률 · 이탈 구간) | 0/0 | Not planned (v1.1) | - |
-| 31. 작가 경제 관리 · 정산 화면 | 0/0 | Not planned (v1.1) | - |
+| 31. 작가 경제 관리 · 정산 화면 | 0/0 | Discussed + UI-SPEC approved (2026-12-15, 브랜치 미병합) — 다음 plan | - |
 | 32. 통합 설정 허브 (계정 · AI · 작품) | 0/0 | Not planned (v1.1) | - |
 | 33. 소장 · 대여 · 정주행 (Phase 6 확장) | 0/0 | Not planned (v1.2) | - |
 | 34. 구독 플랜 · 결제 내역 · 영수증 · 환불 | 0/0 | Not planned (v1.2) | - |
