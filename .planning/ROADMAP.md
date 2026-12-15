@@ -882,12 +882,14 @@ Plans:
 
 ### Phase 32: 통합 설정 허브 (계정 · AI · 작품)
 
-**Goal:** 좌 메뉴로 계정(프로필·지갑·결제 내역 링크) / AI(기존 키 관리·MCP·사용량) / 작품(알림·기본값) 섹션을 묶는 설정 허브를 만들고, 작가 이름·소개 편집과 새 작품·회차 기본값(작품별 유료 회차 기본 가격 포함)을 둔다. 기존 `/account`와 Phase 16 D-01 결정(`/account` 요약+링크)과의 충돌은 discuss에서 정리한다. 설계 근거: `design/UI-DESIGN-BACKLOG.md` 통합 설정 허브(29번 보드).
+**Goal:** 좌 메뉴로 계정(공통) / 작가(작가 전용: 프로필·AI·작품) 섹션을 묶는 설정 허브를 만들고, 작가 이름·소개 편집과 새 작품 기본값(`댓글 허용`)을 둔다. 기존 `/account`와 Phase 16 D-01 결정(`/account` 요약+링크)과의 충돌은 discuss에서 정리한다. 설계 근거: `design/UI-DESIGN-BACKLOG.md` 통합 설정 허브(29번 보드).
 **Milestone:** v1.1
 **Requirements**: HUB-07, HUB-08, HUB-09
 **Depends on:** Phase 10·16 (AI 설정·계정 요약), Phase 31 (지갑·정산 링크)
 **UI hint**: yes
 **Plans:** 0 plans
+
+**Status (2026-12-15):** Discussed + UI-SPEC approved — 사용자 검증 끝. 산출물 `32-CONTEXT.md`(D-14 메뉴 재편 포함)·`32-DISCUSSION-LOG.md`·`32-UI-SPEC.md`(ui-checker 6/6, D-14 뒤 재검증은 메뉴·주소만 바뀌어 생략)·목업 https://claude.ai/artifact/3YoUEifZ8HJXtgJi9Tf92m, 브랜치 `refs/heads/claude/phase32-settings-93db96`(HEAD `0c0b880`, 미병합). 허브 `/settings`(`/settings/account`·`/settings/wallet`·`/settings/writer/*`), `/account`·`/studio/settings/ai-providers`·`/studio/settings/mcp-connections`는 리다이렉트. AI 키는 독자에게 보이지 않음(`/account` BYOK 요약 카드 삭제). 작가 이름 14일에 1번(`pen_name_set_at`). 작품별 기본 가격은 만들지 않음(플랫폼 고정). 25 본인 확인 버튼·31 정산 링크는 해당 phase 병합 전까지 숨김. plan 때 마이그레이션(새 작품 기본값 저장 위치, 필명 14일 가드) 필요.
 
 Plans:
 - [ ] TBD (run /gsd:plan-phase 32 to break down)
@@ -1026,7 +1028,7 @@ Plans:
 | 29. 댓글 · 댓글 신고 처리 | 9/9 | Code complete — 사용자 검증 끝(2026-12-14), master 병합(`97fd7b2`, 2026-12-14). 0059·0060 일회용 DB만, UAT 통과, BUG-01 수정. 남은 것: 스크린리더 낭독, O4 계정 정지 배너 (목업 Artifact는 2026-11-13 발행본) | - |
 | 30. 작가 대시보드 (작품 카드 · 완독률 · 이탈 구간) | 0/0 | Not planned (v1.1) | - |
 | 31. 작가 경제 관리 · 정산 화면 | 0/0 | Discussed + UI-SPEC approved (2026-12-15, 브랜치 미병합) — 다음 plan | - |
-| 32. 통합 설정 허브 (계정 · AI · 작품) | 0/0 | Not planned (v1.1) | - |
+| 32. 통합 설정 허브 (계정 · AI · 작품) | 0/0 | Discussed + UI-SPEC approved (2026-12-15, 브랜치 미병합) — 다음 plan | - |
 | 33. 소장 · 대여 · 정주행 (Phase 6 확장) | 0/0 | Not planned (v1.2) | - |
 | 34. 구독 플랜 · 결제 내역 · 영수증 · 환불 | 0/0 | Not planned (v1.2) | - |
 | 35. 관리자 확장 (제재 이력 · 조기 해제 · 정산 보류) | 0/0 | Not planned (v1.2) | - |

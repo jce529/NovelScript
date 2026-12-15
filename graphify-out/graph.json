@@ -154936,9 +154936,9 @@
       "source_file": ".planning/REQUIREMENTS.md",
       "source_location": null,
       "_origin": "req-link",
-      "requirement_status": "Not started (v1.1 확장)",
+      "requirement_status": "Discussed + UI-SPEC approved (2026-12-15 사용자 검증 끝, plan 전)",
       "requirement_phase": "Phase 32",
-      "description": "통합 설정 허브가 계정(프로필·지갑·결제 내역 링크) / AI(기존 키 관리·MCP·사용량 링크) / 작품(알림·공개 설정) 섹션을 좌 메뉴로 묶는다 — 에디터·프로필 메뉴에서 진입하고 기존 `/account`와의 통합 방식은 phase 논의에서 확정한다"
+      "description": "통합 설정 허브(`/settings`)가 계정(공통: 내 계정·본인 확인·독자 닉네임·탈퇴, 지갑) / 작가(작가 전용 `/settings/writer/*`: 작가 프로필, AI 키·모델·사용량, AI 커넥터, 작품 기본값) 섹션을 좌 메뉴로 묶는다 — 에디터·프로필 메뉴에서 진입하고 기존 `/account`·`/studio/settings/*`는 새 주소로 리다이렉트한다(2026-12-15 Phase 32 discuss 확정)"
     },
     {
       "id": "req_hub_08",
@@ -154948,7 +154948,7 @@
       "source_file": ".planning/REQUIREMENTS.md",
       "source_location": null,
       "_origin": "req-link",
-      "requirement_status": "Not started (v1.1 확장)",
+      "requirement_status": "Discussed + UI-SPEC approved (2026-12-15 사용자 검증 끝, plan 전)",
       "requirement_phase": "Phase 32",
       "description": "작가 프로필 설정에서 작가 이름(2~20자, 독자 닉네임과 별개)·소개를 편집하고 탈퇴(확인 문구 `탈퇴` 입력)로 이동한다"
     },
@@ -154960,9 +154960,9 @@
       "source_file": ".planning/REQUIREMENTS.md",
       "source_location": null,
       "_origin": "req-link",
-      "requirement_status": "Not started (v1.1 확장)",
+      "requirement_status": "Discussed + UI-SPEC approved (2026-12-15 사용자 검증 끝, plan 전)",
       "requirement_phase": "Phase 32",
-      "description": "작품 설정에서 새 작품·회차 기본값(선호작 알림·댓글 허용·설정 문서 기본 공개·AI 이미지 표기)과 작품별 유료 회차 기본 가격(10·30·50·100토큰, 이미 발행한 회차는 불변)을 정하고, 에디터 발행 설정에 그 기본값이 미리 선택된다"
+      "description": "작품 설정에서 새 작품 기본값 `댓글 허용`을 정하고, 바꾸면 이후 새로 만드는 작품에만 적용된다 — (2026-12-15 범위 축소: 작품별 유료 회차 기본 가격은 만들지 않고 플랫폼이 고정(발행 초기 10, 회차별 10·30·50·100 선택 유지). 선호작 알림·설정 문서 기본 공개·AI 이미지 표기 기본값은 각 기능 phase(알림 phase, Phase 36)가 목록에 추가)"
     },
     {
       "id": "req_lib_01",
