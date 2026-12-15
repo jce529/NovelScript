@@ -781,7 +781,7 @@ Plans:
 
 **Status (2026-12-15):** Discussed + UI-SPEC approved — 사용자 검증 끝. 산출물 `25-CONTEXT.md`·`25-UI-SPEC.md`(ui-checker 6/6)·목업 https://claude.ai/artifact/Hn2HjaqNYeGf21mB8XPqhr, 브랜치 `refs/heads/claude/phase25-verify-d4885f`(2026-12-15 master 병합). `/account`의 '본인 확인' 섹션을 독립 부품으로 만들어 Phase 32 허브(`/settings/account`)로 옮길 수 있게 한다. **0051 적용 조건:** 이 phase 배포 + 공유 Supabase에서 `linkIdentity` 동작(Auth Manual linking 허용) 확인. 남은 결정: SMS 공급자(솔라피·Twilio), research에서 탈퇴(soft delete) 뒤 같은 소셜 재연결 가능 여부(D-11).
 
-**Plan (2026-12-15):** 사용자 검증 끝. PLAN 3개(2 wave), 브랜치 `refs/heads/claude/phase25-plan-4fdf1d`(HEAD `7cac407`, master 미병합 — PLAN 파일은 브랜치에 있음). RESEARCH·VALIDATION 포함, 마이그레이션 없음(0063 미사용). D-11 확정: 탈퇴하면 연결 기록이 지워져 같은 소셜 재연결 가능. 32의 `/account` → `/settings/account` 리다이렉트는 `next`·`identity`·`identity_error`·`provider` 쿼리와 해시를 보존해야 함. 실행 순서는 30 → 31 → 32로 고정.
+**Plan (2026-12-15):** 사용자 검증 끝. PLAN 3개(2 wave), 브랜치 `refs/heads/claude/phase25-plan-4fdf1d`(HEAD `7cac407`, 2026-12-15 master 병합). RESEARCH·VALIDATION 포함, 마이그레이션 없음(0063 미사용). D-11 확정: 탈퇴하면 연결 기록이 지워져 같은 소셜 재연결 가능. 32의 `/account` → `/settings/account` 리다이렉트는 `next`·`identity`·`identity_error`·`provider` 쿼리와 해시를 보존해야 함. 실행 순서는 30 → 31 → 32로 고정.
 
 Plans:
 - [ ] 25-01-PLAN.md — wave 1: 서버 인증 판정과 소셜 연결 OAuth 복귀 계약
@@ -869,7 +869,7 @@ Plans:
 
 **Status (2026-12-15):** Discussed + UI-SPEC approved — 사용자 검증 끝. 산출물 `30-CONTEXT.md`(D-01~D-16)·`30-DISCUSSION-LOG.md`·`30-UI-SPEC.md`(ui-checker 6/6)·목업 https://claude.ai/artifact/J22VqM5gJT7CkgynN8dvM1, 브랜치 `refs/heads/claude/phase30-dashboard-0736bf`(HEAD `ce12062`, 2026-12-15 master 병합). 경로 `/studio/dashboard` 신설(기존 `/studio` 작품 목록 유지), 통계는 Phase 26 RPC 전체 기간 누적, 이번 달 작가 크레딧은 계정 합계, 31·32 링크는 경로 상수 한 곳(화면 없으면 `준비 중`), 작품 0개여도 오른쪽 경제 관리·크레딧 카드 유지. plan 때 작가 전용 집계 RPC 마이그레이션(선호작 수·이번 달 크레딧 — `work_bookmarks`·`order_items` RLS) 필요, 31의 `lib/economy/summary.ts`·크레딧 집계 정의(환불·KST 월 경계·대여)와 공유 여부를 맞춘다. BYOK 링크는 32 결정에 따라 `/settings/writer/ai`로 맞춘다(30 CONTEXT는 `/studio/settings/ai-providers` — 32가 리다이렉트하므로 동작은 같음).
 
-**Plan (2026-12-15):** 사용자 검증 끝. PLAN 7개(4 wave), 브랜치 `refs/heads/claude/phase30-plan-e3d138`(HEAD `d75e280`, master 미병합 — PLAN 파일은 브랜치에 있음). 마이그레이션 0064(선호작 수 RPC). 공용 계약 소유: `lib/economy/summary.ts`의 `getEconomySummary`(잔액 = `getAiWalletStatus`, 작가 크레딧 = 본인 원장 `CONTENT_SALE` KST 기간 순합계·환불 음수 차감), 경로 모듈 `lib/studio/dashboard-routes.ts`(`DASHBOARD_ROUTES`·`resolveDashboardLink`). 실행 순서는 30 → 31 → 32로 고정.
+**Plan (2026-12-15):** 사용자 검증 끝. PLAN 7개(4 wave), 브랜치 `refs/heads/claude/phase30-plan-e3d138`(HEAD `d75e280`, 2026-12-15 master 병합). 마이그레이션 0064(선호작 수 RPC). 공용 계약 소유: `lib/economy/summary.ts`의 `getEconomySummary`(잔액 = `getAiWalletStatus`, 작가 크레딧 = 본인 원장 `CONTENT_SALE` KST 기간 순합계·환불 음수 차감), 경로 모듈 `lib/studio/dashboard-routes.ts`(`DASHBOARD_ROUTES`·`resolveDashboardLink`). 실행 순서는 30 → 31 → 32로 고정.
 
 Plans:
 - [ ] 30-01-PLAN.md — wave 1: 0064 선호작 수 RPC
@@ -891,7 +891,7 @@ Plans:
 
 **Status (2026-12-15):** Discussed + UI-SPEC approved — 사용자 검증 끝. 산출물 `31-CONTEXT.md`(D-01~D-20)·`31-DISCUSSION-LOG.md`·`31-UI-SPEC.md`(ui-checker 통과)·목업 https://claude.ai/artifact/P7MPvp268FxWQWwRh2vV5z, 브랜치 `refs/heads/claude/phase31-economy-67a85e`(HEAD `2af6dee`, 2026-12-15 master 병합). 주소 `/studio/economy`·`/studio/earnings`, 빵부스러기 → `/studio/dashboard`(30), 32 지갑 `/settings/wallet`에서 진입. 대시보드 요약 숫자는 31 소유 `lib/economy/summary.ts`를 30이 재사용. plan 때 회차별 정산용 SECURITY DEFINER 읽기 RPC 마이그레이션 필요(`order_items` RLS, `mcp_reject_oauth_caller` 가드, 번호는 0063~ 중 30·32와 조율). AI 이미지 생성·대여·환불은 후속 phase.
 
-**Plan (2026-12-15):** 사용자 검증 끝. PLAN 4개(4 wave(직렬)), 브랜치 `refs/heads/claude/phase31-plan-b2b192`(HEAD `6eed230`, master 미병합 — PLAN 파일은 브랜치에 있음). 마이그레이션 0065(`author_settlement_breakdown` SECURITY DEFINER RPC, `mcp_reject_oauth_caller` 가드, 회차 미귀속·환불 차감 줄 포함). 30의 `getEconomySummary`에 `spendThisPeriod`·`topUpThisPeriod`를 더하고 기간은 `this_month`·`7d`·`30d`·`all`. 30 실행 뒤에 실행. 실행 순서는 30 → 31 → 32로 고정.
+**Plan (2026-12-15):** 사용자 검증 끝. PLAN 4개(4 wave(직렬)), 브랜치 `refs/heads/claude/phase31-plan-b2b192`(HEAD `6eed230`, 2026-12-15 master 병합). 마이그레이션 0065(`author_settlement_breakdown` SECURITY DEFINER RPC, `mcp_reject_oauth_caller` 가드, 회차 미귀속·환불 차감 줄 포함). 30의 `getEconomySummary`에 `spendThisPeriod`·`topUpThisPeriod`를 더하고 기간은 `this_month`·`7d`·`30d`·`all`. 30 실행 뒤에 실행. 실행 순서는 30 → 31 → 32로 고정.
 
 Plans:
 - [ ] 31-01-PLAN.md — wave 1: KST 기간·지갑 집계·0065 정산 RPC·CSV 계약
@@ -910,7 +910,7 @@ Plans:
 
 **Status (2026-12-15):** Discussed + UI-SPEC approved — 사용자 검증 끝. 산출물 `32-CONTEXT.md`(D-14 메뉴 재편 포함)·`32-DISCUSSION-LOG.md`·`32-UI-SPEC.md`(ui-checker 6/6, D-14 뒤 재검증은 메뉴·주소만 바뀌어 생략)·목업 https://claude.ai/artifact/3YoUEifZ8HJXtgJi9Tf92m, 브랜치 `refs/heads/claude/phase32-settings-93db96`(HEAD `0c0b880`, 2026-12-15 master 병합). 허브 `/settings`(`/settings/account`·`/settings/wallet`·`/settings/writer/*`), `/account`·`/studio/settings/ai-providers`·`/studio/settings/mcp-connections`는 리다이렉트. AI 키는 독자에게 보이지 않음(`/account` BYOK 요약 카드 삭제). 작가 이름 14일에 1번(`pen_name_set_at`). 작품별 기본 가격은 만들지 않음(플랫폼 고정). 25 본인 확인 버튼·31 정산 링크는 해당 phase 병합 전까지 숨김. plan 때 마이그레이션(새 작품 기본값 저장 위치, 필명 14일 가드) 필요.
 
-**Plan (2026-12-15):** 사용자 검증 끝. PLAN 10개(4 wave), 브랜치 `refs/heads/claude/phase32-plan-9ede35`(HEAD `aed5283`, master 미병합 — PLAN 파일은 브랜치에 있음). 마이그레이션 0066(`profiles.default_comments_enabled`·필명 14일 제한 트리거, 32-01과 32-04는 함께 배포). 30·31의 `getEconomySummary`(지갑 누적 크레딧 = `period: 'all'`, 이번 달 소모 = `spendThisPeriod`)와 `dashboard-routes`를 재사용하고 32-07이 `writerAi` 플래그를 켠다. 31 실행 뒤에 실행. 실행 순서는 30 → 31 → 32로 고정.
+**Plan (2026-12-15):** 사용자 검증 끝. PLAN 10개(4 wave), 브랜치 `refs/heads/claude/phase32-plan-9ede35`(HEAD `aed5283`, 2026-12-15 master 병합). 마이그레이션 0066(`profiles.default_comments_enabled`·필명 14일 제한 트리거, 32-01과 32-04는 함께 배포). 30·31의 `getEconomySummary`(지갑 누적 크레딧 = `period: 'all'`, 이번 달 소모 = `spendThisPeriod`)와 `dashboard-routes`를 재사용하고 32-07이 `writerAi` 플래그를 켠다. 31 실행 뒤에 실행. 실행 순서는 30 → 31 → 32로 고정.
 
 Plans:
 - [ ] 32-01-PLAN.md — wave 1: 0066 댓글 기본값·필명 14일 가드
@@ -1051,14 +1051,14 @@ Plans:
 | 22. 독자용 내서재 (이어 읽기 · 선호작 · 알림 구독 · 소장함) | 7/7 | Code complete — 사용자 검증 끝(2026-12-14), master 병합(`556fa0f`·테스트 데이터 수정 재병합, 2026-12-14). 0061 일회용 DB만, UAT 10/11. 남은 것: 대여 만료 표시(33)·작가 알림 스위치 되돌림(28)·다크/키보드 미확인·`navigation.ts` 23과 충돌 확인 | - |
 | 23. 독자용 랭킹 목록 (주간 랭킹 · 루키 쿼터존 · 명예의 전당 · 완결작) | 6/6 | Code complete — 사용자 검증 끝(2026-12-14), master 병합(`fb8d999`, 2026-12-14, 22와 공용 파일 충돌 4개 수동 해소). 0062 일회용 DB만(랭킹 DB 9/9). 남은 것: Phase 21 필명 임베드 버그, read-boundary 카탈로그 29와 충돌, pg_cron 등록(사용자) | - |
 | 24. 이메일 가입 · 비밀번호 로그인 (+ 미인증 제한) | 0/0 | Code complete (GSD plan 없이 구현, 메일 가입 end-to-end 미검증) | - |
-| 25. 본인 확인 수단 연결 (소셜 연결, 번호 인증 미룸) | 0/3 | Planned — 사용자 검증 끝(2026-12-15), 브랜치 `refs/heads/claude/phase25-plan-4fdf1d` 미병합 — 다음 execute | - |
+| 25. 본인 확인 수단 연결 (소셜 연결, 번호 인증 미룸) | 0/3 | Planned — 사용자 검증 끝(2026-12-15), 브랜치 `refs/heads/claude/phase25-plan-4fdf1d` master 병합(2026-12-15) — 다음 execute | - |
 | 26. 독자 읽기 진도 · 완독 데이터 (스크롤 진도 · 완독 판정 · 완독률 · 연독률) | 3/3 | Code complete — 0053~0055 일회용 DB 적용·DB 테스트 26/26 통과(2026-11-17, 픽스처만 수정). 공유 DB 미적용, 사람 검증 전. agy 구현·Claude 검수 | - |
 | 27. 독자 검색 (작품 · 태그 · 작가, 최근·추천 검색어) | 6/6 | Code complete — 사용자 검증 끝(2026-12-12), master 병합(`f03c55f`, 후속 `08cc34a`, 2026-12-13). 0058 일회용 DB만(DB 11/11, 후속에서 후보 작품만 점수 계산하도록 제자리 수정), 공유 DB 미적용. 후속에서 관리자 메뉴 이동(Phase 29 충돌 해소)·UI-SPEC 차이 3건·360px 관리자/스튜디오·태그 저장 실패 확인 완료. 남은 것: 검색어 남용 제한·점수 최댓값 집계 전체 스캔·작가 대표작 미표시·키보드/스크린리더 세부·20개 초과 더보기 미확인, `27-VERIFICATION.md` | - |
 | 28. 작가 페이지 · 작가 알림 구독 | 4/4 | Code complete — 단위 63/63·DB 16/16(일회용 DB, 0057 일회용만 적용)·익명 브라우저 UAT 통과. 로그인 상태 UAT(구독 토글·본인 페이지·정지 계정·더보기) 미검증. 브랜치 `claude/phase28-author-page-fdeb9c`(`812b22f`~`d312a39`) master 병합(`19e4627`, 2026-11-18), 공유 DB 미적용 | - |
 | 29. 댓글 · 댓글 신고 처리 | 9/9 | Code complete — 사용자 검증 끝(2026-12-14), master 병합(`97fd7b2`, 2026-12-14). 0059·0060 일회용 DB만, UAT 통과, BUG-01 수정. 남은 것: 스크린리더 낭독, O4 계정 정지 배너 (목업 Artifact는 2026-11-13 발행본) | - |
-| 30. 작가 대시보드 (작품 카드 · 완독률 · 이탈 구간) | 0/7 | Planned — 사용자 검증 끝(2026-12-15), 브랜치 `refs/heads/claude/phase30-plan-e3d138` 미병합 — 다음 execute | - |
-| 31. 작가 경제 관리 · 정산 화면 | 0/4 | Planned — 사용자 검증 끝(2026-12-15), 브랜치 `refs/heads/claude/phase31-plan-b2b192` 미병합 — 다음 execute | - |
-| 32. 통합 설정 허브 (계정 · AI · 작품) | 0/10 | Planned — 사용자 검증 끝(2026-12-15), 브랜치 `refs/heads/claude/phase32-plan-9ede35` 미병합 — 다음 execute | - |
+| 30. 작가 대시보드 (작품 카드 · 완독률 · 이탈 구간) | 0/7 | Planned — 사용자 검증 끝(2026-12-15), 브랜치 `refs/heads/claude/phase30-plan-e3d138` master 병합(2026-12-15) — 다음 execute | - |
+| 31. 작가 경제 관리 · 정산 화면 | 0/4 | Planned — 사용자 검증 끝(2026-12-15), 브랜치 `refs/heads/claude/phase31-plan-b2b192` master 병합(2026-12-15) — 다음 execute | - |
+| 32. 통합 설정 허브 (계정 · AI · 작품) | 0/10 | Planned — 사용자 검증 끝(2026-12-15), 브랜치 `refs/heads/claude/phase32-plan-9ede35` master 병합(2026-12-15) — 다음 execute | - |
 | 33. 소장 · 대여 · 정주행 (Phase 6 확장) | 0/0 | Not planned (v1.2) | - |
 | 34. 구독 플랜 · 결제 내역 · 영수증 · 환불 | 0/0 | Not planned (v1.2) | - |
 | 35. 관리자 확장 (제재 이력 · 조기 해제 · 정산 보류) | 0/0 | Not planned (v1.2) | - |
