@@ -1,7 +1,7 @@
 # Phase 32: 통합 설정 허브 (계정 · AI · 작품) - Context
 
 **Gathered:** 2026-12-15
-**Status:** Ready for UI-SPEC → planning
+**Status:** UI-SPEC approved (2026-12-15) → planning
 **Requirements:** HUB-07, HUB-08, HUB-09 (HUB-09는 D-12로 범위가 줄었다 — 아래 "요구사항 문구 변경 필요" 참고)
 
 <domain>

@@ -1,7 +1,7 @@
 ---
 phase: 32
 slug: settings-hub
-status: verified
+status: approved
 reviewed_at: 2026-12-15
 mockup: https://claude.ai/artifact/3YoUEifZ8HJXtgJi9Tf92m
 shadcn_initialized: true
@@ -231,4 +231,4 @@ Accent 금지: 일반 링크 전체, 카드 배경, 아이콘 장식. 일반 링
 - [x] Dimension 5 Spacing: PASS
 - [x] Dimension 6 Registry Safety: PASS
 
-**Approval:** checker 6/6 PASS (2026-12-15, revision 1에서 CTA `저장`→`프로필 저장` 등 수정). 2026-12-15 사용자 요청으로 메뉴를 계정/작가 그룹으로 재편(D-14, 작가 전용 화면 `/settings/writer/*`) — 사용자 승인 대기.
+**Approval:** checker 6/6 PASS (2026-12-15, revision 1에서 CTA `저장`→`프로필 저장` 등 수정). 2026-12-15 사용자 요청으로 메뉴를 계정/작가 그룹으로 재편(D-14, 작가 전용 화면 `/settings/writer/*`) — 사용자 승인 2026-12-15("검증 끝, 반영해").
