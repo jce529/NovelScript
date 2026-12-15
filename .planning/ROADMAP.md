@@ -873,7 +873,7 @@ Plans:
 **UI hint**: yes
 **Plans:** 0 plans
 
-**Status (2026-12-15):** Discussed + UI-SPEC approved — 사용자 검증 끝. 산출물 `31-CONTEXT.md`(D-01~D-20)·`31-DISCUSSION-LOG.md`·`31-UI-SPEC.md`(ui-checker 통과)·목업 https://claude.ai/artifact/P7MPvp268FxWQWwRh2vV5z, 브랜치 `refs/heads/claude/phase31-economy-67a85e`(HEAD `f520342`, 미병합). 주소 `/studio/economy`·`/studio/earnings`, 빵부스러기 → `/studio/dashboard`(30), 32 지갑 `/settings/wallet`에서 진입. 대시보드 요약 숫자는 31 소유 `lib/economy/summary.ts`를 30이 재사용. plan 때 회차별 정산용 SECURITY DEFINER 읽기 RPC 마이그레이션 필요(`order_items` RLS, `mcp_reject_oauth_caller` 가드, 번호는 0063~ 중 30·32와 조율). AI 이미지 생성·대여·환불은 후속 phase.
+**Status (2026-12-15):** Discussed + UI-SPEC approved — 사용자 검증 끝. 산출물 `31-CONTEXT.md`(D-01~D-20)·`31-DISCUSSION-LOG.md`·`31-UI-SPEC.md`(ui-checker 통과)·목업 https://claude.ai/artifact/P7MPvp268FxWQWwRh2vV5z, 브랜치 `refs/heads/claude/phase31-economy-67a85e`(HEAD `2af6dee`, 미병합). 주소 `/studio/economy`·`/studio/earnings`, 빵부스러기 → `/studio/dashboard`(30), 32 지갑 `/settings/wallet`에서 진입. 대시보드 요약 숫자는 31 소유 `lib/economy/summary.ts`를 30이 재사용. plan 때 회차별 정산용 SECURITY DEFINER 읽기 RPC 마이그레이션 필요(`order_items` RLS, `mcp_reject_oauth_caller` 가드, 번호는 0063~ 중 30·32와 조율). AI 이미지 생성·대여·환불은 후속 phase.
 
 Plans:
 - [ ] TBD (run /gsd:plan-phase 31 to break down)
