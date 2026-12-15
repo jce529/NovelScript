@@ -863,6 +863,8 @@ Plans:
 **UI hint**: yes
 **Plans:** 0 plans
 
+**Status (2026-12-15):** Discussed + UI-SPEC approved — 사용자 검증 끝. 산출물 `30-CONTEXT.md`(D-01~D-16)·`30-DISCUSSION-LOG.md`·`30-UI-SPEC.md`(ui-checker 6/6)·목업 https://claude.ai/artifact/J22VqM5gJT7CkgynN8dvM1, 브랜치 `refs/heads/claude/phase30-dashboard-0736bf`(HEAD `ce12062`, 미병합). 경로 `/studio/dashboard` 신설(기존 `/studio` 작품 목록 유지), 통계는 Phase 26 RPC 전체 기간 누적, 이번 달 작가 크레딧은 계정 합계, 31·32 링크는 경로 상수 한 곳(화면 없으면 `준비 중`), 작품 0개여도 오른쪽 경제 관리·크레딧 카드 유지. plan 때 작가 전용 집계 RPC 마이그레이션(선호작 수·이번 달 크레딧 — `work_bookmarks`·`order_items` RLS) 필요, 31의 `lib/economy/summary.ts`·크레딧 집계 정의(환불·KST 월 경계·대여)와 공유 여부를 맞춘다. BYOK 링크는 32 결정에 따라 `/settings/writer/ai`로 맞춘다(30 CONTEXT는 `/studio/settings/ai-providers` — 32가 리다이렉트하므로 동작은 같음).
+
 Plans:
 - [ ] TBD (run /gsd:plan-phase 30 to break down)
 
@@ -1026,7 +1028,7 @@ Plans:
 | 27. 독자 검색 (작품 · 태그 · 작가, 최근·추천 검색어) | 6/6 | Code complete — 사용자 검증 끝(2026-12-12), master 병합(`f03c55f`, 후속 `08cc34a`, 2026-12-13). 0058 일회용 DB만(DB 11/11, 후속에서 후보 작품만 점수 계산하도록 제자리 수정), 공유 DB 미적용. 후속에서 관리자 메뉴 이동(Phase 29 충돌 해소)·UI-SPEC 차이 3건·360px 관리자/스튜디오·태그 저장 실패 확인 완료. 남은 것: 검색어 남용 제한·점수 최댓값 집계 전체 스캔·작가 대표작 미표시·키보드/스크린리더 세부·20개 초과 더보기 미확인, `27-VERIFICATION.md` | - |
 | 28. 작가 페이지 · 작가 알림 구독 | 4/4 | Code complete — 단위 63/63·DB 16/16(일회용 DB, 0057 일회용만 적용)·익명 브라우저 UAT 통과. 로그인 상태 UAT(구독 토글·본인 페이지·정지 계정·더보기) 미검증. 브랜치 `claude/phase28-author-page-fdeb9c`(`812b22f`~`d312a39`) master 병합(`19e4627`, 2026-11-18), 공유 DB 미적용 | - |
 | 29. 댓글 · 댓글 신고 처리 | 9/9 | Code complete — 사용자 검증 끝(2026-12-14), master 병합(`97fd7b2`, 2026-12-14). 0059·0060 일회용 DB만, UAT 통과, BUG-01 수정. 남은 것: 스크린리더 낭독, O4 계정 정지 배너 (목업 Artifact는 2026-11-13 발행본) | - |
-| 30. 작가 대시보드 (작품 카드 · 완독률 · 이탈 구간) | 0/0 | Not planned (v1.1) | - |
+| 30. 작가 대시보드 (작품 카드 · 완독률 · 이탈 구간) | 0/0 | Discussed + UI-SPEC approved (2026-12-15, 브랜치 미병합) — 다음 plan | - |
 | 31. 작가 경제 관리 · 정산 화면 | 0/0 | Discussed + UI-SPEC approved (2026-12-15, 브랜치 미병합) — 다음 plan | - |
 | 32. 통합 설정 허브 (계정 · AI · 작품) | 0/0 | Discussed + UI-SPEC approved (2026-12-15, 브랜치 미병합) — 다음 plan | - |
 | 33. 소장 · 대여 · 정주행 (Phase 6 확장) | 0/0 | Not planned (v1.2) | - |

@@ -468,9 +468,9 @@ Explicitly excluded. Documented to prevent scope creep.
 | CMT-04 | Phase 29 | Code complete (사용자 검증 끝 2026-12-14, master 병합(`97fd7b2`, 2026-12-14), 0059·0060 일회용 DB만) |
 | CMT-05 | Phase 29 | Code complete (사용자 검증 끝 2026-12-14, master 병합(`97fd7b2`, 2026-12-14), 0059·0060 일회용 DB만) |
 | CMT-06 | Phase 29 | Code complete (사용자 검증 끝 2026-12-14, master 병합(`97fd7b2`, 2026-12-14), 0059·0060 일회용 DB만) |
-| HUB-01 | Phase 30 | Not started (v1.1 확장) |
-| HUB-02 | Phase 30 | Not started (v1.1 확장) |
-| HUB-03 | Phase 30 | Not started (v1.1 확장) |
+| HUB-01 | Phase 30 | Discussed + UI-SPEC approved (2026-12-15 사용자 검증 끝, plan 전) |
+| HUB-02 | Phase 30 | Discussed + UI-SPEC approved (2026-12-15 사용자 검증 끝, plan 전) |
+| HUB-03 | Phase 30 | Discussed + UI-SPEC approved (2026-12-15 사용자 검증 끝, plan 전) |
 | HUB-04 | Phase 31 | Discussed + UI-SPEC approved (2026-12-15 사용자 검증 끝, plan 전) |
 | HUB-05 | Phase 31 | Discussed + UI-SPEC approved (2026-12-15 사용자 검증 끝, plan 전) |
 | HUB-06 | Phase 31 | Discussed + UI-SPEC approved (2026-12-15 사용자 검증 끝, plan 전) |
