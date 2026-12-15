@@ -12,6 +12,8 @@ import {
   onWorkChanged,
 } from '../../lib/studio/dashboard-statistics-state';
 import { DashboardStatistics, DashboardStatisticsView } from '../../components/studio/dashboard-statistics';
+import { CompletionChapterButtons, DashboardChart } from '../../components/studio/dashboard-chart';
+import { deriveCompletionChart, deriveDropoffChart } from '../../lib/studio/dashboard-derive';
 
 // ---------------------------------------------------------------------------
 // fixtures
@@ -335,5 +337,110 @@ describe('DashboardStatistics (stateful wrapper)', () => {
     );
     expect(html).toContain('2화에서 40%p 하락');
     expect(html).not.toContain('본문 시작');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Task 2: SVG 곡선·마커·텍스트 대안
+// ---------------------------------------------------------------------------
+
+describe('DashboardChart', () => {
+  const chart = (chapters: DashboardChapterRow[], metrics: WorkChapterMetric[]) =>
+    renderToStaticMarkup(
+      createElement(DashboardChart, { variant: 'completion', chart: deriveCompletionChart(chapters, metrics) })
+    );
+
+  it('completion: role=img summary, sr-only table rows, one largest-drop marker', () => {
+    const html = chart(CHAPTERS, METRICS);
+    expect(html).toContain('role="img"');
+    expect(html).toContain(
+      'aria-label="회차별 완독률 꺾은선 그래프. 공개 4개 회차, 가장 높은 1화 80%, 가장 낮은 2화 40%. 2화에서 40%p 하락. 1개 회차는 데이터 없음."'
+    );
+    expect(html).toContain('viewBox="0 0 100 100"');
+    expect(html).toContain('preserveAspectRatio="none"');
+    expect(html).toContain('vector-effect="non-scaling-stroke"');
+    expect(html).toContain('class="sr-only"');
+    expect(html).toContain('<caption>회차별 완독률 데이터</caption>');
+    expect(count(html, /<th scope="row">/g)).toBe(4);
+    expect(html).toContain('<td>데이터 없음</td>');
+    expect(count(html, /data-marker="largest-drop"/g)).toBe(1);
+    // 마커는 2화(i=1) 위치: x=(1.5/4)*100=37.5, y=100-40=60
+    expect(html).toMatch(/data-marker="largest-drop"[^>]*left:37\.5%;top:60%/);
+    expect(html).toContain('bg-destructive');
+  });
+
+  it('completion: null chapter splits the line into separate paths', () => {
+    // c3(null) 앞뒤로 두 구간
+    const five = [...CHAPTERS, chapter('c5', 6)];
+    const metrics = [...METRICS, metric('c5', 6, 5, 2)];
+    const html = chart(five, metrics);
+    expect(count(html, /<polyline/g)).toBe(2);
+    expect(count(html, /<polygon/g)).toBe(2);
+    expect(count(html, /data-lone-point/g)).toBe(0);
+    // 원래 4회차: [c1,c2] 선 + c4 단독 점
+    const four = chart(CHAPTERS, METRICS);
+    expect(count(four, /<polyline/g)).toBe(1);
+    expect(count(four, /data-lone-point/g)).toBe(1);
+  });
+
+  it('completion: single live chapter draws one dot and no drop', () => {
+    const html = chart([chapter('s1', 1)], [metric('s1', 1, 4, 2)]);
+    expect(count(html, /<polyline/g)).toBe(0);
+    expect(count(html, /data-lone-point/g)).toBe(1);
+    expect(html).not.toContain('data-marker="largest-drop"');
+  });
+
+  it('completion: no visible drop hides the marker', () => {
+    const flat = [metric('c1', 1, 10, 5), metric('c2', 2, 10, 5), metric('c3', 4, 10, 5), metric('c4', 5, 10, 5)];
+    const html = chart(CHAPTERS, flat);
+    expect(html).not.toContain('data-marker="largest-drop"');
+    expect(html).toContain('뚜렷한 하락이 없어요');
+  });
+
+  it('completion: empty data renders 데이터 없음 without svg', () => {
+    const html = chart(CHAPTERS, []);
+    expect(html).toContain('데이터 없음');
+    expect(html).toContain('발행한 회차가 생기면 통계가 쌓여요.');
+    expect(html).not.toContain('role="img"');
+  });
+
+  it('dropoff: 21 rows, summary label and marker at the end of the largest bucket', () => {
+    const derived = deriveDropoffChart(dropoff('c4', 10, 4, { 3: 4, 10: 2 }), 4);
+    const html = renderToStaticMarkup(
+      createElement(DashboardChart, { variant: 'dropoff', chart: derived, chapterNumber: 4 })
+    );
+    expect(html).toContain(
+      'aria-label="4화 본문 위치별 남은 독자 비율 곡선. 본문 시작 100%, 본문 끝 40%. 20% 지점에서 40%p 이탈."'
+    );
+    expect(html).toContain('<caption>4화 본문 위치별 남은 독자 비율</caption>');
+    expect(count(html, /<th scope="row">/g)).toBe(21);
+    expect(count(html, /<polyline/g)).toBe(1);
+    expect(count(html, /data-marker="largest-drop"/g)).toBe(1);
+    // 마커 = 점 k+1 = 4 → x=20, y=100-60=40
+    expect(html).toMatch(/data-marker="largest-drop"[^>]*left:20%;top:40%/);
+  });
+
+  it('dropoff: reached 0 shows the chapter empty note', () => {
+    const derived = deriveDropoffChart(dropoff('c4', 0, 0, {}), 4);
+    const html = renderToStaticMarkup(
+      createElement(DashboardChart, { variant: 'dropoff', chart: derived, chapterNumber: 4 })
+    );
+    expect(html).toContain('데이터 없음');
+    expect(html).toContain('이 회차는 아직 읽은 독자가 없어요.');
+    expect(html).not.toContain('role="img"');
+  });
+
+  it('completion chapter buttons use the live order numbers', () => {
+    const html = renderToStaticMarkup(
+      createElement(CompletionChapterButtons, {
+        points: deriveCompletionChart(CHAPTERS, METRICS).points,
+        onChapterPick: noop,
+      })
+    );
+    // 비공개 cx(orderIndex 3)를 건너뛰고 c3이 3화, c4가 4화
+    expect(html).toContain('aria-label="3화 이탈 구간 보기, 완독률 없음"');
+    expect(html).toContain('aria-label="4화 이탈 구간 보기, 완독률 60%"');
+    expect(html).not.toContain('5화');
+    expect(html).toContain('<b class="font-semibold text-foreground">회차 내 이탈 구간</b>');
   });
 });
