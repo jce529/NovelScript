@@ -772,12 +772,14 @@ Plans:
 **Depends on:** Phase 1 (인증 기반). 운영 적용은 Supabase Auth의 Email provider 허용·SMTP 설정을 사용자가 켠 뒤.
 **Status:** Code complete — 구현·단위 테스트 완료(`lib/auth/email-password.ts`, `lib/auth/password-actions.ts`, `/signup`, `/auth/forgot-password`, `/auth/reset-password`). 일회용 DB는 내장 SMTP 제한으로 메일 가입 end-to-end 미검증.
 
-### Phase 25: 본인 확인 수단 연결 (번호 인증 · 소셜 연결 화면)
+### Phase 25: 본인 확인 수단 연결 (소셜 연결 화면 — 번호 인증은 미룸)
 
-**Goal:** 이메일로만 가입한 사용자가 번호 인증 또는 카카오·구글 연결로 본인 확인을 마쳐 Phase 24의 유료 발행 차단·랭킹 집계 제외를 풀 수 있다. 번호 인증은 SMS 공급자(비용) 결정이 선행 조건이다. `user_is_verified`(0051)는 이미 휴대폰 확인 여부를 본다.
-**Requirements**: TBD
+**Goal:** 이메일로만 가입한 사용자가 카카오·구글 연결로 본인 확인을 마쳐 Phase 24의 유료 발행 차단·랭킹 집계 제외를 풀 수 있다. 번호(SMS) 인증은 2026-12-15 사용자 결정으로 미뤘다(SMS 공급자 결정 뒤 별도 phase). `user_is_verified`(0051)는 이미 휴대폰 확인 여부를 본다.
+**Requirements**: AUTH-09, AUTH-10, AUTH-11
 **Depends on:** Phase 24
 **Plans:** 0 plans
+
+**Status (2026-12-15):** Discussed + UI-SPEC approved — 사용자 검증 끝. 산출물 `25-CONTEXT.md`·`25-UI-SPEC.md`(ui-checker 6/6)·목업 https://claude.ai/artifact/Hn2HjaqNYeGf21mB8XPqhr, 브랜치 `refs/heads/claude/phase25-verify-d4885f`(미병합). `/account`의 '본인 확인' 섹션을 독립 부품으로 만들어 Phase 32 허브(`/settings/account`)로 옮길 수 있게 한다. **0051 적용 조건:** 이 phase 배포 + 공유 Supabase에서 `linkIdentity` 동작(Auth Manual linking 허용) 확인. 남은 결정: SMS 공급자(솔라피·Twilio), research에서 탈퇴(soft delete) 뒤 같은 소셜 재연결 가능 여부(D-11).
 
 Plans:
 - [ ] TBD (run /gsd:plan-phase 25 to break down)
@@ -1017,7 +1019,7 @@ Plans:
 | 22. 독자용 내서재 (이어 읽기 · 선호작 · 알림 구독 · 소장함) | 7/7 | Code complete — 사용자 검증 끝(2026-12-14), master 병합(`556fa0f`·테스트 데이터 수정 재병합, 2026-12-14). 0061 일회용 DB만, UAT 10/11. 남은 것: 대여 만료 표시(33)·작가 알림 스위치 되돌림(28)·다크/키보드 미확인·`navigation.ts` 23과 충돌 확인 | - |
 | 23. 독자용 랭킹 목록 (주간 랭킹 · 루키 쿼터존 · 명예의 전당 · 완결작) | 6/6 | Code complete — 사용자 검증 끝(2026-12-14), master 병합(`fb8d999`, 2026-12-14, 22와 공용 파일 충돌 4개 수동 해소). 0062 일회용 DB만(랭킹 DB 9/9). 남은 것: Phase 21 필명 임베드 버그, read-boundary 카탈로그 29와 충돌, pg_cron 등록(사용자) | - |
 | 24. 이메일 가입 · 비밀번호 로그인 (+ 미인증 제한) | 0/0 | Code complete (GSD plan 없이 구현, 메일 가입 end-to-end 미검증) | - |
-| 25. 본인 확인 수단 연결 (번호 인증 · 소셜 연결) | 0/0 | Not planned | - |
+| 25. 본인 확인 수단 연결 (소셜 연결, 번호 인증 미룸) | 0/0 | Discussed + UI-SPEC approved (2026-12-15, 브랜치 미병합) — 다음 plan | - |
 | 26. 독자 읽기 진도 · 완독 데이터 (스크롤 진도 · 완독 판정 · 완독률 · 연독률) | 3/3 | Code complete — 0053~0055 일회용 DB 적용·DB 테스트 26/26 통과(2026-11-17, 픽스처만 수정). 공유 DB 미적용, 사람 검증 전. agy 구현·Claude 검수 | - |
 | 27. 독자 검색 (작품 · 태그 · 작가, 최근·추천 검색어) | 6/6 | Code complete — 사용자 검증 끝(2026-12-12), master 병합(`f03c55f`, 후속 `08cc34a`, 2026-12-13). 0058 일회용 DB만(DB 11/11, 후속에서 후보 작품만 점수 계산하도록 제자리 수정), 공유 DB 미적용. 후속에서 관리자 메뉴 이동(Phase 29 충돌 해소)·UI-SPEC 차이 3건·360px 관리자/스튜디오·태그 저장 실패 확인 완료. 남은 것: 검색어 남용 제한·점수 최댓값 집계 전체 스캔·작가 대표작 미표시·키보드/스크린리더 세부·20개 초과 더보기 미확인, `27-VERIFICATION.md` | - |
 | 28. 작가 페이지 · 작가 알림 구독 | 4/4 | Code complete — 단위 63/63·DB 16/16(일회용 DB, 0057 일회용만 적용)·익명 브라우저 UAT 통과. 로그인 상태 UAT(구독 토글·본인 페이지·정지 계정·더보기) 미검증. 브랜치 `claude/phase28-author-page-fdeb9c`(`812b22f`~`d312a39`) master 병합(`19e4627`, 2026-11-18), 공유 DB 미적용 | - |

@@ -15,6 +15,9 @@
 - [ ] **AUTH-06**: User can reset a forgotten password via emailed link
 - [ ] **AUTH-07**: 본인 확인(카카오·구글 연결 또는 번호 인증)이 없는 로그인 계정의 조회·완독 기록은 랭킹 입력 지표에 새로 집계하지 않는다(기존 누적값 유지)
 - [ ] **AUTH-08**: 본인 확인이 없는 계정은 회차를 유료로 발행할 수 없다(무료 발행·초안·AI 작성은 허용)
+- [ ] **AUTH-09**: 이메일로만 가입한 사용자가 계정 설정의 '본인 확인' 섹션에서 카카오·구글 계정을 연결해 본인 확인을 마치고, 확인 상태를 보며, 연결을 마치면 시작한 화면으로 돌아온다
+- [ ] **AUTH-10**: 이미 다른 계정에 연결된 카카오·구글 계정은 연결을 막고 다음 할 일을 안내한다. 화면에서 연결을 해제할 수 없고 계정 합치기는 하지 않는다
+- [ ] **AUTH-11**: 본인 확인이 없는 작가에게 회차 발행 설정에서 유료 선택이 막혀 있음을 미리 알리고 확인하러 가는 링크를 준다(서버가 유료 발행을 막을 때의 오류 문구에도 같은 링크)
 
 ### Knowledge Base (KB)
 
@@ -339,6 +342,9 @@ Explicitly excluded. Documented to prevent scope creep.
 | AUTH-06 | Phase 24 | Code complete (일회용 DB 검증: 로그인·트리거·유료 발행·집계 제외. 메일 가입 end-to-end는 SMTP 제한으로 미검증) |
 | AUTH-07 | Phase 24 | Code complete (일회용 DB 검증: 로그인·트리거·유료 발행·집계 제외. 메일 가입 end-to-end는 SMTP 제한으로 미검증) |
 | AUTH-08 | Phase 24 | Code complete (일회용 DB 검증: 로그인·트리거·유료 발행·집계 제외. 메일 가입 end-to-end는 SMTP 제한으로 미검증) |
+| AUTH-09 | Phase 25 | Discussed + UI-SPEC approved (2026-12-15 사용자 검증 끝, plan 전) |
+| AUTH-10 | Phase 25 | Discussed + UI-SPEC approved (2026-12-15 사용자 검증 끝, plan 전) |
+| AUTH-11 | Phase 25 | Discussed + UI-SPEC approved (2026-12-15 사용자 검증 끝, plan 전) |
 | KB-01 | Phase 2 | Complete (Phase 2 재개 보완 02-07~13: 일회용 DB·브라우저 UAT 통과 2026-10-19) |
 | KB-02 | Phase 2 | Complete (Phase 2 재개 보완 02-07~13: 일회용 DB·브라우저 UAT 통과 2026-10-19) |
 | KB-03 | Phase 04.1 | Complete |

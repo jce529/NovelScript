@@ -912,21 +912,21 @@
     "semantic_hash": ""
   },
   ".planning/REQUIREMENTS.md": {
-    "mtime": 1797305887.1939971,
-    "seen": 1797306072.8934515,
-    "ast_hash": "8f2b011fa736790f10037cc5417d2149",
+    "mtime": 1797306123.5813217,
+    "seen": 1797306194.8570986,
+    "ast_hash": "90ea3b1d84e710529ce2655b9b36960e",
     "semantic_hash": ""
   },
   ".planning/ROADMAP.md": {
-    "mtime": 1797305887.1965022,
-    "seen": 1797306072.893453,
-    "ast_hash": "c1acfba7ee234feaf43be90de01c8129",
+    "mtime": 1797306123.582325,
+    "seen": 1797306194.8571007,
+    "ast_hash": "b3a0646ff06a4ecc7cba992530ec507d",
     "semantic_hash": ""
   },
   ".planning/STATE.md": {
-    "mtime": 1797305887.2261937,
-    "seen": 1797306072.8934536,
-    "ast_hash": "e6317802a64d9279bd4bfa6dc21d3881",
+    "mtime": 1797306123.5838294,
+    "seen": 1797306194.8571024,
+    "ast_hash": "d9e60cc11aa573077313bcf3c85c8d98",
     "semantic_hash": ""
   },
   ".planning/phases/01-foundation-wallet-infrastructure/01-01-PLAN.md": {
@@ -1476,9 +1476,9 @@
     "semantic_hash": ""
   },
   "docs/SSOT-PLANNING-IMPLEMENTATION.md": {
-    "mtime": 1797305887.231705,
-    "seen": 1797306072.894471,
-    "ast_hash": "e21a9ad2d3b20bb3420c57d2ca644765",
+    "mtime": 1797306123.5838294,
+    "seen": 1797306194.861838,
+    "ast_hash": "8bf9c6b28b1d216f72154b2a1f5c1723",
     "semantic_hash": ""
   },
   "docs/Template/\uc0ac\uac74 \ud15c\ud50c\ub9bf.md": {
@@ -8682,9 +8682,9 @@
     "semantic_hash": ""
   },
   ".planning/gaps/2026-11-05-launch-roadmap.md": {
-    "mtime": 1797305887.2327085,
-    "seen": 1797306072.8936124,
-    "ast_hash": "38f35b82988c955ad4f1253d1d20b2c8",
+    "mtime": 1797306123.5853436,
+    "seen": 1797306194.8572826,
+    "ast_hash": "e816cdcba9adbece4b8c924ca727c842",
     "semantic_hash": ""
   },
   ".planning/marketing/PROMO-CONTENT-PLAN.md": {

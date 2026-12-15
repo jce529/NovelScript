@@ -154557,6 +154557,42 @@
       "description": "본인 확인이 없는 계정은 회차를 유료로 발행할 수 없다(무료 발행·초안·AI 작성은 허용)"
     },
     {
+      "id": "req_auth_09",
+      "label": "AUTH-09",
+      "norm_label": "auth-09",
+      "file_type": "concept",
+      "source_file": ".planning/REQUIREMENTS.md",
+      "source_location": null,
+      "_origin": "req-link",
+      "requirement_status": "Discussed + UI-SPEC approved (2026-12-15 사용자 검증 끝, plan 전)",
+      "requirement_phase": "Phase 25",
+      "description": "이메일로만 가입한 사용자가 계정 설정의 '본인 확인' 섹션에서 카카오·구글 계정을 연결해 본인 확인을 마치고, 확인 상태를 보며, 연결을 마치면 시작한 화면으로 돌아온다"
+    },
+    {
+      "id": "req_auth_10",
+      "label": "AUTH-10",
+      "norm_label": "auth-10",
+      "file_type": "concept",
+      "source_file": ".planning/REQUIREMENTS.md",
+      "source_location": null,
+      "_origin": "req-link",
+      "requirement_status": "Discussed + UI-SPEC approved (2026-12-15 사용자 검증 끝, plan 전)",
+      "requirement_phase": "Phase 25",
+      "description": "이미 다른 계정에 연결된 카카오·구글 계정은 연결을 막고 다음 할 일을 안내한다. 화면에서 연결을 해제할 수 없고 계정 합치기는 하지 않는다"
+    },
+    {
+      "id": "req_auth_11",
+      "label": "AUTH-11",
+      "norm_label": "auth-11",
+      "file_type": "concept",
+      "source_file": ".planning/REQUIREMENTS.md",
+      "source_location": null,
+      "_origin": "req-link",
+      "requirement_status": "Discussed + UI-SPEC approved (2026-12-15 사용자 검증 끝, plan 전)",
+      "requirement_phase": "Phase 25",
+      "description": "본인 확인이 없는 작가에게 회차 발행 설정에서 유료 선택이 막혀 있음을 미리 알리고 확인하러 가는 링크를 준다(서버가 유료 발행을 막을 때의 오류 문구에도 같은 링크)"
+    },
+    {
       "id": "req_bugfix_01",
       "label": "BUGFIX-01",
       "norm_label": "bugfix-01",
@@ -413000,7 +413036,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 90
+      "line": 91
     },
     {
       "source": "req_aidoc_01",
@@ -413200,7 +413236,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 90
+      "line": 91
     },
     {
       "source": "req_aidoc_02",
@@ -413400,7 +413436,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 90
+      "line": 91
     },
     {
       "source": "req_aidoc_03",
@@ -413655,7 +413691,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 90
+      "line": 91
     },
     {
       "source": "req_aidoc_04",
@@ -413910,7 +413946,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 109
+      "line": 110
     },
     {
       "source": "req_apage_01",
@@ -414154,7 +414190,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 109
+      "line": 110
     },
     {
       "source": "req_apage_02",
@@ -414310,7 +414346,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 109
+      "line": 110
     },
     {
       "source": "req_apage_03",
@@ -415220,6 +415256,111 @@
       "basis": "req-map.json"
     },
     {
+      "source": "req_auth_09",
+      "target": "_planning_requirements_v1_requirements",
+      "relation": "defined_in",
+      "_origin": "req-link",
+      "source_file": ".planning/REQUIREMENTS.md",
+      "weight": 1.0,
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "basis": "traceability"
+    },
+    {
+      "source": "req_auth_09",
+      "target": "_planning_roadmap_delivery_roadmap",
+      "relation": "scheduled_in",
+      "_origin": "req-link",
+      "source_file": ".planning/REQUIREMENTS.md",
+      "weight": 1.0,
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "basis": "mention",
+      "line": 778
+    },
+    {
+      "source": "req_auth_09",
+      "target": "docs_ssot_planning_implementation_document",
+      "relation": "tracked_in_ssot",
+      "_origin": "req-link",
+      "source_file": ".planning/REQUIREMENTS.md",
+      "weight": 1.0,
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "basis": "mention",
+      "line": 47
+    },
+    {
+      "source": "req_auth_10",
+      "target": "_planning_requirements_v1_requirements",
+      "relation": "defined_in",
+      "_origin": "req-link",
+      "source_file": ".planning/REQUIREMENTS.md",
+      "weight": 1.0,
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "basis": "traceability"
+    },
+    {
+      "source": "req_auth_10",
+      "target": "_planning_roadmap_delivery_roadmap",
+      "relation": "scheduled_in",
+      "_origin": "req-link",
+      "source_file": ".planning/REQUIREMENTS.md",
+      "weight": 1.0,
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "basis": "mention",
+      "line": 778
+    },
+    {
+      "source": "req_auth_10",
+      "target": "docs_ssot_planning_implementation_document",
+      "relation": "tracked_in_ssot",
+      "_origin": "req-link",
+      "source_file": ".planning/REQUIREMENTS.md",
+      "weight": 1.0,
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "basis": "mention",
+      "line": 47
+    },
+    {
+      "source": "req_auth_11",
+      "target": "_planning_requirements_v1_requirements",
+      "relation": "defined_in",
+      "_origin": "req-link",
+      "source_file": ".planning/REQUIREMENTS.md",
+      "weight": 1.0,
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "basis": "traceability"
+    },
+    {
+      "source": "req_auth_11",
+      "target": "_planning_roadmap_delivery_roadmap",
+      "relation": "scheduled_in",
+      "_origin": "req-link",
+      "source_file": ".planning/REQUIREMENTS.md",
+      "weight": 1.0,
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "basis": "mention",
+      "line": 778
+    },
+    {
+      "source": "req_auth_11",
+      "target": "docs_ssot_planning_implementation_document",
+      "relation": "tracked_in_ssot",
+      "_origin": "req-link",
+      "source_file": ".planning/REQUIREMENTS.md",
+      "weight": 1.0,
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "basis": "mention",
+      "line": 47
+    },
+    {
       "source": "req_bugfix_01",
       "target": "_planning_requirements_v1_requirements",
       "relation": "defined_in",
@@ -415285,7 +415426,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 92
+      "line": 93
     },
     {
       "source": "req_bugfix_01",
@@ -415408,7 +415549,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 92
+      "line": 93
     },
     {
       "source": "req_bugfix_02",
@@ -415509,7 +415650,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 92
+      "line": 93
     },
     {
       "source": "req_bugfix_03",
@@ -415577,7 +415718,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 92
+      "line": 93
     },
     {
       "source": "req_bugfix_04",
@@ -415689,7 +415830,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 92
+      "line": 93
     },
     {
       "source": "req_bugfix_05",
@@ -415933,7 +416074,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 86
+      "line": 87
     },
     {
       "source": "req_byok_01",
@@ -416166,7 +416307,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 86
+      "line": 87
     },
     {
       "source": "req_byok_02",
@@ -416377,7 +416518,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 86
+      "line": 87
     },
     {
       "source": "req_byok_03",
@@ -416588,7 +416729,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 86
+      "line": 87
     },
     {
       "source": "req_byok_04",
@@ -416909,7 +417050,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 88
+      "line": 89
     },
     {
       "source": "req_byok_05",
@@ -417219,7 +417360,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 88
+      "line": 89
     },
     {
       "source": "req_byok_06",
@@ -417430,7 +417571,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 88
+      "line": 89
     },
     {
       "source": "req_byok_07",
@@ -417564,7 +417705,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 88
+      "line": 89
     },
     {
       "source": "req_byok_08",
@@ -417753,7 +417894,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 88
+      "line": 89
     },
     {
       "source": "req_byok_09",
@@ -417953,7 +418094,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 110
+      "line": 111
     },
     {
       "source": "req_cmt_01",
@@ -418087,7 +418228,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 110
+      "line": 111
     },
     {
       "source": "req_cmt_02",
@@ -418221,7 +418362,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 110
+      "line": 111
     },
     {
       "source": "req_cmt_03",
@@ -418355,7 +418496,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 110
+      "line": 111
     },
     {
       "source": "req_cmt_04",
@@ -418566,7 +418707,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 110
+      "line": 111
     },
     {
       "source": "req_cmt_05",
@@ -418744,7 +418885,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 110
+      "line": 111
     },
     {
       "source": "req_cmt_06",
@@ -418955,7 +419096,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 87
+      "line": 88
     },
     {
       "source": "req_cost_01",
@@ -419254,7 +419395,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 88
+      "line": 89
     },
     {
       "source": "req_cost_02",
@@ -419432,7 +419573,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 111
+      "line": 112
     },
     {
       "source": "req_hub_02",
@@ -419467,7 +419608,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 111
+      "line": 112
     },
     {
       "source": "req_hub_03",
@@ -419502,7 +419643,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 111
+      "line": 112
     },
     {
       "source": "req_hub_04",
@@ -419537,7 +419678,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 111
+      "line": 112
     },
     {
       "source": "req_hub_05",
@@ -419572,7 +419713,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 111
+      "line": 112
     },
     {
       "source": "req_hub_06",
@@ -419607,7 +419748,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 111
+      "line": 112
     },
     {
       "source": "req_hub_07",
@@ -419642,7 +419783,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 111
+      "line": 112
     },
     {
       "source": "req_hub_08",
@@ -419677,7 +419818,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 111
+      "line": 112
     },
     {
       "source": "req_hub_09",
@@ -419712,7 +419853,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 111
+      "line": 112
     },
     {
       "source": "req_lib_01",
@@ -419901,7 +420042,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 105
+      "line": 106
     },
     {
       "source": "req_lib_01",
@@ -420101,7 +420242,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 105
+      "line": 106
     },
     {
       "source": "req_lib_02",
@@ -420345,7 +420486,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 105
+      "line": 106
     },
     {
       "source": "req_lib_03",
@@ -420545,7 +420686,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 105
+      "line": 106
     },
     {
       "source": "req_lib_04",
@@ -420745,7 +420886,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 105
+      "line": 106
     },
     {
       "source": "req_lib_05",
@@ -420923,7 +421064,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 104
+      "line": 105
     },
     {
       "source": "req_list_01",
@@ -421079,7 +421220,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 104
+      "line": 105
     },
     {
       "source": "req_list_02",
@@ -421268,7 +421409,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 104
+      "line": 105
     },
     {
       "source": "req_list_03",
@@ -421534,7 +421675,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 104
+      "line": 105
     },
     {
       "source": "req_list_04",
@@ -421635,7 +421776,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 115
+      "line": 116
     },
     {
       "source": "req_lore_02",
@@ -421670,7 +421811,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 115
+      "line": 116
     },
     {
       "source": "req_lore_03",
@@ -421705,7 +421846,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 115
+      "line": 116
     },
     {
       "source": "req_mcp_01",
@@ -421894,7 +422035,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 89
+      "line": 90
     },
     {
       "source": "req_mcp_01",
@@ -422094,7 +422235,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 89
+      "line": 90
     },
     {
       "source": "req_mcp_02",
@@ -422283,7 +422424,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 89
+      "line": 90
     },
     {
       "source": "req_mcp_03",
@@ -422483,7 +422624,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 89
+      "line": 90
     },
     {
       "source": "req_mcp_04",
@@ -422804,7 +422945,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 89
+      "line": 90
     },
     {
       "source": "req_mcp_05",
@@ -423235,7 +423376,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 89
+      "line": 90
     },
     {
       "source": "req_mcp_06",
@@ -423732,7 +423873,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 89
+      "line": 90
     },
     {
       "source": "req_mcp_07",
@@ -424031,7 +424172,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 89
+      "line": 90
     },
     {
       "source": "req_mcp_08",
@@ -424242,7 +424383,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 89
+      "line": 90
     },
     {
       "source": "req_mcp_09",
@@ -424530,7 +424671,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 84
+      "line": 85
     },
     {
       "source": "req_prov_01",
@@ -424774,7 +424915,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 84
+      "line": 85
     },
     {
       "source": "req_prov_02",
@@ -424930,7 +425071,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 84
+      "line": 85
     },
     {
       "source": "req_prov_03",
@@ -425064,7 +425205,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 84
+      "line": 85
     },
     {
       "source": "req_prov_04",
@@ -425352,7 +425493,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 85
+      "line": 86
     },
     {
       "source": "req_prov_05",
@@ -425673,7 +425814,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 88
+      "line": 89
     },
     {
       "source": "req_prov_06",
@@ -425917,7 +426058,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 84
+      "line": 85
     },
     {
       "source": "req_prov_07",
@@ -426139,7 +426280,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 106
+      "line": 107
     },
     {
       "source": "req_rank_01",
@@ -426383,7 +426524,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 106
+      "line": 107
     },
     {
       "source": "req_rank_02",
@@ -426638,7 +426779,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 106
+      "line": 107
     },
     {
       "source": "req_rank_03",
@@ -426860,7 +427001,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 106
+      "line": 107
     },
     {
       "source": "req_rank_04",
@@ -426983,7 +427124,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 107
+      "line": 108
     },
     {
       "source": "req_rdata_01",
@@ -427095,7 +427236,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 107
+      "line": 108
     },
     {
       "source": "req_rdata_02",
@@ -427196,7 +427337,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 107
+      "line": 108
     },
     {
       "source": "req_rdata_03",
@@ -427275,7 +427416,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 107
+      "line": 108
     },
     {
       "source": "req_rdata_04",
@@ -427343,7 +427484,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 112
+      "line": 113
     },
     {
       "source": "req_rent_02",
@@ -427378,7 +427519,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 112
+      "line": 113
     },
     {
       "source": "req_rent_03",
@@ -427413,7 +427554,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 112
+      "line": 113
     },
     {
       "source": "req_rent_04",
@@ -427448,7 +427589,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 112
+      "line": 113
     },
     {
       "source": "req_rent_05",
@@ -427483,7 +427624,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 112
+      "line": 113
     },
     {
       "source": "req_search_01",
@@ -427727,7 +427868,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 108
+      "line": 109
     },
     {
       "source": "req_search_01",
@@ -428004,7 +428145,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 108
+      "line": 109
     },
     {
       "source": "req_search_02",
@@ -428226,7 +428367,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 108
+      "line": 109
     },
     {
       "source": "req_search_03",
@@ -428382,7 +428523,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 108
+      "line": 109
     },
     {
       "source": "req_search_04",
@@ -428428,7 +428569,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 116
+      "line": 117
     },
     {
       "source": "req_store_02",
@@ -428463,7 +428604,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 116
+      "line": 117
     },
     {
       "source": "req_store_03",
@@ -428498,7 +428639,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 116
+      "line": 117
     },
     {
       "source": "req_store_04",
@@ -428533,7 +428674,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 116
+      "line": 117
     },
     {
       "source": "req_store_05",
@@ -428568,7 +428709,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 116
+      "line": 117
     },
     {
       "source": "req_studio_01",
@@ -428647,7 +428788,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 91
+      "line": 92
     },
     {
       "source": "req_studio_02",
@@ -428792,7 +428933,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 91
+      "line": 92
     },
     {
       "source": "req_studio_02",
@@ -428937,7 +429078,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 91
+      "line": 92
     },
     {
       "source": "req_studio_03",
@@ -429115,7 +429256,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 91
+      "line": 92
     },
     {
       "source": "req_studio_04",
@@ -429194,7 +429335,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 113
+      "line": 114
     },
     {
       "source": "req_sub_02",
@@ -429229,7 +429370,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 113
+      "line": 114
     },
     {
       "source": "req_sub_03",
@@ -429264,7 +429405,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 113
+      "line": 114
     },
     {
       "source": "req_sub_04",
@@ -429299,7 +429440,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 113
+      "line": 114
     },
     {
       "source": "req_workhome_01",
@@ -429378,7 +429519,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 94
+      "line": 95
     },
     {
       "source": "req_workhome_01",
@@ -429490,7 +429631,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 94
+      "line": 95
     },
     {
       "source": "req_workhome_02",
@@ -429602,7 +429743,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 94
+      "line": 95
     },
     {
       "source": "req_workhome_03",
@@ -429692,7 +429833,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 94
+      "line": 95
     },
     {
       "source": "req_workhome_04",
@@ -429837,7 +429978,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 94
+      "line": 95
     },
     {
       "source": "req_workhome_05",
@@ -429949,7 +430090,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 94
+      "line": 95
     },
     {
       "source": "req_workhome_06",
@@ -430050,7 +430191,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 94
+      "line": 95
     },
     {
       "source": "req_workhome_07",
@@ -430283,7 +430424,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 93
+      "line": 94
     },
     {
       "source": "req_wtree_01",
@@ -430604,7 +430745,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 93
+      "line": 94
     },
     {
       "source": "req_wtree_02",
@@ -430980,7 +431121,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 93
+      "line": 94
     },
     {
       "source": "req_wtree_03",
@@ -431411,7 +431552,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 93
+      "line": 94
     },
     {
       "source": "req_wtree_04",
@@ -431798,7 +431939,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 93
+      "line": 94
     },
     {
       "source": "req_wtree_05",
@@ -432097,7 +432238,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 93
+      "line": 94
     },
     {
       "source": "req_wtree_06",
@@ -432440,7 +432581,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 93
+      "line": 94
     },
     {
       "source": "req_wtree_07",
@@ -432761,7 +432902,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 93
+      "line": 94
     },
     {
       "source": "req_wtree_08",
@@ -432873,7 +433014,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 95
+      "line": 96
     },
     {
       "source": "req_wtree_10",
@@ -433073,7 +433214,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 93
+      "line": 94
     },
     {
       "source": "req_wtree_10",
@@ -433229,7 +433370,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 95
+      "line": 96
     },
     {
       "source": "req_wtree_12",
@@ -433264,7 +433405,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 116
+      "line": 117
     },
     {
       "source": "req_wtree_13",
@@ -433299,7 +433440,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "basis": "mention",
-      "line": 116
+      "line": 117
     }
   ],
   "hyperedges": [
