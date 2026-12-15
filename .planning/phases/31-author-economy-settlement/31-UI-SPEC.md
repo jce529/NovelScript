@@ -5,6 +5,7 @@ status: draft
 shadcn_initialized: true
 preset: base-nova / neutral base / indigo primary (existing components.json, unchanged)
 created: 2026-12-15
+mockup_artifact: https://claude.ai/artifact/P7MPvp268FxWQWwRh2vV5z (Phase 31 목업, 저장소 사본 .planning/phases/31-author-economy-settlement/mockups/project/)
 mockups: 원본 보드 27 .planning/design/mockups/project/Economy.dc.html, 보드 28 Earnings.dc.html, 보드 30 StudioEmptyStates.dc.html
 decisions: .planning/phases/31-author-economy-settlement/31-CONTEXT.md (D-01~D-20 확정, 번복 금지)
 ---
