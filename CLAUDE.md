@@ -34,6 +34,8 @@ Agent 도구는 Claude 모델(`opus`/`sonnet`/`haiku`/`fable`)만 받는다. `.p
 
 모델은 `config.json`의 `model_overrides`가 기준이다(현재 planner `gpt-6-sol`, researcher/executor `gpt-6-luna`, checker `sonnet`). 지원하지 않는 모델이면 임의 대체하지 말고 사용자에게 묻는다.
 
+**Codex 사용 한도 폴백 (2026-12-15 사용자 결정):** planner Codex가 ChatGPT 사용 한도에 걸리면 Claude로 바로 넘기지 않고 **같은 티어 Gemini Neon(agy) → Claude** 순서로 이어간다. planner(`gpt-6-sol`, T3)는 `agy -p ... --model gemini-4-neon-medium --mode accept-edits --add-dir <phase 폴더>`로 남은 수정만 하게 하고(위험도 high·architectural이면 `gemini-4-neon-high`), checker는 계속 Claude `sonnet`이다. 해제 시각은 오류 메시지 그대로 사용자에게 알리고, agy도 실패하면 Claude로 간다. 절차 원본은 `.planning/skills/jev-model-routing.md` "한도 초과 폴백 절차"다.
+
 # GSD manager · phase 세션 분리
 
 `/gsd:manager`가 phase를 dispatch하거나, 사용자가 승인한 phase를 각자 세션으로 돌리라고 할 때는 `phase-session-dispatch` 스킬(`/phase-session-dispatch`)을 따른다. 규칙 원본은 `.planning/skills/phase-session-dispatch.md`이고 `.claude/skills/`·`.codex/skills/`는 포인터다. 핵심: 사용자가 허용한 phase만 phase당 세션 1개로 만들고, 총괄 세션은 진행도(STATE·ROADMAP·SSOT·그래프)만 관리한다.

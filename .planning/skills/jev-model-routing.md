@@ -53,17 +53,20 @@ GSD가 일을 나눌 때마다 **"이 일을 통과시킬 수 있는 가장 싼 
 | 문서·파일 경로만으로 자족적인 구현·계획·조사·테스트 작성 | **Gemini (agy)** → 실패 시 GPT (Codex) — Claude·GPT 한도를 아낀다 |
 | 위 둘 다 아님 | 작성자와 검증자가 다른 계열이 되도록 배분 |
 | agy 사용 불가·한도 초과 | 같은 티어 GPT로 폴백 (절차: §1 "agy 폴백") |
-| ChatGPT 사용 한도 초과 | Claude로 폴백하고 해제 시각을 사용자에게 알림 (절차: 아래 "한도 초과 폴백 절차") |
+| ChatGPT 사용 한도 초과 | 같은 티어 Gemini(agy)로 폴백, agy도 안 되면 Claude. 해제 시각을 사용자에게 알림 (절차: 아래 "한도 초과 폴백 절차", 2026-12-15 순서 변경) |
 
 ### 한도 초과 폴백 절차 (ChatGPT/Codex)
 
 Codex 호출이 사용 한도 오류("usage limit", "try again at ..." 류 문구; 정확한 문구는 사례가 생길 때마다 로그 비고에 기록)로 끝나면 아래 순서로 처리한다.
 
+**폴백 순서 (2026-12-15 사용자 결정): Codex 한도 → 같은 티어 Gemini Neon(agy) → Claude.** Claude 토큰을 아끼려고 Gemini를 먼저 쓴다. 티어 대응은 `models.md`의 agy 표를 따른다(T4 `gemini-4-neon-high`, T3 `gemini-4-neon-medium`, T2 `gemini-4-neon-low`, T1 `gemini-4-hydrogen-medium`, T0 `gemini-4-hydrogen-low`). Carbon·xhigh 등 표에 없는 ID는 쓰지 않는다. 이 task가 이미 agy 실패로 Codex에 온 것이면(§1 "agy 폴백") Gemini를 다시 시도하지 않고 바로 Claude로 간다.
+
 1. **해제 시각을 그대로 전달**: 오류 메시지의 재시도 가능 시각을 사용자에게 한 줄로 알린다(추측하지 않는다).
 2. **중단 지점 확인**: 폴백 전에 `git status`/`git diff --stat`으로 Codex가 어디까지 적용했는지 본다. 일부만 적용됐으면 그 상태에서 이어서 하고 처음부터 다시 쓰지 않는다. 수정 허용 파일 밖의 변경이 있으면 사용자에게 알린다.
-3. **Claude로 이어서**: 같은 티어의 Claude 모델(Claude에 칸이 없으면 한 칸 위)로 남은 부분만 수행한다. 한도는 모델 능력 문제가 아니므로 에스컬레이션 횟수(§5)에 넣지 않는다.
-4. **검증자였다면**: 작성자가 Claude였던 task의 GPT 검증은 해제 시각까지 보류하고 테스트 통과 + 오케스트레이터 diff 확인으로 임시 갈음한다. 위험도 `high`는 검증을 보류하고 사용자에게 알린다.
-5. **기록**: 로그 `비고`에 `codex 한도 → claude 폴백, 해제 시각 <시각>`을 남긴다.
+3. **Gemini로 이어서**: 같은 티어의 Gemini 모델로 남은 부분만 수행한다. 호출은 §1 "Antigravity 채널" 규칙 그대로다(읽기 전용은 `--mode plan`, 파일 수정은 `--mode accept-edits` + `--add-dir`로 범위 제한, 수정 허용 파일 목록 명시, 끝난 뒤 `git status`로 범위 확인). 계열 규칙(원칙 3)은 다시 맞춘다: Gemini가 작성자가 되면 검증자는 Claude로 둔다(원래 검증자가 Gemini였다면 Claude로 바꾼다). 한도는 모델 능력 문제가 아니므로 에스컬레이션 횟수(§5)에 넣지 않는다.
+4. **agy도 안 되면 Claude로**: agy가 미설치·미로그인·ID 없음·한도·시간 초과로 실패하면 원인을 한 줄로 알리고, `git status`로 적용 범위를 다시 본 뒤 같은 티어의 Claude 모델(Claude에 칸이 없으면 한 칸 위)로 남은 부분만 수행한다.
+5. **검증자였다면**: 작성자가 Claude였던 task의 GPT 검증은 같은 티어 이상의 Gemini가 `--mode plan`으로 대신한다. agy도 안 되면 해제 시각까지 보류하고 테스트 통과 + 오케스트레이터 diff 확인으로 임시 갈음한다(위험도 `high`는 보류하고 사용자에게 알린다). 작성자가 Gemini였던 task의 GPT 검증은 Claude가 대신한다.
+6. **기록**: 로그 `비고`에 `codex 한도 → agy <모델> 폴백, 해제 시각 <시각>` 또는 `codex 한도 → agy <원인> → claude 폴백, 해제 시각 <시각>`을 남긴다.
 
 ## 2. 역할별 기본 티어 (Jev 신호를 반영하기 전의 출발점)
 
@@ -154,6 +157,7 @@ task마다 아래 명제를 같은 `jev_ask` 호출에 담는다.
 | 결제 웹훅 서명 검증 수정 | multi_file / high | T3+1=T4, Gemini Neon high, 검증 Claude sonnet(T3) |
 | 브라우저로 화면 확인하며 UI 수정 | routine / low / P2 참 | T2→Claude는 T2 없음→T3 sonnet |
 | 위 2번째 task인데 agy 한도 초과 | (동일) | 같은 티어 GPT로 폴백 → T2 `gpt-6.1-terra` |
+| GPT로 배정된 task인데 ChatGPT 한도 초과 | (동일) | 같은 티어 Gemini로 폴백 → 예: T3 `gpt-6-sol` 대신 `gemini-4-neon-medium`, 검증 Claude sonnet. agy도 안 되면 Claude |
 
 ## 5. 에스컬레이션 사다리
 
