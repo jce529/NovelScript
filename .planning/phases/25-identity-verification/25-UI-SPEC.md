@@ -205,7 +205,7 @@ Accent reserved for: (1) 키보드 포커스 링, (2) 발행 영역 `확인하�
 
 ### 미인증 작가(상태 7)
 - `무료` 버튼: 그대로 동작. 기본 선택(`isPaid=false`)이며 발행 가능.
-- `유료` 버튼: `disabled` + `aria-disabled="true"`, 라벨 앞 `Lock` 아이콘 16px, 라벨 `유료`, `aria-describedby="paid-lock-notice"`. 시각은 `variant="outline"` + 흐림(`opacity-50`은 대비 4.5:1을 깨뜨릴 수 있으므로 `text-muted-foreground`만 쓴다). **`isPaid`는 항상 `false`로 고정**(서버 트리거는 최후 방어선, UI는 미리 막는다).
+- `유료` 버튼: `disabled` + `aria-disabled="true"`, 라벨 앞 `Lock` 아이콘 16px, 라벨 `유료`, `aria-describedby="paid-lock-notice"`. 시각은 `variant="outline"` + 흐림(`opacity-50`은 대비 4.5:1을 깨뜨릴 수 있으므로 `text-muted-foreground`만 쓴다). 미인증 작가의 신규 무료 회차는 `isPaid=false`로 시작하지만 저장된 유료 회차의 가격과 `isPaid=true` 상태는 보존하며, 명시적으로 `무료`를 선택할 때만 무료로 전환한다.
 - 가격 셀렉트: 미인증일 때는 렌더하지 않는다(유료 선택이 불가능하므로).
 - 잠금 안내(툴바 아래 줄 또는 토글 옆 줄바꿈, `flex-wrap`이라 좁은 폭에서 자연히 내려감):
   `<p id="paid-lock-notice" className="text-xs text-muted-foreground w-full">본인 확인 후 유료 발행할 수 있어요 · <Link href="/account?next=…#identity-verification">확인하러 가기</Link></p>`
