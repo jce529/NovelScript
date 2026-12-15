@@ -22,9 +22,11 @@ import { cn } from '@/lib/utils';
 import type { EconomySummary } from '@/lib/economy/summary';
 import {
   DASHBOARD_ROUTES,
+  resolveByokLink,
   resolveDashboardLink,
   type DashboardRouteEntry,
   type DashboardRouteKey,
+  type ResolvedDashboardLink,
 } from '@/lib/studio/dashboard-routes';
 
 const DASH = '—';
@@ -70,9 +72,12 @@ export function DashboardRouteLink({ entry, label }: DashboardRouteLinkProps) {
   );
 }
 
-/** 전체 폭 아웃라인 버튼 형태의 목적지(BYOK). 비활성이면 버튼처럼 보이는 `aria-disabled` span. */
-function DashboardRouteButton({ entry, label }: DashboardRouteLinkProps) {
-  const link = resolveDashboardLink(entry);
+/**
+ * 전체 폭 아웃라인 버튼 형태의 BYOK 목적지. `resolveByokLink`가 항상 활성 링크를 준다
+ * (`writerAi` 켜짐 → 허브, 꺼짐 → 기존 `/studio/settings/ai-providers`).
+ */
+function ByokRouteButton({ entry, label }: DashboardRouteLinkProps) {
+  const link: ResolvedDashboardLink = resolveByokLink(entry);
   const base = 'h-auto min-h-11 w-full px-4 font-semibold md:min-h-10';
   if (link.kind === 'link') {
     return (
@@ -143,7 +148,7 @@ export function DashboardEconomy({ summary, routes = DASHBOARD_ROUTES }: Dashboa
           >
             토큰 충전
           </Button>
-          <DashboardRouteButton entry={routes.writerAi} label="외부 API 키(BYOK) 등록·관리" />
+          <ByokRouteButton entry={routes.writerAi} label="외부 API 키(BYOK) 등록·관리" />
           <Button
             type="button"
             variant="secondary"

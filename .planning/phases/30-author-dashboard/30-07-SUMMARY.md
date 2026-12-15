@@ -124,3 +124,11 @@ metrics:
 
 - FOUND: 신규 파일 10개, 수정 파일 2개
 - FOUND commits: 0d2550a, 92240b9, 2f7f599, 5219f15
+
+## 후속 수정: BYOK 링크 (2026-12-15, 사용자 결정 "기존 화면에 연결")
+
+- `lib/studio/dashboard-routes.ts`에 `BYOK_LEGACY_HREF`(`/studio/settings/ai-providers`)와 `resolveByokLink(writerAi?)`를 추가했다. `writerAi`가 켜져 있으면 `/settings/writer/ai`, 꺼져 있으면 기존 키 관리 화면으로 가는 링크를 준다. BYOK 버튼은 비활성 상태가 되지 않는다.
+- `DASHBOARD_ROUTES`의 이름과 경로는 그대로다(31/32 계약 불변). Phase 32는 `/settings/writer/ai`를 만들 때 `writerAi` 플래그만 켜면 BYOK 버튼이 허브로 바뀐다.
+- `components/studio/dashboard-economy.tsx`: BYOK 버튼이 `resolveByokLink`를 쓴다. 비활성 span은 상세 보기, 정산·수익 내역 보기 2개다.
+- 테스트: dashboard-routes·dashboard-economy 18/18 통과, tsc 0, eslint 0. 브라우저에서 BYOK 링크를 누르면 `/studio/settings/ai-providers`(AI 제공자 설정)가 열리는 것을 확인했다.
+- 위 Deviations 1번(BYOK 비활성)은 이 수정으로 해소됐다.

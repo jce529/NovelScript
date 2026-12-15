@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 
-import { DASHBOARD_ROUTES, resolveDashboardLink } from '@/lib/studio/dashboard-routes';
+import { BYOK_LEGACY_HREF, DASHBOARD_ROUTES, resolveByokLink, resolveDashboardLink } from '@/lib/studio/dashboard-routes';
 
 // Guard (Phase 30 contract): each flag must match whether its route file exists. When Phase 31/32 add
 // one of these screens without flipping the flag in lib/studio/dashboard-routes.ts, this test fails on purpose.
@@ -25,10 +25,18 @@ describe('DASHBOARD_ROUTES', () => {
     expect(DASHBOARD_ROUTES[key as keyof typeof DASHBOARD_ROUTES].enabled).toBe(exists);
   });
 
-  it('never points BYOK at the retired /studio/settings/ai-providers path', () => {
+  it('keeps the legacy BYOK page out of DASHBOARD_ROUTES (fallback only)', () => {
     for (const entry of Object.values(DASHBOARD_ROUTES)) {
-      expect(entry.href).not.toContain('/studio/settings/ai-providers');
+      expect(entry.href).not.toContain(BYOK_LEGACY_HREF);
     }
+  });
+
+  it('resolveByokLink: hub when writerAi is enabled, existing key page otherwise, always a link', () => {
+    expect(BYOK_LEGACY_HREF).toBe('/studio/settings/ai-providers');
+    expect(existsSync(path.resolve(process.cwd(), 'app/studio/settings/ai-providers/page.tsx'))).toBe(true);
+    expect(resolveByokLink({ href: '/settings/writer/ai', enabled: true })).toEqual({ kind: 'link', href: '/settings/writer/ai' });
+    expect(resolveByokLink({ href: '/settings/writer/ai', enabled: false })).toEqual({ kind: 'link', href: BYOK_LEGACY_HREF });
+    expect(resolveByokLink().href).toBe(DASHBOARD_ROUTES.writerAi.enabled ? '/settings/writer/ai' : BYOK_LEGACY_HREF);
   });
 });
 
