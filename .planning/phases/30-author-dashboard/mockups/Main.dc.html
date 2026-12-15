@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>작가 대시보드</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#f7f7f9;color:#18181b}
+a{color:#4f46e5;text-decoration:none}a:hover{color:#3730a3}
+button{font-family:inherit;cursor:pointer}
+.grid-works{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.main-cols{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.chart{height:208px}
+.cb{min-height:36px}
+@media (max-width:1023px){.main-cols{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.chart{height:176px}.cb{min-height:44px}.wrap{padding:16px 16px 48px !important}}
+</style>
+</helmet>
+<div style="min-height:100%">
+  <header style="height:52px;background:#fff;border-bottom:1px solid #e4e4e7;display:flex;align-items:center;gap:12px;padding:0 16px;box-sizing:border-box">
+    <span style="font-size:16px;font-weight:600">NovelScript</span>
+    <span style="font-size:14px;color:#52525b;flex-grow:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">내 스튜디오 / 대시보드</span>
+    <span style="display:flex;align-items:center;gap:8px;border:1px solid #d4d4d8;border-radius:999px;padding:3px 5px 3px 12px;font-size:14px;font-weight:600;white-space:nowrap">{{balance}} 토큰 <span style="width:22px;height:22px;border-radius:999px;background:#4f46e5;color:#fff;display:flex;align-items:center;justify-content:center">+</span></span>
+    <span style="width:30px;height:30px;border-radius:999px;background:#c7d2fe;color:#3730a3;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center">김</span>
+  </header>
+
+  <main class="wrap" style="max-width:1240px;margin:0 auto;padding:24px 24px 48px;display:flex;flex-direction:column;gap:24px;box-sizing:border-box">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+      <h1 style="margin:0;font-size:22px;font-weight:600;line-height:1.2">내 작품</h1>
+      <button type="button" onClick="{{newWork}}" style="height:40px;padding:0 16px;border-radius:10px;border:1px solid #4f46e5;background:#4f46e5;color:#fff;font-size:14px;font-weight:600">+ 새 작품 만들기</button>
+    </div>
+
+    <sc-if value="{{noWorks}}" hint-placeholder-val="{{false}}">
+      <section style="background:#fff;border:1px solid #e4e4e7;border-radius:14px;padding:32px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">
+        <h2 style="margin:0;font-size:16px;font-weight:600">아직 작품이 없어요</h2>
+        <p style="margin:0;font-size:14px;color:#52525b;line-height:1.5">첫 작품을 만들고 설정집과 회차를 쓰기 시작해 보세요.</p>
+        <button type="button" onClick="{{newWork}}" style="margin-top:8px;height:40px;padding:0 16px;border-radius:10px;border:1px solid #4f46e5;background:#4f46e5;color:#fff;font-size:14px;font-weight:600">+ 새 작품 만들기</button>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{hasWorks}}" hint-placeholder-val="{{true}}">
+      <div class="grid-works">
+        <sc-for list="{{works}}" as="w" hint-placeholder-count="4">
+          <div style="border:1px solid {{w.border}};border-radius:12px;background:{{w.bg}};box-shadow:{{w.ring}};display:flex;flex-direction:column;overflow:hidden">
+            <button type="button" aria-pressed="{{w.pressed}}" onClick="{{w.pick}}" style="border:0;background:transparent;padding:12px;display:flex;gap:12px;text-align:left;color:#27272a">
+              <div style="width:64px;height:88px;border-radius:8px;background:repeating-linear-gradient(45deg,#e4e4e7,#e4e4e7 8px,#f4f4f5 8px,#f4f4f5 16px);flex-shrink:0"></div>
+              <div style="display:flex;flex-direction:column;gap:4px;min-width:0;flex-grow:1">
+                <div style="display:flex;gap:8px;align-items:center"><span style="font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:{{w.stBg}};color:{{w.stFg}}">{{w.status}}</span><span style="font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:#f4f4f5;color:#3f3f46">{{w.pay}}</span></div>
+                <span style="font-size:16px;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{w.title}}</span>
+                <span style="font-size:14px;color:#52525b;line-height:1.5">{{w.line2}}</span>
+                <span style="font-size:14px;color:#52525b;line-height:1.5">연독률 {{w.rr}} · 완독률 {{w.cr}}</span>
+              </div>
+            </button>
+            <div style="border-top:1px solid #f1f1f3;padding:8px 12px;display:flex;justify-content:flex-end"><a href="#" style="font-size:14px;font-weight:600">작품 홈으로 ›</a></div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <div class="main-cols">
+      <sc-if value="{{hasWorks}}" hint-placeholder-val="{{true}}">
+      <section style="background:#fff;border:1px solid #e4e4e7;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:16px;min-width:0">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <h2 style="margin:0;font-size:16px;font-weight:600;line-height:1.2">{{cur.title}} · 통계</h2>
+            <p style="margin:0;font-size:14px;color:#52525b;line-height:1.5">스크롤 끝까지 읽은 독자의 비율이에요. 전체 기간 기준.</p>
+          </div>
+          <div role="tablist" aria-label="그래프 종류" style="display:flex;gap:8px">
+            <sc-for list="{{tabs}}" as="t" hint-placeholder-count="2"><button type="button" role="tab" aria-selected="{{t.sel}}" onClick="{{t.pick}}" class="cb" style="padding:0 12px;border-radius:8px;border:1px solid {{t.bd}};background:{{t.bg}};color:{{t.fg}};font-size:12px;font-weight:600">{{t.label}}</button></sc-for>
+          </div>
+        </div>
+
+        <sc-if value="{{statsError}}" hint-placeholder-val="{{false}}">
+          <div style="border:1px solid #fecaca;background:#fef2f2;border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+            <strong style="font-size:14px;color:#991b1b">통계를 불러오지 못했어요</strong>
+            <span style="font-size:14px;color:#52525b">잠시 후 다시 시도해 주세요. 계속되면 새로고침해 주세요.</span>
+            <button type="button" style="height:36px;padding:0 12px;border-radius:8px;border:1px solid #d4d4d8;background:#fff;font-size:14px;font-weight:600">다시 시도</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{statsOk}}" hint-placeholder-val="{{true}}">
+          <div class="kpis">
+            <div style="display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid #f1f1f3;border-radius:10px;background:#fafafa"><b style="font-size:22px;font-weight:600">{{cur.rr}}</b><span style="font-size:12px;color:#52525b">연독률 (다음 화로 이어 읽음)</span></div>
+            <div style="display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid #f1f1f3;border-radius:10px;background:#fafafa"><b style="font-size:22px;font-weight:600">{{cur.cr}}</b><span style="font-size:12px;color:#52525b">평균 완독률</span></div>
+            <div style="display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid #f1f1f3;border-radius:10px;background:#fafafa"><b style="font-size:22px;font-weight:600">{{cur.views}}</b><span style="font-size:12px;color:#52525b">누적 조회</span></div>
+            <div style="display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid #f1f1f3;border-radius:10px;background:#fafafa"><b style="font-size:22px;font-weight:600">{{cur.likes}}</b><span style="font-size:12px;color:#52525b">선호작</span></div>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span style="font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:{{sampleBg}};color:{{sampleFg}}">{{sampleText}}</span>
+            <sc-if value="{{hasInsight}}" hint-placeholder-val="{{true}}"><span style="font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:#fef3c7;color:#854d0e">{{insight}}</span></sc-if>
+            <span style="font-size:14px;color:#52525b">{{insightNote}}</span>
+          </div>
+
+          <sc-if value="{{empty}}" hint-placeholder-val="{{false}}">
+            <div class="chart" style="border:1px dashed #e4e4e7;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px">
+              <span style="font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:#f4f4f5;color:#3f3f46">데이터 없음</span>
+              <span style="font-size:14px;color:#52525b">발행한 회차가 생기면 통계가 쌓여요.</span>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{notEmpty}}" hint-placeholder-val="{{true}}">
+            <div class="chart" style="position:relative;border-left:1px solid #e4e4e7;border-bottom:1px solid #e4e4e7;margin-left:40px">
+              <div style="position:absolute;left:-40px;top:-8px;font-size:12px;font-weight:600;color:#71717a">100%</div>
+              <div style="position:absolute;left:-36px;top:calc(50% - 8px);font-size:12px;font-weight:600;color:#71717a">50%</div>
+              <div style="position:absolute;left:-16px;bottom:-8px;font-size:12px;font-weight:600;color:#71717a">0</div>
+              <div style="position:absolute;left:0;right:0;top:50%;border-top:1px dashed #e4e4e7"></div>
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="{{chartLabel}}" style="position:absolute;inset:0;width:100%;height:100%">
+                <polygon points="{{area}}" fill="#e0e7ff" opacity="0.7"></polygon>
+                <polyline points="{{line}}" fill="none" stroke="#4f46e5" stroke-width="2" vector-effect="non-scaling-stroke"></polyline>
+              </svg>
+              <div style="position:absolute;left:{{markX}}%;top:{{markY}}%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:999px;background:#dc2626;border:2px solid #fff;display:{{markShow}}"></div>
+            </div>
+            <sc-if value="{{isEp}}" hint-placeholder-val="{{true}}">
+              <div style="display:flex;gap:4px;margin-left:40px;overflow-x:auto"><sc-for list="{{epBtns}}" as="b" hint-placeholder-count="12"><button type="button" class="cb" aria-label="{{b.aria}}" onClick="{{b.pick}}" style="flex:1 0 32px;border:0;background:transparent;font-size:12px;color:#52525b;padding:0">{{b.label}}</button></sc-for></div>
+              <p style="margin:0 0 0 40px;font-size:14px;color:#52525b;line-height:1.5">회차를 누르면 <b style="font-weight:600;color:#27272a">회차 내 이탈 구간</b>에서 그 회차의 스크롤 위치별 이탈을 볼 수 있어요.</p>
+            </sc-if>
+            <sc-if value="{{isDepth}}" hint-placeholder-val="{{false}}">
+              <div style="display:flex;justify-content:space-between;margin-left:40px;font-size:12px;color:#71717a"><span>본문 시작</span><span>25%</span><span>50%</span><span>75%</span><span>본문 끝</span></div>
+              <div style="display:flex;gap:4px;align-items:center;margin-left:40px;flex-wrap:wrap"><span style="font-size:12px;color:#52525b">회차:</span><sc-for list="{{chBtns}}" as="b" hint-placeholder-count="12"><button type="button" class="cb" aria-pressed="{{b.sel}}" onClick="{{b.pick}}" style="width:36px;border-radius:6px;border:0;background:{{b.bg}};color:{{b.fg}};font-size:12px;font-weight:600">{{b.label}}</button></sc-for></div>
+            </sc-if>
+          </sc-if>
+        </sc-if>
+      </section>
+      </sc-if>
+
+      <aside style="display:flex;flex-direction:column;gap:16px">
+        <section style="background:#fff;border:1px solid #e4e4e7;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <h2 style="margin:0;font-size:16px;font-weight:600">경제 관리</h2>
+            <sc-if value="{{linksReady}}" hint-placeholder-val="{{false}}"><a href="#" style="font-size:14px;font-weight:600">상세 보기 ›</a></sc-if>
+            <sc-if value="{{linksPending}}" hint-placeholder-val="{{true}}"><span aria-disabled="true" style="font-size:14px;color:#71717a">상세 보기 <span style="font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:#f4f4f5;color:#52525b">준비 중</span></span></sc-if>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid #f1f1f3;border-radius:10px;background:#fafafa"><b style="font-size:22px;font-weight:600">{{balance}} 토큰</b><span style="font-size:12px;color:#52525b">노벨 토큰 잔액 · 독자·작가 공용 지갑</span></div>
+          <button type="button" onClick="{{charge}}" style="height:40px;border-radius:10px;border:1px solid #4f46e5;background:#4f46e5;color:#fff;font-size:14px;font-weight:600">토큰 충전</button>
+          <a href="#" style="height:40px;border-radius:10px;border:1px solid #d4d4d8;background:#fff;color:#27272a;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center">외부 API 키(BYOK) 등록·관리</a>
+          <button type="button" disabled style="height:40px;border-radius:10px;border:1px solid #e4e4e7;background:#f4f4f5;color:#71717a;font-size:14px;font-weight:600;cursor:not-allowed">현금 환전 (준비 중)</button>
+          <p style="margin:0;font-size:14px;color:#52525b;line-height:1.5">현금 환전은 현재 범위 밖이에요. 유료 회차 수익은 아래 크레딧으로 쌓여요.</p>
+        </section>
+        <section style="background:#fff;border:1px solid #e4e4e7;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px">
+          <h2 style="margin:0;font-size:16px;font-weight:600">이번 달 작가 크레딧</h2>
+          <div style="display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid #f1f1f3;border-radius:10px;background:#fafafa"><b style="font-size:22px;font-weight:600">+{{credit}} 토큰</b><span style="font-size:12px;color:#52525b">유료 회차 소장·대여 (작가 90% 잠정) · 내 작품 전체</span></div>
+          <sc-if value="{{linksReady}}" hint-placeholder-val="{{false}}"><a href="#" style="font-size:14px;font-weight:600">정산·수익 내역 보기 ›</a></sc-if>
+          <sc-if value="{{linksPending}}" hint-placeholder-val="{{true}}"><span aria-disabled="true" style="font-size:14px;color:#71717a">정산·수익 내역 보기 <span style="font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:#f4f4f5;color:#52525b">준비 중</span></span></sc-if>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <sc-if value="{{toast}}" hint-placeholder-val="{{false}}"><div role="status" style="position:fixed;left:50%;transform:translateX(-50%);bottom:32px;padding:8px 16px;border-radius:12px;font-size:14px;font-weight:600;background:rgba(24,24,27,0.92);color:#fff">{{toast}}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"scenario":{"editor":"enum","options":["정상","작품 0개","통계 오류"],"default":"정상"},"linksReady":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":1260}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state || {};
+    const scenario = this.props.scenario ?? '정상';
+    const linksReady = this.props.linksReady ?? false;
+    const WORKS = [
+      { id: 'mk', title: '달빛 서고', status: '연재중', pay: '유료 10화~', latest: 12, updated: '12월 9일', readers: 1840, rr: 71, cr: 64, views: '48,210', likes: '3,128', ep: [92, 88, 84, 81, 79, 77, 65, 70, 69, 66, 63, 61] },
+      { id: 'sg', title: '잿빛 항구의 밤', status: '완결', pay: '무료', latest: 12, updated: '9월 2일', readers: 5120, rr: 82, cr: 77, views: '120,540', likes: '9,402', ep: [95, 93, 92, 91, 90, 88, 89, 87, 86, 85, 84, 84] },
+      { id: 'sm', title: '작은 정원의 기록', status: '연재중', pay: '무료', latest: 3, updated: '12월 12일', readers: 3, rr: 67, cr: 56, views: '41', likes: '2', ep: [67, 50, 50] },
+      { id: 'dr', title: '새벽의 편지', status: '임시저장', pay: '미정', latest: 0, updated: '12월 1일', readers: 0, rr: null, cr: null, views: '0', likes: '0', ep: [] }
+    ];
+    const say = (m) => { this.setState({ toast: m }); setTimeout(() => this.setState({ toast: '' }), 2400); };
+    const noWorks = scenario === '작품 0개';
+    const sel = st.sel || 'mk';
+    const view = st.view || 'ep';
+    const cur = WORKS.find((w) => w.id === sel);
+    const n0 = cur.ep.length;
+    const chap = Math.min(st.chap || 7, Math.max(n0, 1));
+    const pct = (v) => (v === null ? '—' : v + '%');
+    const works = WORKS.map((w) => {
+      const on = w.id === sel;
+      const sufficient = w.readers >= 5;
+      return {
+        title: w.title, status: w.status, pay: w.pay,
+        stBg: w.status === '연재중' ? '#e0e7ff' : '#f4f4f5', stFg: w.status === '연재중' ? '#3730a3' : '#3f3f46',
+        line2: w.latest ? '최신 ' + w.latest + '화 · ' + w.updated + ' 업데이트' : '아직 공개한 회차가 없어요',
+        rr: sufficient ? w.rr + '%' : '—', cr: sufficient ? w.cr + '%' : '—',
+        border: on ? '#4f46e5' : '#e4e4e7', bg: on ? '#eef2ff' : '#fff', ring: on ? '0 0 0 1px #4f46e5 inset' : 'none',
+        pressed: on ? 'true' : 'false',
+        pick: () => this.setState({ sel: w.id, chap: Math.min(7, w.ep.length || 1) })
+      };
+    });
+    const empty = n0 === 0;
+    // 회차 내 이탈 구간: 20구간 버킷 → 남은 독자 비율 21점. 샘플은 회차마다 다른 위치에 급락을 둔다.
+    const survival = (c) => {
+      const end = cur.ep[c - 1];
+      const cliffK = ((c * 7) % 14) + 4;
+      const raw = []; for (let k = 1; k <= 20; k++) raw.push(1 + (k === cliffK ? 9 : 0) + (k > 17 ? 1.5 : 0));
+      const sum = raw.reduce((a, b) => a + b, 0);
+      const r = [100]; for (let k = 1; k <= 20; k++) r.push(r[k - 1] - (raw[k - 1] / sum) * (100 - end));
+      return r.map((v) => Math.round(v * 10) / 10);
+    };
+    const data = empty ? [] : (view === 'ep' ? cur.ep : survival(chap));
+    const n = data.length;
+    const xOf = (i) => view === 'ep' ? ((i + 0.5) / n) * 100 : (i / (n - 1)) * 100;
+    const line = n ? data.map((v, i) => xOf(i).toFixed(1) + ',' + (100 - v).toFixed(1)).join(' ') : '';
+    const area = n ? xOf(0).toFixed(1) + ',100 ' + line + ' ' + xOf(n - 1).toFixed(1) + ',100' : '';
+    let worst = 0; let wi = 0;
+    for (let i = 1; i < n; i++) { const d = data[i - 1] - data[i]; if (d > worst) { worst = d; wi = i; } }
+    worst = Math.round(worst);
+    const hasDrop = !empty && worst >= 1;
+    const insight = !hasDrop ? '' : view === 'ep' ? (wi + 1) + '화에서 ' + worst + '%p 하락' : (wi * 5) + '% 지점에서 ' + worst + '%p 이탈';
+    const insightNote = empty ? '' : !hasDrop ? (view === 'ep' ? '뚜렷한 하락이 없어요' : '뚜렷한 이탈 구간이 없어요') : view === 'ep' ? '이 회차 앞뒤의 전개나 분량을 살펴보세요.' : chap + '화 본문에서 독자가 가장 많이 떠난 위치예요. 해당 문단을 살펴보세요.';
+    const low = cur.readers > 0 && cur.readers < 5;
+    const statsError = scenario === '통계 오류';
+    const tab = (id, label) => ({ label: label, sel: view === id ? 'true' : 'false', bd: view === id ? '#18181b' : '#d4d4d8', bg: view === id ? '#18181b' : '#fff', fg: view === id ? '#fff' : '#27272a', pick: () => this.setState({ view: id }) });
+    return {
+      noWorks: noWorks, hasWorks: !noWorks, works: works,
+      cur: { title: cur.title, rr: pct(cur.rr), cr: pct(cur.cr), views: cur.views, likes: cur.likes },
+      tabs: [tab('ep', '회차별 완독률'), tab('depth', '회차 내 이탈 구간')],
+      statsError: statsError, statsOk: !statsError,
+      sampleText: cur.readers === 0 ? '아직 읽은 독자가 없어요' : '독자 ' + cur.readers.toLocaleString('ko-KR') + '명 기준' + (low ? ' · 표본 적음' : ''),
+      sampleBg: low ? '#fef3c7' : '#f4f4f5', sampleFg: low ? '#854d0e' : '#3f3f46',
+      hasInsight: hasDrop, insight: insight, insightNote: insightNote,
+      empty: empty, notEmpty: !empty, isEp: view === 'ep', isDepth: view === 'depth',
+      line: line, area: area,
+      markX: n ? xOf(wi) : 0, markY: n ? 100 - data[wi] : 0, markShow: hasDrop ? 'block' : 'none',
+      chartLabel: view === 'ep' ? '회차별 완독률 그래프. ' + insight : chap + '화 회차 내 남은 독자 비율 그래프. ' + insight,
+      epBtns: cur.ep.map((v, i) => ({ label: (i + 1) + '화', aria: (i + 1) + '화 완독률 ' + v + '%, 이탈 구간 보기', pick: () => this.setState({ view: 'depth', chap: i + 1 }) })),
+      chBtns: cur.ep.map((v, i) => ({ label: String(i + 1), sel: chap === i + 1 ? 'true' : 'false', bg: chap === i + 1 ? '#4f46e5' : 'transparent', fg: chap === i + 1 ? '#fff' : '#52525b', pick: () => this.setState({ chap: i + 1 }) })),
+      balance: '1,500', credit: '2,340',
+      linksReady: linksReady, linksPending: !linksReady,
+      newWork: () => say('새 작품 만들기 화면(/studio/works/new)으로 이동해요.'),
+      charge: () => say('헤더와 같은 토큰 충전 모달이 열려요.'),
+      toast: st.toast || ''
+    };
+  }
+}
+</script>
+</body>
+</html>

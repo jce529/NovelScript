@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>작가 대시보드 모바일</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width:390px;min-height:2300px;background:#f7f7f9">
+  <dc-import name="Main" scenario="{{scenario}}" links-ready="{{linksReady}}" hint-size="390px,2300px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"scenario":{"editor":"enum","options":["정상","작품 0개","통계 오류"],"default":"정상"},"linksReady":{"editor":"boolean","default":false},"$preview":{"width":390,"height":2300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { scenario: this.props.scenario ?? '정상', linksReady: this.props.linksReady ?? false };
+  }
+}
+</script>
+</body>
+</html>
