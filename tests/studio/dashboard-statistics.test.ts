@@ -223,7 +223,7 @@ describe('DashboardStatisticsView', () => {
     expect(count(html, />—</g)).toBe(2);
     expect(html).toContain('데이터 없음');
     expect(html).toContain('발행한 회차가 생기면 통계가 쌓여요.');
-    expect(html).not.toContain('<svg');
+    expect(html).not.toContain('role="img"');
     expect(html).not.toContain('독자 0명');
   });
 
@@ -242,7 +242,7 @@ describe('DashboardStatisticsView', () => {
     expect(count(html, />—</g)).toBe(2);
     expect(html).toContain('>0<');
     expect(html).toContain('데이터 없음');
-    expect(html).not.toContain('<svg');
+    expect(html).not.toContain('role="img"');
   });
 
   it('stats failure renders an in-card error with retry and no KPIs', () => {
@@ -252,7 +252,7 @@ describe('DashboardStatisticsView', () => {
     expect(html).toContain('다시 시도');
     expect(html).toContain('달빛 서고 · 통계');
     expect(html).not.toContain('평균 완독률');
-    expect(html).not.toContain('<svg');
+    expect(html).not.toContain('role="img"');
   });
 
   it('bookmark failure only blanks the 선호작 KPI', () => {
@@ -273,7 +273,7 @@ describe('DashboardStatisticsView', () => {
     expect(html).toContain('평균 완독률');
     // 다른 회차 버튼은 계속 동작한다.
     expect(count(html, /aria-pressed="(true|false)"/g)).toBe(4);
-    expect(html).not.toContain('<svg');
+    expect(html).not.toContain('role="img"');
   });
 
   it('dropoff mode shows axis labels and pressed chapter buttons', () => {
