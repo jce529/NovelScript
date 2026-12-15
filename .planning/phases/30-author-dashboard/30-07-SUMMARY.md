@@ -79,11 +79,17 @@ metrics:
   - 신규 테스트: routes 8, economy 9, selection 9, entry 5.
 - 관련 회귀 테스트(series-pages, badges, header-topup, reader-header)는 4 files / 36 tests 통과.
 - `npx tsc --noEmit`는 오류 0. 변경 파일 대상 `npx eslint`는 경고 0.
-- **390px 수동 확인 대기**: 아래 항목을 데스크톱과 390px에서 눈으로 확인해야 한다. 실행자는 dev 서버를 띄우지 않았고, 오케스트레이터가 확인한다.
-  - 레이아웃: 1열, 320px aside, KPI 2x2, 44px 터치 영역
-  - `/studio` 헤더 `대시보드` 링크, writer 프로필 메뉴 `대시보드` 항목
-  - 작품/회차 전환 시 스켈레톤 범위
-- DB 테스트(`read-boundary.database`, `author-bookmark-count.database`)는 일회용 DB가 없어 실행하지 않았다.
+- **화면 확인(오케스트레이터, 2026-12-15, 일회용 DB + `next dev --webpack` 3100)**: 시드 작가 1명·독자 7명·작품 3개(연재중 6화/4화부터 유료+임시저장 회차, 임시저장 작품, 완결·표본 2명), 선호작 3, 원장 CONTENT_SALE +300/+150/−50.
+  - 데스크톱 1440: 카드 3열 + 오른쪽 aside. KPI 연독률 100%·평균 완독률 77%(20/26)·누적 조회 156·선호작 3, `독자 7명 기준`, 최대 하락 `5화에서 33%p 하락`(손계산 일치). 크레딧 `+400 토큰`, 잔액 1,400. 표본 2명 작품 카드는 `—`.
+  - 회차 버튼 클릭 → `회차 내 이탈 구간` 전환, URL `?work=&chapter=`, 3화 곡선 끝 60%(3/5)·`20% 지점에서 20%p 이탈`.
+  - 타인 작품·회차 id를 URL에 넣으면 무시되고 본인 기본 작품 통계가 보인다.
+  - 비활성 3개(상세 보기·BYOK·정산 내역)는 `span aria-disabled` tabIndex −1, 앵커 없음. `토큰 충전` → 기존 `토큰 충전소` 모달, 닫으면 포커스가 버튼으로 복귀.
+  - 390px: 가로 스크롤 없음(scrollWidth 390), 1열, KPI 2x2, main 안 버튼·링크 44px 미만 0개.
+  - `/studio` 헤더 `대시보드`(40px, `새 작품 만들기`와 같은 높이), writer 계정 메뉴 `작품 관리하기` 아래 `대시보드` 1개.
+  - 미확인: 작품 0개·목록 오류 상태는 실제 화면 대신 unit 테스트로만 확인. 스켈레톤 범위는 dev 응답이 빨라 육안 확인 못 함.
+  - 발견(설계 판단 필요): 회차별 완독률 x축 회차 버튼이 UI-SPEC대로 `flex-wrap` 왼쪽 정렬이라 그래프 점(x=(i+0.5)/N) 아래에 정렬되지 않는다. 사용자 확인 대기.
+  - worktree의 `node_modules`가 심볼릭 링크라 Turbopack dev는 `Symlink ... points out of the filesystem root`로 실패해 `--webpack`으로 확인했다(코드 문제 아님).
+- DB 테스트(`read-boundary.database`, `author-bookmark-count.database`)는 오케스트레이터가 일회용 DB(0064 적용)에서 26/26 통과 확인(30-01).
 
 ## Commits
 
