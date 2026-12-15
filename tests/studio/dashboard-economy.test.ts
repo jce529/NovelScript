@@ -80,7 +80,7 @@ describe('DashboardEconomy', () => {
 
   it('renders disabled destinations as aria-disabled spans with 준비 중, never anchors', () => {
     const html = render({ balance: 1, authorCreditThisPeriod: 1 }, allDisabled);
-    expect(html).not.toContain('<a');
+    expect(html).not.toMatch(/<a[\s>]/);
     expect(html).not.toContain('/studio/economy');
     expect(html).not.toContain('/studio/earnings');
     expect(html).not.toContain('/settings/writer/ai');
@@ -119,7 +119,7 @@ describe('DashboardRouteLink', () => {
     const off = renderToStaticMarkup(
       createElement(DashboardRouteLink, { entry: { href: '/studio/economy', enabled: false }, label: '상세 보기' })
     );
-    expect(off).not.toContain('<a');
+    expect(off).not.toMatch(/<a[\s>]/);
     expect(off).toContain('aria-disabled="true"');
     expect(off).toContain('준비 중');
   });
