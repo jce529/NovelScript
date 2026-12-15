@@ -37,8 +37,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
       </nav>
       <main style="flex: 999 1 560px; min-width: 0; max-width: 672px; display: flex; flex-direction: column; gap: 24px">
 
-        <sc-if value="{{isAccount}}" hint-placeholder-val="{{ true }}">
-          <sc-if value="{{isWriter}}" hint-placeholder-val="{{ true }}">
+        <sc-if value="{{isWriterProfile}}" hint-placeholder-val="{{ false }}">
             <section style="background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
               <h2 style="margin: 0; font-size: 20px; font-weight: 600">작가 프로필</h2>
               <div style="display: flex; flex-direction: column; gap: 8px">
@@ -51,15 +50,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
                 <textarea id="bio" rows="4" maxlength="300" onChange="{{onBio}}" value="{{bio}}" style="border: 1px solid #d4d4d8; border-radius: 8px; padding: 12px; font-size: 16px; line-height: 1.5; resize: vertical"></textarea>
                 <span style="align-self: flex-end; font-size: 14px; color: #71717a">{{bioCount}}/300</span>
               </div>
-              <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; border-top: 1px solid #f1f1f3; padding-top: 16px; flex-wrap: wrap">
-                <div style="display: flex; flex-direction: column; gap: 4px">
-                  <span style="font-size: 14px; font-weight: 600">독자 닉네임 <span style="font-weight: 400">책벌레서연</span></span>
-                  <span style="font-size: 14px; color: #52525b">독자 닉네임은 나중에 계정 설정에서 바꿀 수 있어요.</span>
-                </div>
+              <div style="display: flex; justify-content: flex-end; border-top: 1px solid #f1f1f3; padding-top: 16px">
                 <button type="button" onClick="{{saveProfile}}" disabled="{{saveDisabled}}" style="{{saveStyle}}">프로필 저장</button>
               </div>
             </section>
-          </sc-if>
+        </sc-if>
+
+        <sc-if value="{{isAccount}}" hint-placeholder-val="{{ true }}">
           <sc-if value="{{isReader}}" hint-placeholder-val="{{ false }}">
             <section style="background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
               <h2 style="margin: 0; font-size: 20px; font-weight: 600">작가로 시작하기</h2>
@@ -82,6 +79,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
                   <a href="#" style="height: 44px; padding: 0 16px; border-radius: 8px; background: #4f46e5; color: #fff; display: inline-flex; align-items: center; font-weight: 600; text-decoration: none">본인 확인하기</a>
                 </sc-if>
               </dd>
+              <dt style="color: #52525b">독자 닉네임</dt>
+              <dd style="margin: 0; display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 600">책벌레서연</span><span style="color: #52525b">독자 닉네임은 나중에 계정 설정에서 바꿀 수 있어요.</span></dd>
             </dl>
           </section>
           <section style="background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 8px">
@@ -131,7 +130,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
         <sc-if value="{{isAi}}" hint-placeholder-val="{{ false }}">
           <section style="background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
-            <h2 style="margin: 0; font-size: 20px; font-weight: 600">AI 키 관리</h2>
+            <h2 style="margin: 0; font-size: 20px; font-weight: 600">AI 키 관리 <span style="font-size: 14px; font-weight: 400; color: #52525b">작가 전용</span></h2>
             <p style="margin: 0; font-size: 14px; color: #52525b">기존 키 관리 화면(Phase 10)을 기능·문구 그대로 허브 안에서 보여 줘요. 아래는 자리만 요약한 그림이에요.</p>
             <sc-for list="{{keys}}" as="k" hint-placeholder-count="3">
               <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid #f1f1f3; padding-top: 12px; flex-wrap: wrap">
@@ -245,10 +244,9 @@ class Component extends DCLogic {
       return { label, current: on ? 'page' : 'false', pick: () => this.setState({ sec: id }),
         style: 'height: 44px; width: 100%; text-align: left; border: 0; border-radius: 8px; padding: 0 12px; font-size: 14px; font-weight: 600; cursor: pointer; ' + (on ? 'background: #eef2ff; color: #3730a3; box-shadow: inset 2px 0 0 #4f46e5' : 'background: transparent; color: #27272a') };
     };
-    const groups = [{ name: '계정', items: [item('account', '프로필'), item('wallet', '지갑')] }];
+    const groups = [{ name: '계정', items: [item('account', '내 계정'), item('wallet', '지갑')] }];
     if (writer) {
-      groups.push({ name: 'AI', items: [item('ai', '키 · 모델 · 사용량'), item('conn', 'AI 커넥터')] });
-      groups.push({ name: '작품', items: [item('works', '새 작품 기본값 · 내 작품')] });
+      groups.push({ name: '작가', items: [item('profile', '작가 프로필'), item('ai', 'AI 키 · 모델 · 사용량'), item('conn', 'AI 커넥터'), item('works', '작품 기본값 · 내 작품')] });
     }
     const pen0 = st.penSaved || '김서연';
     const pen = st.pen !== undefined ? st.pen : pen0;
@@ -275,7 +273,7 @@ class Component extends DCLogic {
     return {
       initial: writer ? '김' : '책',
       groups, isWriter: writer, isReader: !writer,
-      isAccount: sec === 'account', isWallet: sec === 'wallet', isAi: sec === 'ai', isConn: sec === 'conn', isWorks: sec === 'works',
+      isAccount: sec === 'account', isWriterProfile: sec === 'profile', isWallet: sec === 'wallet', isAi: sec === 'ai', isConn: sec === 'conn', isWorks: sec === 'works',
       pen, locked, onPen: (e) => this.setState({ pen: e.target.value }),
       penStyle: 'height: 44px; border: 1px solid ' + (bad && !locked ? '#b91c1c' : '#d4d4d8') + '; border-radius: 8px; padding: 0 12px; font-size: 16px; ' + (locked ? 'background: #f4f4f5; color: #52525b' : 'background: #fff'),
       penHelp, penHelpStyle: 'margin: 0; font-size: 14px; color: ' + penHelpColor,

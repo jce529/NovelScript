@@ -17,7 +17,7 @@
 ## Implementation Decisions
 
 ### 주소 · 기존 화면 통합 (HUB-07)
-- **D-01:** 허브는 `/settings`에 새로 만든다. 하위 주소는 섹션별로 나눈다(예: `/settings/account`, `/settings/wallet`, `/settings/ai`, `/settings/ai/connectors`, `/settings/works` — 정확한 경로명은 UI-SPEC/plan에서 확정). `/settings`는 첫 메뉴(계정 > 프로필)로 보낸다.
+- **D-01:** 허브는 `/settings`에 새로 만든다. 하위 주소는 섹션별로 나눈다(`/settings/account`, `/settings/wallet`, 작가 전용은 `/settings/writer`, `/settings/writer/ai`, `/settings/writer/ai/connectors`, `/settings/writer/works` — D-14, 32-UI-SPEC 라우트 표). `/settings`는 첫 메뉴(계정 > 프로필)로 보낸다.
 - **D-02:** 기존 `/account`는 허브 계정 화면으로 리다이렉트한다. 코드 안의 `/account` 링크(헤더 계정 패널 톱니, 댓글 패널, `app/write/start/actions.ts`·`app/auth/complete-email/actions.ts`의 `redirect('/account')`)는 새 주소로 바꾼다.
 - **D-03:** 독자(작가 전환 전 계정)도 같은 허브를 쓴다. 독자에게는 **계정 섹션만** 보이고(로그인 계정·본인 확인·지갑·탈퇴, `글쓰기 시작하기` 링크), AI·작품 메뉴와 작가 프로필(작가 이름·소개) 카드는 숨긴다. AI·작품 하위 주소에 독자가 직접 들어오면 계정 화면으로 돌려보낸다. Phase 33(독자 계정 설정: 닉네임·자동 결제)은 이 허브 계정 섹션에 메뉴를 추가하는 방식으로 붙는다.
 - **D-04:** 기존 키 관리(`/studio/settings/ai-providers` — 키·기본 모델·이번 달 사용량)와 AI 커넥터(`/studio/settings/mcp-connections`) 화면을 **허브 안으로 옮긴다**(허브 좌 메뉴 레이아웃 안에서 렌더, 기능·문구는 그대로). 옛 주소는 새 주소로 리다이렉트하고, 코드 안 링크(`KEY_MANAGEMENT_HREF`, `AI_PROVIDER_SETTINGS_HREF`, AiPanel·AiPanelNotice·DefaultFallbackNotice, 리뷰 인박스·큐의 `AI 커넥터 관리`, `lib/ai/chat-request.ts`의 `settingsHref` 리터럴 타입, server action의 `settingsPath` revalidate 경로)를 새 주소로 바꾼다. Phase 16 D-01(“허브가 생기면 링크 대상을 허브 AI 섹션으로 옮긴다”)을 여기서 이행한다 — `/account`의 BYOK 요약 카드는 허브에서는 필요 없다(AI 섹션이 같은 허브에 있음).
@@ -34,6 +34,9 @@
 - **D-11:** 새 작품 기본값은 **실제로 동작하는 것만** 노출한다. 지금은 `댓글 허용` 하나다. 바꾸면 **새로 만드는 작품에만** 적용되고(`works.comments_enabled` 초기값), 기존 작품은 그대로 두며 “기존 작품은 각 작품 설정에서 바꿔요” 안내를 둔다. 선호작 새 회차 알림·설정 문서 기본 공개·AI 이미지 표기는 기능을 만드는 phase(알림 발송 phase, Phase 36)가 같은 기본값 목록에 한 줄씩 추가할 수 있게 목록 구조로 만든다(작품 설정의 `SETTINGS_SECTIONS` 방식).
 - **D-12:** **작품별 유료 회차 기본 가격 설정은 만들지 않는다**(사용자 결정 2026-12-15: “플랫폼이 가격 고정”). 에디터 발행 설정의 유료 초기 가격은 지금처럼 플랫폼 고정값 10(`PRICE_TIERS[0]`)이고, 회차마다 10·30·50·100 중 고르는 기존 동작은 유지한다. 따라서 이 phase에서 `works`에 기본 가격 컬럼을 추가하지 않고 에디터 발행 설정도 바꾸지 않는다.
 - **D-13:** 작품 섹션에는 내 작품 목록(제목·연재 상태)과 작품마다 `작품 설정`(기존 `/studio/[workId]/settings`) 링크를 둔다. `세계관 공개` 링크는 Phase 36 전까지 두지 않는다. 기존 작품별 설정 페이지는 그대로 유지한다(허브는 링크만).
+
+### 메뉴 구조 (사용자 요청 2026-12-15)
+- **D-14:** 메뉴는 **계정(독자·작가 공통: 내 계정·지갑)** / **작가(작가 전용: 작가 프로필·AI 키·AI 커넥터·작품 기본값)** 두 그룹으로 나눈다. AI 키 관리는 작가 그룹에서만 쓰며 독자 화면·독자 메뉴·공통 계정 화면 어디에도 나오지 않는다(기존 `/account`의 BYOK 요약 카드도 없앰). 작가 전용 화면은 `/settings/writer/*` 아래 두고 한 레이아웃에서 작가 여부를 검사한다. 작가 이름·소개는 공통 계정 화면이 아니라 작가 그룹의 `작가 프로필` 화면에 둔다. D-01·D-03·D-04의 주소·그룹 표현은 이 결정으로 대체된다.
 
 ### Claude's Discretion
 - 모바일에서 좌 메뉴 형태(상단 가로 탭·드롭다운·메뉴 목록→상세 2단), 메뉴 그룹명·문구, 빈 상태(작품 0개) 표현 — UI-SPEC에서 정한다.
@@ -113,7 +116,7 @@
 - 할 일 매칭 `2026-09-17-phase-07-deferred-browser-checks.md`(키워드 우연 일치, 관리자 영역) — 이 phase와 무관, 편입하지 않음
 
 ### 교차 phase 메모 (병렬 discuss 중인 세션과 맞출 것)
-- Phase 30: 대시보드의 설정 진입·`BYOK 관리` 링크 → `/settings/ai`(허브 AI 섹션)
+- Phase 30: 대시보드의 설정 진입·`BYOK 관리` 링크 → `/settings/writer/ai`(허브 작가 그룹의 AI 키 화면)
 - Phase 31: 경제 관리 상세·정산 화면 주소를 정하면 허브 지갑 카드의 두 링크가 그 주소를 쓴다. 지갑 3개 수치(잔액·누적 크레딧·이번 달 소모)는 31의 집계 함수를 재사용할 수 있으면 재사용
 - Phase 25: 본인 확인 화면 주소를 정하면 허브 `본인 확인하기` 버튼이 그 주소를 쓴다. 25가 계정 섹션에 별도 메뉴를 원하면 허브 메뉴 목록에 추가
 - 마이그레이션 번호: 25·30·31과 동시에 진행되므로 plan 시점에 총괄과 번호를 맞춘다

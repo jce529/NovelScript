@@ -58,64 +58,69 @@ Accent 금지: 일반 링크 전체, 카드 배경, 아이콘 장식. 일반 링
 | 신규 경로 | 내용 | 노출 |
 | --- | --- | --- |
 | `/settings` | `/settings/account`로 redirect | 로그인 |
-| `/settings/account` | 프로필(작가만) · 로그인 계정 · 탈퇴 | 독자·작가 |
+| `/settings/account` | 내 계정: 로그인 계정·본인 확인 · 독자 닉네임 · 탈퇴 (독자에게는 `작가로 시작하기` 카드 추가) | 독자·작가 |
 | `/settings/wallet` | 지갑 요약 · 링크 · 최근 결제 | 독자·작가 |
-| `/settings/ai` | 키 관리 · 기본 모델 · 이번 달 사용량 (구 ai-providers 그대로) | 작가 |
-| `/settings/ai/connectors` | AI 커넥터 (구 mcp-connections 그대로) | 작가 |
-| `/settings/works` | 새 작품 기본값 · 내 작품 | 작가 |
+| `/settings/writer` | 작가 프로필(작가 이름·소개) | 작가 |
+| `/settings/writer/ai` | AI 키 관리 · 기본 모델 · 이번 달 사용량 (구 ai-providers 그대로) | 작가 |
+| `/settings/writer/ai/connectors` | AI 커넥터 (구 mcp-connections 그대로) | 작가 |
+| `/settings/writer/works` | 새 작품 기본값 · 내 작품 | 작가 |
+
+작가 전용 화면은 모두 `/settings/writer/*` 아래에 두고, `app/settings/writer/layout.tsx` 한 곳에서 작가 여부를 검사한다(D-14). AI 키·커넥터는 독자 화면·독자 메뉴·계정 화면 어디에도 나오지 않는다(요약 카드 포함).
 
 | 옛 경로 | 처리 |
 | --- | --- |
 | `/account` | `/settings/account` redirect(영구) |
-| `/studio/settings/ai-providers` | `/settings/ai` redirect(쿼리 `saved`·`error` 보존) |
-| `/studio/settings/mcp-connections` | `/settings/ai/connectors` redirect(쿼리 보존) |
-| `/studio/settings` (있다면) | `/settings/ai` |
+| `/studio/settings/ai-providers` | `/settings/writer/ai` redirect(쿼리 `saved`·`error` 보존) |
+| `/studio/settings/mcp-connections` | `/settings/writer/ai/connectors` redirect(쿼리 보존) |
+| `/studio/settings` (있다면) | `/settings/writer/ai` |
 
-가드: 비로그인 `/login`, 탈퇴 계정은 기존처럼 signOut 후 `/login`. 독자가 `/settings/ai*`·`/settings/works`에 직접 접근하면 `/settings/account`로 redirect(D-03). 작가 전환 직후 `/account`로 가던 `redirect`(`app/write/start/actions.ts`, `app/auth/complete-email/actions.ts`)와 헤더 톱니, 댓글 패널의 `/account` 링크는 `/settings/account`로 바꾼다. 허브 안의 프로그램 링크는 서버 action `settingsPath` revalidate도 새 경로를 쓴다.
+가드: 비로그인 `/login`, 탈퇴 계정은 기존처럼 signOut 후 `/login`. 독자가 `/settings/writer/*`에 직접 접근하면 `/settings/account`로 redirect(D-03·D-14). 작가 전환 직후 `/account`로 가던 `redirect`(`app/write/start/actions.ts`, `app/auth/complete-email/actions.ts`)와 헤더 톱니, 댓글 패널의 `/account` 링크는 `/settings/account`로 바꾼다. 허브 안의 프로그램 링크는 서버 action `settingsPath` revalidate도 새 경로를 쓴다.
 
 ### 허브 셸 (공통 레이아웃 `app/settings/layout.tsx`)
 
 - 전역 `SiteHeader` 아래에 `max-w-5xl` 중앙 정렬. 페이지 제목 `설정`(24px/600)은 셸 상단에 한 번.
 - **데스크톱(>=768px)**: 2열. 좌 메뉴 폭 240px 고정(`card` 배경, border, radius, 패딩 8px, sticky top 16px) + 32px 간격 + 본문(`flex-1`, 최대 폭 672px). 메뉴는 `<nav aria-label="설정 메뉴">` 안에 그룹별 소제목(14px/600, muted) + 항목 `ul`.
 - 메뉴 항목: 높이 44px, 아이콘 16px + 라벨 14px/600, 현재 항목은 `aria-current="page"` + `bg-primary/10 text-primary` + 좌측 2px primary 바(색 외에 바 형태로도 구분). hover `bg-muted`.
-- **모바일(<768px) (기본값)**: 좌 메뉴 대신 본문 위에 가로 스크롤 칩 내비(`<nav aria-label="설정 메뉴">`, sticky top = 헤더 높이, 배경 background, 하단 border). 칩 높이 44px, 가로 패딩 16px, 칩 사이 8px, 현재 칩은 primary 채움 + `aria-current="page"`. 그룹명은 칩 앞에 14px muted 라벨 대신 `sr-only`로만 제공하고, 칩 라벨은 짧게 쓴다(`프로필` `지갑` `키·모델` `AI 커넥터` `기본값` `내 작품`). 현재 칩은 마운트 시 `scrollIntoView({inline:'center'})`. 내비 컨테이너만 가로 스크롤이며 페이지 전체 가로 스크롤은 없다. 오른쪽 끝에 16px 페이드로 더 있음을 암시.
+- **모바일(<768px) (기본값)**: 좌 메뉴 대신 본문 위에 가로 스크롤 칩 내비(`<nav aria-label="설정 메뉴">`, sticky top = 헤더 높이, 배경 background, 하단 border). 칩 높이 44px, 가로 패딩 16px, 칩 사이 8px, 현재 칩은 primary 채움 + `aria-current="page"`. 그룹명은 칩 앞에 14px muted 라벨 대신 `sr-only`로만 제공하고, 칩 라벨은 짧게 쓴다(`내 계정` `지갑` `작가 프로필` `AI 키` `AI 커넥터` `작품`). 현재 칩은 마운트 시 `scrollIntoView({inline:'center'})`. 내비 컨테이너만 가로 스크롤이며 페이지 전체 가로 스크롤은 없다. 오른쪽 끝에 16px 페이드로 더 있음을 암시.
 - 본문 패딩 모바일 16px / 데스크톱 24px. 카드 사이 간격 모바일 16px / 데스크톱 24px. 360px에서 가로 스크롤 없음, 모든 버튼 행은 줄바꿈 허용(`flex-wrap`).
 
 ### 메뉴 구성과 역할별 노출 (D-03)
 
 | 그룹 | 항목 | 경로 | 독자 | 작가 |
 | --- | --- | --- | --- | --- |
-| 계정 | 프로필 | `/settings/account` | 노출(로그인 계정·탈퇴만 보임) | 노출 |
+| 계정 | 내 계정 | `/settings/account` | 노출 | 노출 |
 | 계정 | 지갑 | `/settings/wallet` | 노출 | 노출 |
-| AI | 키 · 모델 · 사용량 | `/settings/ai` | 숨김 | 노출 |
-| AI | AI 커넥터 | `/settings/ai/connectors` | 숨김 | 노출 |
-| 작품 | 새 작품 기본값 | `/settings/works#defaults` | 숨김 | 노출 |
-| 작품 | 내 작품 | `/settings/works#works` | 숨김 | 노출 |
+| 작가 | 작가 프로필 | `/settings/writer` | 숨김 | 노출 |
+| 작가 | AI 키 · 모델 · 사용량 | `/settings/writer/ai` | 숨김 | 노출 |
+| 작가 | AI 커넥터 | `/settings/writer/ai/connectors` | 숨김 | 노출 |
+| 작가 | 작품 기본값 · 내 작품 | `/settings/writer/works` | 숨김 | 노출 |
 
-- 독자는 `AI`·`작품` 그룹 자체를 렌더하지 않는다(비활성 표시도 없음). 독자 메뉴에서 그룹이 `계정` 하나뿐이면 그룹 소제목은 표시하되 모바일 칩은 `프로필` `지갑` 두 개.
+- 메뉴는 **계정(독자·작가 공통)** / **작가(작가 전용)** 두 그룹이다(D-14). 독자는 `작가` 그룹 자체를 렌더하지 않는다(비활성 표시도 없음). 독자 메뉴는 `계정` 그룹 하나이며 모바일 칩은 `내 계정` `지갑` 두 개.
 - Phase 33이 계정 그룹에 항목(독자 닉네임·자동 결제)을 추가할 수 있도록 메뉴는 `{group, label, href, icon, roles}` 배열로 정의한다(구조 계약).
-- `작품` 그룹의 두 항목은 같은 페이지의 앵커다. 현재 항목 판정은 경로만 쓰므로 `/settings/works`에서는 `새 작품 기본값`을 현재로 표시하고, `내 작품` 앵커는 스크롤만 한다(기본값). 메뉴를 단순화해 `작품` 그룹에 항목 1개 `새 작품 기본값 · 내 작품`(`/settings/works`)으로 합쳐도 계약 위반이 아니다. 구현은 후자(항목 1개)를 권장한다.
+- `작품 기본값 · 내 작품`은 한 페이지(`/settings/writer/works`) 한 항목이다.
 
 ## 화면별 계약
 
-화면별 시선 중심(focal point): 프로필 = `작가 이름` 입력(잠금이면 잠금 안내), 로그인 계정 = `본인 확인` 행, 지갑 = `잔액` 수치(20px/600), AI = 기존 키 카드 목록, 작품 = `새 작품 기본값` 스위치. primary 버튼은 화면당 하나.
+화면별 시선 중심(focal point): 작가 프로필 = `작가 이름` 입력(잠금이면 잠금 안내), 내 계정 = `본인 확인` 행, 지갑 = `잔액` 수치(20px/600), AI = 기존 키 카드 목록, 작품 = `새 작품 기본값` 스위치. primary 버튼은 화면당 하나.
 
 모든 화면: 카드 = `card` 배경 + 1px border + radius-lg + 패딩 16px(데스크톱 24px), 카드 제목 h2 20px/600, 설명 14px/400 muted. 페이지 h1은 셸의 `설정` 하나, 각 화면은 h2부터 시작한다.
 
-### 1. 프로필 (`/settings/account`, 작가만 카드 노출)
+### 1. 작가 프로필 (`/settings/writer`, 작가 전용)
 
 - 카드 `작가 프로필`:
   - 라벨 `작가 이름`(14px/600) + `input`(높이 44px, maxLength 20) + 도움말 `2~20자예요. 작가 페이지와 작품 상세에 표시돼요. 독자 닉네임과는 따로 쓰여요.`
   - 라벨 `작가 소개` + `textarea`(4줄, maxLength 300 (기본값)) + 글자수 `0/300`(우측 정렬 14px muted, `aria-live` 아님).
   - 하단 오른쪽 `프로필 저장`(primary). 이름·소개 둘 중 하나라도 바뀌었을 때만 활성. pending 중 `프로필 저장 중…` + 스피너, 버튼 폭 고정.
-  - 독자 닉네임 행(읽기 전용): 라벨 `독자 닉네임`, 값, 보조 `독자 닉네임은 나중에 계정 설정에서 바꿀 수 있어요.`(Phase 33 전 안내만, 링크·버튼 없음). 닉네임이 없으면 행 숨김.
 - **이름 잠금 상태 (D-06)**: 마지막 변경(`pen_name_set_at`)이 14일 이내면 이름 `input`을 `disabled`(+ `Lock` 아이콘 16px)로 두고 입력 아래에 `작가 이름은 14일에 한 번만 바꿀 수 있어요. {n}일 뒤에 다시 바꿀 수 있어요.`(n = 올림한 남은 일수, 1 이상) 표시, `aria-describedby`로 입력에 연결. 소개는 계속 편집 가능. 마지막 날(남은 시간 24시간 미만)은 `내일부터 바꿀 수 있어요.`. 14일이 지나면 잠금 해제, 안내는 기본 도움말로 복귀. 이름 변경 안 하고 소개만 저장하면 잠금 시각이 갱신되지 않는다(문구 변화 없음).
 - **저장 전 확인(이름 변경 시에만)**: 이름이 바뀐 채 `프로필 저장`을 누르면 대화상자 `작가 이름을 바꿀까요?` + 본문 `바꾸면 14일 동안 다시 바꿀 수 없어요.` + `취소` / `작가 이름 바꾸기`(primary). 소개만 바꾼 저장은 확인 없이 즉시 저장.
 - 검증 오류(필드 아래, `role="alert"`, destructive 텍스트): 길이 `2~20자로 입력해 주세요.` / 중복 `이미 사용 중인 필명입니다.`(기존 문구 재사용) / 서버 거절(잠금) `{n}일 뒤에 바꿀 수 있어요.` / 소개 초과 `소개는 300자까지 쓸 수 있어요.`
 - 성공: 토스트 `프로필을 저장했어요.` 그리고 잠금 상태로 즉시 전환(남은 `14일`). 실패 토스트 `저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.`(입력 유지).
-- 독자(작가 전환 전): 프로필 카드 대신 카드 `작가로 시작하기`: `작품을 쓰고 싶다면 작가로 시작해 보세요.` + `글쓰기 시작하기` 링크 버튼(outline, `/write/start`).
+- 독자(작가 전환 전)는 이 화면에 들어올 수 없다. 대신 `내 계정` 화면 맨 위에 카드 `작가로 시작하기`: `작품을 쓰고 싶다면 작가로 시작해 보세요.` + `글쓰기 시작하기` 링크 버튼(outline, `/write/start`).
 
-### 2. 로그인 계정 + 본인 확인 (`/settings/account`, 프로필 아래)
+### 2. 내 계정: 로그인 계정 + 본인 확인 + 독자 닉네임 (`/settings/account`, 독자·작가 공통)
+
+- 독자 닉네임 행(읽기 전용, 로그인 계정 카드 안 마지막 행): 라벨 `독자 닉네임`, 값, 보조 `독자 닉네임은 나중에 계정 설정에서 바꿀 수 있어요.`(Phase 33 전 안내만, 링크·버튼 없음). 닉네임이 없으면 행 숨김.
+- 이 화면에는 AI 키·커넥터 요약을 두지 않는다(기존 `/account`의 BYOK 요약 카드 삭제, D-14).
 
 - 카드 `로그인 계정`, 행 목록(`dl`): `로그인 방식`(`이메일` / `카카오` / `구글`) · `이메일`(일부 가림 예 `ab***@gmail.com`; 소셜 계정에 이메일이 없으면 `-`) · `본인 확인`.
 - 본인 확인 행 상태:
@@ -147,14 +152,14 @@ Accent 금지: 일반 링크 전체, 카드 배경, 아이콘 장식. 일반 링
   - 하단 `구독 · 결제 내역 보기` 버튼은 `disabled` + badge `준비 중`을 나란히, `aria-disabled` 아닌 실제 `disabled`, 설명 `영수증 확인과 환불 요청은 준비 중이에요.`(Phase 34에서 활성).
 - 로딩: 3칸과 3행 스켈레톤(높이 고정). 오류: 카드 안 `지갑 정보를 불러오지 못했어요.` + `다시 시도`(outline).
 
-### 5. AI 화면 (`/settings/ai`, `/settings/ai/connectors`)
+### 5. AI 화면 (`/settings/writer/ai`, `/settings/writer/ai/connectors`, 작가 전용)
 
 - 기존 `ai-providers`·`mcp-connections` 페이지 본문(키 카드, 기본 모델 select, 이번 달 사용량, 커넥터 카드)을 그대로 이동한다. 문구·동작·오류 처리는 `10-UI-SPEC.md`와 현재 구현을 따르고 이 phase에서 바꾸지 않는다. 바뀌는 것은 (a) 자체 `SiteHeader`·최상위 `main`·`h1`을 제거하고 허브 셸 안에서 렌더, (b) 페이지 제목을 허브 h1 `설정` 아래 h2로 강등, (c) 내부 링크·`revalidatePath` 경로를 새 주소로 교체뿐이다.
-- 메뉴 라벨: `키 · 모델 · 사용량`, `AI 커넥터`. 두 화면 사이 이동은 좌 메뉴로 한다(기존 화면 내 상호 링크가 있으면 새 주소로).
+- 메뉴 라벨: `AI 키 · 모델 · 사용량`, `AI 커넥터`. 두 화면 사이 이동은 좌 메뉴로 한다(기존 화면 내 상호 링크가 있으면 새 주소로).
 - 독자 접근: 계정 화면으로 redirect(메시지 없음).
 - 본문 최대 폭은 허브 본문 폭(672px)을 따른다. 기존 화면이 더 넓은 레이아웃을 쓰면 허브 폭에 맞춰 카드 내부 그리드를 1열로 접는다.
 
-### 6. 작품 (`/settings/works`)
+### 6. 작품 (`/settings/writer/works`, 작가 전용)
 
 - 카드 `새 작품 기본값`(`#defaults`):
   - 설명 `새로 만드는 작품에 처음 적용돼요. 기존 작품에는 영향을 주지 않아요.`
@@ -181,7 +186,7 @@ Accent 금지: 일반 링크 전체, 카드 배경, 아이콘 장식. 일반 링
 | Element | Copy |
 | --- | --- |
 | 페이지 제목 | `설정` |
-| 메뉴 그룹 | `계정` / `AI` / `작품` |
+| 메뉴 그룹 | `계정`(공통) / `작가`(작가 전용) |
 | Primary CTA | `프로필 저장` (프로필) / `토큰 충전` (지갑) / `본인 확인하기` (본인 확인) / `새 작품 만들기` (작품 빈 상태) |
 | Empty (작품 0개) | `아직 작품이 없어요.` + `첫 작품을 만들면 여기에 모여요.` + `새 작품 만들기` |
 | Empty (결제 0건) | `아직 결제 내역이 없어요.` + `토큰 충전` |
@@ -226,4 +231,4 @@ Accent 금지: 일반 링크 전체, 카드 배경, 아이콘 장식. 일반 링
 - [x] Dimension 5 Spacing: PASS
 - [x] Dimension 6 Registry Safety: PASS
 
-**Approval:** checker 6/6 PASS (2026-12-15, revision 1에서 CTA `저장`→`프로필 저장` 등 수정). 사용자 승인 대기.
+**Approval:** checker 6/6 PASS (2026-12-15, revision 1에서 CTA `저장`→`프로필 저장` 등 수정). 2026-12-15 사용자 요청으로 메뉴를 계정/작가 그룹으로 재편(D-14, 작가 전용 화면 `/settings/writer/*`) — 사용자 승인 대기.
