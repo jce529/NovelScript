@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>계정 설정 · 본인 확인 (모바일)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#f7f7f9;color:#18181b}
+a{color:#4f46e5}a:hover{color:#3730a3}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}
+.cb{height:44px;width:100%;border-radius:8px;border:1px solid #d4d4d8;background:#fff;color:#18181b;font-size:14px;font-weight:600}
+.cb:disabled{color:#71717a;background:#fafafa;cursor:default}
+</style>
+</helmet>
+<div style="width:390px;min-height:980px;box-sizing:border-box;position:relative">
+  <header style="height:56px;background:#fff;border-bottom:1px solid #e4e4e7;padding:0 16px;display:flex;align-items:center;gap:8px">
+    <span style="font-size:17px;font-weight:800;letter-spacing:-0.02em">NovelScript</span>
+    <span style="flex-grow:1"></span>
+    <span style="width:32px;height:32px;border-radius:999px;background:#c7d2fe;color:#3730a3;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">윤</span>
+  </header>
+  <main style="padding:24px 16px 48px;display:flex;flex-direction:column;gap:24px">
+    <h1 style="margin:0;font-size:20px;font-weight:600">계정 설정</h1>
+    <div><p style="margin:0 0 4px;font-size:12px;color:#52525b">이메일</p><p style="margin:0;font-size:14px">yoon.writer@example.com</p></div>
+
+    <section aria-labelledby="ivm-h" style="background:#fff;border:1px solid #e4e4e7;border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <h2 id="ivm-h" style="margin:0;font-size:14px;font-weight:600">본인 확인</h2>
+        <sc-if value="{{verified}}" hint-placeholder-val="{{false}}">
+          <span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:#f4f4f5;flex-shrink:0">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>확인됨</span>
+        </sc-if>
+        <sc-if value="{{unverified}}" hint-placeholder-val="{{true}}">
+          <span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;border:1px solid #d4d4d8;flex-shrink:0">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>확인 필요</span>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{showDup}}" hint-placeholder-val="{{true}}">
+        <div role="alert" style="border:1px solid rgba(220,38,38,0.4);background:rgba(220,38,38,0.07);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:8px;position:relative">
+          <div style="display:flex;align-items:flex-start;gap:8px;padding-right:36px">
+            <svg aria-hidden="true" style="flex-shrink:0;margin-top:2px;color:#dc2626" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
+            <p style="margin:0;font-size:14px;font-weight:600;line-height:1.4;color:#b91c1c">이 구글 계정은 다른 NovelScript 계정에 연결돼 있어요</p>
+          </div>
+          <ol style="margin:0;padding-left:40px;font-size:12px;line-height:1.6;color:#3f3f46">
+            <li>다른 계정(구글 또는 카카오)으로 연결해 보세요.</li>
+            <li>구글 계정이 연결된 NovelScript 계정으로 로그인해 보세요.</li>
+          </ol>
+          <button type="button" aria-label="안내 닫기" onClick="{{closeDup}}" style="position:absolute;top:2px;right:2px;width:44px;height:44px;border:0;background:transparent;color:#52525b;display:flex;align-items:center;justify-content:center">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+          </button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{unverified}}" hint-placeholder-val="{{true}}">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <p style="margin:0;font-size:14px;line-height:1.5">카카오나 구글 계정을 연결하면 본인 확인이 끝나요. 확인하면 내 완독이 랭킹·작품 지표에 반영돼요.</p>
+          <p style="margin:0;font-size:12px;line-height:1.5;color:#52525b">작가는 본인 확인 후 유료 회차를 발행할 수 있어요.</p>
+        </div>
+        <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">
+          <li><button type="button" class="cb" onClick="{{linkKakao}}" disabled="{{busy}}">{{kakaoLabel}}</button></li>
+          <li><button type="button" class="cb" onClick="{{linkGoogle}}" disabled="{{busy}}">{{googleLabel}}</button></li>
+        </ul>
+        <p style="margin:0;font-size:12px;line-height:1.5;color:#52525b">이메일 인증만으로는 본인 확인이 되지 않아요. 한 번 연결한 계정은 화면에서 해제할 수 없고, 해제가 필요하면 문의해 주세요.</p>
+      </sc-if>
+
+      <sc-if value="{{verified}}" hint-placeholder-val="{{false}}">
+        <p style="margin:0;font-size:14px;line-height:1.5">본인 확인이 끝났어요. 내 완독이 랭킹·작품 지표에 반영돼요.</p>
+        <div style="min-height:44px;border-radius:8px;background:#f4f4f5;padding:0 16px;display:flex;align-items:center;justify-content:space-between;font-size:14px"><span>{{linkedLabel}}</span><span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>연결됨</span></div>
+      </sc-if>
+    </section>
+
+    <div><p style="margin:0 0 4px;font-size:12px;color:#52525b">필명</p><p style="margin:0;font-size:14px">윤서하</p></div>
+  </main>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
+    <div role="status" aria-live="polite" style="position:absolute;left:16px;right:16px;bottom:24px;background:#18181b;color:#fff;border-radius:10px;padding:16px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>{{toast}}</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":980}}'>
+class Component extends DCLogic {
+  link(provider) {
+    if ((this.state || {}).pending) return;
+    this.setState({ pending: provider });
+    setTimeout(() => {
+      this.setState({ pending: null, done: provider, toast: '본인 확인을 마쳤어요' });
+      setTimeout(() => this.setState({ toast: null }), 4000);
+    }, 1100);
+  }
+  renderVals() {
+    const st = this.state || {};
+    const verified = !!st.done;
+    const pending = st.pending;
+    return {
+      verified, unverified: !verified,
+      showDup: !verified && !st.dupClosed,
+      busy: !!pending,
+      kakaoLabel: pending === 'kakao' ? '연결하는 중…' : '카카오 계정 연결하기',
+      googleLabel: pending === 'google' ? '연결하는 중…' : '구글 계정 연결하기',
+      linkedLabel: st.done === 'google' ? '구글' : '카카오',
+      linkKakao: () => this.link('kakao'),
+      linkGoogle: () => this.link('google'),
+      closeDup: () => this.setState({ dupClosed: true }),
+      toast: st.toast || null,
+    };
+  }
+}
+</script>
+</body>
+</html>
