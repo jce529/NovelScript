@@ -1,0 +1,120 @@
+---
+phase: 30-author-dashboard
+plan: 07
+subsystem: studio-dashboard
+tags: [dashboard, routing, economy, entry-links, HUB-01, HUB-02, HUB-03]
+requirements: [HUB-01, HUB-02, HUB-03]
+dependency_graph:
+  requires: ["30-02 getEconomySummary", "30-04 dashboard-data loaders/resolvers", "30-05 DashboardStatistics", "30-06 DashboardWorkGrid"]
+  provides: ["/studio/dashboard page", "lib/studio/dashboard-routes.ts DASHBOARD_ROUTES + resolveDashboardLink (30/31/32 shared contract)", "DashboardEconomy aside", "resolveDashboardSelection", "StudioDashboardLink", "DashboardMenuItem"]
+  affects: ["Phase 31 (economy/earnings flags, account-panel items)", "Phase 32 (writerAi flag, settings hub links)"]
+tech-stack:
+  added: []
+  patterns: ["async searchParams page + Promise.all", "router.replace inside useTransition + useOptimistic selection", "route flag guarded by existsSync test"]
+key-files:
+  created:
+    - lib/studio/dashboard-routes.ts
+    - lib/studio/dashboard-selection.ts
+    - components/studio/dashboard-economy.tsx
+    - components/studio/dashboard-board.tsx
+    - components/studio/dashboard-entry-link.tsx
+    - app/studio/dashboard/page.tsx
+    - tests/studio/dashboard-routes.test.ts
+    - tests/studio/dashboard-economy.test.ts
+    - tests/studio/dashboard-selection.test.ts
+    - tests/studio/dashboard-entry.test.ts
+  modified:
+    - app/studio/page.tsx
+    - components/layout/account-panel.tsx
+decisions:
+  - "All three DASHBOARD_ROUTES flags start false: app/studio/economy, app/studio/earnings, app/settings/writer/ai page files do not exist yet (checked 2026-12-15)"
+  - "BYOK button follows the plan (writerAi /settings/writer/ai), not the older UI-SPEC /studio/settings/ai-providers link, so it shows 준비 중 until Phase 32 flips writerAi"
+  - "Work selection uses useOptimistic for the card highlight and a work transition for the stats skeleton; chapter picks use a separate transition so only the mode-2 graph area is busy"
+  - "URL carries ?work= and ?chapter= (chapter only after a chapter pick); graph mode stays client state"
+metrics:
+  duration: ~35m
+  completed: 2026-12-15
+  tasks: 3
+  files: 12
+---
+
+# Phase 30 Plan 07: 대시보드 페이지·경로 계약·경제 aside·진입 링크 Summary
+
+`/studio/dashboard` 서버 페이지가 세션 클라이언트로 작품 목록(30-04)과 이번 달 경제 요약(30-02)을 병렬로 읽고, URL `work`/`chapter`를 소유 목록 안에서만 해석해 선택 작품 지표를 불러온다. 클라이언트 보드는 이 값으로 그리드(30-06), 통계(30-05), 경제 aside(신규)를 배치한다. Phase 31/32가 함께 쓰는 경로 상수 `DASHBOARD_ROUTES`도 이 plan에서 정의했다. 진입점은 `/studio` 헤더 링크와 writer 프로필 메뉴 항목 두 곳이다.
+
+## 연결 구조
+
+- **페이지** `app/studio/dashboard/page.tsx`: `searchParams`는 Promise다(Next 16.3.2 page 문서 확인). 다음 세 개를 `Promise.all`로 읽는다.
+  - `searchParams`
+  - `loadDashboardWorks`
+  - `getEconomySummary({ period: 'this_month' })`
+
+  그 뒤 `resolveDashboardSelection`으로 작품·회차를 고르고, 고른 id로만 `loadDashboardSelection`을 호출한다. 로그인·writer 검사는 기존 `app/studio/layout.tsx`가 하고, 페이지는 세션 사용자가 없으면 `/login`으로 보낸다.
+- **선택 해석** `lib/studio/dashboard-selection.ts`: `resolveDashboardSelection({ worksResult, workParam, chapterParam }) → { listState: 'list'|'empty'|'error', work, chapter, showEconomyAside: true }`. 30-04의 `resolveSelectedWork`와 `resolveSelectedChapter`를 그대로 불러 쓰고 대체 규칙을 다시 구현하지 않았다.
+- **보드** `components/studio/dashboard-board.tsx` (`'use client'`):
+  - 작품 카드 클릭: `startWorkTransition`으로 `useOptimistic` 선택 id를 바로 바꾸고 `router.replace('/studio/dashboard?work=…', { scroll: false })`를 부른다. 전환 중에는 `statsPending`이 켜져 통계 카드 본문만 스켈레톤과 `aria-busy`로 바뀐다.
+  - 회차 버튼: `startChapterTransition`으로 `router.replace(?work=…&chapter=…)`를 부른다. 전환 중에는 `dropoffPending`이 켜져 모드 2 그래프 영역만 스켈레톤이 된다.
+  - 탭 모드는 30-05 `DashboardStatistics` 래퍼의 클라이언트 상태다. 서버 응답으로 `selection.work.id`가 바뀌면 회차별 모드로 초기화된다.
+  - 목록 오류와 통계 `다시 시도`는 `router.refresh()`를 transition 안에서 부른다. 회차 이탈 재시도는 현재 주소와 같으면 refresh, 다르면 그 회차 주소로 replace한다.
+  - 작품 0개: 빈 상태 패널과 aside를 2열로 둔다. 목록 오류: 오류 블록 아래 aside가 `lg:col-start-2`에 남는다.
+- **경로 계약** `lib/studio/dashboard-routes.ts`:
+  - `DASHBOARD_ROUTES` 항목: `economy` `/studio/economy`, `earnings` `/studio/earnings`, `writerAi` `/settings/writer/ai`.
+  - `resolveDashboardLink(entry)`는 `{ kind: 'link', href }` 또는 `{ kind: 'disabled' }`를 돌려준다.
+  - 플래그는 셋 다 false다. 해당 route 파일이 아직 없다.
+  - 31/32 소비 계약과 existsSync 가드는 주석으로 남겼다.
+- **경제 aside** `components/studio/dashboard-economy.tsx`:
+  - 잔액과 순 크레딧은 필드별 오류 문구를 따로 보인다. 크레딧은 0 이상이면 `+n`, 음수면 `−n`(U+2212)이다.
+  - `토큰 충전`은 `useTokenTopup().openTopup({ source: 'header' })`를 부른다. 열기 전에 버튼에 포커스를 맞춰 모달이 닫힐 때 이 버튼으로 돌아온다. 충전이 반영되면 흐름 훅이 `router.refresh()`를 불러 잔액을 다시 읽는다.
+  - BYOK 버튼은 `writerAi` 항목을 따른다.
+  - `현금 환전 (준비 중)`은 disabled이고 안내 문구가 붙는다.
+  - 비활성 목적지는 앵커 대신 `aria-disabled` span과 `준비 중` 칩으로 그려 탭 순서에서 빠진다.
+  - `DashboardRouteLink`도 export해 31/32가 재사용할 수 있다.
+- **진입**:
+  - `components/studio/dashboard-entry-link.tsx`의 `StudioDashboardLink`(아웃라인, `/studio/dashboard`)를 `/studio` 헤더의 `새 작품 만들기` 왼쪽에 넣었다. 기존 목록은 그대로다.
+  - `account-panel.tsx`에 `DashboardMenuItem({ isWriter })`를 export하고, `작품 관리하기` 항목 바로 아래에 writer에게만 1개 렌더한다. 31/32 항목은 넣지 않았다.
+
+## 검증
+
+- 계획의 전체 verify 명령(`node node_modules/vitest/vitest.mjs run`, 10개 파일)은 **Test Files 10 passed (10), Tests 150 passed (150)**.
+  - 신규 테스트: routes 8, economy 9, selection 9, entry 5.
+- 관련 회귀 테스트(series-pages, badges, header-topup, reader-header)는 4 files / 36 tests 통과.
+- `npx tsc --noEmit`는 오류 0. 변경 파일 대상 `npx eslint`는 경고 0.
+- **390px 수동 확인 대기**: 아래 항목을 데스크톱과 390px에서 눈으로 확인해야 한다. 실행자는 dev 서버를 띄우지 않았고, 오케스트레이터가 확인한다.
+  - 레이아웃: 1열, 320px aside, KPI 2x2, 44px 터치 영역
+  - `/studio` 헤더 `대시보드` 링크, writer 프로필 메뉴 `대시보드` 항목
+  - 작품/회차 전환 시 스켈레톤 범위
+- DB 테스트(`read-boundary.database`, `author-bookmark-count.database`)는 일회용 DB가 없어 실행하지 않았다.
+
+## Commits
+
+| Task | Commit | Message |
+|------|--------|---------|
+| 1 RED | 0d2550a | test(30-07): add failing tests for dashboard routes contract and economy aside |
+| 1 GREEN | 92240b9 | feat(30-07): shared dashboard route contract and economy aside |
+| 2 | 2f7f599 | feat(30-07): /studio/dashboard page with owner-checked work/chapter URL state |
+| 3 | 5219f15 | feat(30-07): dashboard entry links in /studio header and writer account menu |
+
+## Deviations from Plan
+
+1. **[계획 vs UI-SPEC 충돌, 계획 따름] BYOK 링크**
+   - 30-UI-SPEC과 30-CONTEXT D-04는 BYOK를 "항상 활성 `/studio/settings/ai-providers`"로 정했다. 계획(최신 경로 결정)은 옛 경로를 쓰지 말고 `writerAi`(`/settings/writer/ai`)를 쓰라고 한다.
+   - 계획을 따랐다. 그래서 Phase 32 전까지 대시보드에서 BYOK 버튼이 `준비 중` 비활성으로 보인다.
+   - 기존 키 관리 화면으로 가는 진입로가 대시보드에서 잠시 사라지는 셈이다. 원치 않으면 `DASHBOARD_ROUTES` 밖의 임시 링크가 필요하다. 사용자 판단 사항이다.
+2. **[Rule 1] 테스트 정규식**: economy 테스트의 `not.toContain('<a')`가 `<aside`에도 걸려 `/<a[\s>]/`로 고쳤다(GREEN 커밋에 포함).
+3. **추가 export**: `DashboardRouteLink`, `formatCreditValue`, `formatTokenValue`, `dashboardSelectionHref`, `STUDIO_DASHBOARD_HREF`. 31/32 재사용과 테스트를 위한 것이다.
+4. **verify 명령**: `npx vitest … | grep` 대신 지시대로 `node node_modules/vitest/vitest.mjs run`을 썼다. `graphify update`는 실행하지 않았다(오케스트레이터 담당).
+
+## Threat Flags
+
+없음.
+- T-30-10: layout의 writer 검사와 owner-scoped 로더로 막았다. URL 원문은 RPC에 가지 않고, 선택 테스트로 확인했다.
+- T-30-11: 비활성 목적지에는 앵커를 만들지 않는다. economy 테스트로 확인했다.
+
+## Known Stubs
+
+- `DASHBOARD_ROUTES`의 세 항목이 의도적으로 비활성(`준비 중`)이다. Phase 31(economy/earnings)과 Phase 32(writerAi)가 화면을 만들면서 플래그를 전환한다. routes 테스트가 가드한다.
+
+## Self-Check: PASSED
+
+- FOUND: 신규 파일 10개, 수정 파일 2개
+- FOUND commits: 0d2550a, 92240b9, 2f7f599, 5219f15
