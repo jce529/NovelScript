@@ -53,22 +53,24 @@ describe.skipIf(!ready)('author_work_bookmark_count (real DB, 0064)', () => {
     claims: Record<string, unknown>,
     workId: string | null,
   ): Promise<{ value?: unknown; row?: Record<string, unknown>; code?: string; message?: string }> {
-    return sql.begin(async (tx) => {
-      await tx`select set_config('request.jwt.claims', ${JSON.stringify(claims)}, true)`;
-      await tx`select set_config('request.jwt.claim.sub', ${String(claims.sub ?? '')}, true)`;
-      await tx.unsafe(`set local role ${role}`);
-      await tx`savepoint probe`;
-      try {
+    const rolledBack = new Error('rollback');
+    let value: Record<string, unknown> | undefined;
+    try {
+      await sql.begin(async (tx) => {
+        await tx`select set_config('request.jwt.claims', ${JSON.stringify(claims)}, true)`;
+        await tx`select set_config('request.jwt.claim.sub', ${String(claims.sub ?? '')}, true)`;
+        await tx.unsafe(`set local role ${role}`);
         const rows = await tx`select public.author_work_bookmark_count(${workId}::uuid) as value`;
-        return { value: rows[0].value, row: rows[0] as Record<string, unknown> };
-      } catch (error) {
-        await tx`rollback to savepoint probe`;
+        value = rows[0] as Record<string, unknown>;
+        throw rolledBack; // never keep anything from the probe
+      });
+    } catch (error) {
+      if (error !== rolledBack) {
         const e = error as { code?: string; message?: string };
         return { code: e.code, message: e.message };
-      } finally {
-        await tx`reset role`;
       }
-    }) as Promise<{ value?: unknown; row?: Record<string, unknown>; code?: string; message?: string }>;
+    }
+    return { value: value?.value, row: value };
   }
 
   const browser = (sub: string) => ({ sub, role: 'authenticated', aud: 'authenticated' });

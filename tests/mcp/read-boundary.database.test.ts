@@ -157,7 +157,10 @@ const EXPOSED_DEFINER_RPCS: Record<string, RpcClass> = {
   'acknowledge_comment_notice(uuid)': 'block',
   'get_my_comment_restriction()': 'block',
   'list_my_comment_notices()': 'block',
-  'report_comment(uuid,text)': 'block',};
+  'report_comment(uuid,text)': 'block',
+  // 0064 (30-01): owner-only bookmark count for the author dashboard (browser session only).
+  'author_work_bookmark_count(uuid)': 'block',
+};
 const RAISING_BLOCKED_RPCS = Object.entries(EXPOSED_DEFINER_RPCS)
   .filter(([sig, kind]) => kind === 'block' && sig !== 'current_user_can_write()')
   .map(([sig]) => sig);
