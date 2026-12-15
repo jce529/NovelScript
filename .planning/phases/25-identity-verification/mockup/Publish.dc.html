@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>회차 발행 영역 · 유료 잠금</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#f7f7f9;color:#18181b}
+a{color:#4f46e5}a:hover{color:#3730a3}
+button,select{font-family:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}
+.tb{background:#fff;border:1px solid #e4e4e7;border-radius:10px;padding:16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.seg{height:36px;padding:0 16px;border-radius:8px;border:1px solid #d4d4d8;background:#fff;color:#18181b;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:4px}
+.seg.on{background:#18181b;border-color:#18181b;color:#fff}
+.seg:disabled{color:#71717a;background:#fafafa;cursor:not-allowed}
+.pub{margin-left:auto;height:36px;padding:0 16px;border-radius:8px;border:0;background:#4f46e5;color:#fff;font-size:14px;font-weight:600}
+.cap{margin:0;font-size:12px;font-weight:600;color:#52525b}
+</style>
+</helmet>
+<div style="width:1120px;min-height:640px;box-sizing:border-box;padding:32px;display:flex;flex-direction:column;gap:24px;position:relative">
+  <div>
+    <h1 style="margin:0 0 4px;font-size:20px;font-weight:600">3화 · 낡은 등대의 편지</h1>
+    <p style="margin:0;font-size:14px;color:#52525b">회차 편집 화면 상단 발행 툴바</p>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <p class="cap">본인 확인 전 작가 — 유료 잠금, 무료 발행 가능</p>
+    <div class="tb">
+      <button type="button" class="seg on">무료</button>
+      <button type="button" class="seg" disabled="{{true}}" aria-disabled="true" aria-describedby="paid-lock-notice">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>유료</button>
+      <button type="button" class="pub" onClick="{{publishFree}}">발행하기</button>
+      <p id="paid-lock-notice" style="margin:0;width:100%;font-size:12px;color:#52525b;display:flex;align-items:center;flex-wrap:wrap;gap:4px">본인 확인 후 유료 발행할 수 있어요 ·
+        <a href="#" onClick="{{goVerify}}" style="min-height:44px;display:inline-flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:4px">확인하러 가기</a></p>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <p class="cap">본인 확인을 마친 작가 — 지금과 같음</p>
+    <div class="tb">
+      <button type="button" class="seg">무료</button>
+      <button type="button" class="seg on">유료</button>
+      <label style="display:inline-flex;align-items:center;gap:8px;font-size:14px">가격 선택
+        <select style="height:36px;border-radius:8px;border:1px solid #d4d4d8;padding:0 8px;font-size:14px;background:#fff"><option>10토큰</option><option>30토큰</option><option>50토큰</option><option>100토큰</option></select></label>
+      <button type="button" class="pub">발행하기</button>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <p class="cap">발행 실패(서버가 막은 경우) — 오류 토스트에 같은 경로</p>
+    <div role="alert" style="max-width:480px;background:#fff;border:1px solid #fecaca;border-radius:10px;padding:16px;display:flex;align-items:flex-start;gap:16px;box-shadow:0 8px 24px rgba(0,0,0,0.08)">
+      <p style="margin:0;font-size:14px;line-height:1.5;color:#b91c1c;flex:1">카카오·구글 계정을 연결해 본인 확인을 마친 계정만 유료 회차를 발행할 수 있어요. 무료로 발행하거나 본인 확인 후 다시 시도해 주세요.</p>
+      <button type="button" onClick="{{goVerify}}" style="flex-shrink:0;height:36px;padding:0 16px;border-radius:8px;border:1px solid #d4d4d8;background:#fff;font-size:14px;font-weight:600;color:#18181b">확인하러 가기</button>
+    </div>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
+    <div role="status" aria-live="polite" style="position:absolute;right:32px;bottom:32px;max-width:420px;background:#18181b;color:#fff;border-radius:10px;padding:16px;font-size:14px;line-height:1.5">{{toast}}</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1120,"height":640}}'>
+class Component extends DCLogic {
+  show(msg) {
+    this.setState({ toast: msg });
+    clearTimeout(this.t);
+    this.t = setTimeout(() => this.setState({ toast: null }), 3500);
+  }
+  renderVals() {
+    const st = this.state || {};
+    return {
+      toast: st.toast || null,
+      publishFree: () => this.show('무료로 발행했어요'),
+      goVerify: (e) => { if (e) e.preventDefault(); this.show('계정 설정 › 본인 확인으로 이동해요. 연결을 마치면 이 회차 화면으로 돌아와요.'); },
+    };
+  }
+}
+</script>
+</body>
+</html>
