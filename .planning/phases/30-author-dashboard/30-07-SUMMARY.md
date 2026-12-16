@@ -132,3 +132,11 @@ metrics:
 - `components/studio/dashboard-economy.tsx`: BYOK 버튼이 `resolveByokLink`를 쓴다. 비활성 span은 상세 보기, 정산·수익 내역 보기 2개다.
 - 테스트: dashboard-routes·dashboard-economy 18/18 통과, tsc 0, eslint 0. 브라우저에서 BYOK 링크를 누르면 `/studio/settings/ai-providers`(AI 제공자 설정)가 열리는 것을 확인했다.
 - 위 Deviations 1번(BYOK 비활성)은 이 수정으로 해소됐다.
+
+## 후속 수정: 회차별 완독률 x축 C안 (2026-12-16, 사용자 결정 "C로 구현")
+
+- 문제: 회차 버튼 줄이 `flex-wrap`이라 버튼이 그래프 점 아래에 오지 않았다. 비교 목업(A 현행 / B 칸 정렬 / C B+가로 끌기): https://claude.ai/artifact/6eppJxYrp8txArHqw11PMn
+- 구현(`components/studio/dashboard-chart.tsx`): 그래프와 회차 버튼 줄을 한 가로 트랙에 넣고 버튼을 N칸 그리드로 배치(점 x=(i+0.5)/N 바로 아래). 트랙 최소 폭 N×48px(모바일)·N×44px(md 이상, `100화`까지 한 줄). 넘치면 트랙만 가로 스크롤 — 터치 밀기·마우스 끌기(4px 이상 움직이면 끌기, 끈 뒤 클릭은 무시)·가로 휠·스크롤바. y축 눈금은 트랙 밖 고정. 첫 위치는 오른쪽 끝(최신 회차), 최대 하락 점이 왼쪽 밖이면 그 점을 가운데로(`initialTrackScrollLeft`). 넘칠 때만 양 끝 페이드·`옆으로 밀어 이전 회차를 볼 수 있어요.` 안내. `DashboardChart`의 completion variant가 `onChapterPick`을 받아 버튼을 트랙 안에 그린다.
+- UI-SPEC: "아래 영역" 문구와 모바일 "가로 스크롤 금지"를 C안으로 갱신(페이지 전체 가로 스크롤 금지는 유지).
+- 테스트: `tests/studio/dashboard-statistics.test.ts` 35/35(신규 4), `tests/studio` 25파일 289개 통과, tsc·eslint 0.
+- 화면 확인(일회용 DB, 24화 작품 추가 시드): 1440px — 첫 위치 최신 회차, 마우스 끌기로 처음 회차까지 이동, 버튼 위에서 시작한 끌기는 모드 전환 없음, 일반 클릭은 `회차 내 이탈 구간` 전환·URL 갱신. 6화 작품은 버튼 중심과 점 x 오차 0px·스크롤 없음. 390px — 오른쪽 끝 시작, 버튼 44px 이상, 페이지 가로 스크롤 없음.

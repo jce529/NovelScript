@@ -12,7 +12,12 @@ import {
   onWorkChanged,
 } from '../../lib/studio/dashboard-statistics-state';
 import { DashboardStatistics, DashboardStatisticsView } from '../../components/studio/dashboard-statistics';
-import { CompletionChapterButtons, DashboardChart } from '../../components/studio/dashboard-chart';
+import {
+  COMPLETION_COLUMN_PX,
+  CompletionChapterButtons,
+  DashboardChart,
+  initialTrackScrollLeft,
+} from '../../components/studio/dashboard-chart';
 import { deriveCompletionChart, deriveDropoffChart } from '../../lib/studio/dashboard-derive';
 
 // ---------------------------------------------------------------------------
@@ -441,6 +446,53 @@ describe('DashboardChart', () => {
     expect(html).toContain('aria-label="3화 이탈 구간 보기, 완독률 없음"');
     expect(html).toContain('aria-label="4화 이탈 구간 보기, 완독률 60%"');
     expect(html).not.toContain('5화');
+  });
+
+  // 2026-12-16 사용자 결정 C안: 버튼은 점 바로 아래 칸, 회차가 많으면 트랙이 옆으로 움직인다.
+  it('C: chapter buttons sit in an N-column grid under the points, inside the same track as the chart', () => {
+    const html = renderToStaticMarkup(
+      createElement(DashboardChart, {
+        variant: 'completion',
+        chart: deriveCompletionChart(CHAPTERS, METRICS),
+        onChapterPick: noop,
+      })
+    );
+    expect(html).toContain('grid-template-columns:repeat(4, minmax(0, 1fr))');
+    expect(html).not.toContain('flex-wrap');
+    // 그래프 SVG와 버튼 줄이 같은 트랙 안에 있다
+    const track = html.slice(html.indexOf('data-chart-track=""'));
+    expect(track.indexOf('role="img"')).toBeGreaterThan(-1);
+    expect(track.indexOf('data-chapter-buttons')).toBeGreaterThan(track.indexOf('role="img"'));
+    expect(html).toContain('overflow-x-auto');
+    expect(html).toContain('min-w-[calc(var(--chapter-count)*48px)]');
+    expect(html).toContain('md:min-w-[calc(var(--chapter-count)*44px)]');
+    expect(html).toContain('--chapter-count:4');
+    // y축 눈금은 트랙 밖(앞)에 고정
+    expect(html.indexOf('100%')).toBeLessThan(html.indexOf('data-chart-track=""'));
     expect(html).toContain('<b class="font-semibold text-foreground">회차 내 이탈 구간</b>');
+    expect(count(html, /aria-label="\d+화 이탈 구간 보기/g)).toBe(4);
+  });
+
+  it('C: without onChapterPick the chart renders no chapter buttons', () => {
+    const html = chart(CHAPTERS, METRICS);
+    expect(html).not.toContain('data-chapter-buttons');
+  });
+
+  it('C: chapter column minimum fits the 44px mobile / 32px desktop button', () => {
+    expect(COMPLETION_COLUMN_PX.mobile).toBeGreaterThanOrEqual(44);
+    expect(COMPLETION_COLUMN_PX.desktop).toBeGreaterThanOrEqual(32);
+  });
+
+  it('C: initial scroll starts at the newest chapter, or pulls an off-screen largest drop into view', () => {
+    // 넘치지 않으면 0
+    expect(initialTrackScrollLeft({ scrollWidth: 400, clientWidth: 400, markerX: 10 })).toBe(0);
+    // 마커 없음 → 오른쪽 끝
+    expect(initialTrackScrollLeft({ scrollWidth: 1000, clientWidth: 400, markerX: null })).toBe(600);
+    // 마커가 끝 화면 안(x=90% → 900px ≥ 600+24) → 오른쪽 끝 유지
+    expect(initialTrackScrollLeft({ scrollWidth: 1000, clientWidth: 400, markerX: 90 })).toBe(600);
+    // 마커가 왼쪽 밖(x=20% → 200px) → 마커가 가운데: 200-200=0
+    expect(initialTrackScrollLeft({ scrollWidth: 1000, clientWidth: 400, markerX: 20 })).toBe(0);
+    // x=50% → 500-200=300
+    expect(initialTrackScrollLeft({ scrollWidth: 1000, clientWidth: 400, markerX: 50 })).toBe(300);
   });
 });

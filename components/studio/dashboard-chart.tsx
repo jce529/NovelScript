@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * 30-05 (HUB-02): 작가 대시보드 통계 카드의 그래프 영역(UI-SPEC "그래프 영역", "모드 1/2", "접근성").
  *
@@ -7,10 +9,16 @@
  *  - null 회차는 선을 끊는다(구간마다 별도 polyline/polygon, 단독 점은 4px div).
  *  - 점 마커(최대 하락, 단독 점)는 SVG 왜곡을 피하려고 절대 위치 div로 그린다.
  *  - SVG role=img + 요약 aria-label, 같은 패널에 sr-only 데이터 표. 하락의 의미는 인사이트 칩 텍스트가 전달한다.
+ *  - 모드 1(회차별 완독률)은 2026-12-16 사용자 결정 "C안": 그래프와 회차 버튼 줄이 한 트랙에 들어가 버튼이 각 점
+ *    바로 아래 칸(x=(i+0.5)/N)에 온다. 트랙 최소 폭 = 회차 수 × 칸 폭(모바일 48px, md 이상 44px).
+ *    그래프 폭보다 작으면 꽉 채우고(정렬만), 크면 트랙이 옆으로 움직인다(터치 밀기·마우스 끌기·가로 휠·스크롤바).
+ *    y축 눈금은 트랙 밖에 고정, 처음에는 오른쪽 끝(최신 회차)에서 시작하고 최대 하락 점이 화면 밖이면 그 점으로 맞춘다.
+ *    페이지 전체에는 가로 스크롤이 생기지 않는다(트랙 영역 안에서만).
  */
 
 import { TriangleAlert } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import type { CSSProperties, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 import type { CompletionChart, CompletionPoint, DropoffChart } from '@/lib/studio/dashboard-derive';
@@ -31,7 +39,7 @@ const CHART_HEIGHT = 'h-44 lg:h-52';
 
 /** 모바일 44px, 데스크톱(md 이상) 32px 터치 대상. */
 const CHAPTER_BUTTON =
-  'inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-2 text-xs font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:min-h-8 md:min-w-8';
+  'inline-flex min-h-11 min-w-11 items-center justify-center whitespace-nowrap rounded-md px-2 text-xs font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:min-h-8 md:min-w-8';
 
 const fmt = (n: number): string => String(Math.round(n * 1000) / 1000);
 const pointsAttr = (pts: readonly { x: number; y: number }[]): string =>
@@ -110,6 +118,17 @@ function ChartFrame({ children }: { children: ReactNode }) {
   );
 }
 
+/** 모드 1 트랙 밖에 고정되는 y축 눈금(40px). */
+function YAxisGutter() {
+  return (
+    <div aria-hidden className={cn(CHART_HEIGHT, 'relative w-10 flex-none')}>
+      <span className="absolute -top-2 left-0 text-xs font-semibold text-muted-foreground">100%</span>
+      <span className="absolute top-[calc(50%-8px)] left-1 text-xs font-semibold text-muted-foreground">50%</span>
+      <span className="absolute right-1.5 -bottom-2 text-xs font-semibold text-muted-foreground">0</span>
+    </div>
+  );
+}
+
 function Line({ pts }: { pts: readonly { x: number; y: number }[] }) {
   return (
     <g data-segment="">
@@ -169,7 +188,13 @@ export function dropoffChartLabel(chart: DropoffChart, chapterNumber: number): s
 // ---------------------------------------------------------------------------
 
 export type DashboardChartProps =
-  | { variant: 'completion'; chart: CompletionChart }
+  | {
+      variant: 'completion';
+      chart: CompletionChart;
+      /** 주면 회차 버튼 줄을 그래프 트랙 안(점 바로 아래)에 그린다. 누르면 부모가 모드 2 전환·회차 요청. */
+      onChapterPick?: (chapterId: string) => void;
+      chapterButtonsDisabled?: boolean;
+    }
   | { variant: 'dropoff'; chart: DropoffChart; chapterNumber: number };
 
 /**
@@ -177,37 +202,197 @@ export type DashboardChartProps =
  * x축(회차 버튼·위치 라벨)은 `CompletionChapterButtons` / `DropoffAxis` / `DropoffChapterButtons`.
  */
 export function DashboardChart(props: DashboardChartProps) {
-  if (props.variant === 'completion') return <CompletionChartView chart={props.chart} />;
+  if (props.variant === 'completion') {
+    return (
+      <CompletionChartView
+        chart={props.chart}
+        onChapterPick={props.onChapterPick}
+        chapterButtonsDisabled={props.chapterButtonsDisabled}
+      />
+    );
+  }
   return <DropoffChartView chart={props.chart} chapterNumber={props.chapterNumber} />;
 }
 
-function CompletionChartView({ chart }: { chart: CompletionChart }) {
+/** 회차 칸 최소 폭(px): 모바일 48(44px 버튼+여백), md 이상 44(32px 버튼, '100화'까지 한 줄). */
+export const COMPLETION_COLUMN_PX = { mobile: 48, desktop: 44 } as const;
+
+/** 트랙 최소 폭 클래스. `--chapter-count`는 인라인 style로 준다. */
+const TRACK_MIN_WIDTH = 'min-w-[calc(var(--chapter-count)*48px)] md:min-w-[calc(var(--chapter-count)*44px)]';
+
+/** 마우스로 끌었다고 보는 최소 이동(px). 이보다 작으면 일반 클릭. */
+const DRAG_THRESHOLD_PX = 4;
+
+/**
+ * 첫 위치: 오른쪽 끝(최신 회차). 최대 하락 점이 보이는 영역의 왼쪽 밖이면 그 점이 가운데 오도록 당긴다.
+ * 순수 함수 — 테스트용으로 export.
+ */
+export function initialTrackScrollLeft(input: {
+  scrollWidth: number;
+  clientWidth: number;
+  markerX: number | null;
+}): number {
+  const max = Math.max(0, input.scrollWidth - input.clientWidth);
+  if (input.markerX === null) return max;
+  const markerPx = (input.markerX / 100) * input.scrollWidth;
+  if (markerPx >= max + 24) return max;
+  return Math.min(max, Math.max(0, Math.round(markerPx - input.clientWidth / 2)));
+}
+
+function CompletionChartView({
+  chart,
+  onChapterPick,
+  chapterButtonsDisabled = false,
+}: {
+  chart: CompletionChart;
+  onChapterPick?: (chapterId: string) => void;
+  chapterButtonsDisabled?: boolean;
+}) {
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const drag = useRef<{ x: number; left: number; moved: boolean; pointerId: number } | null>(null);
+  const suppressClick = useRef(false);
+  const [edges, setEdges] = useState({ scrollable: false, left: false, right: false });
+  const [dragging, setDragging] = useState(false);
+
+  const markerX = chart.markerIndex !== null ? chart.points[chart.markerIndex]?.x ?? null : null;
+  const pointsKey = chart.points.map((p) => p.chapterId).join(',');
+
+  const updateEdges = useCallback(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    const next = { scrollable: max > 1, left: el.scrollLeft > 1, right: el.scrollLeft < max - 1 };
+    setEdges((prev) =>
+      prev.scrollable === next.scrollable && prev.left === next.left && prev.right === next.right ? prev : next
+    );
+  }, []);
+
+  useLayoutEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    el.scrollLeft = initialTrackScrollLeft({ scrollWidth: el.scrollWidth, clientWidth: el.clientWidth, markerX });
+    updateEdges();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(updateEdges);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [pointsKey, markerX, updateEdges]);
+
+  const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return; // 터치·펜은 브라우저 기본 스크롤
+    const el = e.currentTarget;
+    if (el.scrollWidth <= el.clientWidth) return;
+    drag.current = { x: e.clientX, left: el.scrollLeft, moved: false, pointerId: e.pointerId };
+  };
+  const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (!d) return;
+    const dx = e.clientX - d.x;
+    if (!d.moved) {
+      if (Math.abs(dx) < DRAG_THRESHOLD_PX) return;
+      d.moved = true;
+      e.currentTarget.setPointerCapture?.(d.pointerId);
+      setDragging(true);
+    }
+    e.currentTarget.scrollLeft = d.left - dx;
+  };
+  const endDrag = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d?.moved) return;
+    if (e.currentTarget.hasPointerCapture?.(d.pointerId)) e.currentTarget.releasePointerCapture(d.pointerId);
+    setDragging(false);
+    // 끌기 끝의 click이 회차 버튼을 누른 것으로 처리되지 않게 한 번 막는다.
+    suppressClick.current = true;
+    setTimeout(() => {
+      suppressClick.current = false;
+    }, 0);
+  };
+  const onClickCapture = (e: ReactMouseEvent<HTMLDivElement>) => {
+    if (!suppressClick.current) return;
+    suppressClick.current = false;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
   if (chart.empty) return <DashboardChartEmpty />;
 
   const valued = (i: number) => chart.points[i] as CompletionPoint & { y: number };
   const lines = chart.segments.filter((seg) => seg.length >= 2).map((seg) => seg.map(valued));
   const lone = chart.segments.filter((seg) => seg.length === 1).map((seg) => valued(seg[0]));
   const marker = chart.markerIndex !== null ? valued(chart.markerIndex) : null;
+  const count = chart.points.length;
 
   return (
-    <div data-chart="completion">
-      <ChartFrame>
-        <svg
-          viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-          role="img"
-          aria-label={completionChartLabel(chart)}
-          className="absolute inset-0 size-full overflow-visible"
-        >
-          {lines.map((pts) => (
-            <Line key={pts[0].chapterId} pts={pts} />
-          ))}
-        </svg>
-        {lone.map((p) => (
-          <Dot key={p.chapterId} x={p.x} y={p.y} kind="lone" />
-        ))}
-        {marker ? <Dot x={marker.x} y={marker.y} kind="marker" /> : null}
-      </ChartFrame>
+    <div data-chart="completion" className="flex flex-col gap-2">
+      <div className="flex">
+        <YAxisGutter />
+        <div className="relative min-w-0 flex-1">
+          <div
+            ref={trackRef}
+            data-chart-track=""
+            role="group"
+            aria-label="회차별 완독률 그래프와 회차 버튼. 회차가 많으면 옆으로 밀어 이전 회차를 볼 수 있어요."
+            onScroll={updateEdges}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={endDrag}
+            onPointerCancel={endDrag}
+            onClickCapture={onClickCapture}
+            className={cn(
+              'overflow-x-auto overflow-y-hidden overscroll-x-contain border-l border-border pb-1',
+              edges.scrollable && (dragging ? 'cursor-grabbing select-none' : 'cursor-grab')
+            )}
+          >
+            <div
+              data-chart-track-inner=""
+              className={TRACK_MIN_WIDTH}
+              style={{ '--chapter-count': count } as CSSProperties}
+            >
+              <div className={cn(CHART_HEIGHT, 'relative border-b border-border')}>
+                <div aria-hidden className="absolute inset-x-0 top-1/2 border-t border-dashed border-border" />
+                <svg
+                  viewBox="0 0 100 100"
+                  preserveAspectRatio="none"
+                  role="img"
+                  aria-label={completionChartLabel(chart)}
+                  className="absolute inset-0 size-full overflow-visible"
+                >
+                  {lines.map((pts) => (
+                    <Line key={pts[0].chapterId} pts={pts} />
+                  ))}
+                </svg>
+                {lone.map((p) => (
+                  <Dot key={p.chapterId} x={p.x} y={p.y} kind="lone" />
+                ))}
+                {marker ? <Dot x={marker.x} y={marker.y} kind="marker" /> : null}
+              </div>
+              {onChapterPick ? (
+                <CompletionChapterButtons
+                  points={chart.points}
+                  onChapterPick={onChapterPick}
+                  disabled={chapterButtonsDisabled}
+                />
+              ) : null}
+            </div>
+          </div>
+          {edges.left ? (
+            <div
+              aria-hidden
+              data-track-fade="left"
+              className={cn(CHART_HEIGHT, 'pointer-events-none absolute top-0 left-px w-6 bg-gradient-to-r from-card to-transparent')}
+            />
+          ) : null}
+          {edges.right ? (
+            <div
+              aria-hidden
+              data-track-fade="right"
+              className={cn(CHART_HEIGHT, 'pointer-events-none absolute top-0 right-0 w-6 bg-gradient-to-l from-card to-transparent')}
+            />
+          ) : null}
+        </div>
+      </div>
+      {onChapterPick ? <CompletionChapterHint scrollable={edges.scrollable} /> : null}
       <table className="sr-only">
         <caption>회차별 완독률 데이터</caption>
         <thead>
@@ -281,7 +466,10 @@ function DropoffChartView({ chart, chapterNumber }: { chart: DropoffChart; chapt
 // x축: 회차 버튼 / 위치 라벨
 // ---------------------------------------------------------------------------
 
-/** 모드 1 x축 역할의 회차 버튼 줄. 누르면 `onChapterPick(chapterId)`(부모가 모드 2 전환·회차 요청). */
+/**
+ * 모드 1 x축 역할의 회차 버튼 줄. 그래프 트랙 안에서 회차 수만큼 같은 폭 칸으로 나눠 각 버튼을 점 바로 아래에 둔다.
+ * 누르면 `onChapterPick(chapterId)`(부모가 모드 2 전환·회차 요청).
+ */
 export function CompletionChapterButtons({
   points,
   onChapterPick,
@@ -293,26 +481,35 @@ export function CompletionChapterButtons({
 }) {
   if (points.length === 0) return null;
   return (
-    <div className="ml-10 flex flex-col gap-2">
-      <div className="flex flex-wrap gap-2">
-        {points.map((p) => (
-          <button
-            key={p.chapterId}
-            type="button"
-            disabled={disabled}
-            aria-label={`${p.number}화 이탈 구간 보기, ${p.valuePercent === null ? '완독률 없음' : `완독률 ${p.valuePercent}%`}`}
-            onClick={() => onChapterPick(p.chapterId)}
-            className={cn(CHAPTER_BUTTON, 'text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50')}
-          >
-            {p.number}화
-          </button>
-        ))}
-      </div>
-      <p className="text-xs text-muted-foreground">
-        회차를 누르면 <b className="font-semibold text-foreground">회차 내 이탈 구간</b>에서 그 회차의 스크롤 위치별
-        이탈을 볼 수 있어요.
-      </p>
+    <div
+      data-chapter-buttons=""
+      className="grid justify-items-center pt-1"
+      style={{ gridTemplateColumns: `repeat(${points.length}, minmax(0, 1fr))` }}
+    >
+      {points.map((p) => (
+        <button
+          key={p.chapterId}
+          type="button"
+          disabled={disabled}
+          aria-label={`${p.number}화 이탈 구간 보기, ${p.valuePercent === null ? '완독률 없음' : `완독률 ${p.valuePercent}%`}`}
+          onClick={() => onChapterPick(p.chapterId)}
+          className={cn(CHAPTER_BUTTON, 'px-1 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50')}
+        >
+          {p.number}화
+        </button>
+      ))}
     </div>
+  );
+}
+
+/** 회차 버튼 아래 안내 한 줄. 트랙이 움직일 수 있을 때만 끌기 안내를 붙인다. */
+export function CompletionChapterHint({ scrollable }: { scrollable: boolean }) {
+  return (
+    <p className="ml-10 text-xs text-muted-foreground">
+      {scrollable ? '옆으로 밀어 이전 회차를 볼 수 있어요. ' : null}
+      회차를 누르면 <b className="font-semibold text-foreground">회차 내 이탈 구간</b>에서 그 회차의 스크롤 위치별 이탈을
+      볼 수 있어요.
+    </p>
   );
 }
 

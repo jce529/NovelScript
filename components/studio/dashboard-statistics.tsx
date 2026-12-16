@@ -22,7 +22,6 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   AMBER_CHIP,
-  CompletionChapterButtons,
   DashboardChart,
   DashboardChartEmpty,
   DashboardChartError,
@@ -266,8 +265,7 @@ function StatisticsBody({
       </div>
 
       <TabsContent value="completion" className="flex flex-col gap-2">
-        <DashboardChart variant="completion" chart={completion} />
-        <CompletionChapterButtons points={completion.points} onChapterPick={onChapterPick} />
+        <DashboardChart variant="completion" chart={completion} onChapterPick={onChapterPick} />
       </TabsContent>
 
       <TabsContent value="dropoff" className="flex flex-col gap-2">
