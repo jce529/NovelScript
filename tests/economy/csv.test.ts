@@ -18,13 +18,18 @@ describe('escapeCsvCell', () => {
     ['-2', "'-2"],
     ['@cmd', "'@cmd"],
     ['  =x', "'  =x"],
-    ['\tx', "'\tx"],
   ])('prefixes formula-like string %j', (input, expected) => {
     expect(escapeCsvCell(input)).toBe(expected);
   });
 
-  it('prefixes and quotes a CR-leading string', () => {
+  it('prefixes and quotes CR / tab leading strings', () => {
     expect(escapeCsvCell('\rhi')).toBe(`"'\rhi"`);
+    expect(escapeCsvCell('\tx')).toBe(`"'\tx"`);
+    expect(escapeCsvCell('\t=1+1')).toBe(`"'\t=1+1"`);
+  });
+
+  it('quotes a tab inside a value so tab-splitting importers keep one cell', () => {
+    expect(escapeCsvCell('작품\t=1+1')).toBe('"작품\t=1+1"');
   });
 
   it('quotes commas, quotes and newlines', () => {

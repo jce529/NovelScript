@@ -94,14 +94,15 @@ describe('getEconomySummary', () => {
     expect(walletStatus).toHaveBeenCalledWith(client, 'u1');
   });
 
-  it('queries only own CONTENT_SALE ledger rows within [month start, now] and never wallets', async () => {
+  it('queries only own CONTENT_SALE ledger rows within [month start, now) and never wallets', async () => {
     const calls: Call[] = [];
     await getEconomySummary(ledgerClient([], calls), { userId: 'u1', period: 'this_month', now: NOW });
     expect(calls.map((c) => c.table)).toEqual(['ledger_entries', 'ledger_entries', 'ledger_entries']);
     const credit = calls.find(isCredit)!;
     expect(credit.eq).toEqual([['wallet_id', 'u1'], ['reference_type', 'CONTENT_SALE']]);
     expect(credit.gte).toEqual([['created_at', '2026-11-30T15:00:00.000Z']]);
-    expect(credit.lte).toEqual([['created_at', NOW.toISOString()]]);
+    expect(credit.lt).toEqual([['created_at', NOW.toISOString()]]);
+    expect(credit.lte).toEqual([]);
     for (const c of calls) expect(c.eq[0]).toEqual(['wallet_id', 'u1']);
   });
 
@@ -178,7 +179,7 @@ describe('getEconomySummary', () => {
     expect(r).toEqual({ balance: 500, authorCreditThisPeriod: 63, spendThisPeriod: 42, topUpThisPeriod: 1003 });
     const spend = calls.find(isSpend)!;
     expect(spend.in).toEqual([['reference_type', ['ai_generation', 'CONTENT_ORDER']]]);
-    expect(spend.lt).toEqual([['delta', 0]]);
+    expect(spend.lt).toEqual([['delta', 0], ['created_at', NOW.toISOString()]]);
     const topUp = calls.find(isTopUp)!;
     expect(topUp.gt).toEqual([['delta', 0]]);
     for (const c of calls) expect(c.gte).toEqual([['created_at', '2026-12-08T15:00:00.000Z']]);
@@ -199,7 +200,8 @@ describe('getEconomySummary', () => {
     expect(r.authorCreditThisPeriod).toBe(130);
     const credit = calls.find(isCredit)!;
     expect(credit.gte).toEqual([['created_at', '1970-01-01T00:00:00.000Z']]);
-    expect(credit.lte).toEqual([['created_at', NOW.toISOString()]]);
+    expect(credit.lt).toEqual([['created_at', NOW.toISOString()]]);
+    expect(credit.lte).toEqual([]);
   });
 
   it('spend and top-up paginate explicitly too', async () => {

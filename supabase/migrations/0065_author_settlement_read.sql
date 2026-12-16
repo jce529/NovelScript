@@ -81,7 +81,7 @@ begin
      group by p.id, p.day, p.delta
   ),
   unattributed as (
-    select day, sum(amount)::bigint as credit from residual where amount <> 0 group by day
+    select day, sum(amount)::bigint as credit from residual group by day having sum(amount) <> 0
   ),
   refund as (
     select day, sum(delta)::bigint as credit from neg where p_work_id is null group by day

@@ -63,6 +63,13 @@ describe('getSettlementBreakdown', () => {
     expect(calls).toEqual([['author_settlement_breakdown', { p_start_at: 'a', p_end_at: 'b', p_work_id: W }]]);
   });
 
+  it('turns an empty window (start == end at KST month start) into a 1 ms window instead of an invalid range', async () => {
+    const calls: unknown[] = [];
+    const t = '2026-12-31T15:00:00.000Z';
+    await getSettlementBreakdown(rpcClient({ data: payload() }, calls), { startUtc: t, endUtc: t });
+    expect(calls).toEqual([['author_settlement_breakdown', { p_start_at: t, p_end_at: '2026-12-31T15:00:00.001Z', p_work_id: null }]]);
+  });
+
   it('maps 42501 to forbidden and other errors / bad payloads to error, never zeros', async () => {
     expect(await getSettlementBreakdown(rpcClient({ error: { code: '42501' } }), { startUtc: 'a', endUtc: 'b' }))
       .toEqual({ ok: false, reason: 'forbidden' });

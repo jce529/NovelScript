@@ -25,7 +25,7 @@ const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const PAGE_SIZE = 1000;
 
-/** Single place for period -> [startUtc, endUtc(now)] so Phase 31 can refine/extend it. */
+/** Single place for period -> half-open [startUtc, endUtc(now)) shared by summary, 31 screens and the 0065 RPC. */
 export function economyPeriodRange(period: EconomyPeriod, now: Date = new Date()): { startUtc: string; endUtc: string } {
   const endUtc = now.toISOString();
   switch (period) {
@@ -61,7 +61,8 @@ async function readBalance(supabase: SupabaseClient, userId: string): Promise<nu
 type LedgerSumKind = 'credit' | 'spend' | 'topUp';
 
 /**
- * Paginated BigInt sum over the caller's own ledger rows (RLS ledger_entries_select_own) in [startUtc, endUtc].
+ * Paginated BigInt sum over the caller's own ledger rows (RLS ledger_entries_select_own) in [startUtc, endUtc)
+ * (half-open, the same bounds the 0065 RPC uses).
  * credit: net CONTENT_SALE (refund rows negative), spend: -delta of negative spend rows, topUp: positive top-ups.
  */
 async function sumLedger(
@@ -83,7 +84,7 @@ async function sumLedger(
       if (kind === 'topUp') query = query.eq('reference_type', TOPUP_REFERENCE_TYPE).gt('delta', 0);
       const { data, error } = await query
         .gte('created_at', startUtc)
-        .lte('created_at', endUtc)
+        .lt('created_at', endUtc)
         .order('created_at', { ascending: true })
         .order('id', { ascending: true })
         .range(from, from + PAGE_SIZE - 1);
@@ -106,7 +107,7 @@ async function sumLedger(
  * Owner economy summary using the caller's RLS session client only (no admin client, no RPC, no order_items).
  * Balance goes through getAiWalletStatus; author credit is the net CONTENT_SALE ledger delta for the period
  * (refund rows are negative and subtract); spend / top-up (31) are ledger sums of the same window. Errors null
- * each field independently, never 0. `period: 'all'` is the cumulative author credit ([1970-01-01, now]) that the
+ * each field independently, never 0. `period: 'all'` is the cumulative author credit ([1970-01-01, now)) that the
  * 31 earnings `누적` KPI and the 32 wallet use.
  */
 export async function getEconomySummary(

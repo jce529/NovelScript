@@ -164,10 +164,17 @@ export async function getSettlementBreakdown(
   supabase: SupabaseClient,
   input: { startUtc: string; endUtc: string; workId?: string | null },
 ): Promise<SettlementResult> {
+  // At exactly KST 00:00 on the 1st, `this_month` is an empty window (start == end) that the RPC rejects as an
+  // invalid range. Query a 1 ms window instead: it holds no rows, but still returns the DB rate and empty groups.
+  const startMs = Date.parse(input.startUtc);
+  const endMs = Date.parse(input.endUtc);
+  const endUtc = Number.isFinite(startMs) && Number.isFinite(endMs) && endMs <= startMs
+    ? new Date(startMs + 1).toISOString()
+    : input.endUtc;
   try {
     const { data, error } = await supabase.rpc('author_settlement_breakdown', {
       p_start_at: input.startUtc,
-      p_end_at: input.endUtc,
+      p_end_at: endUtc,
       p_work_id: input.workId ?? null,
     });
     if (error) return { ok: false, reason: error.code === '42501' ? 'forbidden' : 'error' };

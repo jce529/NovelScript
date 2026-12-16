@@ -17,7 +17,8 @@ export const EARNINGS_CSV_HEADER = ['작품', '회차', '소장가', '대여가'
 export type CsvCell = string | number | null | undefined;
 
 const FORMULA_START = /^\s*[=+\-@\t\r]/;
-const NEEDS_QUOTES = /[",\r\n]/;
+/** Tab is quoted too: some importers split on tabs, which would start a new (formula) cell mid-value. */
+const NEEDS_QUOTES = /[",\r\n\t]/;
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
 
 export function escapeCsvCell(cell: CsvCell): string {
