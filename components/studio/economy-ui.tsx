@@ -39,9 +39,9 @@ export function Breadcrumb({ current }: { current: string }) {
   return (
     <nav aria-label="현재 위치" className="min-w-0">
       <ol className="flex min-w-0 items-center gap-1 truncate text-sm text-muted-foreground">
-        <li className="shrink-0"><Link href="/studio" className={cn('rounded-sm hover:text-foreground hover:underline', FOCUS_RING)}>내 스튜디오</Link></li>
+        <li className="shrink-0"><Link href="/studio" className={cn('inline-flex min-h-11 items-center rounded-sm hover:text-foreground hover:underline md:min-h-0', FOCUS_RING)}>내 스튜디오</Link></li>
         <li aria-hidden="true">/</li>
-        <li className="shrink-0"><Link href="/studio/dashboard" className={cn('rounded-sm hover:text-foreground hover:underline', FOCUS_RING)}>대시보드</Link></li>
+        <li className="shrink-0"><Link href="/studio/dashboard" className={cn('inline-flex min-h-11 items-center rounded-sm hover:text-foreground hover:underline md:min-h-0', FOCUS_RING)}>대시보드</Link></li>
         <li aria-hidden="true">/</li>
         <li aria-current="page" className="truncate text-foreground">{current}</li>
       </ol>
@@ -98,7 +98,7 @@ export function Segment<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className={cn('grid auto-cols-fr grid-flow-col gap-1 rounded-lg bg-muted p-1', className)}
+      className={cn('grid shrink-0 auto-cols-fr grid-flow-col gap-1 rounded-lg bg-muted p-1', className)}
     >
       {options.map((option, i) => {
         const checked = option.value === value;

@@ -117,12 +117,12 @@ export function EconomyView(props: EconomyViewProps) {
           />
           <KpiCard
             label={`${label} 충전`}
-            value={summary.topUpThisPeriod === null ? null : formatSigned(summary.topUpThisPeriod)}
+            value={summary.topUpThisPeriod === null ? null : formatSigned(summary.topUpThisPeriod, true)}
             description="토큰 충전으로 받은 토큰"
           />
           <KpiCard
             label={`${label} 작가 크레딧`}
-            value={summary.authorCreditThisPeriod === null ? null : formatSigned(summary.authorCreditThisPeriod)}
+            value={summary.authorCreditThisPeriod === null ? null : formatSigned(summary.authorCreditThisPeriod, true)}
             description={earningsHref ? '정산·수익에서 자세히' : '판매 크레딧 합계(환불 차감 반영)'}
             href={earningsHref}
             trailing={earningsHref ? <ChevronRight aria-hidden="true" className="size-4 shrink-0" /> : null}

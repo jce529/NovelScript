@@ -86,7 +86,7 @@ export function EarningsView(props: EarningsViewProps) {
       <Breadcrumb current="정산·수익" />
       <LiveAnnouncement message={`${label} 기준으로 갱신됐어요`} />
 
-      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
           <h1 className="text-2xl leading-[1.2] font-semibold">정산·수익</h1>
           <p className="mt-1 text-xs text-muted-foreground">독자가 유료 회차를 소장할 때 쌓이는 작가 크레딧이에요.</p>
@@ -120,12 +120,12 @@ export function EarningsView(props: EarningsViewProps) {
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
           <KpiCard
             label={`${label} 작가 크레딧`}
-            value={kpi.periodCredit === null ? null : formatSigned(kpi.periodCredit)}
+            value={kpi.periodCredit === null ? null : formatSigned(kpi.periodCredit, true)}
             description={filtered ? '이 작품 회차 합계 · 환불 차감은 전체 작품에서 반영' : '판매 크레딧 합계(환불 차감 반영)'}
           />
           <KpiCard
             label="소장 결제"
-            value={kpi.permanentCount === null || kpi.permanentCredit === null ? null : `${formatNumber(kpi.permanentCount)}건 · ${formatSigned(kpi.permanentCredit)}`}
+            value={kpi.permanentCount === null || kpi.permanentCredit === null ? null : `${formatNumber(kpi.permanentCount)}건 · ${formatSigned(kpi.permanentCredit, true)}`}
             unit={null}
             description="소장 결제 건수 · 쌓인 크레딧(토큰)"
           />
@@ -138,7 +138,7 @@ export function EarningsView(props: EarningsViewProps) {
           />
           <KpiCard
             label="누적 크레딧"
-            value={kpi.cumulativeCredit === null ? null : formatSigned(kpi.cumulativeCredit)}
+            value={kpi.cumulativeCredit === null ? null : formatSigned(kpi.cumulativeCredit, true)}
             description="지갑에 반영됨"
           />
           <KpiCard
