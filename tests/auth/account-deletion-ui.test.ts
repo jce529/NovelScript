@@ -8,13 +8,14 @@ const mocks = vi.hoisted(() => ({
   signOut: vi.fn(),
   profile: vi.fn(),
   softDelete: vi.fn(),
+  getUser: vi.fn(),
 }));
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: vi.fn(), refresh: vi.fn() }) }));
 vi.mock('@/app/account/actions', () => ({ deleteAccountAction: mocks.deleteAction }));
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
-    auth: { exchangeCodeForSession: mocks.exchange, signOut: mocks.signOut },
+    auth: { exchangeCodeForSession: mocks.exchange, signOut: mocks.signOut, getUser: mocks.getUser },
     from: () => ({ select: () => ({ eq: () => ({ maybeSingle: mocks.profile }) }) }),
   }),
 }));
@@ -37,7 +38,8 @@ vi.mock('@/components/ui/dialog', () => ({
 }));
 vi.mock('@/components/ui/button', () => ({ Button: ({ children, ...props }: MockProps) => React.createElement('button', props, children) }));
 
-import { DeleteAccountButton } from '@/app/account/DeleteAccountButton';
+import { DeleteAccountButton, deletionSummary } from '@/app/account/DeleteAccountButton';
+import { isDeleteConfirmation } from '@/lib/settings/account-info';
 import { GET } from '@/app/auth/callback/route';
 
 beforeEach(() => vi.clearAllMocks());
@@ -53,6 +55,57 @@ describe('DeleteAccountButton', () => {
     expect(html).toContain('>취소<');
     expect(html).toContain('>탈퇴하기<');
     expect(mocks.deleteAction).not.toHaveBeenCalled();
+  });
+
+  it('adds the deletion summary and a 탈퇴 input, with the delete button disabled until it matches', () => {
+    const html = renderToStaticMarkup(React.createElement(DeleteAccountButton, { isWriter: true, worksCount: 1200, balance: 35 }));
+    expect(html).toContain('작품 1,200개, 잔액 35토큰이 삭제돼요.');
+    expect(html).toContain('확인을 위해 아래에 탈퇴를 입력해 주세요.');
+    const input = html.match(/<input[^>]*name="confirmation"[^>]*>/)![0];
+    expect(input).toContain('autoComplete="off"');
+    expect(input).toContain('placeholder="탈퇴"');
+    const button = html.match(/<button[^>]*>탈퇴하기<\/button>/)![0];
+    expect(button).toContain('disabled=""');
+    expect(html).toContain('결제·토큰 사용 기록은 법적·정산 목적으로 남아요.');
+    expect(html).not.toContain('연재 중');
+  });
+
+  it('summarises only the balance for readers', () => {
+    expect(deletionSummary({ isWriter: false, worksCount: 4, balance: 0 })).toBe('잔액 0토큰이 삭제돼요.');
+    expect(deletionSummary({ isWriter: true, worksCount: 0, balance: 0 })).toBe('작품 0개, 잔액 0토큰이 삭제돼요.');
+  });
+});
+
+describe('탈퇴 confirmation', () => {
+  it('accepts exactly 탈퇴 after trimming', () => {
+    expect(isDeleteConfirmation('탈퇴')).toBe(true);
+    expect(isDeleteConfirmation('  탈퇴 ')).toBe(true);
+    for (const value of ['', '탈 퇴', '탈퇴함', '탈퇴.', '퇴탈', null, undefined, 1]) {
+      expect(isDeleteConfirmation(value)).toBe(false);
+    }
+  });
+
+  it('the server action rechecks the phrase after the session and never deletes on a mismatch', async () => {
+    const { deleteAccountAction } = await vi.importActual<typeof import('@/app/account/actions')>('@/app/account/actions');
+    mocks.getUser.mockResolvedValue({ data: { user: { id: 'u1' } } });
+    for (const value of ['', '탈퇴함', '탈 퇴']) {
+      expect(await deleteAccountAction(value)).toEqual({ ok: false, message: '확인 문구가 맞지 않아요. 탈퇴를 입력해 주세요.' });
+    }
+    expect(mocks.softDelete).not.toHaveBeenCalled();
+    expect(mocks.signOut).not.toHaveBeenCalled();
+
+    mocks.softDelete.mockResolvedValue(undefined);
+    mocks.signOut.mockResolvedValue({});
+    expect(await deleteAccountAction(' 탈퇴 ')).toEqual({ ok: true });
+    expect(mocks.softDelete).toHaveBeenCalledWith({ marker: 'admin' }, 'u1');
+    expect(mocks.signOut).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the existing failure message when deletion fails', async () => {
+    const { deleteAccountAction } = await vi.importActual<typeof import('@/app/account/actions')>('@/app/account/actions');
+    mocks.getUser.mockResolvedValue({ data: { user: { id: 'u1' } } });
+    mocks.softDelete.mockRejectedValue(new Error('boom'));
+    expect(await deleteAccountAction('탈퇴')).toEqual({ ok: false, message: '탈퇴를 끝내지 못했어요. 잠시 뒤 다시 시도해 주세요.' });
   });
 
   it('omits the API key notice for readers', () => {

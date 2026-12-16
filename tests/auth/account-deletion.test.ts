@@ -1,10 +1,18 @@
-import { describe, it, expect, afterAll } from 'vitest';
+import { describe, it, expect, afterAll, beforeAll } from 'vitest';
 import { pgPool, adminClient, createTestUser, deleteTestUser } from '../helpers/db';
+import { assertDisposableRef, disposableRef } from '../helpers/disposable-ref';
 import { softDeleteAccount, isAccountActive } from '../../lib/auth/account';
 
-describe('softDeleteAccount', () => {
-  const sql = pgPool();
-  const admin = adminClient();
+// Disposable DB only (32-03): the ref guard runs before any connection. A skip is not a pass.
+const ready = Boolean(disposableRef() && process.env.SUPABASE_DB_URL
+  && process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+
+describe.skipIf(!ready)('softDeleteAccount', () => {
+  beforeAll(() => {
+    assertDisposableRef();
+  });
+  const sql = ready ? pgPool() : (null as unknown as ReturnType<typeof pgPool>);
+  const admin = ready ? adminClient() : (null as unknown as ReturnType<typeof adminClient>);
   const users: string[] = [];
 
   afterAll(async () => {
