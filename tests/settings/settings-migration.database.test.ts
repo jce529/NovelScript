@@ -35,7 +35,7 @@ describe.skipIf(!ready)('settings hub migration (0066, disposable DB)', () => {
   async function profile(id: string) {
     const [row] = await owner(
       'select pen_name, pen_name_bio, pen_name_set_at, default_comments_enabled from public.profiles where id = $1', [id]);
-    return row as { pen_name: string | null; pen_name_bio: string | null; pen_name_set_at: Date | null; default_comments_enabled: boolean };
+    return row as unknown as { pen_name: string | null; pen_name_bio: string | null; pen_name_set_at: Date | null; default_comments_enabled: boolean };
   }
   /** Backdates pen_name_set_at with the guard trigger off (test-only, owner connection). */
   async function backdate(id: string, interval: string) {
@@ -46,13 +46,13 @@ describe.skipIf(!ready)('settings hub migration (0066, disposable DB)', () => {
   }
   async function createWorkRpc(id: string, title: string): Promise<string> {
     const rows = await run(id, 'select public.create_work($1::uuid, $2::text, null, null, null) as id', [id, title]);
-    const workId = (rows[0] as { id: string }).id;
+    const workId = (rows[0] as unknown as { id: string }).id;
     workIds.push(workId);
     return workId;
   }
   async function commentsEnabled(workId: string): Promise<boolean> {
     const [row] = await owner('select comments_enabled from public.works where id = $1', [workId]);
-    return (row as { comments_enabled: boolean }).comments_enabled;
+    return (row as unknown as { comments_enabled: boolean }).comments_enabled;
   }
   async function errorOf(p: Promise<unknown>): Promise<{ code?: string; message: string; hint?: string }> {
     try {
@@ -222,7 +222,7 @@ describe.skipIf(!ready)('settings hub migration (0066, disposable DB)', () => {
         where table_schema = 'public' and table_name = 'profiles' and grantee = 'authenticated'
           and privilege_type = 'UPDATE'
           and column_name in ('default_comments_enabled', 'pen_name', 'pen_name_set_at')`);
-      const cols = rows.map((r) => (r as { column_name: string }).column_name).sort();
+      const cols = rows.map((r) => (r as unknown as { column_name: string }).column_name).sort();
       expect(cols).toEqual(['default_comments_enabled', 'pen_name']);
     });
 
