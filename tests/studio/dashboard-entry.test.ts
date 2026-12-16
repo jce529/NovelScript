@@ -44,7 +44,8 @@ describe('entry wiring', () => {
     expect(src).toContain('listWorks(');
   });
 
-  it('account panel renders the dashboard item right after the studio item and adds no 31/32 items', () => {
+  // 31-04 adds the economy / earnings items through DASHBOARD_ROUTES, so the panel still holds no path literals.
+  it('account panel renders the dashboard item right after the studio item without hard-coded 31/32 paths', () => {
     const src = readFileSync(path.resolve(process.cwd(), 'components/layout/account-panel.tsx'), 'utf8');
     const studio = src.indexOf("'작품 관리하기'");
     const item = src.indexOf('<DashboardMenuItem isWriter={isWriter} />');

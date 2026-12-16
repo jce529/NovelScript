@@ -1,12 +1,14 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover';
 import { Settings, X, Coins } from 'lucide-react';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { signOutAction } from '@/lib/auth/actions';
 import { AdminMenuLink } from '@/components/layout/admin-menu-link';
 import { STUDIO_DASHBOARD_HREF } from '@/components/studio/dashboard-entry-link';
+import { DASHBOARD_ROUTES, resolveDashboardLink } from '@/lib/studio/dashboard-routes';
 
 /**
  * 30-07 (D-16): 스튜디오 항목 바로 아래, writer에게만 보이는 `대시보드` 항목 하나.
@@ -21,6 +23,40 @@ export function DashboardMenuItem({ isWriter }: { isWriter: boolean }) {
     >
       대시보드
     </Link>
+  );
+}
+
+/**
+ * 31-04 (D-03): writer-only `경제 관리` · `정산·수익` items under the dashboard item. hrefs come from
+ * DASHBOARD_ROUTES (no path literals here); a disabled entry renders nothing. 44px rows, the item for the
+ * current path gets aria-current="page".
+ */
+const ECONOMY_MENU = [
+  { key: 'economy', label: '경제 관리', entry: DASHBOARD_ROUTES.economy },
+  { key: 'earnings', label: '정산·수익', entry: DASHBOARD_ROUTES.earnings },
+] as const;
+
+export function EconomyMenuItems({ isWriter }: { isWriter: boolean }) {
+  const pathname = usePathname();
+  if (!isWriter) return null;
+  return (
+    <>
+      {ECONOMY_MENU.map((item) => {
+        const link = resolveDashboardLink(item.entry);
+        if (link.kind !== 'link') return null;
+        const current = pathname === link.href;
+        return (
+          <Link
+            key={item.key}
+            href={link.href}
+            aria-current={current ? 'page' : undefined}
+            className="flex min-h-11 items-center justify-center rounded-lg border text-sm font-medium hover:bg-muted aria-[current=page]:bg-muted aria-[current=page]:font-semibold"
+          >
+            {item.label}
+          </Link>
+        );
+      })}
+    </>
   );
 }
 
@@ -75,6 +111,8 @@ export function AccountPanel({
         </Link>
 
         <DashboardMenuItem isWriter={isWriter} />
+
+        <EconomyMenuItems isWriter={isWriter} />
 
         <AdminMenuLink />
 
