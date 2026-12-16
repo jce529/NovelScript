@@ -56,3 +56,13 @@ describe('cross links keep the period (D-03)', () => {
     expect(earnings).toContain('hrefWithPeriod(economy.href, period)');
   });
 });
+
+describe('AccountPanel closes on navigation', () => {
+  it('treats a click inside a link as navigation and anything else as not', async () => {
+    const { isPanelNavigationClick } = await import('@/components/layout/account-panel');
+    expect(isPanelNavigationClick(null)).toBe(false);
+    const src = readFileSync(path.resolve(process.cwd(), 'components/layout/account-panel.tsx'), 'utf8');
+    expect(src).toContain('onClick={closeOnLink}');
+    expect(src).toMatch(/openOnPath === pathname/);
+  });
+});

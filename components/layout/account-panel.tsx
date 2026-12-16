@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, type MouseEvent } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover';
@@ -60,18 +61,30 @@ export function EconomyMenuItems({ isWriter }: { isWriter: boolean }) {
   );
 }
 
+/** A click on any link inside the panel is a navigation: the panel closes instead of staying over the new page. */
+export function isPanelNavigationClick(target: EventTarget | null): boolean {
+  return typeof Element !== 'undefined' && target instanceof Element && target.closest('a[href]') !== null;
+}
+
 export function AccountPanel({
   displayName, isWriter, balance,
 }: { displayName: string; isWriter: boolean; balance: number }) {
+  const pathname = usePathname();
+  // The panel is open only for the path it was opened on, so any route change (link, back/forward) closes it.
+  const [openOnPath, setOpenOnPath] = useState<string | null>(null);
+  const open = openOnPath !== null && openOnPath === pathname;
+  const closeOnLink = (event: MouseEvent<HTMLDivElement>) => {
+    if (isPanelNavigationClick(event.target)) setOpenOnPath(null);
+  };
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={(next) => setOpenOnPath(next ? pathname : null)}>
       <PopoverTrigger
         aria-label="계정 메뉴"
         className="flex size-8 items-center justify-center rounded-full bg-muted text-sm font-medium hover:bg-muted/70"
       >
         {displayName.slice(0, 1)}
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-72">
+      <PopoverContent align="end" className="w-72" onClick={closeOnLink}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="flex size-9 items-center justify-center rounded-full bg-muted text-sm font-medium">
