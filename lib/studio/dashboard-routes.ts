@@ -30,8 +30,8 @@ export type DashboardRouteEntry = { readonly href: string; readonly enabled: boo
 export type DashboardRouteKey = 'economy' | 'earnings' | 'writerAi';
 
 export const DASHBOARD_ROUTES: { readonly [K in DashboardRouteKey]: DashboardRouteEntry } = {
-  /** Phase 31 경제 관리 상세. route: app/studio/economy/page.tsx (2026-12-15 기준 없음). */
-  economy: { href: '/studio/economy', enabled: false },
+  /** Phase 31 경제 관리 상세. route: app/studio/economy/page.tsx (31-02에서 생성, 2026-12-16). */
+  economy: { href: '/studio/economy', enabled: true },
   /** Phase 31 정산·수익 내역. route: app/studio/earnings/page.tsx (2026-12-15 기준 없음). */
   earnings: { href: '/studio/earnings', enabled: false },
   /** Phase 32 설정 허브 작가 AI 키(BYOK). route: app/settings/writer/ai/page.tsx (2026-12-15 기준 없음). */
