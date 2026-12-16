@@ -1011,7 +1011,7 @@ function TopComposer({
             </Link>
           )}
           {viewer.blocker === 'verification_required' && (
-            <Link href="/account" className="inline-flex h-11 items-center px-2 text-sm font-semibold underline underline-offset-4">
+            <Link href="/settings/account" className="inline-flex h-11 items-center px-2 text-sm font-semibold underline underline-offset-4">
               본인 확인하기
             </Link>
           )}

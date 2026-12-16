@@ -16,7 +16,7 @@ export interface SettingsViewer {
 /**
  * 32-02 (D-01·D-03·D-14): one session check for every /settings screen.
  * getUser -> profiles(role, deleted_at) -> isAccountActive. No session -> /login. A soft-deleted
- * account is signed out and sent to /login (D-08), the same as the old /account page.
+ * account is signed out and sent to /login (D-08), the same as the old account page.
  * Cached per request so the shell layout, the writer layout and the page share one lookup.
  */
 export const getSettingsViewer = cache(async (): Promise<SettingsViewer> => {

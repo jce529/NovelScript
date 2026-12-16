@@ -186,7 +186,7 @@ describe('comment panel markup', () => {
     const unverified = body(stateFrom(page([], { viewer: { ...open, blocker: 'verification_required' } })));
     expect(unverified).toContain('본인 확인 후 댓글을 쓸 수 있어요');
     expect(unverified).toContain('본인 확인하기');
-    expect(unverified).toContain('href="/account"');
+    expect(unverified).toContain('href="/settings/account"');
     expect(unverified).toMatch(/<textarea[^>]*disabled/);
 
     const permanent = body(stateFrom(page([], {

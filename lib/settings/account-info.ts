@@ -46,7 +46,7 @@ export const ACCOUNT_COPY = {
   writerStart: '작품을 쓰고 싶다면 작가로 시작해 보세요.',
 } as const;
 
-/** The only query keys `/account` forwards to `/settings/account` (Phase 25 OAuth return). */
+/** The only query keys the old account URL forwards to `/settings/account` (Phase 25 OAuth return). */
 export const ACCOUNT_REDIRECT_KEYS = ['next', 'identity', 'identity_error', 'provider'] as const;
 
 export function accountRedirectTarget(searchParams: Record<string, string | string[] | undefined>): string {

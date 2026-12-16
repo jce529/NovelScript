@@ -4,7 +4,7 @@ import { getWriterSettingsViewer } from '@/lib/settings/viewer';
 import ConnectionCards from '@/app/studio/settings/mcp-connections/ConnectionCards';
 
 /**
- * 32-07 (D-04·D-14): the former /studio/settings/mcp-connections body inside the settings hub.
+ * 32-07 (D-04·D-14): the former studio MCP connections body inside the settings hub.
  * Same list, disconnect flow and copy; the hub shell owns the header/main/h1, so the title is an h2.
  * Writer-only via app/settings/writer/layout.tsx.
  */

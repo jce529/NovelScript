@@ -16,5 +16,5 @@ export async function submitWriterUpgrade(formData: FormData) {
   if (!result.ok) {
     redirect(`/write/start?error=${encodeURIComponent(result.error ?? 'unknown')}`);
   }
-  redirect('/account');
+  redirect('/settings/account');
 }

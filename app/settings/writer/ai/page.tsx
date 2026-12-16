@@ -16,7 +16,7 @@ import Link from 'next/link';
 const CONNECTORS_HREF = `${DASHBOARD_ROUTES.writerAi.href}/connectors` as const;
 
 /**
- * 32-07 (D-04·D-14): the former /studio/settings/ai-providers body inside the settings hub
+ * 32-07 (D-04·D-14): the former studio AI provider settings body inside the settings hub
  * (AI 키 · 모델 · 사용량). Same data, components and copy; no own header/main/h1 (the hub shell
  * owns them), the page title is an h2. Writer-only via app/settings/writer/layout.tsx.
  */

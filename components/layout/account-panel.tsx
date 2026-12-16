@@ -94,7 +94,7 @@ export function AccountPanel({
           </div>
           <div className="flex items-center gap-1">
             <Link
-              href="/account"
+              href="/settings"
               aria-label="계정 설정"
               className="inline-flex size-7 items-center justify-center rounded-md hover:bg-muted"
             >
