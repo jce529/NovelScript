@@ -413,14 +413,14 @@ describe('refine-model: failure copy reuses the AI panel mapping', () => {
   it('points a bad BYOK key or a replacement to the AI provider settings', () => {
     const invalid = refineNotice({ ok: false, code: 'chat', error: 'x', chat: { ok: false, status: 'failed', failureKind: 'invalid_key' } }, 'byok', 'openai');
     expect(invalid.title).toBe('OpenAI 키를 사용할 수 없어요');
-    expect(invalid.settingsHref).toBe('/studio/settings/ai-providers');
+    expect(invalid.settingsHref).toBe('/settings/writer/ai');
     const replacement = refineNotice({ ok: false, code: 'chat', error: 'x', chat: {
       ok: false, status: 'failed', failureKind: 'unavailable', kind: 'replacement_required',
       replacement: { providerId: 'gemini', model: 'gemini-3.5-flash', keySource: 'service' }, original: { providerId: 'openai', model: 'gpt-4o-mini' },
     } }, 'byok', 'openai');
     expect(replacement.title).toBe('선택한 OpenAI 키를 사용할 수 없어요');
     expect(replacement.body).not.toContain('대신 보낼 수 있어요');
-    expect(replacement.settingsHref).toBe('/studio/settings/ai-providers');
+    expect(replacement.settingsHref).toBe('/settings/writer/ai');
     expect(replacement.retryable).toBe(false);
   });
 

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { AlertCircle, ChevronDown, Info, RotateCw, ShieldAlert, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { ChatNotice } from '@/lib/ai/chat-request';
+import { DASHBOARD_ROUTES } from '@/lib/studio/dashboard-routes';
 import { cn } from '@/lib/utils';
 
 export interface AiPanelNoticeProps {
@@ -90,7 +91,7 @@ export function AiPanelNotice({
               <Button variant="outline" size="sm" ref={cancelButtonRef} disabled={disabled} onClick={onCancelReplacement}>
                 취소
               </Button>
-              <Link className="text-sm underline self-center" href="/studio/settings/ai-providers">설정에서 키 확인</Link>
+              <Link className="text-sm underline self-center" href={DASHBOARD_ROUTES.writerAi.href}>설정에서 키 확인</Link>
             </>
           )}
           {isRefusal && (

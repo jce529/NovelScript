@@ -4,6 +4,7 @@ import { REFUSAL_REASON_CODES, type RefusalReasonCode } from '@/lib/ai/providers
 import type { ProviderId } from '@/lib/ai/providers/types';
 import type { KeySource } from '@/lib/ai/providers/selection';
 import { PROVIDER_MODELS } from '@/lib/ai/providers/catalog';
+import { DASHBOARD_ROUTES } from '@/lib/studio/dashboard-routes';
 
 export interface SendAttempt<P> {
   readonly idempotencyKey: string;
@@ -76,7 +77,7 @@ export interface ChatNotice {
   refreshBalance: boolean;
   /** Explicit next action for safe BYOK outcomes; absent for legacy service notices. */
   byokAction?:
-    | { kind: 'invalid_key'; settingsHref: '/studio/settings/ai-providers' }
+    | { kind: 'invalid_key'; settingsHref: typeof DASHBOARD_ROUTES.writerAi.href }
     | { kind: 'retry'; providerId: ProviderId }
     | { kind: 'replacement'; selection: { providerId: ProviderId; model: string; keySource: 'service' }; original: { providerId: ProviderId; model: string } };
 }
@@ -239,7 +240,7 @@ export function resolveChatOutcome(result: ChatResult, providerId?: ProviderId):
     return { kind: 'notice', notice: {
       variant: 'error', title: copy.title, body: copy.body, meta: null, reasonLine: null,
       retryable: !invalid, removeUserTurn: invalid, restoreInput: invalid, refreshBalance: false,
-      byokAction: invalid ? { kind: 'invalid_key', settingsHref: '/studio/settings/ai-providers' } : { kind: 'retry', providerId },
+      byokAction: invalid ? { kind: 'invalid_key', settingsHref: DASHBOARD_ROUTES.writerAi.href } : { kind: 'retry', providerId },
     } };
   }
   const retryable = RETRYABLE_KINDS.has(kind);

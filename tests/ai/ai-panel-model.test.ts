@@ -393,7 +393,7 @@ describe('AI panel model picker', () => {
     }));
     expect(html).toContain('data-selected-model="openai:gpt-4o-mini:service"');
     expect(html).toContain('계정 기본값');
-    expect(html).toContain('/studio/settings/ai-providers');
+    expect(html).toContain('/settings/writer/ai');
   });
   const baseProps = {
     workId: 'work', chapterId: 'chapter', content: '', defaultGenre: null,
@@ -459,7 +459,7 @@ describe('AI panel model picker', () => {
       expect(html).toContain('[내 키]를 쓸 수 없어요');
       expect(html).toContain('서비스 키로 계속 (지갑 토큰 차감)');
       expect(html).toContain('다른 모델 고르기');
-      expect(html).toContain('href="/studio/settings/ai-providers"');
+      expect(html).toContain('href="/settings/writer/ai"');
       expect(sendDisabled(html)).toBe(true);
     });
 

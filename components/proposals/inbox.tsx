@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { AlertCircle, Inbox } from 'lucide-react';
 import type { InboxKind, InboxProposal, InboxScope, InboxWork, ProposalFilter } from '@/lib/proposals/queries';
 import { ProposalCard } from './proposal-queue';
+import { AI_CONNECTORS_HREF } from './refine-model';
 import { filterTabLabel, QUEUE_FILTERS } from './review-model';
 import { INBOX_KINDS, INBOX_KIND_LABEL, countBadgeText, inboxHref, inboxResultStatus } from './inbox-model';
 
@@ -93,7 +94,7 @@ export function ProposalInbox({
               <p className="max-w-md break-keep text-sm text-muted-foreground">
                 연결된 AI가 초안이나 설정집 제안을 보내면 여기에 모여요.
               </p>
-              <Link href="/studio/settings/mcp-connections" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">AI 커넥터 관리</Link>
+              <Link href={AI_CONNECTORS_HREF} className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">AI 커넥터 관리</Link>
             </div>
           ) : (
             <ul aria-label="제안 목록" className="flex flex-col gap-6">

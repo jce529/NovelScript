@@ -9,11 +9,12 @@ import {
   type ModelChoice, type Selection,
 } from '@/lib/ai/providers/selection';
 import type { ProviderId } from '@/lib/ai/providers/types';
+import { DASHBOARD_ROUTES } from '@/lib/studio/dashboard-routes';
 
 export const PICKER_PROVIDER_LABELS: Record<ProviderId, string> = { gemini: 'Google Gemini', openai: 'OpenAI', anthropic: 'Anthropic' };
 export const PICKER_LOADING_MESSAGE = '사용 가능 여부를 확인하는 중이에요.';
 export const PICKER_ERROR_MESSAGE = '사용 가능 여부를 확인하지 못했어요. 다시 확인해 주세요.';
-export const KEY_MANAGEMENT_HREF = '/studio/settings/ai-providers';
+export const KEY_MANAGEMENT_HREF = DASHBOARD_ROUTES.writerAi.href;
 export const PICKER_DESCRIBED_BY_ID = 'ai-model-select-help';
 const SHORT_REASON = '서비스 키 미설정';
 

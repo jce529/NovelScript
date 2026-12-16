@@ -6,11 +6,13 @@ import { chatHistoryTurnContent, type ChatTurn } from '@/lib/ai/prompt';
 import type { ProviderId } from '@/lib/ai/providers/types';
 import type { KeySource } from '@/lib/ai/providers/selection';
 import { REFINE_LIMITS, type RefineChunkResult } from '@/lib/proposals/refine-shared';
+import { DASHBOARD_ROUTES } from '@/lib/studio/dashboard-routes';
 import { canEditChunk, type ChunkLike } from './review-model';
 
 export const REFINE_USER_LABEL = '나';
 export const REFINE_ASSISTANT_LABEL = 'AI';
-export const AI_PROVIDER_SETTINGS_HREF = '/studio/settings/ai-providers';
+export const AI_PROVIDER_SETTINGS_HREF = DASHBOARD_ROUTES.writerAi.href;
+export const AI_CONNECTORS_HREF = `${DASHBOARD_ROUTES.writerAi.href}/connectors` as const;
 
 export interface RefineMessage {
   role: 'user' | 'assistant';
