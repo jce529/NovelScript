@@ -37,7 +37,9 @@ export function SettingsNav({ role, pathname: pathnameProp }: { role: SettingsRo
   const groups = grouped(items);
   const chipRef = useRef<HTMLAnchorElement | null>(null);
 
-  const firstRender = useRef(true);
+  // Previous pathname, not a first-render flag: Strict Mode runs mount effects twice, which would
+  // defeat a boolean guard and focus the heading on first load.
+  const lastPathname = useRef(pathname);
 
   useEffect(() => {
     chipRef.current?.scrollIntoView?.({ inline: 'center', block: 'nearest' });
@@ -45,10 +47,8 @@ export function SettingsNav({ role, pathname: pathnameProp }: { role: SettingsRo
 
   // UI-SPEC: after moving between settings screens, focus the body's first h2 and start at the top.
   useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
-    }
+    if (lastPathname.current === pathname) return;
+    lastPathname.current = pathname;
     const heading = document.querySelector<HTMLElement>('[data-settings-main] h2');
     window.scrollTo({ top: 0 });
     if (heading) {
