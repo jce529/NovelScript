@@ -103,6 +103,12 @@ describe('SettingsNav', () => {
       expect(tag).toContain('focus-visible:outline-2');
     }
   });
+
+  it('the side menu column stretches so its sticky box stays in view on long screens', () => {
+    const html = renderToStaticMarkup(createElement(SettingsNav, { role: 'writer' }));
+    expect(html).toMatch(/<nav[^>]*class="[^"]*md:self-stretch[^"]*"[^>]*data-settings-nav="side"/);
+    expect(html).toContain('sticky top-[72px]');
+  });
 });
 
 describe('settings shell guards', () => {

@@ -59,7 +59,7 @@ export function SettingsNav({ role, pathname: pathnameProp }: { role: SettingsRo
 
   return (
     <>
-      <nav aria-label="설정 메뉴" className="hidden w-60 shrink-0 md:block" data-settings-nav="side">
+      <nav aria-label="설정 메뉴" className="hidden w-60 shrink-0 md:block md:self-stretch" data-settings-nav="side">
         <div className="sticky top-[72px] rounded-lg border border-border bg-card p-2">
           {groups.map(([group, groupItems], index) => (
             <div key={group} className={index > 0 ? 'mt-2 border-t border-border pt-2' : undefined}>
