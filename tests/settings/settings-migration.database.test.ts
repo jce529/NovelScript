@@ -132,6 +132,13 @@ describe.skipIf(!ready)('settings hub migration (0066, disposable DB)', () => {
       expect(await commentsEnabled(id)).toBe(true);
     });
 
+    it('does not let an authenticated client choose comments_enabled on insert', async () => {
+      const err = await errorOf(run(users.writer,
+        'insert into public.works (id, owner_id, title, comments_enabled) values ($1, $2, $3, true)',
+        [crypto.randomUUID(), users.writer, '권한 없음']));
+      expect(err.code).toBe('42501');
+    });
+
     it('lets a user change only their own default', async () => {
       await run(users.reader, 'update public.profiles set default_comments_enabled = false where id = $1', [users.writer]);
       expect((await profile(users.writer)).default_comments_enabled).toBe(true);
@@ -142,9 +149,9 @@ describe.skipIf(!ready)('settings hub migration (0066, disposable DB)', () => {
     it('lets a reader become a writer without a prior timestamp and records the DB time', async () => {
       expect((await profile(users.reader)).pen_name_set_at).toBeNull();
       await run(users.reader, "update public.profiles set role = 'writer', pen_name = $2, pen_name_bio = '소개' where id = $1",
-        [users.reader, `전환${tag}`]);
+        [users.reader, `전환Ab${tag}`]);
       const p = await profile(users.reader);
-      expect(p.pen_name).toBe(`전환${tag}`);
+      expect(p.pen_name).toBe(`전환Ab${tag}`);
       expect(p.pen_name_set_at).not.toBeNull();
       expect(Math.abs(Date.now() - p.pen_name_set_at!.getTime())).toBeLessThan(5 * 60_000);
     });
@@ -155,7 +162,30 @@ describe.skipIf(!ready)('settings hub migration (0066, disposable DB)', () => {
         [users.writer, `새이름${tag}`]));
       expect(err.message).toContain('pen_name_change_too_soon');
       expect(err.hint).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
+      // The hint is the next allowed time (set_at + 336h) rounded up to the second.
+      const setAt = (await profile(users.writer)).pen_name_set_at!.getTime();
+      const hinted = new Date(err.hint!).getTime();
+      expect(hinted).toBeGreaterThanOrEqual(setAt + 336 * 3_600_000);
+      expect(hinted - (setAt + 336 * 3_600_000)).toBeLessThan(1_000);
       expect((await profile(users.writer)).pen_name).toBe(`설정${tag}`);
+    });
+
+    it('treats a case-only change as a change (rejected within 14 days)', async () => {
+      await backdate(users.writer, '1 day');
+      const current = (await profile(users.writer)).pen_name!;
+      const err = await errorOf(run(users.writer, 'update public.profiles set pen_name = $2 where id = $1',
+        [users.writer, `${current}X`.toLowerCase()]));
+      expect(err.message).toContain('pen_name_change_too_soon');
+    });
+
+    it('trims surrounding whitespace (incl. tab and full-width space) so a padded same name is not a change', async () => {
+      await backdate(users.writer, '2 days');
+      const before = await profile(users.writer);
+      await run(users.writer, 'update public.profiles set pen_name = $2 where id = $1',
+        [users.writer, `\t${before.pen_name}\u3000 `]);
+      const after = await profile(users.writer);
+      expect(after.pen_name).toBe(before.pen_name);
+      expect(after.pen_name_set_at!.getTime()).toBe(before.pen_name_set_at!.getTime());
     });
 
     it('allows a change after the 14-day boundary and resets the timestamp', async () => {
@@ -188,7 +218,7 @@ describe.skipIf(!ready)('settings hub migration (0066, disposable DB)', () => {
 
     it('rejects names outside 2~20 characters', async () => {
       await backdate(users.writer, '20 days');
-      for (const name of ['가', 'a'.repeat(21), '  b  ']) {
+      for (const name of ['가', 'a'.repeat(21), '  b  ', '\t\t', '\u3000\u3000', `${' '.repeat(50)}ab${'c'.repeat(19)}`]) {
         const err = await errorOf(run(users.writer, 'update public.profiles set pen_name = $2 where id = $1', [users.writer, name]));
         expect(err.message).toContain('pen_name_invalid_length');
       }
@@ -198,8 +228,12 @@ describe.skipIf(!ready)('settings hub migration (0066, disposable DB)', () => {
       await backdate(users.writer, '20 days');
       const taken = (await profile(users.reader)).pen_name!;
       const err = await errorOf(run(users.writer, 'update public.profiles set pen_name = $2 where id = $1',
-        [users.writer, taken.toUpperCase() === taken ? taken : taken.toUpperCase()]));
+        [users.writer, taken.toUpperCase()]));
+      expect(taken.toUpperCase()).not.toBe(taken);
       expect(err.code).toBe('23505');
+      const padded = await errorOf(run(users.writer, 'update public.profiles set pen_name = $2 where id = $1',
+        [users.writer, ` ${taken} `]));
+      expect(padded.code).toBe('23505');
     });
 
     it('rejects clearing the name outside account deletion', async () => {
