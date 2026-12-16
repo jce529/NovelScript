@@ -159168,7 +159168,7 @@
       "source_file": ".planning/REQUIREMENTS.md",
       "source_location": null,
       "_origin": "req-link",
-      "requirement_status": "Planned (2026-12-15 PLAN 사용자 검증 끝, 실행 전)",
+      "requirement_status": "Code complete (사용자 검증 끝 2026-12-16, 브랜치 `claude/phase30-exec-a2138c` 미병합, 0064 일회용 DB만)",
       "requirement_phase": "Phase 30",
       "description": "작가 대시보드가 작품 카드 그리드(표지·연재 상태·무료/유료·최신 회차·업데이트일·연독률/완독률, 임시저장 작품 포함)와 `새 작품 만들기`를 보인다 — Phase 19 작품 홈과 역할을 나눈다 (RDATA-03 선행)"
     },
@@ -159180,7 +159180,7 @@
       "source_file": ".planning/REQUIREMENTS.md",
       "source_location": null,
       "_origin": "req-link",
-      "requirement_status": "Planned (2026-12-15 PLAN 사용자 검증 끝, 실행 전)",
+      "requirement_status": "Code complete (사용자 검증 끝 2026-12-16, 브랜치 `claude/phase30-exec-a2138c` 미병합, 0064 일회용 DB만)",
       "requirement_phase": "Phase 30",
       "description": "선택한 작품의 통계로 KPI 4개(연독률·평균 완독률·누적 조회·선호작)와 그래프 2종(회차별 완독률 / 회차 내 이탈 구간)을 보이고 가장 크게 하락한 지점을 표시한다 (RDATA-04 선행). 작품·회차가 없으면 `데이터 없음`"
     },
@@ -159192,7 +159192,7 @@
       "source_file": ".planning/REQUIREMENTS.md",
       "source_location": null,
       "_origin": "req-link",
-      "requirement_status": "Planned (2026-12-15 PLAN 사용자 검증 끝, 실행 전)",
+      "requirement_status": "Code complete (사용자 검증 끝 2026-12-16, 브랜치 `claude/phase30-exec-a2138c` 미병합, 0064 일회용 DB만)",
       "requirement_phase": "Phase 30",
       "description": "대시보드 오른쪽에 경제 관리 요약(토큰 잔액·토큰 충전·BYOK 관리 링크, 현금 환전은 비활성 `준비 중`)과 이번 달 작가 크레딧(정산 화면 링크)을 보인다"
     },

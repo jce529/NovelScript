@@ -58,3 +58,12 @@
 2026-12-15 | 32-plan rev2 | multi_file/medium | T4(대체) | opus (claude, 오케스트레이터 직접) | checker PASSED(경고 2: source_audit 범위 문구 → 반영, 08·09 단일 task 크기 → 수용) | 1 (Codex 한도로 planner 대체, 사용자 승인) | 2 (WARNING, sonnet) | routing_miss: gpt-6-sol 사용 한도(오후 10:32 재개) | 32-08을 08(계정)·09(AI)로 분리, 옛 09→10. 최종 PLAN 10개, 4 wave
 2026-12-15 | 32-plan-check | role-default | T3 | sonnet (claude) | 3회 실행: ISSUES(9) → ISSUES(5) → PASSED | 0 | 16 누적 | - | model_overrides gsd-plan-checker=sonnet
 2026-12-15 | 32-plan rev3 (30·31 중복 정리, 총괄 지시) | multi_file/medium | T3 | gemini-4-neon-medium (agy, accept-edits) | 1차 checker ISSUES(BLOCKER 1은 31-01 오독으로 기각, WARNING 2 반영) → 2차 수정 후 PASSED(경고 2: 30/31 소유 테스트 부재 시 중단 처리, 전체 tsc의 무관 오류 구분 → 실행자 판단) | 0 | 3 + 2 (sonnet) | - | codex 한도 → agy gemini-4-neon-medium 폴백, 해제 시각 오후 10:32. agy 1회차는 마지막 셸 명령 권한 거부로 요약 출력만 실패(편집은 완료). 32-05 summary.ts 생성 분기·자체 링크 상수 제거, 30-07 dashboard-routes.ts 재사용, 32-07 writerAi 플래그 전환
+
+<!-- 2026-12-16 Phase 30 execute ROUTING (원본: claude/phase30-exec-a2138c 30-ROUTING.md) -->
+2026-12-15 | 30-02 | routine→multi_file/medium | T3 | sonnet (claude, gsd-executor) | 통과 | 0 | 0 | - | 14 tests. 검증 agy gemini-4-neon-medium(plan) PASS. agy 1차 `--print-timeout 600` 단위 누락 오류, 2차 headless command 권한 거부로 무출력 → "셸 명령 금지·파일 읽기만" 지시로 3차 성공
+2026-12-15 | 30-03 | routine→multi_file/low | T2 | sonnet (claude, gsd-executor) | 통과 | 0 | - | - | 25 tests. 검증 테스트+오케스트레이터 재실행(위험 low·P3 참)
+2026-12-15 | 30-01 | multi_file/high | T4 | opus (claude, gsd-executor) | 통과 | 0 | 0 | - | 정적 5 + DB 26(read-boundary 20 + 선호작 6), 0064 일회용 DB만 적용. 검증 agy gemini-4-neon-medium(plan) PASS. .env.disposable에 MCP_DISPOSABLE_PROJECT_REF 없음 → read-boundary DB 테스트는 scratchpad 래퍼로 TEMPLATE_MIGRATION_DISPOSABLE_PROJECT_REF 전달해 실행
+2026-12-15 | 30-04 | multi_file/high | T4 | opus (claude, gsd-executor) | 통과 | 0 | 0 | - | 31 tests, tsc 0. 검증 agy gemini-4-neon-medium(plan) PASS. 실행 중 Claude 사용 한도로 세션 중단 → 한도 해제 후 이어서 확인(executor는 이미 완료)
+2026-12-15 | 30-05 | multi_file/medium | T4 | opus (claude, gsd-executor) | 통과 | 0 | - | - | 31 tests, tsc 0. 화면 검증은 30-07 브라우저 확인에서
+2026-12-15 | 30-06 | multi_file/medium | T4 | opus (claude, gsd-executor) | 통과 | 0 | - | - | 13 tests. 화면 검증은 30-07 브라우저 확인에서
+2026-12-15 | 30-07 | multi_file/high | T4 | opus (claude, gsd-executor) | 통과 | 0 | 1 (설계: x축 정렬) | - | 150 tests, tsc 0. 검증 오케스트레이터 브라우저(일회용 DB, 데스크톱·390px). BYOK 링크 비활성(계획 vs UI-SPEC) 사용자 확인 대기
