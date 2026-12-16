@@ -13,8 +13,18 @@ export function isSharedProjectRef(ref: string): boolean {
   return ref.trim().startsWith(SHARED_PROJECT_REF_PREFIX);
 }
 
+/**
+ * The disposable project ref the DB suites opt in with: `MCP_DISPOSABLE_PROJECT_REF`, else
+ * `TEMPLATE_MIGRATION_DISPOSABLE_PROJECT_REF` (the same ref, already in `.env.disposable`).
+ * Empty string when neither is set — the suites then skip. Never derived from the URLs, so a
+ * DB suite still needs an explicit disposable opt-in.
+ */
+export function disposableRef(env: Readonly<Record<string, string | undefined>> = process.env): string {
+  return (env.MCP_DISPOSABLE_PROJECT_REF?.trim() || env.TEMPLATE_MIGRATION_DISPOSABLE_PROJECT_REF?.trim() || '');
+}
+
 export function assertDisposableRef(env: NodeJS.ProcessEnv = process.env): string {
-  const ref = env.MCP_DISPOSABLE_PROJECT_REF?.trim();
+  const ref = disposableRef(env);
   const apiUrl = env.NEXT_PUBLIC_SUPABASE_URL;
   const dbUrl = env.SUPABASE_DB_URL;
   if (!ref || !apiUrl || !dbUrl) throw new Error('MCP disposable project env is incomplete');

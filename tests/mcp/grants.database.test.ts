@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import {
   cleanupMcpOAuth, createWriter, decodeClaims, issueMcpToken, type Writer,
 } from '../helpers/mcp-oauth';
+import { disposableRef } from '../helpers/disposable-ref';
 
 /**
  * 12-02 DB contract. Run only at 12-06 against a disposable project with 0037/0038
@@ -12,7 +13,7 @@ import {
  * SUPABASE_DB_URL marks this file for vitest's serialized db project.
  */
 const SHARED_PROJECT_REF_PREFIX = 'ymudwg';
-const ref = process.env.MCP_DISPOSABLE_PROJECT_REF?.trim();
+const ref = disposableRef();
 const dbUrl = process.env.SUPABASE_DB_URL;
 const apiUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const ready = Boolean(ref && dbUrl && apiUrl && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY

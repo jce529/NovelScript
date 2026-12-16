@@ -1,7 +1,7 @@
 import postgres from 'postgres';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createTestUser, deleteTestUser } from '../helpers/db';
-import { assertDisposableRef } from '../helpers/disposable-ref';
+import { assertDisposableRef, disposableRef } from '../helpers/disposable-ref';
 
 /**
  * 29-01 (0059_comments_foundation.sql) on a disposable Supabase project.
@@ -9,9 +9,9 @@ import { assertDisposableRef } from '../helpers/disposable-ref';
  * connections as `authenticated` / `anon` with PostgREST-style JWT claims, one transaction each,
  * so concurrent requests are real concurrent transactions.
  * Requires SUPABASE_DB_URL + NEXT_PUBLIC_SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY and
- * MCP_DISPOSABLE_PROJECT_REF (set by the disposable-DB wrapper). A skip is not a pass.
+ * a disposable ref (MCP_DISPOSABLE_PROJECT_REF or TEMPLATE_MIGRATION_DISPOSABLE_PROJECT_REF). A skip is not a pass.
  */
-const ready = Boolean(process.env.MCP_DISPOSABLE_PROJECT_REF?.trim() && process.env.SUPABASE_DB_URL
+const ready = Boolean(disposableRef() && process.env.SUPABASE_DB_URL
   && process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
 
 type Who = { id: string | null; oauth?: boolean };

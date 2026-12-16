@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { adminClient, createTestUser, deleteTestUser, signedInClient } from './db';
+import { disposableRef } from './disposable-ref';
 
 /**
  * Real Supabase OAuth 2.1 flow for the 12-06 disposable-project gate:
@@ -28,7 +29,7 @@ export function decodeClaims(token: string): Claims {
 
 /** Same guard the DB suites inline: env ref must match API and DB URL and must not be the shared project. */
 export function assertDisposableSupabase(): { ref: string; apiUrl: string; anonKey: string } {
-  const ref = process.env.MCP_DISPOSABLE_PROJECT_REF?.trim();
+  const ref = disposableRef();
   const apiUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const dbUrl = process.env.SUPABASE_DB_URL;

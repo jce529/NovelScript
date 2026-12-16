@@ -4,7 +4,7 @@ import {
   callWhoami, cleanupMcpOAuth, createWriter, issueMcpToken, secondsLeft,
   type IssuedToken, type Writer,
 } from '../helpers/mcp-oauth';
-import { assertDisposableRef } from '../helpers/disposable-ref';
+import { assertDisposableRef, disposableRef } from '../helpers/disposable-ref';
 
 /**
  * D-12 regression: a token issued BEFORE disconnect must be refused by the real /mcp
@@ -13,7 +13,7 @@ import { assertDisposableRef } from '../helpers/disposable-ref';
  * Supabase OAuth server (DCR, authorization path /oauth/consent) enabled.
  * SUPABASE_DB_URL marks this file for vitest's serialized db project.
  */
-const ref = process.env.MCP_DISPOSABLE_PROJECT_REF?.trim();
+const ref = disposableRef();
 const dbUrl = process.env.SUPABASE_DB_URL;
 const apiUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const ready = Boolean(ref && dbUrl && apiUrl && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY

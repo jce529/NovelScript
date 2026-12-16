@@ -1,7 +1,7 @@
 import postgres from 'postgres';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createTestUser, deleteTestUser } from '../helpers/db';
-import { assertDisposableRef } from '../helpers/disposable-ref';
+import { assertDisposableRef, disposableRef } from '../helpers/disposable-ref';
 
 /**
  * 29-02 (0060_comment_moderation.sql) on a disposable Supabase project, on top of 0059.
@@ -10,7 +10,7 @@ import { assertDisposableRef } from '../helpers/disposable-ref';
  * PostgREST-style JWT claims, so concurrent administrator submissions are real concurrent
  * transactions. A skip is not a pass.
  */
-const ready = Boolean(process.env.MCP_DISPOSABLE_PROJECT_REF?.trim() && process.env.SUPABASE_DB_URL
+const ready = Boolean(disposableRef() && process.env.SUPABASE_DB_URL
   && process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
 
 const CATEGORIES = ['욕설·비하·혐오', '스포일러', '광고·도배', '기타'];

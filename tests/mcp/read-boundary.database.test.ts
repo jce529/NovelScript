@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import postgres from 'postgres';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { assertDisposableRef } from '../helpers/disposable-ref';
+import { assertDisposableRef, disposableRef } from '../helpers/disposable-ref';
 import {
   cleanupMcpOAuth, createWriter, decodeClaims, issueMcpToken, restRows,
   type IssuedToken, type Writer,
@@ -23,7 +23,7 @@ import {
 const dbUrl = process.env.SUPABASE_DB_URL;
 const apiUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-const ready = Boolean(process.env.MCP_DISPOSABLE_PROJECT_REF?.trim() && dbUrl && apiUrl && anonKey
+const ready = Boolean(disposableRef() && dbUrl && apiUrl && anonKey
   && process.env.SUPABASE_SERVICE_ROLE_KEY);
 
 const READ_TABLES = ['works', 'chapters', 'kb_nodes', 'work_ai_instructions'] as const;
