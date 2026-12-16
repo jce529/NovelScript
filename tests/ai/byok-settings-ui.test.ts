@@ -25,7 +25,7 @@ vi.mock('@/components/ui/label', () => ({ Label: ({ children, ...props }: MockPr
 
 import ByokKeyCards from '@/app/studio/settings/ai-providers/ByokKeyCards';
 import type { ByokCardData } from '@/app/studio/settings/ai-providers/ByokKeyCards';
-import AiProvidersSettingsPage from '@/app/studio/settings/ai-providers/page';
+import AiProvidersSettingsPage from '@/app/settings/writer/ai/page';
 
 const cards = (registered = false, replacement: string | null = null): ByokCardData[] => (['openai', 'anthropic', 'gemini'] as const).map((providerId) => ({
   providerId, label: providerId === 'openai' ? 'OpenAI' : providerId === 'anthropic' ? 'Anthropic' : 'Gemini',

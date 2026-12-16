@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 
 // Phase 16 BUG-05: at 375px the account default-model select clipped its label and the upload
 // dialog mode buttons wrapped 2+1.
-const settings = readFileSync('app/studio/settings/ai-providers/page.tsx', 'utf8');
+const settings = readFileSync('app/settings/writer/ai/page.tsx', 'utf8');
 const moveDialogs = readFileSync('components/studio/kb-node-dialogs.tsx', 'utf8');
 const dialog = readFileSync('app/studio/[workId]/chapters/[chapterId]/ai-panel/UploadFilesDialog.tsx', 'utf8');
 

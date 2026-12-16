@@ -4,8 +4,10 @@ import { revalidatePath } from 'next/cache';
 import { isAccountActive } from '@/lib/auth/account';
 import { findActiveMcpConnection, revokeMcpConnectionInDatabase } from '@/lib/mcp/connections';
 import { createClient } from '@/lib/supabase/server';
+import { DASHBOARD_ROUTES } from '@/lib/studio/dashboard-routes';
 
-const settingsPath = '/studio/settings/mcp-connections';
+// 32-07: the connector list now lives in the settings hub (writer group).
+const settingsPath = `${DASHBOARD_ROUTES.writerAi.href}/connectors` as const;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type DisconnectMcpConnectionResult =

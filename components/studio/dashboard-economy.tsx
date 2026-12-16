@@ -73,8 +73,8 @@ export function DashboardRouteLink({ entry, label }: DashboardRouteLinkProps) {
 }
 
 /**
- * 전체 폭 아웃라인 버튼 형태의 BYOK 목적지. `resolveByokLink`가 항상 활성 링크를 준다
- * (`writerAi` 켜짐 → 허브, 꺼짐 → 기존 `/studio/settings/ai-providers`).
+ * 전체 폭 아웃라인 버튼 형태의 BYOK 목적지. `resolveByokLink`가 허브 AI 키 화면으로 가는
+ * 항상 활성 링크를 준다(32-07에서 기존 화면 폴백 제거).
  */
 function ByokRouteButton({ entry, label }: DashboardRouteLinkProps) {
   const link: ResolvedDashboardLink = resolveByokLink(entry);

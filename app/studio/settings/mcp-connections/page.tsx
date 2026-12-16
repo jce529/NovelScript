@@ -1,27 +1,22 @@
 import { redirect } from 'next/navigation';
-import { isAccountActive } from '@/lib/auth/account';
-import { getMcpPublicOrigin } from '@/lib/mcp/auth';
-import { listMcpConnections } from '@/lib/mcp/connections';
-import { createClient } from '@/lib/supabase/server';
-import ConnectionCards from './ConnectionCards';
+import { DASHBOARD_ROUTES } from '@/lib/studio/dashboard-routes';
 
-export default async function McpConnectionsSettingsPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect('/login');
-  const { data: profile } = await supabase.from('profiles').select('role, deleted_at').eq('id', user.id).maybeSingle();
-  if (!profile || !isAccountActive(profile)) redirect('/login');
-  if (profile.role !== 'writer') redirect('/studio');
-
-  const result = await listMcpConnections(supabase, user.id);
-  const origin = getMcpPublicOrigin();
-  const connectorUrl = origin ? `${origin}/mcp` : '';
-
-  return <main className="mx-auto flex max-w-2xl flex-col gap-6 p-4 md:p-8">
-    <div>
-      <h1 className="text-2xl font-semibold">AI 커넥터</h1>
-      <p className="mt-2 text-sm text-muted-foreground">Claude 같은 외부 AI가 내 NovelScript 계정에 연결된 목록이에요. 연결을 해제하면 다음 호출부터 차단돼요.</p>
-    </div>
-    <ConnectionCards initialConnections={result.connections} loadError={!result.ok} connectorUrl={connectorUrl} />
-  </main>;
+/**
+ * 32-07 (D-04): AI 커넥터 moved to the settings hub. This old address only redirects and keeps its
+ * query string. ConnectionCards and the disconnect action in this folder are reused by the hub page.
+ */
+export default async function McpConnectionsSettingsRedirect({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    const first = Array.isArray(value) ? value[0] : value;
+    if (typeof first === 'string') query.set(key, first);
+  }
+  const target = `${DASHBOARD_ROUTES.writerAi.href}/connectors`;
+  const qs = query.toString();
+  redirect(qs ? `${target}?${qs}` : target);
 }

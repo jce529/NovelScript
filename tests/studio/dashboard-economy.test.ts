@@ -79,14 +79,14 @@ describe('DashboardEconomy', () => {
     expect(html).not.toContain('잔액을 확인하지 못했어요');
   });
 
-  it('renders disabled destinations as aria-disabled spans with 준비 중; BYOK falls back to the existing key page', () => {
+  it('renders disabled destinations as aria-disabled spans with 준비 중; BYOK still links to the hub', () => {
     const html = render({ balance: 1, authorCreditThisPeriod: 1 }, allDisabled);
     const anchors = html.match(/<a[\s>][^>]*>/g) ?? [];
     expect(anchors).toHaveLength(1);
-    expect(anchors[0]).toContain('href="/studio/settings/ai-providers"');
+    expect(anchors[0]).toContain('href="/settings/writer/ai"');
     expect(html).not.toContain('/studio/economy');
     expect(html).not.toContain('/studio/earnings');
-    expect(html).not.toContain('/settings/writer/ai');
+    expect(html).not.toContain('/studio/settings/ai-providers');
     expect(html).toContain('외부 API 키(BYOK) 등록·관리');
     const disabledSpans = html.match(/<span[^>]*aria-disabled="true"/g) ?? [];
     expect(disabledSpans.length).toBe(2);

@@ -19,23 +19,30 @@
  * (`app/studio/economy/page.tsx`, `app/studio/earnings/page.tsx`, `app/settings/writer/ai/page.tsx`)의
  * 존재(`existsSync`)와 일치하는지 검사한다. 31/32가 route를 추가하고 플래그를 바꾸지 않으면 일부러 실패한다.
  *
- * BYOK 버튼은 `resolveByokLink()`를 쓴다(2026-12-15 사용자 결정): `writerAi`가 켜져 있으면 허브
- * `/settings/writer/ai`, 꺼져 있는 동안(Phase 32 전)은 기존 키 관리 화면 `BYOK_LEGACY_HREF`
- * (`/studio/settings/ai-providers`)로 항상 활성 링크를 준다. Phase 32는 `writerAi` 플래그만 켜면 된다.
+ * BYOK 버튼은 `resolveByokLink()`를 쓴다. Phase 30은 Phase 32 전까지 기존 키 관리 화면으로 보내는
+ * 임시 폴백을 두었으나(2026-12-15 사용자 결정), 32-07이 허브 화면을 만들고 `writerAi`를 켜면서 폴백을
+ * 없앴다. 이제 BYOK 버튼은 항상 `writerAi.href`(허브 AI 키 화면)로 간다. 옛 주소는 리다이렉트만 한다.
+ *
+ * `href`는 리터럴 타입으로 유지한다(32-09: `lib/ai/chat-request.ts`의 `settingsHref` 리터럴 타입이
+ * `DASHBOARD_ROUTES.writerAi.href`를 쓴다). `enabled`는 boolean으로 둔다(테스트가 플래그를 바꿔 렌더한다).
  * 비활성 항목은 링크를 만들지 않는다(T-30-11): 화면은 `aria-disabled="true"` span + `준비 중` 칩으로 그린다.
  */
 
-export type DashboardRouteEntry = { readonly href: string; readonly enabled: boolean };
+export type DashboardRouteEntry<H extends string = string> = { readonly href: H; readonly enabled: boolean };
 
 export type DashboardRouteKey = 'economy' | 'earnings' | 'writerAi';
 
-export const DASHBOARD_ROUTES: { readonly [K in DashboardRouteKey]: DashboardRouteEntry } = {
+export const DASHBOARD_ROUTES: {
+  readonly economy: DashboardRouteEntry<'/studio/economy'>;
+  readonly earnings: DashboardRouteEntry<'/studio/earnings'>;
+  readonly writerAi: DashboardRouteEntry<'/settings/writer/ai'>;
+} = {
   /** Phase 31 경제 관리 상세. route: app/studio/economy/page.tsx (31-02에서 생성, 2026-12-16). */
   economy: { href: '/studio/economy', enabled: true },
   /** Phase 31 정산·수익 내역. route: app/studio/earnings/page.tsx (31-03에서 생성, 2026-12-16). */
   earnings: { href: '/studio/earnings', enabled: true },
-  /** Phase 32 설정 허브 작가 AI 키(BYOK). route: app/settings/writer/ai/page.tsx (2026-12-15 기준 없음). */
-  writerAi: { href: '/settings/writer/ai', enabled: false },
+  /** Phase 32 설정 허브 작가 AI 키(BYOK). route: app/settings/writer/ai/page.tsx (32-07에서 생성, 2026-12-16). */
+  writerAi: { href: '/settings/writer/ai', enabled: true },
 };
 
 export type ResolvedDashboardLink = { kind: 'link'; href: string } | { kind: 'disabled' };
@@ -45,15 +52,9 @@ export function resolveDashboardLink(entry: DashboardRouteEntry): ResolvedDashbo
   return entry.enabled ? { kind: 'link', href: entry.href } : { kind: 'disabled' };
 }
 
-/**
- * Phase 32 전까지의 BYOK 키 관리 화면(기존 경로, 2026-12-15 사용자 결정으로 유지).
- * `DASHBOARD_ROUTES`의 항목이 아니다 — 폴백 전용이다.
- */
-export const BYOK_LEGACY_HREF = '/studio/settings/ai-providers';
-
-/** BYOK 버튼 목적지. `writerAi`가 켜져 있으면 허브, 아니면 기존 화면. 항상 활성 링크다. */
+/** BYOK 버튼 목적지. 허브 AI 키 화면(`writerAi.href`)으로 가는 항상 활성 링크다(32-07에서 폴백 제거). */
 export function resolveByokLink(
   writerAi: DashboardRouteEntry = DASHBOARD_ROUTES.writerAi,
 ): { kind: 'link'; href: string } {
-  return { kind: 'link', href: writerAi.enabled ? writerAi.href : BYOK_LEGACY_HREF };
+  return { kind: 'link', href: writerAi.href };
 }
