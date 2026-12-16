@@ -29,7 +29,8 @@ const allEnabled: Routes = {
 };
 
 function render(summary: { balance: number | null; authorCreditThisPeriod: number | null }, routes: Routes = allDisabled) {
-  return renderToStaticMarkup(createElement(DashboardEconomy, { summary, routes }));
+  // 31 added spend / top-up to EconomySummary; the dashboard card does not read them.
+  return renderToStaticMarkup(createElement(DashboardEconomy, { summary: { spendThisPeriod: null, topUpThisPeriod: null, ...summary }, routes }));
 }
 
 describe('formatCreditValue', () => {

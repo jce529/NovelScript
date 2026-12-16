@@ -160,6 +160,9 @@ const EXPOSED_DEFINER_RPCS: Record<string, RpcClass> = {
   'report_comment(uuid,text)': 'block',
   // 0064 (30-01): owner-only bookmark count for the author dashboard (browser session only).
   'author_work_bookmark_count(uuid)': 'block',
+  // 0065 (31-01): owner-only settlement breakdown (CONTENT_SALE ledger -> chapters / KST days), browser session only.
+  // regprocedure spelling of author_settlement_breakdown(timestamptz,timestamptz,uuid).
+  'author_settlement_breakdown(timestamp with time zone,timestamp with time zone,uuid)': 'block',
 };
 const RAISING_BLOCKED_RPCS = Object.entries(EXPOSED_DEFINER_RPCS)
   .filter(([sig, kind]) => kind === 'block' && sig !== 'current_user_can_write()')
