@@ -7,18 +7,14 @@ import { getServiceAvailability } from '@/lib/ai/providers/service-availability'
 import { loadMonthlyByokUsage } from '@/lib/ai/usage';
 import type { ProviderId } from '@/lib/ai/providers/types';
 import { getWriterSettingsViewer } from '@/lib/settings/viewer';
-import { DASHBOARD_ROUTES } from '@/lib/studio/dashboard-routes';
 import { saveDefaultAction } from '@/app/studio/settings/ai-providers/actions';
 import ByokKeyCards from '@/app/studio/settings/ai-providers/ByokKeyCards';
 import { BYOK_COPY, PROVIDER_LABEL } from '@/lib/ai/providers/byok-copy';
-import Link from 'next/link';
-
-const CONNECTORS_HREF = `${DASHBOARD_ROUTES.writerAi.href}/connectors` as const;
 
 /**
  * 32-07 (D-04·D-14): the former studio AI provider settings body inside the settings hub
  * (AI 키 · 모델 · 사용량). Same data, components and copy; no own header/main/h1 (the hub shell
- * owns them), the page title is an h2. Writer-only via app/settings/writer/layout.tsx.
+ * owns them), the page title is an h2. No link to AI 커넥터: the hub menu already has it. Writer-only via app/settings/writer/layout.tsx.
  */
 export default async function WriterAiSettingsPage({
   searchParams,
@@ -115,7 +111,6 @@ export default async function WriterAiSettingsPage({
           </div>
           <ByokKeyCards cards={cards} />
         </section>
-        <Link href={CONNECTORS_HREF} className="inline-flex min-h-11 items-center self-start text-sm text-muted-foreground underline underline-offset-4 hover:underline">AI 커넥터 관리</Link>
     </>
   );
 }

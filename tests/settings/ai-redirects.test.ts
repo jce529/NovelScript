@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 vi.mock('next/navigation', () => ({
   redirect: (to: string) => {
@@ -31,5 +31,11 @@ describe('old AI settings URLs', () => {
     expect(existsSync('app/settings/writer/ai/page.tsx')).toBe(true);
     expect(existsSync('app/settings/writer/ai/connectors/page.tsx')).toBe(true);
     expect(existsSync('app/settings/writer/layout.tsx')).toBe(true);
+  });
+
+  it('the AI key page has no AI 커넥터 link: the hub menu already offers it', () => {
+    const src = readFileSync('app/settings/writer/ai/page.tsx', 'utf8');
+    expect(src).not.toContain('/connectors');
+    expect(src).not.toContain('AI 커넥터 관리');
   });
 });
