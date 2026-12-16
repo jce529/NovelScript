@@ -67,3 +67,10 @@
 2026-12-15 | 30-05 | multi_file/medium | T4 | opus (claude, gsd-executor) | 통과 | 0 | - | - | 31 tests, tsc 0. 화면 검증은 30-07 브라우저 확인에서
 2026-12-15 | 30-06 | multi_file/medium | T4 | opus (claude, gsd-executor) | 통과 | 0 | - | - | 13 tests. 화면 검증은 30-07 브라우저 확인에서
 2026-12-15 | 30-07 | multi_file/high | T4 | opus (claude, gsd-executor) | 통과 | 0 | 1 (설계: x축 정렬) | - | 150 tests, tsc 0. 검증 오케스트레이터 브라우저(일회용 DB, 데스크톱·390px). BYOK 링크 비활성(계획 vs UI-SPEC) 사용자 확인 대기
+
+<!-- 2026-12-16 Phase 31 execute ROUTING (원본: claude/phase31-exec-1f6fc0 31-ROUTING.md) -->
+2026-12-16 | 31-01 (execute) | review(multi_file 0.61/architectural 0.39→높은 쪽)/high(0.99) | T4 | opus (claude, 실행 세션 직접) | - | 0 | - | - | P1 0.30·P2 0.86 → Claude. 마이그레이션·DEFINER RPC·원격 일회용 DB 필요. 검증자 gemini-4-neon-high(agy, plan 모드)
+2026-12-16 | 31-02 (execute) | multi_file(0.97)/review(medium 0.53·high 0.35→high) | T4 | opus (claude, 실행 세션 직접) | - | 0 | - | - | P1 0.23·P2 0.77 → Claude. P4 0.73 경계
+2026-12-16 | 31-03 (execute) | multi_file(0.98)/review(high 0.52·medium 0.34→high) | T4 | opus (claude, 실행 세션 직접) | - | 0 | - | - | P1 0.24·P2 0.73 → Claude(P2 경계)
+2026-12-16 | 31-04 (execute) | routine(0.83)/low(0.93) | T2→Claude 칸 없음 → sonnet 대상 | opus (claude, 실행 세션 직접) | - | 0 | - | - | P2 0.81 → Claude. 1파일 + 브라우저 사람 확인 checkpoint가 이 세션 도구라 실행 세션이 직접 함(routing_miss 후보: 티어 초과)
+2026-12-16 | 31-01~04 (결과) | - | - | opus (claude, 실행 세션 직접) | 31-01 검증자 지적 5건 중 4건 반영 후 통과, 31-02~04 1차 통과 | 0 | 31-01 gemini-4-neon-high 5(WARNING 4·INFO 1, 1건은 D-13과 충돌해 Phase 34 후속) | 31-04 티어 초과(T2 대상을 opus가 수행) | unit 4390·tsc·eslint 통과, 일회용 DB 0065 테스트 32/32. 사람 확인 checkpoint는 사용자 요청으로 Claude가 브라우저 점검 수행, 점검에서 UI 3건 수정(4e7c428)

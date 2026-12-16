@@ -159204,7 +159204,7 @@
       "source_file": ".planning/REQUIREMENTS.md",
       "source_location": null,
       "_origin": "req-link",
-      "requirement_status": "Planned (2026-12-15 PLAN 사용자 검증 끝, 실행 전)",
+      "requirement_status": "Code complete (사용자 검증 끝 2026-12-16, 브랜치 `claude/phase31-exec-1f6fc0` 미병합, 0065 일회용 DB만)",
       "requirement_phase": "Phase 31",
       "description": "작가가 경제 관리 상세에서 기간(7일·이번 달·30일)별 KPI·일별 누적 막대(AI 코워커 대화·AI 이미지 생성·회차 구매)·작품별/모델별 소모를 본다 (내 키 모델은 호출 수만 표시하고 `차감 없음`)"
     },
@@ -159216,7 +159216,7 @@
       "source_file": ".planning/REQUIREMENTS.md",
       "source_location": null,
       "_origin": "req-link",
-      "requirement_status": "Planned (2026-12-15 PLAN 사용자 검증 끝, 실행 전)",
+      "requirement_status": "Code complete (사용자 검증 끝 2026-12-16, 브랜치 `claude/phase31-exec-1f6fc0` 미병합, 0065 일회용 DB만)",
       "requirement_phase": "Phase 31",
       "description": "작가가 거래 내역 표(전체·소모·충전·작가 크레딧 필터)를 보고 CSV로 내려받는다"
     },
@@ -159228,7 +159228,7 @@
       "source_file": ".planning/REQUIREMENTS.md",
       "source_location": null,
       "_origin": "req-link",
-      "requirement_status": "Planned (2026-12-15 PLAN 사용자 검증 끝, 실행 전)",
+      "requirement_status": "Code complete (사용자 검증 끝 2026-12-16, 브랜치 `claude/phase31-exec-1f6fc0` 미병합, 0065 일회용 DB만)",
       "requirement_phase": "Phase 31",
       "description": "작가가 정산·수익 화면에서 기간·작품별 크레딧(소장·대여·누적·결제 독자 수), 일별 막대, 회차별 표를 본다 — 90/10 잠정 안내 배너를 보이고 현금 환전은 지원하지 않는다 (PAY-02 데이터 사용, 대여 건수는 대여 도입 전까지 0)"
     },

@@ -889,17 +889,19 @@ Plans:
 **Requirements**: HUB-04, HUB-05, HUB-06
 **Depends on:** Phase 30 (대시보드 진입), Phase 6 (작가 정산 DB), Phase 11 (AI 사용 기록)
 **UI hint**: yes
-**Plans:** 4 plans
+**Plans:** 4/4 plans complete
 
 **Status (2026-12-15):** Discussed + UI-SPEC approved — 사용자 검증 끝. 산출물 `31-CONTEXT.md`(D-01~D-20)·`31-DISCUSSION-LOG.md`·`31-UI-SPEC.md`(ui-checker 통과)·목업 https://claude.ai/artifact/P7MPvp268FxWQWwRh2vV5z, 브랜치 `refs/heads/claude/phase31-economy-67a85e`(HEAD `2af6dee`, 2026-12-15 master 병합). 주소 `/studio/economy`·`/studio/earnings`, 빵부스러기 → `/studio/dashboard`(30), 32 지갑 `/settings/wallet`에서 진입. 대시보드 요약 숫자는 31 소유 `lib/economy/summary.ts`를 30이 재사용. plan 때 회차별 정산용 SECURITY DEFINER 읽기 RPC 마이그레이션 필요(`order_items` RLS, `mcp_reject_oauth_caller` 가드, 번호는 0063~ 중 30·32와 조율). AI 이미지 생성·대여·환불은 후속 phase.
 
 **Plan (2026-12-15):** 사용자 검증 끝. PLAN 4개(4 wave(직렬)), 브랜치 `refs/heads/claude/phase31-plan-b2b192`(HEAD `6eed230`, 2026-12-15 master 병합). 마이그레이션 0065(`author_settlement_breakdown` SECURITY DEFINER RPC, `mcp_reject_oauth_caller` 가드, 회차 미귀속·환불 차감 줄 포함). 30의 `getEconomySummary`에 `spendThisPeriod`·`topUpThisPeriod`를 더하고 기간은 `this_month`·`7d`·`30d`·`all`. 30 실행 뒤에 실행. 실행 순서는 30 → 31 → 32로 고정.
 
+**Execute (2026-12-16):** Code complete — 사용자 검증 끝("검증 끝, 보고해"). 브랜치 `refs/heads/claude/phase31-exec-1f6fc0`(HEAD `b776763`, Phase 30 브랜치 `d4ff5b2` 위에 쌓음, master 미병합 — 병합은 30 → 31 순). 4/4 SUMMARY. unit 4,390·tsc·eslint 통과, 일회용 DB 32/32(정산 12·read-boundary 20, RPC 합계 = 원장 SQL = `getEconomySummary`), 브라우저 점검(360~1024px, 기간·필터·CSV 4종·더보기·오류 복구·독자 403·구매자 정보/원화 없음) 통과 — 점검에서 화면 문제 3건 수정(`4e7c428`). 0065는 일회용 DB만(공유 DB 미적용). economy·earnings 플래그 켬, 프로필 메뉴에 `경제 관리`·`정산·수익`. 추가 `b776763`: 프로필 메뉴 팝오버가 이동 뒤에도 열려 있던 기존 문제 수정(`account-panel.tsx`). 남은 것: REFUNDED 주문 크레딧 귀속 → Phase 34, 대여 값 → Phase 33(지금 0·준비 중), 정산 더보기 버튼은 시드가 50묶음 미만이라 라우트·unit으로만 확인.
+
 Plans:
-- [ ] 31-01-PLAN.md — wave 1: KST 기간·지갑 집계·0065 정산 RPC·CSV 계약
-- [ ] 31-02-PLAN.md — wave 2: 경제 관리 상세(`/studio/economy`)·거래 표·CSV
-- [ ] 31-03-PLAN.md — wave 3: 정산·수익(`/studio/earnings`) 작품·회차별 화면·CSV
-- [ ] 31-04-PLAN.md — wave 4: 작가 메뉴 연결·일회용 DB 사람 확인
+- [x] 31-01-PLAN.md — wave 1: KST 기간·지갑 집계·0065 정산 RPC·CSV 계약
+- [x] 31-02-PLAN.md — wave 2: 경제 관리 상세(`/studio/economy`)·거래 표·CSV
+- [x] 31-03-PLAN.md — wave 3: 정산·수익(`/studio/earnings`) 작품·회차별 화면·CSV
+- [x] 31-04-PLAN.md — wave 4: 작가 메뉴 연결·일회용 DB 사람 확인
 
 ### Phase 32: 통합 설정 허브 (계정 · AI · 작품)
 
@@ -1059,7 +1061,7 @@ Plans:
 | 28. 작가 페이지 · 작가 알림 구독 | 4/4 | Code complete — 단위 63/63·DB 16/16(일회용 DB, 0057 일회용만 적용)·익명 브라우저 UAT 통과. 로그인 상태 UAT(구독 토글·본인 페이지·정지 계정·더보기) 미검증. 브랜치 `claude/phase28-author-page-fdeb9c`(`812b22f`~`d312a39`) master 병합(`19e4627`, 2026-11-18), 공유 DB 미적용 | - |
 | 29. 댓글 · 댓글 신고 처리 | 9/9 | Code complete — 사용자 검증 끝(2026-12-14), master 병합(`97fd7b2`, 2026-12-14). 0059·0060 일회용 DB만, UAT 통과, BUG-01 수정. 남은 것: 스크린리더 낭독, O4 계정 정지 배너 (목업 Artifact는 2026-11-13 발행본) | - |
 | 30. 작가 대시보드 (작품 카드 · 완독률 · 이탈 구간) | 7/7 | Code complete — 사용자 검증 끝(2026-12-16), 브랜치 `refs/heads/claude/phase30-exec-a2138c` 미병합. 0064 일회용 DB만 | - |
-| 31. 작가 경제 관리 · 정산 화면 | 0/4 | Planned — 사용자 검증 끝(2026-12-15), 브랜치 `refs/heads/claude/phase31-plan-b2b192` master 병합(2026-12-15) — 다음 execute | - |
+| 31. 작가 경제 관리 · 정산 화면 | 4/4 | Code complete — 사용자 검증 끝(2026-12-16), 브랜치 `refs/heads/claude/phase31-exec-1f6fc0` 미병합(30 위에 쌓음). 0065 일회용 DB만 | - |
 | 32. 통합 설정 허브 (계정 · AI · 작품) | 0/10 | Planned — 사용자 검증 끝(2026-12-15), 브랜치 `refs/heads/claude/phase32-plan-9ede35` master 병합(2026-12-15) — 다음 execute | - |
 | 33. 소장 · 대여 · 정주행 (Phase 6 확장) | 0/0 | Not planned (v1.2) | - |
 | 34. 구독 플랜 · 결제 내역 · 영수증 · 환불 | 0/0 | Not planned (v1.2) | - |
