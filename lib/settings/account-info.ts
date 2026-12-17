@@ -1,4 +1,5 @@
 import type { User } from '@supabase/supabase-js';
+import { getIdentityVerification } from '@/lib/auth/verification';
 
 /**
  * 32-03 (D-08): what the shared account screen shows about the signed-in user, derived from the
@@ -32,9 +33,9 @@ export function maskEmail(email: string | null | undefined): string {
   return `${keep}***@${domain}`;
 }
 
+/** Phase 25: delegates to the single contract in `lib/auth/verification.ts`. */
 export function isVerifiedUser(user: SessionUser): boolean {
-  if (user.phone_confirmed_at) return true;
-  return (user.identities ?? []).some((identity) => identity.provider === 'google' || identity.provider === 'kakao');
+  return getIdentityVerification(user).verified;
 }
 
 /** Phase 25 screen address. null until Phase 25 ships: the `본인 확인하기` button is not rendered. */
