@@ -474,9 +474,9 @@ Explicitly excluded. Documented to prevent scope creep.
 | HUB-04 | Phase 31 | Code complete (사용자 검증 끝 2026-12-16, 브랜치 `claude/phase31-exec-1f6fc0` 미병합, 0065 일회용 DB만) |
 | HUB-05 | Phase 31 | Code complete (사용자 검증 끝 2026-12-16, 브랜치 `claude/phase31-exec-1f6fc0` 미병합, 0065 일회용 DB만) |
 | HUB-06 | Phase 31 | Code complete (사용자 검증 끝 2026-12-16, 브랜치 `claude/phase31-exec-1f6fc0` 미병합, 0065 일회용 DB만) |
-| HUB-07 | Phase 32 | Planned (2026-12-15 PLAN 사용자 검증 끝, 실행 전) |
-| HUB-08 | Phase 32 | Planned (2026-12-15 PLAN 사용자 검증 끝, 실행 전) |
-| HUB-09 | Phase 32 | Planned (2026-12-15 PLAN 사용자 검증 끝, 실행 전) |
+| HUB-07 | Phase 32 | Code complete (사용자 검증 끝 2026-12-17, 브랜치 `claude/phase32-exec-284060` 미병합, 0066 일회용 DB만) |
+| HUB-08 | Phase 32 | Code complete (사용자 검증 끝 2026-12-17, 브랜치 `claude/phase32-exec-284060` 미병합, 0066 일회용 DB만) |
+| HUB-09 | Phase 32 | Code complete (사용자 검증 끝 2026-12-17, 브랜치 `claude/phase32-exec-284060` 미병합, 0066 일회용 DB만) |
 | RENT-01 | Phase 33 | Not started (v1.2 후보) |
 | RENT-02 | Phase 33 | Not started (v1.2 후보) |
 | RENT-03 | Phase 33 | Not started (v1.2 후보) |

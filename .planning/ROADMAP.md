@@ -910,23 +910,25 @@ Plans:
 **Requirements**: HUB-07, HUB-08, HUB-09
 **Depends on:** Phase 10·16 (AI 설정·계정 요약), Phase 31 (지갑·정산 링크)
 **UI hint**: yes
-**Plans:** 10 plans
+**Plans:** 10/10 plans complete
 
 **Status (2026-12-15):** Discussed + UI-SPEC approved — 사용자 검증 끝. 산출물 `32-CONTEXT.md`(D-14 메뉴 재편 포함)·`32-DISCUSSION-LOG.md`·`32-UI-SPEC.md`(ui-checker 6/6, D-14 뒤 재검증은 메뉴·주소만 바뀌어 생략)·목업 https://claude.ai/artifact/3YoUEifZ8HJXtgJi9Tf92m, 브랜치 `refs/heads/claude/phase32-settings-93db96`(HEAD `0c0b880`, 2026-12-15 master 병합). 허브 `/settings`(`/settings/account`·`/settings/wallet`·`/settings/writer/*`), `/account`·`/studio/settings/ai-providers`·`/studio/settings/mcp-connections`는 리다이렉트. AI 키는 독자에게 보이지 않음(`/account` BYOK 요약 카드 삭제). 작가 이름 14일에 1번(`pen_name_set_at`). 작품별 기본 가격은 만들지 않음(플랫폼 고정). 25 본인 확인 버튼·31 정산 링크는 해당 phase 병합 전까지 숨김. plan 때 마이그레이션(새 작품 기본값 저장 위치, 필명 14일 가드) 필요.
 
 **Plan (2026-12-15):** 사용자 검증 끝. PLAN 10개(4 wave), 브랜치 `refs/heads/claude/phase32-plan-9ede35`(HEAD `aed5283`, 2026-12-15 master 병합). 마이그레이션 0066(`profiles.default_comments_enabled`·필명 14일 제한 트리거, 32-01과 32-04는 함께 배포). 30·31의 `getEconomySummary`(지갑 누적 크레딧 = `period: 'all'`, 이번 달 소모 = `spendThisPeriod`)와 `dashboard-routes`를 재사용하고 32-07이 `writerAi` 플래그를 켠다. 31 실행 뒤에 실행. 실행 순서는 30 → 31 → 32로 고정.
 
+**Execute (2026-12-17):** Code complete — 사용자 검증 끝(총괄 세션에서 "검증 끝"). 브랜치 `refs/heads/claude/phase32-exec-284060`(HEAD `a6bc56e`, 31 브랜치 `b776763` 위에 쌓음, master 미병합 — 병합은 30 → 31 → 32 순). 10/10 SUMMARY. unit 4465·tsc 통과, 일회용 DB 51/51(0066·read-boundary·탈퇴·작가 전환), 옛 주소(`/account`·`/studio/settings/ai-providers`·`/studio/settings/mcp-connections`)는 리다이렉트 3곳 외 코드에 없음. lint는 Phase 28 `tests/author/subscriptions.test.ts:30` 미사용 `_table` 경고 1건으로 실패(기존). 0066 일회용 DB만. 화면 확인 중 수정: 첫 진입 제목 포커스(`ca83be0`), AI 키 화면 하단 커넥터 링크 제거(`60fa9ea`, 사용자 요청), 스크롤 시 왼쪽 메뉴 사라짐(`57e9faa`). **배포 주의:** 0066과 32-04 코드는 함께 배포(`pen_name_set_at` 권한 회수). 남은 것: 25 병합 시 본인 확인 버튼 노출·복귀 경로 `/settings/account`, 지갑 결제 수단 Toss 고정·취소됨 미표시·로딩 스켈레톤 없음(계획과 차이), 다크 모드·200%·스위치 저장 실패 미확인, 로그인 리다이렉트가 해시를 버림(로그인 쪽).
+
 Plans:
-- [ ] 32-01-PLAN.md — wave 1: 0066 댓글 기본값·필명 14일 가드
-- [ ] 32-02-PLAN.md — wave 1: 설정 셸·작가 경계
-- [ ] 32-03-PLAN.md — wave 2: 계정 공통 화면·탈퇴 확인
-- [ ] 32-04-PLAN.md — wave 2: 작가 프로필 편집
-- [ ] 32-05-PLAN.md — wave 2: 지갑 요약
-- [ ] 32-06-PLAN.md — wave 2: 새 작품 기본값·작품 설정 진입
-- [ ] 32-07-PLAN.md — wave 2: AI 기능 허브 재배치
-- [ ] 32-08-PLAN.md — wave 3: 옛 `/account` 링크·리다이렉트·25 복귀 경로
-- [ ] 32-09-PLAN.md — wave 3: 옛 AI 설정 링크 → `/settings/writer/ai`
-- [ ] 32-10-PLAN.md — wave 4: 자동 검증·사람 최종 확인
+- [x] 32-01-PLAN.md — wave 1: 0066 댓글 기본값·필명 14일 가드
+- [x] 32-02-PLAN.md — wave 1: 설정 셸·작가 경계
+- [x] 32-03-PLAN.md — wave 2: 계정 공통 화면·탈퇴 확인
+- [x] 32-04-PLAN.md — wave 2: 작가 프로필 편집
+- [x] 32-05-PLAN.md — wave 2: 지갑 요약
+- [x] 32-06-PLAN.md — wave 2: 새 작품 기본값·작품 설정 진입
+- [x] 32-07-PLAN.md — wave 2: AI 기능 허브 재배치
+- [x] 32-08-PLAN.md — wave 3: 옛 `/account` 링크·리다이렉트·25 복귀 경로
+- [x] 32-09-PLAN.md — wave 3: 옛 AI 설정 링크 → `/settings/writer/ai`
+- [x] 32-10-PLAN.md — wave 4: 자동 검증·사람 최종 확인
 
 ### Phase 33: 소장 · 대여 · 정주행 (Phase 6 확장)
 
@@ -1062,7 +1064,7 @@ Plans:
 | 29. 댓글 · 댓글 신고 처리 | 9/9 | Code complete — 사용자 검증 끝(2026-12-14), master 병합(`97fd7b2`, 2026-12-14). 0059·0060 일회용 DB만, UAT 통과, BUG-01 수정. 남은 것: 스크린리더 낭독, O4 계정 정지 배너 (목업 Artifact는 2026-11-13 발행본) | - |
 | 30. 작가 대시보드 (작품 카드 · 완독률 · 이탈 구간) | 7/7 | Code complete — 사용자 검증 끝(2026-12-16), 브랜치 `refs/heads/claude/phase30-exec-a2138c` 미병합. 0064 일회용 DB만 | - |
 | 31. 작가 경제 관리 · 정산 화면 | 4/4 | Code complete — 사용자 검증 끝(2026-12-16), 브랜치 `refs/heads/claude/phase31-exec-1f6fc0` 미병합(30 위에 쌓음). 0065 일회용 DB만 | - |
-| 32. 통합 설정 허브 (계정 · AI · 작품) | 0/10 | Planned — 사용자 검증 끝(2026-12-15), 브랜치 `refs/heads/claude/phase32-plan-9ede35` master 병합(2026-12-15) — 다음 execute | - |
+| 32. 통합 설정 허브 (계정 · AI · 작품) | 10/10 | Code complete — 사용자 검증 끝(2026-12-17), 브랜치 `refs/heads/claude/phase32-exec-284060` 미병합(31 위에 쌓음). 0066 일회용 DB만 | - |
 | 33. 소장 · 대여 · 정주행 (Phase 6 확장) | 0/0 | Not planned (v1.2) | - |
 | 34. 구독 플랜 · 결제 내역 · 영수증 · 환불 | 0/0 | Not planned (v1.2) | - |
 | 35. 관리자 확장 (제재 이력 · 조기 해제 · 정산 보류) | 0/0 | Not planned (v1.2) | - |

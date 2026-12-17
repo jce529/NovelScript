@@ -74,3 +74,16 @@
 2026-12-16 | 31-03 (execute) | multi_file(0.98)/review(high 0.52·medium 0.34→high) | T4 | opus (claude, 실행 세션 직접) | - | 0 | - | - | P1 0.24·P2 0.73 → Claude(P2 경계)
 2026-12-16 | 31-04 (execute) | routine(0.83)/low(0.93) | T2→Claude 칸 없음 → sonnet 대상 | opus (claude, 실행 세션 직접) | - | 0 | - | - | P2 0.81 → Claude. 1파일 + 브라우저 사람 확인 checkpoint가 이 세션 도구라 실행 세션이 직접 함(routing_miss 후보: 티어 초과)
 2026-12-16 | 31-01~04 (결과) | - | - | opus (claude, 실행 세션 직접) | 31-01 검증자 지적 5건 중 4건 반영 후 통과, 31-02~04 1차 통과 | 0 | 31-01 gemini-4-neon-high 5(WARNING 4·INFO 1, 1건은 D-13과 충돌해 Phase 34 후속) | 31-04 티어 초과(T2 대상을 opus가 수행) | unit 4390·tsc·eslint 통과, 일회용 DB 0065 테스트 32/32. 사람 확인 checkpoint는 사용자 요청으로 Claude가 브라우저 점검 수행, 점검에서 UI 3건 수정(4e7c428)
+
+<!-- 2026-12-17 Phase 32 execute ROUTING (원본: claude/phase32-exec-284060 32-ROUTING.md) -->
+2026-12-16 | 32-01 | multi_file/high (P1 .37 P2 .95) | T4 | opus (claude, 실행 세션 직접) | 통과 | 0 | 0차 리뷰 BLOCKER 1·WARNING 4·INFO 2 (agy gemini-4-neon-high, plan mode) → 롤링 배포 grant 외 모두 반영 | - | 0066, 일회용 DB만. DB 19/19
+2026-12-16 | 32-02 | multi_file/high (P1 .48 P2 .18) | T4 | opus (claude, 직접) | 통과 | 0 | - | - | 허브 셸
+2026-12-16 | 32-03 | multi_file/high (P1 .38 P2 .90) | T4 | opus (claude, 직접) | 통과 | 0 | - | - | 내 계정·탈퇴 확인
+2026-12-16 | 32-04 | multi_file/review→high (P1 .42 P2 .91) | T4 | opus (claude, 직접) | 통과 | 0 | - | - | 32-01과 함께 배포
+2026-12-16 | 32-05 | review→multi_file/review→medium (P1 .37 P2 .24) | T3 | sonnet (gsd-executor) | 통과 | 0 | - | - | 지갑
+2026-12-16 | 32-06 | review→multi_file/review→medium (P1 .43 P2 .43) | T3 | sonnet (gsd-executor) | 통과 | 0 | - | - | 작품 기본값
+2026-12-16 | 32-07 | multi_file/review→high (P1 .31 P2 .26) | T4 | opus (claude, 직접) | 통과 | 0 | - | - | AI 화면 이동, writerAi 켜기
+2026-12-16 | 32-08 | multi_file/review→high (P1 .42 P2 .16) | T4 | opus (claude, 직접) | 통과 | 0 | - | - | /account 링크 교체
+2026-12-16 | 32-09 | review→multi_file/review→medium (P1 .54 P2 .10 P4 .25) | T3 | gemini-4-neon-medium (agy, accept-edits, 셸 금지) | 통과(테스트 196·tsc·감사 Claude 실행) | 0 | 0 (sonnet 리뷰 NO ISSUES) | - |
+2026-12-16 | 32-10 | review→multi_file/medium (P1 .23 P2 .97 P3 .36) | T4 | opus (claude, 직접) | - | - | - | - | 검증·사람 확인
+2026-12-17 | 32-10 결과 | review→multi_file/medium | T4 | opus (claude, 직접) | 통과(unit 4465·tsc·DB 51/51, lint는 Phase 28 기존 경고 1) + 사용자 "검증 끝" | 0 | 화면 확인 중 수정 3 (ca83be0·60fa9ea·57e9faa) | - | SUMMARY a3cc1e9
