@@ -13,7 +13,7 @@ export const PAID_LOCK_NOTICE_ID = 'paid-lock-notice';
  */
 export function PaidLockNotice({ href, hasUnsavedChanges }: { href: string; hasUnsavedChanges: boolean }) {
   return (
-    <p id={PAID_LOCK_NOTICE_ID} className="w-full text-xs text-muted-foreground">
+    <p id={PAID_LOCK_NOTICE_ID} className="text-xs text-muted-foreground">
       {PAID_LOCK_COPY.notice} ·{' '}
       <Link
         href={href}
