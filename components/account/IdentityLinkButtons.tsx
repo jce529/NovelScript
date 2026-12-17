@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { createClient } from '@/lib/supabase/client';
@@ -44,6 +44,15 @@ export async function startIdentityLink(
  */
 export function IdentityLinkButtons({ returnTo }: { returnTo: string }) {
   const [pending, setPending] = useState<VerificationProvider | null>(null);
+
+  // Back from the provider restores this page from bfcache with the busy state; release it.
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) setPending(null);
+    };
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
+  }, []);
 
   const link = async (provider: VerificationProvider) => {
     if (pending) return;

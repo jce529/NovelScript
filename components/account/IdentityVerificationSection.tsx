@@ -73,7 +73,8 @@ export function IdentityVerificationSection({
         )}
       </div>
 
-      {!verified && alreadyLinkedProvider && <DuplicateLinkAlert provider={alreadyLinkedProvider} />}
+      {/* Always mounted while unverified so the guidance survives the query cleanup (UI-SPEC 3). */}
+      {!verified && <DuplicateLinkAlert provider={alreadyLinkedProvider} />}
 
       {verified ? (
         <>

@@ -110,3 +110,19 @@ describe('IdentityLinkButtons contract', () => {
     expect(src).not.toContain('signInWithOAuth');
   });
 });
+
+describe('duplicate alert survives the query cleanup (review fix)', () => {
+  it('keeps the alert mounted at the same position whether or not the provider prop is present', () => {
+    const src = readFileSync('components/account/IdentityVerificationSection.tsx', 'utf8');
+    expect(src).toContain('{!verified && <DuplicateLinkAlert provider={alreadyLinkedProvider} />}');
+    const alert = readFileSync('components/account/DuplicateLinkAlert.tsx', 'utf8');
+    expect(alert).toContain('useState(initialProvider)');
+    expect(render({ alreadyLinkedProvider: null })).not.toContain('role="alert"');
+  });
+
+  it('releases the busy link button on a bfcache restore', () => {
+    const src = readFileSync('components/account/IdentityLinkButtons.tsx', 'utf8');
+    expect(src).toMatch(/event\.persisted\) setPending\(null\)/);
+    expect(src).toContain("addEventListener('pageshow'");
+  });
+});

@@ -22,12 +22,14 @@ export function duplicateLinkCopy(provider: VerificationProvider) {
 
 /**
  * Phase 25 (D-10·D-11, UI-SPEC 3): inline guidance for a social already linked to another account.
- * Kept in client state, so it survives the result-query cleanup until closed or reloaded.
+ * The provider is captured once in client state: the page re-renders without the query after
+ * LinkResultToast cleans the URL (provider becomes null), but this stays mounted and keeps showing
+ * the guidance until closed or reloaded. Render it unconditionally for unverified accounts.
  * No unlink, merge or "log in as the other account" action (D-08·D-10).
  */
-export function DuplicateLinkAlert({ provider }: { provider: VerificationProvider }) {
-  const [open, setOpen] = useState(true);
-  if (!open) return null;
+export function DuplicateLinkAlert({ provider: initialProvider }: { provider: VerificationProvider | null }) {
+  const [provider, setProvider] = useState(initialProvider);
+  if (!provider) return null;
   const copy = duplicateLinkCopy(provider);
 
   return (
@@ -47,7 +49,7 @@ export function DuplicateLinkAlert({ provider }: { provider: VerificationProvide
         size="icon"
         aria-label="안내 닫기"
         className="absolute right-0.5 top-0.5 size-11"
-        onClick={() => setOpen(false)}
+        onClick={() => setProvider(null)}
       >
         <X className="size-4" aria-hidden />
       </Button>
