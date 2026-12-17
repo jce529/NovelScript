@@ -7,8 +7,9 @@ import { PROVIDER_MODELS } from '@/lib/ai/providers/catalog';
 import { FALLBACK_COPY, PROVIDER_LABEL } from '@/lib/ai/providers/byok-copy';
 import type { DefaultFallback } from '@/lib/ai/providers/settings';
 import type { Selection } from '@/lib/ai/providers/selection';
+import { DASHBOARD_ROUTES } from '@/lib/studio/dashboard-routes';
 
-const SETTINGS_HREF = '/studio/settings/ai-providers';
+const SETTINGS_HREF = DASHBOARD_ROUTES.writerAi.href;
 
 function modelLabel(s: Selection): string {
   return `${PROVIDER_LABEL[s.providerId]} ${PROVIDER_MODELS[s.providerId].find((entry) => entry.id === s.model)?.displayName ?? s.model}`;

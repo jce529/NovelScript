@@ -13,7 +13,8 @@ export interface UpgradeResult {
   code?: WriteDenialCode;
 }
 
-/** D-04/D-05: first-time writer conversion. Pen name uniqueness is enforced by the
+/** D-04/D-05: first-time writer conversion. `pen_name_set_at` is not sent: since 0066 the
+ * profiles trigger records it (DB now()) and authenticated has no UPDATE grant on it (32-04). Pen name uniqueness is enforced by the
  * DB's `profiles_pen_name_unique` index (case-insensitive, Postgres error 23505) —
  * that constraint is the actual race-condition-proof guarantee, not this function's
  * own filter, which only prevents a friendly-error round trip on the common case. */
@@ -35,7 +36,6 @@ export async function upgradeToWriter(
       role: 'writer',
       pen_name: trimmed,
       pen_name_bio: bio?.trim() || null,
-      pen_name_set_at: new Date().toISOString(),
     })
     .eq('id', userId)
     .eq('role', 'reader')

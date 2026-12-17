@@ -15,5 +15,5 @@ export async function submitEmail(formData: FormData) {
     redirect(`/auth/complete-email?error=${encodeURIComponent(error.message)}`);
   }
 
-  redirect('/account');
+  redirect('/settings/account');
 }

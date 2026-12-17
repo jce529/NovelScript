@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import postgres from 'postgres';
-import { assertDisposableRef } from './disposable-ref';
+import { assertDisposableRef, disposableRef } from './disposable-ref';
 import {
   cleanupMcpOAuth, createWriter, decodeClaims, issueMcpToken,
   type IssuedToken, type Writer,
@@ -12,7 +12,7 @@ import {
  * does not shape them; proposals are only ever created through the bearer RPCs over REST.
  * Never prints tokens, URLs or response bodies.
  */
-export const proposalEnvReady = Boolean(process.env.MCP_DISPOSABLE_PROJECT_REF?.trim()
+export const proposalEnvReady = Boolean(disposableRef()
   && process.env.SUPABASE_DB_URL && process.env.NEXT_PUBLIC_SUPABASE_URL
   && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY && process.env.SUPABASE_SERVICE_ROLE_KEY);
 

@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { listWorks } from '@/lib/works/actions';
 import { countPendingProposalsByWork } from '@/lib/proposals/queries';
 import { PendingProposalBadge } from '@/components/proposals/pending-badges';
+import { StudioDashboardLink } from '@/components/studio/dashboard-entry-link';
 
 export default async function WorkListPage() {
   const supabase = await createClient();
@@ -17,9 +18,12 @@ export default async function WorkListPage() {
     <main className="mx-auto max-w-3xl p-8">
       <div className="flex items-center justify-between mb-8">
         <h1 className="text-xl font-semibold">작품 목록</h1>
-        <Link href="/studio/works/new" className="bg-primary text-primary-foreground rounded px-4 py-2">
-          새 작품 만들기
-        </Link>
+        <div className="flex items-center gap-2">
+          <StudioDashboardLink />
+          <Link href="/studio/works/new" className="bg-primary text-primary-foreground rounded px-4 py-2">
+            새 작품 만들기
+          </Link>
+        </div>
       </div>
       {works.length === 0 ? (
         <div className="flex flex-col items-center gap-4 py-16 text-center">

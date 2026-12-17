@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   cleanupMcpOAuth, createWriter, decodeClaims, issueMcpToken, type Writer,
 } from '../helpers/mcp-oauth';
+import { disposableRef } from '../helpers/disposable-ref';
 
 /**
  * 12-06 only: real OAuth/browser bearer REST checks against a disposable Supabase
@@ -11,7 +12,7 @@ import {
  * SUPABASE_DB_URL marks the serialized db project. This suite never applies migrations.
  */
 const SHARED_PROJECT_REF_PREFIX = 'ymudwg';
-const ref = process.env.MCP_DISPOSABLE_PROJECT_REF?.trim();
+const ref = disposableRef();
 const dbUrl = process.env.SUPABASE_DB_URL;
 const apiUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;

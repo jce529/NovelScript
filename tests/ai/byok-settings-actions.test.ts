@@ -36,19 +36,19 @@ describe('BYOK settings server actions', () => {
       await saveDefaultAction(fd({ providerModel: value })).catch(() => undefined);
     }
     expect(mocks.save).not.toHaveBeenCalled();
-    expect(mocks.redirect).toHaveBeenLastCalledWith('/studio/settings/ai-providers?error=1');
+    expect(mocks.redirect).toHaveBeenLastCalledWith('/settings/writer/ai?error=1');
   });
   it('rejectsServiceDefaultWhenKeyDisappearsBeforeSave', async () => {
     mocks.availability.mockReturnValueOnce({ gemini: false, openai: false, anthropic: false });
     await saveDefaultAction(fd({ providerModel: 'gemini:gemini-3.5-flash:service' })).catch(() => undefined);
     expect(mocks.save).not.toHaveBeenCalled();
-    expect(mocks.redirect).toHaveBeenLastCalledWith('/studio/settings/ai-providers?error=1');
+    expect(mocks.redirect).toHaveBeenLastCalledWith('/settings/writer/ai?error=1');
   });
   it('stillSavesConnectedByokWithoutServiceKey', async () => {
     mocks.availability.mockReturnValue({ gemini: false, openai: false, anthropic: false });
     await saveDefaultAction(fd({ providerModel: 'openai:gpt-4o-mini:byok' })).catch(() => undefined);
     expect(mocks.save).toHaveBeenCalledWith(expect.anything(), owner, { providerId: 'openai', model: 'gpt-4o-mini', keySource: 'byok' }, { openai: ['gpt-4o-mini'] });
-    expect(mocks.redirect).toHaveBeenLastCalledWith('/studio/settings/ai-providers?saved=1');
+    expect(mocks.redirect).toHaveBeenLastCalledWith('/settings/writer/ai?saved=1');
   });
   it('rejectsUnauthenticatedRegistration', async () => {
     mocks.getUser.mockResolvedValue({ data: { user: null } });
@@ -74,7 +74,7 @@ describe('BYOK settings server actions', () => {
     const result = await registerByokKeyAction({ ok: false }, fd({ provider: 'openai', apiKey: 'sentinel-key' }));
     expect(JSON.stringify(result)).not.toContain('sentinel-key');
     expect(result).not.toHaveProperty('secret_id');
-    expect(mocks.revalidate).toHaveBeenCalledWith('/studio/settings/ai-providers');
+    expect(mocks.revalidate).toHaveBeenCalledWith('/settings/writer/ai');
   });
   it('rechecksOnlyAsAuthorizedWriter', async () => {
     mocks.profile.mockResolvedValueOnce({ data: { role: 'reader', deleted_at: null } });
@@ -86,7 +86,7 @@ describe('BYOK settings server actions', () => {
   });
   it('revalidatesWhenRecheckMarksKeyFailed', async () => {
     await recheckByokKeyAction({ ok: false }, fd({ provider: 'openai' }));
-    expect(mocks.revalidate).toHaveBeenCalledWith('/studio/settings/ai-providers');
+    expect(mocks.revalidate).toHaveBeenCalledWith('/settings/writer/ai');
   });
   it('deletesOnlyAsAuthorizedWriter', async () => {
     mocks.profile.mockResolvedValueOnce({ data: { role: 'reader', deleted_at: null } });
@@ -99,12 +99,12 @@ describe('BYOK settings server actions', () => {
   it('returnsSanitizedDeleteResultAndRevalidates', async () => {
     const result = await deleteByokKeyAction({ ok: false }, fd({ provider: 'openai' }));
     expect(result).toEqual({ ok: true, message: 'Deleted' });
-    expect(mocks.revalidate).toHaveBeenCalledWith('/studio/settings/ai-providers');
+    expect(mocks.revalidate).toHaveBeenCalledWith('/settings/writer/ai');
   });
   it('rejectsMalformedDefaultSelection', async () => {
     await saveDefaultAction(fd({ providerModel: 'openai:gpt-4o-mini:byok:extra' })).catch(() => undefined);
     expect(mocks.save).not.toHaveBeenCalled();
-    expect(mocks.redirect).toHaveBeenCalledWith('/studio/settings/ai-providers?error=1');
+    expect(mocks.redirect).toHaveBeenCalledWith('/settings/writer/ai?error=1');
   });
   it('savesLegacyAndByokSelections', async () => {
     for (const [value, expected] of [['openai:gpt-4o-mini', { providerId: 'openai', model: 'gpt-4o-mini', keySource: 'service' }], ['openai:gpt-4o-mini:byok', { providerId: 'openai', model: 'gpt-4o-mini', keySource: 'byok' }]] as const) {
@@ -112,6 +112,6 @@ describe('BYOK settings server actions', () => {
       await saveDefaultAction(fd({ providerModel: value })).catch(() => undefined);
       expect(mocks.save).toHaveBeenLastCalledWith(expect.anything(), owner, expected, { openai: ['gpt-4o-mini'] });
     }
-    expect(mocks.redirect).toHaveBeenLastCalledWith('/studio/settings/ai-providers?saved=1');
+    expect(mocks.redirect).toHaveBeenLastCalledWith('/settings/writer/ai?saved=1');
   });
 });

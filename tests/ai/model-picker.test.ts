@@ -65,7 +65,7 @@ describe('ModelPicker disabled service rows', () => {
     expect(row).toContain('서비스 키');
     expect(row).toContain('서비스 키 미설정');
     expect(html).toContain(SERVICE_KEY_UNAVAILABLE_REASON);
-    expect(html).toContain('href="/studio/settings/ai-providers"');
+    expect(html).toContain('href="/settings/writer/ai"');
     expect(html).toContain('aria-describedby="ai-model-select-help"');
     expect(html).toContain('id="ai-model-select-help"');
   });

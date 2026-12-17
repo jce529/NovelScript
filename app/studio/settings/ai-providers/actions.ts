@@ -13,8 +13,10 @@ import type { ProviderId } from '@/lib/ai/providers/types';
 import { isAccountActive } from '@/lib/auth/account';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
+import { DASHBOARD_ROUTES } from '@/lib/studio/dashboard-routes';
 
-const settingsPath = '/studio/settings/ai-providers';
+// 32-07: the key settings now live in the settings hub (writer group).
+const settingsPath = DASHBOARD_ROUTES.writerAi.href;
 const providerSchema = z.enum(['openai', 'anthropic', 'gemini']);
 type ActionResult = { ok: boolean; message?: string; modelCount?: number; reason?: string };
 

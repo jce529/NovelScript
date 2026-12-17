@@ -176,7 +176,7 @@ describe('SiteHeader reader frame', () => {
   });
 
   it('compact routes have no reader tabs', async () => {
-    for (const p of ['/studio', '/admin', '/account']) {
+    for (const p of ['/studio', '/admin', '/settings/account']) {
       const html = await render(p);
       expect(html).not.toContain('무료연재');
       expect(html).toContain('data-account="reader"');

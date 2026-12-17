@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import postgres from 'postgres';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { assertDisposableRef } from '../helpers/disposable-ref';
+import { assertDisposableRef, disposableRef } from '../helpers/disposable-ref';
 import {
   callTool, cleanupMcpOAuth, createWriter, issueMcpToken, secondsLeft,
   type IssuedToken, type McpToolCallResult, type Writer,
@@ -22,7 +22,7 @@ import {
  * migrations and never prints tokens or response bodies.
  */
 const dbUrl = process.env.SUPABASE_DB_URL;
-const ready = Boolean(process.env.MCP_DISPOSABLE_PROJECT_REF?.trim() && dbUrl
+const ready = Boolean(disposableRef() && dbUrl
   && process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   && process.env.SUPABASE_SERVICE_ROLE_KEY);
 

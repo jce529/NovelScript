@@ -6,6 +6,7 @@ import { AlertCircle, Inbox } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import type { ProposalFilter, ProposalSummary } from '@/lib/proposals/queries';
 import { QueueFilterTabs, QueueStatusNotice, ReloadButton } from './queue-client';
+import { AI_CONNECTORS_HREF } from './refine-model';
 import {
   KIND_LABEL, cardSummary, cardTitle, emptyQueueCopy, expiryNotice, formatArrival, isActionable, isMutedStatus,
   reviewHref, statusLabel,
@@ -106,7 +107,7 @@ export function ProposalQueue({ workId, filter, pendingCount, proposals, now, lo
           <h2 className="text-lg font-semibold">{empty.heading}</h2>
           <p className="max-w-md break-keep text-sm text-muted-foreground">{empty.body}</p>
           {empty.showConnectorLink && (
-            <Link href="/studio/settings/mcp-connections" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">AI 커넥터 관리</Link>
+            <Link href={AI_CONNECTORS_HREF} className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">AI 커넥터 관리</Link>
           )}
         </div>
       ) : (

@@ -62,7 +62,7 @@ export const READER_SUB_ROWS: Readonly<Record<ReaderMainTab, readonly ReaderSubI
 
 export type HeaderVariant = 'reader' | 'viewer' | 'compact';
 
-const COMPACT_PREFIXES = ['/studio', '/admin', '/account', '/write', '/start'];
+const COMPACT_PREFIXES = ['/studio', '/admin', '/settings', '/write', '/start'];
 
 function normalizePath(pathname: string | null | undefined): string {
   return (pathname ?? '/').split(/[?#]/)[0].replace(/\/+$/, '') || '/';

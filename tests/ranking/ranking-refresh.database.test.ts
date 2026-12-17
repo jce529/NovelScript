@@ -11,7 +11,7 @@ import { assertDisposableRef } from '../helpers/disposable-ref';
  * (never the shared .env.local):
  *
  *   RANKING_DB_TEST=1 SUPABASE_DB_URL=... NEXT_PUBLIC_SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... \
- *   MCP_DISPOSABLE_PROJECT_REF=... node node_modules/vitest/vitest.mjs run tests/ranking/ranking-refresh.database.test.ts
+ *   (MCP_DISPOSABLE_PROJECT_REF or TEMPLATE_MIGRATION_DISPOSABLE_PROJECT_REF in the env file) node node_modules/vitest/vitest.mjs run tests/ranking/ranking-refresh.database.test.ts
  *
  * Guards: opt-in flag, SUPABASE_DB_URL required, a URL containing the shared project ref is refused
  * immediately, and assertDisposableRef() must pass before any query. Every fixture row and every

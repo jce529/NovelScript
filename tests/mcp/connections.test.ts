@@ -105,7 +105,7 @@ describe('MCP connection settings', () => {
     expect(fake.rpc).toHaveBeenCalledWith('mcp_disconnect', { p_client_id: clientA });
     expect(fake.revokeGrant).toHaveBeenCalledWith({ clientId: clientA });
     expect(rows[0].revoked_at).not.toBeNull();
-    expect(h.revalidatePath).toHaveBeenCalledWith('/studio/settings/mcp-connections');
+    expect(h.revalidatePath).toHaveBeenCalledWith('/settings/writer/ai/connectors');
   });
 
   it('reports partial cleanup after database revocation when revokeGrant fails', async () => {
@@ -117,7 +117,7 @@ describe('MCP connection settings', () => {
     expect(fake.events).toEqual(['mcp_disconnect', 'revokeGrant']);
     expect(rows[0].revoked_at).not.toBeNull();
     expect(JSON.stringify(result)).not.toContain('private');
-    expect(h.revalidatePath).toHaveBeenCalledWith('/studio/settings/mcp-connections');
+    expect(h.revalidatePath).toHaveBeenCalledWith('/settings/writer/ai/connectors');
   });
 
   it.each([null, 'reader'])('rejects session without a writer (%s)', async (role) => {

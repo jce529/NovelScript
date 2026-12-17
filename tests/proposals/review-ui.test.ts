@@ -170,7 +170,7 @@ describe('ProposalQueue', () => {
     const pending = queueHtml({ proposals: [], pendingCount: 0 });
     expect(pending).toContain('검토할 제안이 없어요');
     expect(pending).toContain('30일이 지나면 만료돼요');
-    expect(pending).toContain('href="/studio/settings/mcp-connections"');
+    expect(pending).toContain('href="/settings/writer/ai/connectors"');
     const done = queueHtml({ proposals: [], filter: 'done' });
     expect(done).toContain('처리한 제안이 아직 없어요');
   });

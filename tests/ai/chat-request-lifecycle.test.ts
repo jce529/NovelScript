@@ -203,7 +203,7 @@ describe('resolveChatOutcome', () => {
     const invalid = resolveChatOutcome({ ok: false, status: 'failed', failureKind: 'invalid_key' }, 'openai');
     expect(invalid).toMatchObject({ kind: 'notice', notice: {
       title: 'OpenAI 키를 사용할 수 없어요', retryable: false,
-      byokAction: { kind: 'invalid_key', settingsHref: '/studio/settings/ai-providers' },
+      byokAction: { kind: 'invalid_key', settingsHref: '/settings/writer/ai' },
     } });
     const retryCopies = [
       ['rate_limited', 'Anthropic 요청 한도에 도달했어요', '잠시 뒤 다시 시도해 주세요. 키 상태는 그대로예요.'],
@@ -233,7 +233,7 @@ describe('resolveChatOutcome', () => {
     const invalid = resolveChatOutcome({ ok: false, status: 'failed', failureKind: 'invalid_key' }, 'openai');
     expect(invalid).toMatchObject({ kind: 'notice', notice: {
       title: 'OpenAI 키를 사용할 수 없어요', retryable: false,
-      byokAction: { kind: 'invalid_key', settingsHref: '/studio/settings/ai-providers' },
+      byokAction: { kind: 'invalid_key', settingsHref: '/settings/writer/ai' },
     } });
     for (const failureKind of ['rate_limited', 'credit_exhausted', 'unavailable'] as const) {
       const outcome = resolveChatOutcome({ ok: false, status: 'failed', failureKind }, 'anthropic');

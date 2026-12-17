@@ -89,7 +89,7 @@ describe('AiPanelNotice', () => {
   it('invalid key shows settings link only, with provider-safe copy', () => {
     const html = render({ notice: invalidKey, settingsLinkRef: null });
     expect(html).toContain('OpenAI 키를 사용할 수 없어요');
-    expect(html).toContain('href="/studio/settings/ai-providers"');
+    expect(html).toContain('href="/settings/writer/ai"');
     expect(html).toContain('설정에서 키 확인');
     expect(html).not.toMatch(RETRY_BUTTON);
   });
@@ -100,7 +100,7 @@ describe('AiPanelNotice', () => {
     expect(html).toContain('이 경우 지갑 토큰이 차감돼요.');
     expect(html).toContain('flex flex-wrap gap-2 pt-2');
     expect(html.indexOf('서비스 키로 보내기 (지갑 토큰 차감)')).toBeLessThan(html.indexOf('취소'));
-    expect(html).toContain('href="/studio/settings/ai-providers"');
+    expect(html).toContain('href="/settings/writer/ai"');
   });
 
   it('never leaks raw status or provider response fields', () => {

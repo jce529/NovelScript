@@ -1,7 +1,7 @@
 import postgres from 'postgres';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createTestUser, deleteTestUser } from '../helpers/db';
-import { assertDisposableRef } from '../helpers/disposable-ref';
+import { assertDisposableRef, disposableRef } from '../helpers/disposable-ref';
 
 /**
  * 29-09 Task 09-01: Phase 29 end-to-end on a disposable Supabase project (0059 + 0060 applied).
@@ -14,7 +14,7 @@ import { assertDisposableRef } from '../helpers/disposable-ref';
  * (purchase, writing, work reports) run inside transactions that are rolled back.
  * Tests run in order and share state. A skip is not a pass.
  */
-const ready = Boolean(process.env.MCP_DISPOSABLE_PROJECT_REF?.trim() && process.env.SUPABASE_DB_URL
+const ready = Boolean(disposableRef() && process.env.SUPABASE_DB_URL
   && process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
 
 type Who = { id: string | null; oauth?: boolean; service?: boolean };

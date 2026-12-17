@@ -48,6 +48,7 @@ import { UploadFilesDialog } from './UploadFilesDialog';
 import type { ChatAttachment } from '@/lib/ai/attachments';
 import { AiInstructionControls, customInstructionForPayload } from './AiInstructionControls';
 import { SystemInstructionModal } from './SystemInstructionModal';
+import { DASHBOARD_ROUTES } from '@/lib/studio/dashboard-routes';
 
 const PROVIDER_LABELS: Record<ProviderId, string> = { gemini: 'Google Gemini', openai: 'OpenAI', anthropic: 'Anthropic' };
 
@@ -439,7 +440,7 @@ export function AiPanel({ workId, chapterId, nodeId, content, defaultGenre, defa
             <p className="text-xs text-muted-foreground">이 대화가 끝날 때까지 유지돼요</p>
             <div className="rounded-md border border-border p-2 text-xs text-muted-foreground">
               {'\uACC4\uC815 \uAE30\uBCF8\uAC12:'} {PROVIDER_LABELS[accountDefault.providerId]} {'\u00B7'} {PROVIDER_MODELS[accountDefault.providerId].find((entry) => entry.id === accountDefault.model)?.displayName ?? accountDefault.model} <Badge variant={accountDefault.keySource === 'byok' ? 'secondary' : 'outline'}>{KEY_SOURCE_LABEL[accountDefault.keySource]}</Badge>
-              {' · '}<Link className="underline" href="/studio/settings/ai-providers">설정에서 변경</Link>
+              {' · '}<Link className="underline" href={DASHBOARD_ROUTES.writerAi.href}>설정에서 변경</Link>
             </div>
             {keySource !== 'byok' && (
               <p className="text-xs text-muted-foreground">입력 1,000 + 출력 1,000 토큰 기준 약 {exampleCost} 지갑 토큰 · 실제 비용은 사용량에 따라 달라져요</p>
