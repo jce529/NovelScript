@@ -13,6 +13,8 @@ vi.mock('next/navigation', () => ({
   redirect: nav.redirect,
   permanentRedirect: nav.permanentRedirect,
   useRouter: () => ({ replace: vi.fn(), refresh: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+  usePathname: () => '/settings/account',
 }));
 vi.mock('@/app/account/actions', () => ({ deleteAccountAction: vi.fn() }));
 // The dialog body renders in a portal only when open; check the props the page hands over.
@@ -57,14 +59,14 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import AccountSettingsPage from '../../app/settings/account/page';
 import AccountPage from '../../app/account/page';
 import {
-  VERIFY_IDENTITY_HREF,
   accountRedirectTarget,
   isVerifiedUser,
   loginMethod,
   maskEmail,
 } from '../../lib/settings/account-info';
 
-const render = async () => renderToStaticMarkup(React.createElement(React.Fragment, null, await AccountSettingsPage()));
+const render = async (query: Record<string, string> = {}) =>
+  renderToStaticMarkup(React.createElement(React.Fragment, null, await AccountSettingsPage({ searchParams: Promise.resolve(query) })));
 
 beforeEach(() => {
   nav.redirect.mockClear();
@@ -105,17 +107,34 @@ describe('/settings/account', () => {
     expect(html).toContain('>이메일<');
     expect(html).toContain('ab***@gmail.com');
     expect(html).not.toContain('abcdef@gmail.com');
-    expect(html).toContain('미확인');
-    expect(html).toContain('미확인 계정은 유료 회차 발행·랭킹 집계에서 빠져요.');
+    expect(html).toContain('data-verification="unverified"');
+    expect(html).toContain('확인 필요');
+    expect(html).toContain('카카오 계정 연결하기');
+    expect(html).not.toContain('작가는 본인 확인 후 유료 회차를 발행할 수 있어요.');
     expect(html).toContain('읽는사람');
     expect(html).toContain('독자 닉네임은 나중에 계정 설정에서 바꿀 수 있어요.');
     expect(html).toContain('data-delete="{&quot;isWriter&quot;:false,&quot;worksCount&quot;:0,&quot;balance&quot;:1234}"');
   });
 
-  it('hides the verify button while Phase 25 is not merged', async () => {
-    expect(VERIFY_IDENTITY_HREF).toBeNull();
+  it('puts the Phase 25 section right after the login account card, without the old status row', async () => {
     const html = await render();
+    const login = html.indexOf('id="login-account-heading"');
+    const section = html.indexOf('id="identity-verification"');
+    const deletion = html.indexOf('id="delete-account-heading"');
+    expect(login).toBeGreaterThan(-1);
+    expect(section).toBeGreaterThan(login);
+    expect(deletion).toBeGreaterThan(section);
     expect(html).not.toContain('본인 확인하기');
+    expect(html).not.toContain('>미확인<');
+    expect(html.match(/data-verification=/g)?.length).toBe(1);
+  });
+
+  it('returns the link flow to a safe next and shows the duplicate-link guidance', async () => {
+    const html = await render({ next: '/studio/w1/chapters/c1', identity_error: 'already_linked', provider: 'google' });
+    expect(html).toContain('role="alert"');
+    expect(html).toContain('이 구글 계정은 다른 NovelScript 계정에 연결돼 있어요');
+    const evil = await render({ next: 'https://evil.example', identity_error: 'already_linked', provider: 'github' });
+    expect(evil).not.toContain('role="alert"');
   });
 
   it('shows 완료 for a verified (social) account and the social login label', async () => {
@@ -123,8 +142,9 @@ describe('/settings/account', () => {
     const html = await render();
     expect(html).toContain('>카카오<');
     expect(html).toContain('data-verification="verified"');
-    expect(html).toContain('완료');
-    expect(html).not.toContain('미확인 계정은');
+    expect(html).toContain('확인됨');
+    expect(html).toContain('data-connected="kakao"');
+    expect(html).not.toContain('연결하기');
   });
 
   it('shows a writer no writer-start card, no nickname row, works count in the deletion summary and no AI key summary', async () => {
@@ -135,7 +155,8 @@ describe('/settings/account', () => {
     expect(html).toContain('data-delete="{&quot;isWriter&quot;:true,&quot;worksCount&quot;:3,&quot;balance&quot;:1234}"');
     expect(html).not.toContain('ai-providers');
     expect(html).not.toContain('AI 키');
-    expect(html.match(/<h2/g)?.length).toBe(2);
+    expect(html.match(/<h2/g)?.length).toBe(3);
+    expect(html).toContain('작가는 본인 확인 후 유료 회차를 발행할 수 있어요.');
     expect(html).not.toContain('<h1');
   });
 

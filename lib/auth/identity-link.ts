@@ -21,7 +21,7 @@ export type LinkFailure = 'already_linked' | 'cancelled' | 'failed';
 export type LinkResult = { identity: 'linked' } | { identity_error: LinkFailure; provider?: VerificationProvider };
 
 export const IDENTITY_SECTION_ID = 'identity-verification';
-/** Account screen of the settings hub (Phase 32 moved `/account` here). */
+/** Account screen of the settings hub (Phase 32 moved the old account page here). */
 export const LINK_DEFAULT_RETURN = '/settings/account';
 /** Query keys this flow owns; everything else in the return URL is preserved. */
 export const LINK_RESULT_KEYS = ['identity', 'identity_error', 'provider'] as const;

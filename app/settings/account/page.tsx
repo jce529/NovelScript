@@ -1,16 +1,10 @@
 import Link from 'next/link';
-import { ShieldAlert, ShieldCheck } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { DeleteAccountButton } from '@/app/account/DeleteAccountButton';
+import { IdentityVerificationSection } from '@/components/account/IdentityVerificationSection';
 import { getSettingsViewer } from '@/lib/settings/viewer';
-import {
-  ACCOUNT_COPY,
-  LOGIN_METHOD_LABEL,
-  VERIFY_IDENTITY_HREF,
-  isVerifiedUser,
-  loginMethod,
-  maskEmail,
-} from '@/lib/settings/account-info';
+import { getIdentityVerification } from '@/lib/auth/verification';
+import { linkReturnPath, readAlreadyLinked } from '@/lib/auth/identity-link';
+import { ACCOUNT_COPY, LOGIN_METHOD_LABEL, loginMethod, maskEmail } from '@/lib/settings/account-info';
 
 const CARD = 'rounded-lg border border-border bg-card p-4 md:p-6';
 const H2 = 'text-xl font-semibold leading-snug';
@@ -18,12 +12,23 @@ const ROW = 'flex flex-col gap-1 py-3 sm:flex-row sm:items-start sm:gap-4';
 const DT = 'w-28 shrink-0 text-sm font-semibold text-muted-foreground';
 const LINK_BUTTON = 'inline-flex min-h-11 items-center justify-center rounded-lg px-4 text-sm font-semibold outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
+type SearchParams = Record<string, string | string[] | undefined>;
+
 /**
  * 32-03 (D-02·D-03·D-08·D-10·D-14): 내 계정, shared by readers and writers. Login method, masked
- * email, verification status (no button until Phase 25 ships), the reader nickname (read-only)
- * and account deletion. No AI key summary here (D-14).
+ * email, the reader nickname (read-only) and account deletion. No AI key summary here (D-14).
+ *
+ * Phase 25 (D-04·D-07, user decision 2026-12-17): the 본인 확인 section sits right below the login
+ * account card and replaces the hub's verification row, so the status shows in one place. `next`
+ * is the validated start screen the link flow returns to (default: this screen).
  */
-export default async function AccountSettingsPage() {
+export default async function AccountSettingsPage({ searchParams }: { searchParams?: Promise<SearchParams> } = {}) {
+  const query: SearchParams = (await searchParams) ?? {};
+  const first = (key: string) => {
+    const value = query[key];
+    return (Array.isArray(value) ? value[0] : value) ?? null;
+  };
+
   const { supabase, user, role } = await getSettingsViewer();
   const isWriter = role === 'writer';
 
@@ -35,7 +40,9 @@ export default async function AccountSettingsPage() {
       : Promise.resolve({ count: 0 }),
   ]);
 
-  const verified = isVerifiedUser(user);
+  const verification = getIdentityVerification(user);
+  const returnTo = linkReturnPath(first('next'));
+  const alreadyLinkedProvider = readAlreadyLinked({ get: first });
   const nickname = !isWriter ? profile?.reader_nickname ?? null : null;
 
   return (
@@ -59,30 +66,6 @@ export default async function AccountSettingsPage() {
             <dt className={DT}>이메일</dt>
             <dd className="min-w-0 break-all text-base">{maskEmail(user.email)}</dd>
           </div>
-          <div className={ROW} data-verification={verified ? 'verified' : 'unverified'}>
-            <dt className={DT}>본인 확인</dt>
-            <dd className="flex min-w-0 flex-col gap-2">
-              {verified ? (
-                <span className="inline-flex items-center gap-2">
-                  <ShieldCheck className="size-4 text-foreground" aria-hidden />
-                  <Badge variant="secondary">완료</Badge>
-                </span>
-              ) : (
-                <>
-                  <span className="inline-flex items-center gap-2">
-                    <ShieldAlert className="size-4 text-foreground" aria-hidden />
-                    <Badge variant="outline">미확인</Badge>
-                  </span>
-                  <span className="text-sm text-muted-foreground">{ACCOUNT_COPY.unverifiedNotice}</span>
-                  {VERIFY_IDENTITY_HREF && (
-                    <Link href={VERIFY_IDENTITY_HREF} className={`${LINK_BUTTON} self-start bg-primary text-primary-foreground`}>
-                      본인 확인하기
-                    </Link>
-                  )}
-                </>
-              )}
-            </dd>
-          </div>
           {nickname && (
             <div className={ROW}>
               <dt className={DT}>독자 닉네임</dt>
@@ -94,6 +77,14 @@ export default async function AccountSettingsPage() {
           )}
         </dl>
       </section>
+
+      <IdentityVerificationSection
+        verification={verification}
+        isWriter={isWriter}
+        returnTo={returnTo}
+        alreadyLinkedProvider={alreadyLinkedProvider}
+        className={CARD}
+      />
 
       <section aria-labelledby="delete-account-heading" className={CARD}>
         <h2 id="delete-account-heading" className={H2}>계정 탈퇴</h2>

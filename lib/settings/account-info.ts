@@ -38,11 +38,7 @@ export function isVerifiedUser(user: SessionUser): boolean {
   return getIdentityVerification(user).verified;
 }
 
-/** Phase 25 screen address. null until Phase 25 ships: the `본인 확인하기` button is not rendered. */
-export const VERIFY_IDENTITY_HREF: string | null = null;
-
 export const ACCOUNT_COPY = {
-  unverifiedNotice: '미확인 계정은 유료 회차 발행·랭킹 집계에서 빠져요.',
   nicknameNotice: '독자 닉네임은 나중에 계정 설정에서 바꿀 수 있어요.',
   writerStart: '작품을 쓰고 싶다면 작가로 시작해 보세요.',
 } as const;
