@@ -1,6 +1,8 @@
 'use client';
 
-import { useState, useTransition, useEffect, useReducer, useRef, use } from 'react';
+import { useState, useTransition, useEffect, useReducer, useRef, use, Suspense } from 'react';
+import { useRouter } from 'next/navigation';
+import { Lock } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
@@ -26,6 +28,10 @@ import { SaveStatusChip } from '@/components/studio/save-status-chip';
 import { createEditorState, editorReducer, selectSaveStatus } from '@/lib/studio/editor-state';
 import { applyEdit, performSave, spliceAtSelection, type SaveBase } from '@/lib/studio/editor-session';
 import { CONFLICT_COPY, SaveConflictDialog, copyDraftToClipboard, useSaveConflict } from '@/components/studio/save-conflict-dialog';
+import { LinkResultToast } from '@/components/account/LinkResultToast';
+import { PaidLockNotice, PAID_LOCK_NOTICE_ID } from '@/components/account/PaidLockNotice';
+import { derivePublishToolbar, PAID_LOCK_COPY } from '@/lib/studio/derive-publish-toolbar';
+import { identityVerificationHref } from '@/lib/auth/identity-link';
 
 /** Load result for one resourceKey; a different key means "not loaded yet" (no reset effect needed). */
 type LoadState =
@@ -53,6 +59,10 @@ export default function ChapterEditorPage({
   const [isPublished, setIsPublished] = useState(false);
   const [priceTier, setPriceTier] = useState<number | null>(null);
   const [isPaid, setIsPaid] = useState(false);
+  // Phase 25 (D-13): server verification state from getChapterAction; null until loaded.
+  const [isVerified, setIsVerified] = useState<boolean | null>(null);
+  const [savedPriceTier, setSavedPriceTier] = useState<number | null>(null);
+  const router = useRouter();
   const [loadState, setLoadState] = useState<LoadState | null>(null);
   const [pendingProposals, setPendingProposals] = useState<({ key: string } & PendingForTarget) | null>(null);
   const [confirmUnpublish, setConfirmUnpublish] = useState(false);
@@ -83,7 +93,9 @@ export default function ChapterEditorPage({
       dispatch({ type: 'load', resourceKey, content: chapter.content ?? '' });
       setIsPublished(chapter.is_published);
       setPriceTier(chapter.price_tier);
+      setSavedPriceTier(chapter.price_tier);
       setIsPaid(chapter.price_tier !== null);
+      setIsVerified(chapter.isVerified);
       setConfirmUnpublish(false);
       setLoadState({
         key: resourceKey,
@@ -164,10 +176,30 @@ export default function ChapterEditorPage({
     startPublishTransition(async () => {
       const result = await publishChapterAction(workId, chapterId, isPaid ? (priceTier ?? PRICE_TIERS[0]) : null);
       if (activeKeyRef.current !== key) return;
-      if (result.ok) { setIsPublished(true); toast.success('발행했어요.'); }
-      else toast.error(result.error ?? '저장하지 못했어요. 잠시 후 다시 시도해주세요.');
+      if (result.ok) {
+        setIsPublished(true);
+        setSavedPriceTier(isPaid ? (priceTier ?? PRICE_TIERS[0]) : null);
+        toast.success('발행했어요.');
+      } else if (result.verificationRequired) {
+        // D-14: the server (or the 0051 trigger) refused a paid publish; offer the same path.
+        setIsVerified(false);
+        toast.error(result.error, { action: { label: PAID_LOCK_COPY.link, onClick: () => goVerify() } });
+      } else toast.error(result.error ?? '저장하지 못했어요. 잠시 후 다시 시도해주세요.');
     });
   };
+
+  const chapterPath = `/studio/${workId}/chapters/${chapterId}`;
+  const verifyHref = identityVerificationHref(chapterPath);
+  const hasUnsavedChanges = selectSaveStatus(editor) !== 'saved';
+  const publishToolbar = derivePublishToolbar({ isVerified, savedPriceTier, isPaid });
+
+  function goVerify() {
+    if (selectSaveStatus(editorRef.current) !== 'saved') {
+      toast(PAID_LOCK_COPY.unsaved);
+      return;
+    }
+    router.push(verifyHref);
+  }
 
   const unpublish = () => {
     const key = resourceKey;
@@ -236,14 +268,20 @@ export default function ChapterEditorPage({
           type="button"
           variant={isPaid ? 'default' : 'outline'}
           size="sm"
+          disabled={publishToolbar.paidDisabled}
+          aria-disabled={publishToolbar.paidDisabled || undefined}
+          aria-describedby={publishToolbar.notice ? PAID_LOCK_NOTICE_ID : undefined}
+          className={publishToolbar.paidDisabled && !isPaid ? 'text-muted-foreground' : undefined}
           onClick={() => setIsPaid(true)}
         >
+          {publishToolbar.paidDisabled && <Lock aria-hidden />}
           유료
         </Button>
-        {isPaid && (
+        {publishToolbar.showPriceSelect && (
           <Select
             value={String(priceTier ?? PRICE_TIERS[0])}
             onValueChange={(value) => setPriceTier(Number(value))}
+            disabled={publishToolbar.priceSelectDisabled}
           >
             <SelectTrigger aria-label="가격 선택" className="w-32">
               <SelectValue>{(value: string) => `${value} 토큰`}</SelectValue>
@@ -256,9 +294,15 @@ export default function ChapterEditorPage({
           </Select>
         )}
       </div>
+      {publishToolbar.notice && <PaidLockNotice href={verifyHref} hasUnsavedChanges={hasUnsavedChanges} />}
+      {loaded && isVerified !== null && (
+        <Suspense fallback={null}>
+          <LinkResultToast verified={isVerified} />
+        </Suspense>
+      )}
 
       {!isPublished ? (
-        <Button size="sm" disabled={isPublishPending || !loaded} onClick={publish} className="ml-auto">발행하기</Button>
+        <Button size="sm" disabled={isPublishPending || !loaded || publishToolbar.publishDisabled} onClick={publish} className="ml-auto">발행하기</Button>
       ) : (
         <Button size="sm" variant="outline" disabled={isPublishPending} onClick={() => setConfirmUnpublish(true)} className="ml-auto">
           발행 취소

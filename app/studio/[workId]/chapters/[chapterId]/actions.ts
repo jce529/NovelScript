@@ -6,7 +6,8 @@ import { z } from 'zod';
 import { readChapterContent } from '@/lib/access/actions';
 import { createClient } from '@/lib/supabase/server';
 import { INVALID_SAVE_BASE, parseSaveBase } from '@/lib/studio/save-conflict';
-import { saveChapterContent, publishChapter, unpublishChapter } from '@/lib/chapters/actions';
+import { saveChapterContent, publishChapter, unpublishChapter, VERIFICATION_REQUIRED_PAID_MESSAGE, type ChapterMutationResult } from '@/lib/chapters/actions';
+import { getIdentityVerification } from '@/lib/auth/verification';
 import { searchMentionNodes, quickAddMentionNode } from '@/lib/ai/mentions';
 import { listCategoryFolderCandidates, getWorkKbNodes, listTemplateOptions, validateTargetFolder, validateTargetTemplate, createNode, formatFolderPath, CUSTOM_FOLDER_PATH_PREFIX, TEMPLATE_REVALIDATION_FAILED, type FolderCandidate, type FolderCandidatesResult, type TemplateOption } from '@/lib/kb/actions';
 import { KB_CATEGORIES, type KbCategory } from '@/lib/kb/categories';
@@ -49,7 +50,9 @@ export async function getChapterAction(chapterId: string) {
   if (content === null) return null;
   const byokModels = await loadConnectedByokModels(supabase, user.id);
   const { selection: defaultProviderModel, fallback: defaultFallback } = await resolveDefaultProviderModel(supabase, user.id, byokModels);
-  return { ...data, content, genre: work?.genre ?? null, defaultProviderModel, defaultFallback, byokModels };
+  // Phase 25 (D-13·D-16): same getUser() as the ownership check; works before 0051 is applied.
+  const isVerified = getIdentityVerification(user).verified;
+  return { ...data, content, genre: work?.genre ?? null, defaultProviderModel, defaultFallback, byokModels, isVerified };
 }
 
 /** BUG-06: `base` is required — the editor never saves without saying which body it edited. */
@@ -64,10 +67,15 @@ export async function saveChapterContentAction(workId: string, chapterId: string
   return result;
 }
 
-export async function publishChapterAction(workId: string, chapterId: string, priceTier: number | null) {
+export async function publishChapterAction(workId: string, chapterId: string, priceTier: number | null): Promise<ChapterMutationResult> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: '로그인이 필요해요.' };
+  // Phase 25 (D-14, T-25-07): refuse a paid publish from an unverified account before touching the
+  // row, so the saved price is unchanged even while 0051 (the DB trigger) is not applied.
+  if (priceTier !== null && !getIdentityVerification(user).verified) {
+    return { ok: false, error: VERIFICATION_REQUIRED_PAID_MESSAGE, verificationRequired: true };
+  }
   const result = await publishChapter(supabase, { ownerId: user.id, chapterId, priceTier });
   if (result.ok) revalidatePath(`/studio/${workId}/chapters`);
   return result;
