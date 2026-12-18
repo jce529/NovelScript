@@ -31,6 +31,7 @@ export interface ByokPaidGenerationContext {
   route: { keySource: 'byok'; trusted: Extract<GenerationRoute, { kind: 'byok' }> };
   admin: SupabaseClient;
   maxOutputTokens: typeof BYOK_MAX_OUTPUT_TOKENS;
+  release?: () => Promise<void>;
 }
 /** Existing service-only consumers can continue to rely on wallet settlement fields. */
 export type PaidGenerationContext = ServicePaidGenerationContext;
@@ -65,12 +66,18 @@ export const SERVICE_SETTLEMENT_RPC = 'settle_service_ai_generation';
  * (including historical delta-0 rows) is consulted for migration compatibility. New zero-cost
  * completions never create ledger rows. Lookup errors are never downgraded to 'absent'.
  */
-async function findCompletedGeneration(admin: SupabaseClient, ownerId: string, key: string): Promise<'found' | 'absent' | 'error'> {
+async function findCompletedGeneration(
+  admin: SupabaseClient,
+  ownerId: string,
+  key: string,
+  opts: { includeLegacyLedger?: boolean } = {},
+): Promise<'found' | 'absent' | 'error'> {
   try {
     const { data, error } = await admin.from('ai_usage').select('key_source, service_settled_at').eq('owner_id', ownerId).eq('idempotency_key', key).maybeSingle();
     if (error) return 'error';
     if (data && (data.key_source === 'byok' || data.service_settled_at != null)) return 'found';
   } catch { return 'error'; }
+  if (opts.includeLegacyLedger === false) return 'absent';
   try {
     const { data, error } = await admin.from('ledger_entries').select('id').eq('wallet_id', ownerId).eq('reference_type', AI_GENERATION_REFERENCE_TYPE).eq('reference_id', key).maybeSingle();
     if (error) return 'error';
@@ -109,15 +116,43 @@ function leaseReleaser(admin: SupabaseClient, ownerId: string, token: string): (
   };
 }
 
+async function acquireByokLease(admin: SupabaseClient, ownerId: string, key: string, token: string): Promise<'acquired' | 'busy' | 'error'> {
+  try {
+    const { data, error } = await admin.rpc('acquire_byok_generation_lock', {
+      p_owner_id: ownerId, p_idempotency_key: key, p_owner_token: token, p_ttl_seconds: GENERATION_LEASE_TTL_SECONDS,
+    });
+    if (error || typeof data !== 'boolean') return 'error';
+    return data ? 'acquired' : 'busy';
+  } catch { return 'error'; }
+}
+
+function byokLeaseReleaser(admin: SupabaseClient, ownerId: string, key: string, token: string): () => Promise<void> {
+  let done: Promise<void> | null = null;
+  return () => {
+    done ??= (async () => {
+      try {
+        const { error } = await admin.rpc('release_byok_generation_lock', {
+          p_owner_id: ownerId, p_idempotency_key: key, p_owner_token: token,
+        });
+        if (error) console.error('[ai] byok generation lease release failed', { stage: 'byok_lease_release' });
+      } catch { console.error('[ai] byok generation lease release failed', { stage: 'byok_lease_release' }); }
+    })();
+    return done;
+  };
+}
+
 function failed(kind: ChatFailureKind, error: string, extra: Partial<ChatResult> = {}): ChatResult {
   return { ok: false, status: 'failed', failureKind: kind, error, ...extra };
 }
 
-async function alreadyProcessed(admin: SupabaseClient, ownerId: string): Promise<ChatResult> {
+function alreadyProcessedResult(remainingBalance?: number): ChatResult {
   const result: ChatResult = { ok: false, status: 'already_processed', error: CHAT_COPY.processedTitle };
-  const balance = await readBalance(admin, ownerId);
-  if (balance !== undefined) result.remainingBalance = balance;
+  if (remainingBalance !== undefined) result.remainingBalance = remainingBalance;
   return result;
+}
+
+async function alreadyProcessed(admin: SupabaseClient, ownerId: string): Promise<ChatResult> {
+  return alreadyProcessedResult(await readBalance(admin, ownerId));
 }
 
 type PreflightFailure = { ok: false; chatResult: ChatResult; replacement?: Extract<GenerationRoute, { kind: 'replacement_required' }>['replacement'] };
@@ -137,7 +172,26 @@ export async function preflightPaidGeneration(
     return { ok: false, chatResult: { ok: false, status: 'failed', failureKind: 'unavailable', error: CHAT_COPY.byokPending }, replacement: route.replacement };
   }
   if (route?.kind === 'byok') {
-    return { ok: true, ctx: { route: { keySource: 'byok', trusted: route }, admin, maxOutputTokens: BYOK_MAX_OUTPUT_TOKENS } };
+    // Phase 11 BUG-02: check completion and hold a key-scoped BYOK lease without touching wallets.
+    const pre = await findCompletedGeneration(admin, id.ownerId, id.idempotencyKey, { includeLegacyLedger: false });
+    if (pre === 'error') return { ok: false, chatResult: failed('unavailable', CHAT_COPY.unavailable) };
+    if (pre === 'found') return { ok: false, chatResult: alreadyProcessedResult() };
+    const token = crypto.randomUUID();
+    const lease = await acquireByokLease(admin, id.ownerId, id.idempotencyKey, token);
+    if (lease === 'error') return { ok: false, chatResult: failed('unavailable', CHAT_COPY.unavailable) };
+    if (lease === 'busy') return { ok: false, chatResult: failed('generation_in_progress', CHAT_COPY.generation_in_progress) };
+    const release = byokLeaseReleaser(admin, id.ownerId, id.idempotencyKey, token);
+    try {
+      const underLease = await findCompletedGeneration(admin, id.ownerId, id.idempotencyKey, { includeLegacyLedger: false });
+      if (underLease !== 'absent') {
+        await release();
+        return { ok: false, chatResult: underLease === 'found' ? alreadyProcessedResult() : failed('unavailable', CHAT_COPY.unavailable) };
+      }
+      return { ok: true, ctx: { route: { keySource: 'byok', trusted: route }, admin, maxOutputTokens: BYOK_MAX_OUTPUT_TOKENS, release } };
+    } catch (err) {
+      await release();
+      throw err;
+    }
   }
 
   const serviceSelection = route?.kind === 'service' ? route.selection : undefined;
@@ -242,7 +296,7 @@ async function settleInner(
   });
 
   if (ctx.route.keySource === 'byok') {
-    // BYOK: best-effort observation only (D-12); never wallet, lease or settlement.
+    // BYOK: best-effort observation only (D-12); never wallet or settlement (key lease releases in finally).
     await recordUsageBestEffort(client, ctx, id, result);
     if (result.refusal) return { kind: 'terminal', chatResult: { ok: false, status: 'refused', error: CHAT_COPY.refusedTitle } };
     return { kind: 'completed', result };

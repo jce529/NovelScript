@@ -42,6 +42,7 @@ export interface FakeState {
   ledger: FakeLedgerRow[];
   usage: FakeUsageRow[];
   locks: Record<string, string>;
+  byokLocks: Record<string, string>;
 }
 
 type LookupErrorSpec = boolean | 'second' | number[];
@@ -75,6 +76,12 @@ export interface FakeLedgerOptions {
   beforeSettlement?: (state: FakeState) => void;
   /** Runs synchronously at the start of acquire_ai_generation_lock (a racing request finished). */
   beforeAcquire?: (state: FakeState) => void;
+  /** BYOK generation lease (Phase 11 BUG-02). 'busy': another holder owns it; 'rpc'/'throw': acquire fails. */
+  byokLock?: 'busy' | 'rpc' | 'throw';
+  /** true: release_byok_generation_lock returns an error; 'throw': throws. */
+  byokReleaseError?: boolean | 'throw';
+  /** Runs synchronously at the start of acquire_byok_generation_lock (e.g. a racing request finished). */
+  beforeByokAcquire?: (state: FakeState) => void;
 }
 
 const ACCESS = {
@@ -92,6 +99,8 @@ export function createFakeLedgerAdmin(opts: FakeLedgerOptions) {
     usage: (opts.usage ?? []).map((row) => ({ ...row })),
     /** wallet_id -> owner token of the live lease (mirrors ai_generation_locks, no expiry modelled). */
     locks: {},
+    /** `${owner_id}:${idempotency_key}` -> owner token of the live BYOK lease (mirrors byok_generation_locks). */
+    byokLocks: {},
   };
   let ledgerLookups = 0;
   let usageLookups = 0;
@@ -162,6 +171,22 @@ export function createFakeLedgerAdmin(opts: FakeLedgerOptions) {
       if (opts.releaseError) return { data: null, error: { message: 'release failed' } };
       const walletId = p.p_wallet_id as string;
       if (state.locks[walletId] === p.p_owner_token) { delete state.locks[walletId]; return { data: true, error: null }; }
+      return { data: false, error: null };
+    }
+    if (name === 'acquire_byok_generation_lock') {
+      opts.beforeByokAcquire?.(state);
+      if (opts.byokLock === 'throw') throw new Error('fetch failed');
+      if (opts.byokLock === 'rpc') return { data: null, error: { message: 'byok lock rpc failed' } };
+      const lockKey = `${p.p_owner_id as string}:${p.p_idempotency_key as string}`;
+      if (opts.byokLock === 'busy' || lockKey in state.byokLocks) return { data: false, error: null };
+      state.byokLocks[lockKey] = p.p_owner_token as string;
+      return { data: true, error: null };
+    }
+    if (name === 'release_byok_generation_lock') {
+      if (opts.byokReleaseError === 'throw') throw new Error('fetch failed');
+      if (opts.byokReleaseError) return { data: null, error: { message: 'byok release failed' } };
+      const lockKey = `${p.p_owner_id as string}:${p.p_idempotency_key as string}`;
+      if (state.byokLocks[lockKey] === p.p_owner_token) { delete state.byokLocks[lockKey]; return { data: true, error: null }; }
       return { data: false, error: null };
     }
     if (name === 'settle_service_ai_generation') {

@@ -512,7 +512,7 @@ describe('service completion marker in ai_usage (COST-02 reopen, 11-10)', () => 
     expect(admin.state.ledger).toHaveLength(1);
   });
 
-  it('BYOK at balance 0 succeeds without any wallet, lease, ledger or settlement RPC', async () => {
+  it('BYOK at balance 0 succeeds without any wallet, wallet lease, ledger or settlement RPC', async () => {
     const admin = setup({ balances: { [OWNER]: 0 } });
     const client = { ...createMockProvider(), provider: 'openai' as const };
     const route = { kind: 'byok' as const, selection: { providerId: 'openai' as const, model: 'gpt-4o-mini', keySource: 'byok' as const }, keyId: 'key-current', client };
@@ -522,7 +522,8 @@ describe('service completion marker in ai_usage (COST-02 reopen, 11-10)', () => 
     const settled = await settlePaidGeneration(client, pre.ctx, { ...id, ledgerReason: 'test' }, async () => okResult());
     expect(settled.kind).toBe('completed');
     expect(usageState.record).toHaveBeenCalledTimes(1);
-    expect(rpcNames(admin).filter(n => n !== 'get_write_access')).toEqual([]);
-    expect(admin.from.mock.calls.map(([t]) => t)).toEqual([]);
+    expect(rpcNames(admin)).toEqual(['acquire_byok_generation_lock', 'release_byok_generation_lock']);
+    expect(admin.state.byokLocks).toEqual({});
+    expect(admin.from.mock.calls.map(([t]) => t)).toEqual(['ai_usage', 'ai_usage']);
   });
 });
