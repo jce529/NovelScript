@@ -4,8 +4,8 @@ import { CHAT_COPY } from '@/lib/ai/chat-result';
 /*
  * 04-09 Server Action boundary for the two instructions (EDIT-03/EDIT-04):
  * - customInstruction: client-supplied, validated (string|null|undefined, <= 4000 chars), freeform only.
- * - workSystemInstruction: read on the server via getWorkSystemInstruction after the ownership
- *   check. A forged request value (or ownerId) never reaches chat()/regenerate.
+ * - workSystemInstruction: read on the server via readWorkSystemInstructionForVerifiedOwner after
+ *   the ownership check. A forged request value (or ownerId) never reaches chat()/regenerate.
  * chat()/regenerate are mocked here; the real systemInstruction capture lives in
  * freeform-generation / document-plan-generation / document-regenerate tests.
  */
@@ -18,6 +18,7 @@ const h = vi.hoisted(() => ({
   regenerate: vi.fn(),
   resolveRoute: vi.fn(),
   getWorkInstruction: vi.fn(),
+  readWorkInstructionForVerifiedOwner: vi.fn(),
   queries: [] as { table: string; calls: unknown[][] }[],
   client: { provider: 'gemini', generateContent: vi.fn() },
 }));
@@ -47,7 +48,10 @@ vi.mock('@/lib/supabase/server', () => ({
 }));
 vi.mock('@/lib/ai/chat', () => ({ chat: h.chat }));
 vi.mock('@/lib/ai/document-regenerate', () => ({ regenerateDocumentWithTemplate: h.regenerate }));
-vi.mock('@/lib/ai/work-instructions', () => ({ getWorkSystemInstruction: h.getWorkInstruction }));
+vi.mock('@/lib/ai/work-instructions', () => ({
+  getWorkSystemInstruction: h.getWorkInstruction,
+  readWorkSystemInstructionForVerifiedOwner: h.readWorkInstructionForVerifiedOwner,
+}));
 vi.mock('@/lib/ai/providers/byok', () => ({ resolveGenerationRoute: h.resolveRoute }));
 vi.mock('@/lib/access/actions', () => ({ readChapterContent: vi.fn() }));
 vi.mock('@/lib/chapters/actions', () => ({ saveChapterContent: vi.fn(), publishChapter: vi.fn(), unpublishChapter: vi.fn() }));
@@ -108,6 +112,8 @@ beforeEach(() => {
   h.regenerate.mockImplementation(async () => h.regenResult);
   h.getWorkInstruction.mockReset();
   h.getWorkInstruction.mockResolvedValue({ ok: true, instruction: STORED });
+  h.readWorkInstructionForVerifiedOwner.mockReset();
+  h.readWorkInstructionForVerifiedOwner.mockResolvedValue({ ok: true, instruction: STORED });
   h.resolveRoute.mockReset();
   h.resolveRoute.mockImplementation(async ({ selection }: { selection: { providerId: string; model: string; keySource: string } }) => ({ kind: selection.keySource, selection, client: h.client, keyId: 'server-key' }));
   vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -137,6 +143,7 @@ describe('chatAction freeform customInstruction validation', () => {
     expect(h.chat).not.toHaveBeenCalled();
     expect(h.resolveRoute).not.toHaveBeenCalled();
     expect(h.getWorkInstruction).not.toHaveBeenCalled();
+    expect(h.readWorkInstructionForVerifiedOwner).not.toHaveBeenCalled();
   });
 
   it('drops customInstruction outside freeform', async () => {
@@ -146,13 +153,16 @@ describe('chatAction freeform customInstruction validation', () => {
 });
 
 describe('chatAction server-read work instruction', () => {
-  it('reads the stored instruction for the session owner after the deleted_at ownership check', async () => {
+  it('reads the stored instruction via readWorkSystemInstructionForVerifiedOwner after a single works ownership check', async () => {
     await chatAction(chatInput());
-    expect(h.getWorkInstruction).toHaveBeenCalledTimes(1);
-    expect(h.getWorkInstruction.mock.calls[0][1]).toEqual({ ownerId: SESSION_USER, workId: WORK_ID });
-    const works = h.queries.find((q) => q.table === 'works')!;
-    expect(works.calls).toContainEqual(['eq', 'owner_id', SESSION_USER]);
-    expect(works.calls).toContainEqual(['is', 'deleted_at', null]);
+    expect(h.getWorkInstruction).not.toHaveBeenCalled();
+    expect(h.readWorkInstructionForVerifiedOwner).toHaveBeenCalledTimes(1);
+    expect(h.readWorkInstructionForVerifiedOwner.mock.calls[0][1]).toEqual({ workId: WORK_ID });
+    const worksQueries = h.queries.filter((q) => q.table === 'works');
+    expect(worksQueries).toHaveLength(1);
+    expect(worksQueries[0].calls).toContainEqual(['eq', 'id', WORK_ID]);
+    expect(worksQueries[0].calls).toContainEqual(['eq', 'owner_id', SESSION_USER]);
+    expect(worksQueries[0].calls).toContainEqual(['is', 'deleted_at', null]);
     expect(forwarded().workSystemInstruction).toBe(STORED);
   });
 
@@ -165,13 +175,13 @@ describe('chatAction server-read work instruction', () => {
   });
 
   it('forwards an empty value when no instruction row exists', async () => {
-    h.getWorkInstruction.mockResolvedValue({ ok: true, instruction: '' });
+    h.readWorkInstructionForVerifiedOwner.mockResolvedValue({ ok: true, instruction: '' });
     await chatAction(chatInput({ workSystemInstruction: FORGED }));
     expect(forwarded().workSystemInstruction).toBe('');
   });
 
   it('fails before route resolution and provider call when the lookup errors', async () => {
-    h.getWorkInstruction.mockResolvedValue({ ok: false, error: '추가 지시를 불러오지 못했어요.' });
+    h.readWorkInstructionForVerifiedOwner.mockResolvedValue({ ok: false, error: '추가 지시를 불러오지 못했어요.' });
     const result = await chatAction(chatInput());
     expect(result).toMatchObject({ ok: false, status: 'failed', failureKind: 'unknown' });
     expect(h.chat).not.toHaveBeenCalled();
@@ -181,6 +191,7 @@ describe('chatAction server-read work instruction', () => {
   it('beginner skips the lookup and forwards no instructions, even forged ones', async () => {
     await chatAction(chatInput({ presetLevel: 'beginner', customInstruction: CUSTOM, workSystemInstruction: FORGED }));
     expect(h.getWorkInstruction).not.toHaveBeenCalled();
+    expect(h.readWorkInstructionForVerifiedOwner).not.toHaveBeenCalled();
     expect(forwarded().workSystemInstruction ?? '').toBe('');
     expect(forwarded().customInstruction ?? null).toBeNull();
     expect(JSON.stringify(h.chat.mock.calls)).not.toContain(FORGED);
@@ -193,13 +204,18 @@ describe('chatAction server-read work instruction', () => {
 });
 
 describe('regenerateDocumentWithTemplateAction instructions', () => {
-  it('forwards the validated customInstruction and the server-read work instruction', async () => {
+  it('forwards the validated customInstruction and the server-read work instruction after a single works ownership check', async () => {
     const result = await regenerateDocumentWithTemplateAction(regenInput({ customInstruction: CUSTOM }));
     expect(result).toBe(h.regenResult);
-    expect(h.getWorkInstruction.mock.calls[0][1]).toEqual({ ownerId: SESSION_USER, workId: WORK_ID });
+    expect(h.getWorkInstruction).not.toHaveBeenCalled();
+    expect(h.readWorkInstructionForVerifiedOwner).toHaveBeenCalledTimes(1);
+    expect(h.readWorkInstructionForVerifiedOwner.mock.calls[0][1]).toEqual({ workId: WORK_ID });
     expect(regenForwarded()).toMatchObject({ customInstruction: CUSTOM, workSystemInstruction: STORED, ownerId: SESSION_USER });
-    const works = h.queries.find((q) => q.table === 'works')!;
-    expect(works.calls).toContainEqual(['is', 'deleted_at', null]);
+    const worksQueries = h.queries.filter((q) => q.table === 'works');
+    expect(worksQueries).toHaveLength(1);
+    expect(worksQueries[0].calls).toContainEqual(['eq', 'id', WORK_ID]);
+    expect(worksQueries[0].calls).toContainEqual(['eq', 'owner_id', SESSION_USER]);
+    expect(worksQueries[0].calls).toContainEqual(['is', 'deleted_at', null]);
   });
 
   it('overrides a forged workSystemInstruction/ownerId', async () => {
@@ -214,10 +230,11 @@ describe('regenerateDocumentWithTemplateAction instructions', () => {
     expect(result).toEqual({ ok: false, failureKind: 'invalid_input', error: CHAT_COPY.invalid_input });
     expect(h.regenerate).not.toHaveBeenCalled();
     expect(h.getWorkInstruction).not.toHaveBeenCalled();
+    expect(h.readWorkInstructionForVerifiedOwner).not.toHaveBeenCalled();
   });
 
   it('fails before route and provider/debit when the lookup errors', async () => {
-    h.getWorkInstruction.mockResolvedValue({ ok: false, error: 'x' });
+    h.readWorkInstructionForVerifiedOwner.mockResolvedValue({ ok: false, error: 'x' });
     const result = await regenerateDocumentWithTemplateAction(regenInput());
     expect(result).toMatchObject({ ok: false, failureKind: 'unknown' });
     expect(h.regenerate).not.toHaveBeenCalled();
@@ -227,6 +244,7 @@ describe('regenerateDocumentWithTemplateAction instructions', () => {
   it('beginner skips the lookup and forwards no instructions', async () => {
     await regenerateDocumentWithTemplateAction(regenInput({ presetLevel: 'beginner', customInstruction: CUSTOM, workSystemInstruction: FORGED }));
     expect(h.getWorkInstruction).not.toHaveBeenCalled();
+    expect(h.readWorkInstructionForVerifiedOwner).not.toHaveBeenCalled();
     expect(regenForwarded().workSystemInstruction ?? '').toBe('');
     expect(regenForwarded().customInstruction ?? null).toBeNull();
   });

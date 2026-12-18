@@ -27,7 +27,7 @@ import { readDecisionFixture, createFixtureDecisionClient } from '@/lib/ai/decis
 import { DecisionCallError } from '@/lib/ai/decision/errors';
 import { regenerateDocumentWithTemplate, type RegenerateResult } from '@/lib/ai/document-regenerate';
 import { regenerateSchema, CUSTOM_INSTRUCTION_MAX_LENGTH } from '@/lib/ai/regenerate-contract';
-import { getWorkSystemInstruction } from '@/lib/ai/work-instructions';
+import { readWorkSystemInstructionForVerifiedOwner } from '@/lib/ai/work-instructions';
 import { planCategoryOnly, planFolderAndTemplate } from '@/lib/ai/decision/plan';
 import { recordDocumentSaveDecision, runShadowPlan } from '@/lib/ai/decision/shadow';
 import { MAX_ATTACHMENTS, MAX_ATTACHMENT_CHARS, MAX_IMPORT_FILES, MAX_IMPORT_CHARS, documentNameFromFile } from '@/lib/ai/attachments';
@@ -133,7 +133,7 @@ export interface ChatActionInput {
   /** D-01: generated once per writer send in AiPanel; resent unchanged on retry. */
   idempotencyKey: string;
   /** 04-09: freeform-only custom instruction (<= 4000 chars). Never stored. The work instruction is
-   * NOT an input: the server reads it with getWorkSystemInstruction after the ownership check. */
+   * NOT an input: the server reads it with readWorkSystemInstructionForVerifiedOwner after the ownership check. */
   customInstruction?: string | null;
 }
 
@@ -143,15 +143,19 @@ const PRECEDING_TEXT_MAX_CHARS = 200_000;
 
 /** 04-09: the two instructions for chat()/regenerate, built only from validated input and the
  * server-read work instruction. Beginner applies neither (no lookup). A lookup error fails closed
- * before any route resolution, provider call or debit. */
+ * before any route resolution, provider call or debit.
+ *
+ * 호출 전제: 호출처(chatAction, regenerateDocumentWithTemplateAction)가 직전에 같은 요청에서
+ * works 소유권(id, owner_id, deleted_at is null)을 이미 확인했으므로, works 재조회를 건너뛰는
+ * readWorkSystemInstructionForVerifiedOwner를 사용한다. */
 async function resolveInstructions(
   supabase: Awaited<ReturnType<typeof createClient>>,
-  args: { ownerId: string; workId: string; presetLevel: unknown; customInstruction: string | null | undefined },
+  args: { workId: string; presetLevel: unknown; customInstruction: string | null | undefined },
 ): Promise<{ ok: true; customInstruction: string | null; workSystemInstruction: string } | { ok: false }> {
   if (args.presetLevel !== 'intermediate' && args.presetLevel !== 'freeform') {
     return { ok: true, customInstruction: null, workSystemInstruction: '' };
   }
-  const stored = await getWorkSystemInstruction(supabase, { ownerId: args.ownerId, workId: args.workId });
+  const stored = await readWorkSystemInstructionForVerifiedOwner(supabase, { workId: args.workId });
   if (!stored.ok) return { ok: false };
   return {
     ok: true,
@@ -220,8 +224,9 @@ export async function chatAction(input: ChatActionInput): Promise<ChatResult> {
     if (node.error || !node.data) return { ok: false, status: 'failed', failureKind: 'invalid_input', error: CHAT_COPY.invalid_input };
   }
 
+  // chatAction이 직전에 works(id, owner_id, deleted_at is null) 소유권을 확인했으므로 중복 조회를 건너뛴다.
   const instructions = await resolveInstructions(supabase, {
-    ownerId: user.id, workId: input.workId, presetLevel: input.presetLevel, customInstruction: parsed.data.customInstruction,
+    workId: input.workId, presetLevel: input.presetLevel, customInstruction: parsed.data.customInstruction,
   });
   if (!instructions.ok) return { ok: false, status: 'failed', failureKind: 'unknown', error: CHAT_COPY.unknown };
 
@@ -402,8 +407,9 @@ export async function regenerateDocumentWithTemplateAction(raw: unknown): Promis
   }
   const work = await supabase.from('works').select('id').eq('id', parsed.data.workId).eq('owner_id', user.id).is('deleted_at', null).maybeSingle();
   if (work.error || !work.data) return { ok: false, failureKind: 'invalid_input', error: CHAT_COPY.invalid_input };
+  // regenerateDocumentWithTemplateAction이 직전에 works(id, owner_id, deleted_at is null) 소유권을 확인했다.
   const instructions = await resolveInstructions(supabase, {
-    ownerId: user.id, workId: parsed.data.workId, presetLevel: parsed.data.presetLevel, customInstruction: parsed.data.customInstruction,
+    workId: parsed.data.workId, presetLevel: parsed.data.presetLevel, customInstruction: parsed.data.customInstruction,
   });
   if (!instructions.ok) return { ok: false, failureKind: 'unknown', error: CHAT_COPY.unknown };
   let route: GenerationRoute;

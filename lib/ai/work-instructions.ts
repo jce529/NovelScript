@@ -26,6 +26,7 @@ const LOAD_FAILED_MESSAGE = '추가 지시를 불러오지 못했어요. 잠시 
 const SAVE_FAILED_MESSAGE = '추가 지시를 저장하지 못했어요. 잠시 후 다시 시도해주세요.';
 
 const idsSchema = z.object({ ownerId: z.string().uuid(), workId: z.string().uuid() });
+const workIdSchema = z.object({ workId: z.string().uuid() });
 const instructionSchema = z.string().trim().max(WORK_INSTRUCTION_MAX_LENGTH, TOO_LONG_MESSAGE);
 
 type OwnershipCheck = { ok: true } | { ok: false; error: string };
@@ -47,17 +48,10 @@ async function checkOwnership(supabase: SupabaseClient, ownerId: string, workId:
   }
 }
 
-export async function getWorkSystemInstruction(
+async function readWorkInstructionRow(
   supabase: SupabaseClient,
-  input: { ownerId: string; workId: string },
+  workId: string,
 ): Promise<WorkInstructionResult> {
-  const ids = idsSchema.safeParse(input);
-  if (!ids.success) return { ok: false, error: INVALID_MESSAGE };
-  const { ownerId, workId } = ids.data;
-
-  const owned = await checkOwnership(supabase, ownerId, workId);
-  if (!owned.ok) return owned;
-
   try {
     const { data, error } = await supabase
       .from('work_ai_instructions')
@@ -71,6 +65,37 @@ export async function getWorkSystemInstruction(
   } catch {
     return { ok: false, error: LOAD_FAILED_MESSAGE };
   }
+}
+
+export async function getWorkSystemInstruction(
+  supabase: SupabaseClient,
+  input: { ownerId: string; workId: string },
+): Promise<WorkInstructionResult> {
+  const ids = idsSchema.safeParse(input);
+  if (!ids.success) return { ok: false, error: INVALID_MESSAGE };
+  const { ownerId, workId } = ids.data;
+
+  const owned = await checkOwnership(supabase, ownerId, workId);
+  if (!owned.ok) return owned;
+
+  return readWorkInstructionRow(supabase, workId);
+}
+
+/**
+ * `works` 소유권 조회를 건너뛰고 `work_ai_instructions`만 읽는다.
+ *
+ * 호출자가 이미 같은 요청에서 works 소유권(owner_id+deleted_at)을 확인한 서버 코드여야 한다.
+ * 클라이언트 입력으로 소유 확인을 건너뛰게 하는 플래그를 만들지 말 것.
+ * 소유권이 아직 확인되지 않은 호출처는 반드시 `getWorkSystemInstruction`을 사용한다.
+ */
+export async function readWorkSystemInstructionForVerifiedOwner(
+  supabase: SupabaseClient,
+  input: { workId: string },
+): Promise<WorkInstructionResult> {
+  const parsed = workIdSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: INVALID_MESSAGE };
+
+  return readWorkInstructionRow(supabase, parsed.data.workId);
 }
 
 export async function saveWorkSystemInstruction(

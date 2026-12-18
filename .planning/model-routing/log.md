@@ -87,3 +87,4 @@
 2026-12-16 | 32-09 | review→multi_file/review→medium (P1 .54 P2 .10 P4 .25) | T3 | gemini-4-neon-medium (agy, accept-edits, 셸 금지) | 통과(테스트 196·tsc·감사 Claude 실행) | 0 | 0 (sonnet 리뷰 NO ISSUES) | - |
 2026-12-16 | 32-10 | review→multi_file/medium (P1 .23 P2 .97 P3 .36) | T4 | opus (claude, 직접) | - | - | - | - | 검증·사람 확인
 2026-12-17 | 32-10 결과 | review→multi_file/medium | T4 | opus (claude, 직접) | 통과(unit 4465·tsc·DB 51/51, lint는 Phase 28 기존 경고 1) + 사용자 "검증 끝" | 0 | 화면 확인 중 수정 3 (ca83be0·60fa9ea·57e9faa) | - | SUMMARY a3cc1e9
+2026-12-18 | works 소유권 중복 조회 제거 | multi_file/high | T4 | gemini-4-neon-high (agy, accept-edits) | 통과(tests/ai 980 통과·DB 프로젝트 4개는 환경변수 없어 기존 실패, tsc는 LayoutProps typegen 기존 오류만) | 0 | 0 (sonnet 리뷰 NO ISSUES) | - | agy 1회차 무수정 종료→재호출

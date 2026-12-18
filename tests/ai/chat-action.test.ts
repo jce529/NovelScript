@@ -27,9 +27,13 @@ vi.mock('@/lib/supabase/server', () => ({
     },
     from: (...args: unknown[]) => {
       h.from(...args);
+      const table = args[0];
       const query: Record<string, unknown> = {
         select: () => query, eq: () => query, is: () => query,
-        maybeSingle: async () => ({ data: { id: 'owned-resource' }, error: null }),
+        maybeSingle: async () => ({
+          data: table === 'work_ai_instructions' ? { instruction: '작품 추가 지시' } : { id: 'owned-resource' },
+          error: null,
+        }),
       };
       return query;
     },
@@ -200,5 +204,14 @@ describe('chatAction boundary', () => {
     expect(JSON.stringify(errorSpy.mock.calls)).not.toContain('sk-SENTINEL');
     expect(JSON.stringify(result)).not.toContain('sk-SENTINEL');
     expect(h.chat).not.toHaveBeenCalled();
+  });
+
+  it('queries works only once when loading work_ai_instructions for freeform', async () => {
+    const workId = '20000000-0000-4000-8000-000000000001';
+    const result = await chatAction(validInput({ workId, presetLevel: 'freeform' }));
+    expect(result).toBe(h.chatResult);
+    expect(h.from.mock.calls.filter(([table]) => table === 'works')).toHaveLength(1);
+    expect(h.from.mock.calls.filter(([table]) => table === 'work_ai_instructions')).toHaveLength(1);
+    expect(h.chat.mock.calls[0][2].workSystemInstruction).toBe('작품 추가 지시');
   });
 });
