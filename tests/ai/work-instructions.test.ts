@@ -9,6 +9,7 @@ vi.mock('@/lib/auth/write-access', async (importOriginal) => {
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   getWorkSystemInstruction,
+  readWorkSystemInstructionForVerifiedOwner,
   saveWorkSystemInstruction,
   WORK_INSTRUCTION_MAX_LENGTH,
 } from '@/lib/ai/work-instructions';
@@ -97,6 +98,52 @@ describe('getWorkSystemInstruction', () => {
     const { client, calls } = fakeClient({});
     expect((await getWorkSystemInstruction(client, { ownerId: OWNER, workId: 'nope' })).ok).toBe(false);
     expect((await getWorkSystemInstruction(client, { ownerId: 'x', workId: WORK_A })).ok).toBe(false);
+    expect(calls).toHaveLength(0);
+  });
+});
+
+describe('readWorkSystemInstructionForVerifiedOwner', () => {
+  it('reads only work_ai_instructions without querying works', async () => {
+    const { client, calls } = fakeClient({
+      work_ai_instructions: [{ data: { instruction: '존댓말 금지' }, error: null }],
+    });
+    expect(await readWorkSystemInstructionForVerifiedOwner(client, { workId: WORK_A })).toEqual({
+      ok: true,
+      instruction: '존댓말 금지',
+    });
+    expect(calls.some((c) => c.table === 'works')).toBe(false);
+    expect(calls).toEqual([
+      { table: 'work_ai_instructions', method: 'select', args: ['instruction'] },
+      { table: 'work_ai_instructions', method: 'eq', args: ['work_id', WORK_A] },
+      { table: 'work_ai_instructions', method: 'maybeSingle', args: [] },
+    ]);
+  });
+
+  it('returns an empty instruction when no row exists without querying works', async () => {
+    const { client, calls } = fakeClient({
+      work_ai_instructions: [{ data: null, error: null }],
+    });
+    expect(await readWorkSystemInstructionForVerifiedOwner(client, { workId: WORK_A })).toEqual({
+      ok: true,
+      instruction: '',
+    });
+    expect(calls.some((c) => c.table === 'works')).toBe(false);
+  });
+
+  it('returns ok: false on DB errors without leaking details', async () => {
+    const { client, calls } = fakeClient({
+      work_ai_instructions: [{ data: null, error: { message: 'boom' } }],
+    });
+    const result = await readWorkSystemInstructionForVerifiedOwner(client, { workId: WORK_A });
+    expect(result.ok).toBe(false);
+    expect(JSON.stringify(result)).not.toContain('boom');
+    expect(calls.some((c) => c.table === 'works')).toBe(false);
+  });
+
+  it('rejects non-uuid workId without touching the DB', async () => {
+    const { client, calls } = fakeClient({});
+    expect((await readWorkSystemInstructionForVerifiedOwner(client, { workId: 'nope' })).ok).toBe(false);
+    expect((await readWorkSystemInstructionForVerifiedOwner(client, { workId: '' })).ok).toBe(false);
     expect(calls).toHaveLength(0);
   });
 });
