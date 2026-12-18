@@ -7,10 +7,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
  * The provider is a mock; no external AI call.
  */
 
-const h = vi.hoisted(() => ({ preflight: vi.fn(), settle: vi.fn() }));
+const h = vi.hoisted(() => ({ preflight: vi.fn(), finalizeCap: vi.fn(), settle: vi.fn() }));
 
 vi.mock('server-only', () => ({}));
-vi.mock('@/lib/ai/paid-generation', () => ({ preflightPaidGeneration: h.preflight, settlePaidGeneration: h.settle }));
+vi.mock('@/lib/ai/paid-generation', () => ({
+  preflightPaidGeneration: h.preflight,
+  finalizeServiceOutputCap: h.finalizeCap,
+  settlePaidGeneration: h.settle,
+}));
 vi.mock('@/lib/ai/mentions', () => ({ getMentionedNodesContent: async () => [] }));
 
 import { chat, type ChatInput } from '@/lib/ai/chat';
@@ -34,6 +38,7 @@ const base: ChatInput = {
 beforeEach(() => {
   vi.clearAllMocks();
   h.preflight.mockResolvedValue({ ok: true, ctx: { admin: {}, walletBalance: 900, model: 'gemini-3.5-flash', maxOutputTokens: 2048 } });
+  h.finalizeCap.mockImplementation(async (ctx) => ({ ok: true, ctx }));
   h.settle.mockImplementation(async (_client, _ctx, _id, generate) => ({ kind: 'completed', result: await generate(), debitAmount: 1, remainingBalance: 899 }));
 });
 

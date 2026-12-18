@@ -2,6 +2,8 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { chat, parseChatResponse } from '../../lib/ai/chat';
 import { createMockProvider, okResult } from '../helpers/mock-provider';
 import { CHAT_COPY } from '../../lib/ai/chat-result';
+import { computeMaxOutputTokensWithInput, estimateInputTokens } from '../../lib/ai/cost';
+import { GEMINI_PRICING_USD_PER_MILLION } from '../../lib/ai/providers/gemini/cost';
 import { createChapter } from '../../lib/chapters/actions';
 import { adminClient, createTestUser, deleteTestUser } from '../helpers/db';
 
@@ -138,9 +140,13 @@ describe('lib/ai/chat.ts — chat() (this session: unified chat, D-13 wallet lif
     await admin.rpc('apply_wallet_delta', { p_wallet_id: lowBalanceUser.id, p_delta: 1, p_reference_type: 'test_grant', p_reference_id: 'low-1', p_reason: 'test' });
 
     let capturedMaxOutputTokens: number | null = null;
+    let capturedSystemInstruction = '';
+    let capturedContents = '';
     const client = createMockProvider({
       generateContent: async (params) => {
         capturedMaxOutputTokens = params.maxOutputTokens;
+        capturedSystemInstruction = params.systemInstruction;
+        capturedContents = params.contents;
         return { text: `[REPLY]\n일부만 생성됨\n[/REPLY]`, finishReason: 'max_tokens', refusal: null, usage: { inputTokens: 500, outputTokens: params.maxOutputTokens, thoughtsTokens: null, reported: { input: true, output: true } } };
       },
     });
@@ -152,7 +158,14 @@ describe('lib/ai/chat.ts — chat() (this session: unified chat, D-13 wallet lif
       idempotencyKey: crypto.randomUUID(),
     });
 
-    expect(capturedMaxOutputTokens).toBe(555);
+    const expectedMax = computeMaxOutputTokensWithInput({
+      walletBalance: 1,
+      pricing: GEMINI_PRICING_USD_PER_MILLION['gemini-3.5-flash'],
+      estimatedInputTokens: estimateInputTokens([capturedSystemInstruction, capturedContents], 'gemini'),
+    });
+    expect(capturedMaxOutputTokens).toBe(expectedMax);
+    expect(capturedMaxOutputTokens).toBeGreaterThan(0);
+    expect(capturedMaxOutputTokens).toBeLessThan(555);
     expect(result.ok).toBe(true);
     expect(result.wasCapped).toBe(true);
     expect(result.reply).toBe('일부만 생성됨');

@@ -3,7 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ProviderClient, GenerateResult } from '@/lib/ai/providers/types';
 
 const mocks = vi.hoisted(() => ({
-  template: vi.fn(), folder: vi.fn(), preflight: vi.fn(), settle: vi.fn(),
+  template: vi.fn(), folder: vi.fn(), preflight: vi.fn(), finalizeCap: vi.fn(), settle: vi.fn(),
 }));
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/kb/actions', async (importOriginal) => ({
@@ -12,9 +12,14 @@ vi.mock('@/lib/kb/actions', async (importOriginal) => ({
   formatFolderPath: (category: string, path: string, separator: string) => path ? `${category}${separator}${path}` : category,
   TEMPLATE_REVALIDATION_FAILED: '저장 템플릿이 변경되었어요. 다시 선택해주세요.',
 }));
-vi.mock('@/lib/ai/paid-generation', () => ({ preflightPaidGeneration: mocks.preflight, settlePaidGeneration: mocks.settle }));
+vi.mock('@/lib/ai/paid-generation', () => ({
+  preflightPaidGeneration: mocks.preflight,
+  finalizeServiceOutputCap: mocks.finalizeCap,
+  settlePaidGeneration: mocks.settle,
+}));
 
 import { REGENERATION_FAILED, REGENERATION_TRUNCATED, regenerateDocumentWithTemplate } from '@/lib/ai/document-regenerate';
+import { CHAT_COPY } from '@/lib/ai/chat-result';
 import { GenerationRejectedError } from '@/lib/ai/generation-rejected';
 
 const workId = '11111111-1111-4111-8111-111111111111';
@@ -54,6 +59,7 @@ beforeEach(() => {
   mocks.template.mockResolvedValue({ ok: true, template });
   mocks.folder.mockResolvedValue({ ok: true, folder: { id: folderId, path: '조연', version: `${folderId}:조연` } });
   mocks.preflight.mockResolvedValue({ ok: true, ctx });
+  mocks.finalizeCap.mockImplementation(async (c) => ({ ok: true, ctx: c }));
   debits.count = 0;
   mocks.settle.mockImplementation(async (_client, _ctx, _id, generate) => settleLike(generate));
   provider.generateContent = vi.fn(async () => generated());
@@ -355,5 +361,31 @@ describe('wallet lease release on regeneration exits (BUG-06)', () => {
     mocks.preflight.mockResolvedValue({ ok: false, chatResult: { ok: false, status: 'failed', failureKind: 'generation_in_progress', error: 'busy' } });
     expect(await regenerateDocumentWithTemplate(db, provider, input)).toMatchObject({ ok: false, failureKind: 'generation_in_progress', error: 'busy' });
     expect(provider.generateContent).not.toHaveBeenCalled();
+  });
+
+  it('stops before generating and releases the lease when input-aware cap finalization fails (BUG-04)', async () => {
+    const release = vi.fn(async () => {});
+    mocks.preflight.mockResolvedValue({ ok: true, ctx: { ...ctx, release } });
+    mocks.finalizeCap.mockResolvedValueOnce({
+      ok: false,
+      chatResult: {
+        ok: false,
+        status: 'failed',
+        failureKind: 'insufficient_balance',
+        error: CHAT_COPY.insufficientBalanceForInput,
+        wasCapped: true,
+        remainingBalance: 1,
+      },
+    });
+    const result = await regenerateDocumentWithTemplate(db, provider, input);
+    expect(result).toEqual({
+      ok: false,
+      status: 'failed',
+      failureKind: 'insufficient_balance',
+      error: CHAT_COPY.insufficientBalanceForInput,
+    });
+    expect(provider.generateContent).not.toHaveBeenCalled();
+    expect(mocks.settle).not.toHaveBeenCalled();
+    expect(release).toHaveBeenCalledTimes(1);
   });
 });

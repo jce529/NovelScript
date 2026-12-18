@@ -1,13 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const mocks = vi.hoisted(() => ({ folder: vi.fn(), template: vi.fn(), preflight: vi.fn(), settle: vi.fn() }));
+const mocks = vi.hoisted(() => ({ folder: vi.fn(), template: vi.fn(), preflight: vi.fn(), finalizeCap: vi.fn(), settle: vi.fn() }));
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/kb/actions', () => ({
   validateTargetFolder: mocks.folder, validateTargetTemplate: mocks.template,
   formatFolderPath: (_category: string, path: string) => path,
   TEMPLATE_REVALIDATION_FAILED: 'template changed',
 }));
-vi.mock('@/lib/ai/paid-generation', () => ({ preflightPaidGeneration: mocks.preflight, settlePaidGeneration: mocks.settle }));
+vi.mock('@/lib/ai/paid-generation', () => ({
+  preflightPaidGeneration: mocks.preflight,
+  finalizeServiceOutputCap: mocks.finalizeCap,
+  settlePaidGeneration: mocks.settle,
+}));
 
 import { regenerateDocumentWithTemplate } from '@/lib/ai/document-regenerate';
 
@@ -54,6 +58,7 @@ describe('document regeneration BYOK routing', () => {
       provider.generateContent.mockReset();
       provider.generateContent.mockResolvedValue(generated);
       mocks.preflight.mockResolvedValue({ ok: true, ctx: { admin: {}, walletBalance: 900, model: 'gemini-3.5-flash', maxOutputTokens: 2048 } });
+      mocks.finalizeCap.mockImplementation(async (ctx) => ({ ok: true, ctx }));
       mocks.settle.mockImplementation(async (_client, _ctx, _id, generate) => ({ kind: 'completed', result: await generate(), debitAmount: 1, remainingBalance: 899 }));
     });
     const sys = () => provider.generateContent.mock.calls[0][0].systemInstruction as string;

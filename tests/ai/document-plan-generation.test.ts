@@ -1,12 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({
-  preflight: vi.fn(), settle: vi.fn(), mentioned: vi.fn(), task: vi.fn(), folder: vi.fn(),
+  preflight: vi.fn(), finalizeCap: vi.fn(), settle: vi.fn(), mentioned: vi.fn(), task: vi.fn(), folder: vi.fn(),
   generate: vi.fn(),
 }));
 
 vi.mock('server-only', () => ({}));
-vi.mock('@/lib/ai/paid-generation', () => ({ preflightPaidGeneration: h.preflight, settlePaidGeneration: h.settle }));
+vi.mock('@/lib/ai/paid-generation', () => ({
+  preflightPaidGeneration: h.preflight,
+  finalizeServiceOutputCap: h.finalizeCap,
+  settlePaidGeneration: h.settle,
+}));
 vi.mock('@/lib/ai/mentions', () => ({ getMentionedNodesContent: h.mentioned }));
 vi.mock('@/lib/ai/decision/plan', () => ({ planTaskAndCategory: h.task, planFolderAndTemplate: h.folder }));
 
@@ -32,6 +36,7 @@ const plannedFolder = { kind: 'planned', folder, template, folderConfidence: 0.9
 beforeEach(() => {
   vi.clearAllMocks();
   h.preflight.mockResolvedValue({ ok: true, ctx: { admin: {}, walletBalance: 900, model: 'model-from-context', maxOutputTokens: 400 } });
+  h.finalizeCap.mockImplementation(async (ctx) => ({ ok: true, ctx }));
   h.mentioned.mockResolvedValue([]);
   h.task.mockResolvedValue(documentTask);
   h.folder.mockResolvedValue(plannedFolder);
@@ -162,5 +167,20 @@ describe('active document planning strategy', () => {
     expect(log).toHaveBeenCalledWith('[ai] document planning failed', { stage: 'document_planning', idempotencyKey: 'same-key' });
     expect(h.generate).not.toHaveBeenCalled();
     log.mockRestore();
+  });
+
+  it('stops before provider and settlement when input-aware cap finalization fails (BUG-04)', async () => {
+    const capFailure = {
+      ok: false,
+      status: 'failed' as const,
+      failureKind: 'insufficient_balance' as const,
+      error: CHAT_COPY.insufficientBalanceForInput,
+      wasCapped: true,
+      remainingBalance: 1,
+    };
+    h.finalizeCap.mockResolvedValueOnce({ ok: false, chatResult: capFailure });
+    await expect(chat({} as never, provider, input())).resolves.toEqual(capFailure);
+    expect(h.generate).not.toHaveBeenCalled();
+    expect(h.settle).not.toHaveBeenCalled();
   });
 });

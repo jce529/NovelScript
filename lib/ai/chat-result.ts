@@ -117,6 +117,7 @@ export const CHAT_COPY = {
   credit_exhausted: '연결된 API 키의 크레딧이 부족해요. 제공자에서 충전한 뒤 다시 시도해 주세요.',
   settlement: '토큰 차감에 실패해 응답을 표시하지 못했어요. 잠시 후 다시 시도해주세요.',
   insufficient_balance: '보유 토큰을 모두 사용해서 대화할 수 없어요.',
+  insufficientBalanceForInput: '입력(본문·대화·첨부·멘션)이 커서 잔액이 부족해요. 입력을 줄이거나 충전해 주세요.',
   generation_in_progress: '이미 생성 중이에요. 현재 생성이 끝난 뒤 다시 시도해주세요.',
   unauthenticated: '로그인이 필요해요.',
   invalid_input: '요청 형식이 올바르지 않아요. 새로고침 후 다시 시도해주세요.',

@@ -6,7 +6,7 @@ import { formatFolderPath, FOLDER_COPY } from '@/lib/kb/actions';
 import { composeSystemInstruction, assembleUserContent } from '@/lib/ai/prompt';
 import { validateDocumentAgainstPlan, DOCUMENT_CONTRACT_COPY } from '@/lib/ai/document-contract';
 import { CHAT_COPY, classifyCappedReason, type ChatResult } from '@/lib/ai/chat-result';
-import { settlePaidGeneration, type AnyPaidGenerationContext } from '@/lib/ai/paid-generation';
+import { finalizeServiceOutputCap, settlePaidGeneration, type AnyPaidGenerationContext } from '@/lib/ai/paid-generation';
 import type { ProviderClient } from '@/lib/ai/providers/types';
 import type { ChatInput } from '@/lib/ai/chat';
 import { parseChatResponse } from '@/lib/ai/chat-parse';
@@ -73,14 +73,17 @@ export async function runDocumentPlanningStrategy(args: {
     documentPlan: { category: plan.category as ChatInput['planning'] extends never ? never : import('@/lib/kb/categories').KbCategory, folderPath: plan.folderPath, templateName: plan.templateName, templateContent: plan.templateContent, purpose: plan.purpose },
   });
   const contents = assembleUserContent({ mentionedDocs: mentionedDocs as Array<{ name: string; category: string; content: string }>, precedingText: input.precedingText, chatHistory: input.chatHistory, contextKind: input.contextKind });
+  const capped = await finalizeServiceOutputCap(ctx, { systemInstruction, contents });
+  if (!capped.ok) return { kind: 'result', chatResult: capped.chatResult };
+  const activeCtx = capped.ctx;
   const id = { ownerId: input.ownerId, idempotencyKey: input.idempotencyKey, providerId: input.providerId, model: input.model, workId: input.workId, chapterId: input.chapterId ?? null };
-  const model = 'walletBalance' in ctx ? ctx.model : ctx.route.trusted.selection.model;
-  const settled = await settlePaidGeneration(providerClient, ctx, { ...id, ledgerReason: input.chapterId ? `chapter:${input.chapterId}` : `kb:${input.nodeId ?? 'unknown'}` }, () =>
-    providerClient.generateContent({ model, systemInstruction, contents, maxOutputTokens: ctx.maxOutputTokens, temperature: 0.9 }));
+  const model = 'walletBalance' in activeCtx ? activeCtx.model : activeCtx.route.trusted.selection.model;
+  const settled = await settlePaidGeneration(providerClient, activeCtx, { ...id, ledgerReason: input.chapterId ? `chapter:${input.chapterId}` : `kb:${input.nodeId ?? 'unknown'}` }, () =>
+    providerClient.generateContent({ model, systemInstruction, contents, maxOutputTokens: activeCtx.maxOutputTokens, temperature: 0.9 }));
   if (settled.kind === 'terminal') return { kind: 'result', chatResult: settled.chatResult };
 
   const wasCapped = settled.result.finishReason === 'max_tokens';
-  const cappedReason = wasCapped ? classifyCappedReason({ maxOutputTokens: ctx.maxOutputTokens, usage: settled.result.usage }) : undefined;
+  const cappedReason = wasCapped ? classifyCappedReason({ maxOutputTokens: activeCtx.maxOutputTokens, usage: settled.result.usage }) : undefined;
   const parsed = parseChatResponse(settled.result.text);
   const check = validateDocumentAgainstPlan(parsed.proposal, { category: plan.category as import('@/lib/kb/categories').KbCategory, templateContent: plan.templateContent });
   const remainingBalance = 'remainingBalance' in settled ? { remainingBalance: settled.remainingBalance } : {};

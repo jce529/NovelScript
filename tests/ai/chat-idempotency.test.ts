@@ -18,7 +18,8 @@ vi.mock('@/lib/ai/mentions', () => ({
 
 import { chat, type ChatInput } from '@/lib/ai/chat';
 import { CHAT_COPY } from '@/lib/ai/chat-result';
-import { computeDebitAmount } from '@/lib/ai/cost';
+import { BYOK_MAX_OUTPUT_TOKENS, computeDebitAmount, computeMaxOutputTokensWithInput, estimateInputTokens } from '@/lib/ai/cost';
+import type { GenerationRoute } from '@/lib/ai/providers/byok';
 import { GEMINI_PRICING_USD_PER_MILLION } from '@/lib/ai/providers/gemini/cost';
 import { ProviderCallError } from '@/lib/ai/providers/errors';
 import type { ProviderClient } from '@/lib/ai/providers/types';
@@ -149,14 +150,68 @@ describe('chat() idempotent debit (COST-01, D-02/D-03)', () => {
     expect(provider.generateContent).not.toHaveBeenCalled();
   });
 
-  it('caps output from the whole balance with no input estimate', async () => {
+  it('caps output from balance minus conservative input estimate with no vendor estimate API call (BUG-04)', async () => {
     setup({ balances: { [OWNER]: 1 } });
     const provider = createMockProvider();
     await chat(session, asClient(provider), input);
     const params = provider.generateContent.mock.calls[0][0];
-    expect(params).toMatchObject({ maxOutputTokens: 555, temperature: 0.9 });
+    const expectedMax = computeMaxOutputTokensWithInput({
+      walletBalance: 1,
+      pricing: GEMINI_PRICING_USD_PER_MILLION['gemini-3.5-flash'],
+      estimatedInputTokens: estimateInputTokens([params.systemInstruction, params.contents], 'gemini'),
+    });
+    expect(expectedMax).toBeGreaterThan(0);
+    expect(expectedMax).toBeLessThan(555);
+    expect(params).toMatchObject({ maxOutputTokens: expectedMax, temperature: 0.9 });
     expect(params.contents).toContain('이어서 써줘');
     expect(provider).not.toHaveProperty('estimateInputTokens');
+  });
+
+  it('BUG-04: rejects before calling provider and releases the lease when input exceeds wallet balance', async () => {
+    const admin = setup({ balances: { [OWNER]: 1 } });
+    const provider = createMockProvider();
+    const hugeInput: ChatInput = {
+      ...input,
+      precedingText: '가'.repeat(50_000),
+    };
+    const result = await chat(session, asClient(provider), hugeInput);
+    expect(result).toEqual({
+      ok: false,
+      status: 'failed',
+      failureKind: 'insufficient_balance',
+      error: CHAT_COPY.insufficientBalanceForInput,
+      wasCapped: true,
+      remainingBalance: 1,
+    });
+    expect(provider.generateContent).not.toHaveBeenCalled();
+    expect(debitCalls(admin)).toHaveLength(0);
+    expect(admin.state.locks).toEqual({});
+
+    // Lease was released cleanly, so a smaller follow-up request with the same key can run.
+    const smallResult = await chat(session, asClient(provider), input);
+    expect(smallResult.status).toBe('completed');
+    expect(provider.generateContent).toHaveBeenCalledTimes(1);
+  });
+
+  it('BUG-04: BYOK ignores wallet balance even for huge inputs', async () => {
+    setup({ balances: { [OWNER]: 0 } });
+    const platform = createMockProvider();
+    const byokClient = createMockProvider();
+    const route: GenerationRoute = {
+      kind: 'byok',
+      keyId: 'key-1',
+      selection: { providerId: 'gemini', model: 'gemini-3.5-flash', keySource: 'byok' },
+      client: asClient(byokClient),
+    };
+    const result = await chat(session, asClient(platform), {
+      ...input,
+      precedingText: '가'.repeat(50_000),
+      route,
+    });
+    expect(result.status).toBe('completed');
+    expect(platform.generateContent).not.toHaveBeenCalled();
+    expect(byokClient.generateContent).toHaveBeenCalledTimes(1);
+    expect(byokClient.generateContent.mock.calls[0][0].maxOutputTokens).toBe(BYOK_MAX_OUTPUT_TOKENS);
   });
 
   it('actual usage above the balance debits only the remaining balance and still returns the body', async () => {

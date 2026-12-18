@@ -6,14 +6,14 @@ vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => adminState.cli
 const usageState = vi.hoisted(() => ({ record: vi.fn() }));
 vi.mock('@/lib/ai/usage', () => ({ recordAiUsage: usageState.record }));
 
-import { GENERATION_LEASE_TTL_SECONDS, preflightPaidGeneration, settlePaidGeneration } from '@/lib/ai/paid-generation';
+import { GENERATION_LEASE_TTL_SECONDS, finalizeServiceOutputCap, preflightPaidGeneration, settlePaidGeneration } from '@/lib/ai/paid-generation';
 import { CHAT_COPY } from '@/lib/ai/chat-result';
 import { ProviderCallError } from '@/lib/ai/providers/errors';
 import { GenerationRejectedError } from '@/lib/ai/generation-rejected';
 import type { ProviderClient } from '@/lib/ai/providers/types';
 import { createFakeLedgerAdmin, type FakeLedgerOptions } from '../helpers/fake-ledger-admin';
 import { createMockProvider, okResult } from '../helpers/mock-provider';
-import { BYOK_MAX_OUTPUT_TOKENS, PER_REQUEST_MAX_OUTPUT_TOKENS, computeDebitAmount, computeMaxOutputTokens } from '@/lib/ai/cost';
+import { BYOK_MAX_OUTPUT_TOKENS, PER_REQUEST_MAX_OUTPUT_TOKENS, computeDebitAmount, computeMaxOutputTokens, computeMaxOutputTokensWithInput, estimateInputTokens } from '@/lib/ai/cost';
 import { GEMINI_PRICING_USD_PER_MILLION } from '@/lib/ai/providers/gemini/cost';
 
 const OWNER = '10000000-0000-4000-8000-000000000001';
@@ -525,5 +525,161 @@ describe('service completion marker in ai_usage (COST-02 reopen, 11-10)', () => 
     expect(rpcNames(admin)).toEqual(['acquire_byok_generation_lock', 'release_byok_generation_lock']);
     expect(admin.state.byokLocks).toEqual({});
     expect(admin.from.mock.calls.map(([t]) => t)).toEqual(['ai_usage', 'ai_usage']);
+  });
+});
+
+describe('input-aware output cap finalization (BUG-04)', () => {
+  it('releases the wallet lease and returns insufficient_balance when estimated input exhausts balance', async () => {
+    const admin = setup({ balances: { [OWNER]: 1 } });
+    const pre = await preflightPaidGeneration(session(), identity);
+    if (!pre.ok) throw new Error('expected preflight to pass');
+    expect(admin.state.locks[OWNER]).toBeTruthy();
+
+    const capped = await finalizeServiceOutputCap(pre.ctx, {
+      systemInstruction: '시스템 지시',
+      contents: '가'.repeat(10_000),
+    });
+    expect(capped).toEqual({
+      ok: false,
+      chatResult: {
+        ok: false,
+        status: 'failed',
+        failureKind: 'insufficient_balance',
+        error: CHAT_COPY.insufficientBalanceForInput,
+        wasCapped: true,
+        remainingBalance: 1,
+      },
+    });
+    expect(admin.state.locks).toEqual({});
+  });
+
+  it('reduces maxOutputTokens inside the lease and logs [ai] input estimate after settlement without leaking text', async () => {
+    const admin = setup({ balances: { [OWNER]: 5 } });
+    const info = vi.spyOn(console, 'info').mockImplementation(() => {});
+    const pre = await preflightPaidGeneration(session(), identity);
+    if (!pre.ok) throw new Error('expected preflight to pass');
+
+    const secretPrompt = 'SECRET-PROMPT-SENTINEL-';
+    const contents = `${secretPrompt}${'가'.repeat(5_000)}`;
+    const systemInstruction = '시스템 지시';
+    const capped = await finalizeServiceOutputCap(pre.ctx, { systemInstruction, contents });
+    expect(capped.ok).toBe(true);
+    if (!capped.ok) throw new Error('expected cap finalization to pass');
+
+    const expectedEstimated = estimateInputTokens([systemInstruction, contents], 'gemini');
+    const expectedMax = computeMaxOutputTokensWithInput({
+      walletBalance: 5,
+      pricing: pre.ctx.pricing,
+      estimatedInputTokens: expectedEstimated,
+    });
+    expect(capped.ctx.maxOutputTokens).toBe(expectedMax);
+    expect(capped.ctx.maxOutputTokens).toBeGreaterThan(0);
+    expect(capped.ctx.maxOutputTokens).toBeLessThan(PER_REQUEST_MAX_OUTPUT_TOKENS);
+    expect(admin.state.locks[OWNER]).toBeTruthy();
+
+    const settled = await settlePaidGeneration(
+      createMockProvider() as unknown as ProviderClient,
+      capped.ctx,
+      { ...identity, ledgerReason: 'test' },
+      async () => okResult('body', 4_500, 100),
+    );
+    expect(settled.kind).toBe('completed');
+    expect(admin.state.locks).toEqual({});
+
+    const estimateLog = info.mock.calls.find(([tag]) => tag === '[ai] input estimate');
+    expect(estimateLog?.[1]).toEqual({
+      provider: 'gemini',
+      model: 'gemini-3.5-flash',
+      estimated: expectedEstimated,
+      actual: 4_500,
+      ratio: Number((4_500 / expectedEstimated).toFixed(4)),
+    });
+    expect(JSON.stringify(info.mock.calls)).not.toContain('SECRET-PROMPT-SENTINEL');
+  });
+
+  it('passes ctx.route.providerId to estimateInputTokens and logs provider and model for non-Gemini routes', async () => {
+    setup({ balances: { [OWNER]: 10 } });
+    const info = vi.spyOn(console, 'info').mockImplementation(() => {});
+    const selected = {
+      ownerId: OWNER,
+      idempotencyKey: KEY,
+      providerId: 'anthropic' as const,
+      model: 'claude-sonnet-5',
+    };
+    const pre = await preflightPaidGeneration(session(), selected);
+    if (!pre.ok) throw new Error('expected preflight to pass');
+
+    const systemInstruction = '시스템';
+    const contents = '가'.repeat(5_000);
+    const capped = await finalizeServiceOutputCap(pre.ctx, { systemInstruction, contents });
+    expect(capped.ok).toBe(true);
+    if (!capped.ok) throw new Error('expected cap finalization to pass');
+
+    const expectedEstimated = estimateInputTokens([systemInstruction, contents], 'anthropic');
+    expect(capped.ctx.estimatedInputTokens).toBe(expectedEstimated);
+    expect(capped.ctx.estimatedInputTokens).toBeGreaterThan(
+      estimateInputTokens([systemInstruction, contents], 'gemini'),
+    );
+
+    const client = { ...createMockProvider(), provider: 'anthropic' as const } as unknown as ProviderClient;
+    const settled = await settlePaidGeneration(
+      client,
+      capped.ctx,
+      { ...selected, ledgerReason: 'test' },
+      async () => okResult('body', 9_000, 100),
+    );
+    expect(settled.kind).toBe('completed');
+
+    const estimateLog = info.mock.calls.find(([tag]) => tag === '[ai] input estimate');
+    expect(estimateLog?.[1]).toEqual({
+      provider: 'anthropic',
+      model: 'claude-sonnet-5',
+      estimated: expectedEstimated,
+      actual: 9_000,
+      ratio: Number((9_000 / expectedEstimated).toFixed(4)),
+    });
+  });
+
+  it('extracts text from structured contents objects without counting structural keys', async () => {
+    setup({ balances: { [OWNER]: 5 } });
+    const pre = await preflightPaidGeneration(session(), identity);
+    if (!pre.ok) throw new Error('expected preflight to pass');
+
+    const capped = await finalizeServiceOutputCap(pre.ctx, {
+      systemInstruction: 'sys',
+      contents: [
+        { parts: [{ text: 'hello' }] },
+        { content: [{ text: 'world' }] },
+      ],
+    });
+    expect(capped.ok).toBe(true);
+    if (!capped.ok) throw new Error('expected structured prompt to pass');
+    expect(capped.ctx.estimatedInputTokens).toBe(estimateInputTokens(['sys', 'hello', 'world'], 'gemini'));
+  });
+
+  it('skips input cap budgeting and estimate logging for BYOK contexts', async () => {
+    setup({ balances: { [OWNER]: 0 } });
+    const info = vi.spyOn(console, 'info').mockImplementation(() => {});
+    const client = { ...createMockProvider(), provider: 'openai' as const };
+    const route = {
+      kind: 'byok' as const,
+      selection: { providerId: 'openai' as const, model: 'gpt-4o-mini', keySource: 'byok' as const },
+      keyId: 'key-current',
+      client,
+    };
+    const id = { ownerId: OWNER, idempotencyKey: KEY, providerId: 'openai' as const, model: 'gpt-4o-mini' };
+    const pre = await preflightPaidGeneration(session(), id, route);
+    if (!pre.ok || pre.ctx.route.keySource !== 'byok') throw new Error('BYOK preflight failed');
+
+    const capped = await finalizeServiceOutputCap(pre.ctx, {
+      systemInstruction: 'sys',
+      contents: '가'.repeat(1_000_000),
+    });
+    expect(capped.ok).toBe(true);
+    if (!capped.ok) throw new Error('expected BYOK cap finalization to pass');
+    expect(capped.ctx.maxOutputTokens).toBe(BYOK_MAX_OUTPUT_TOKENS);
+
+    await settlePaidGeneration(client, capped.ctx, { ...id, ledgerReason: 'test' }, async () => okResult());
+    expect(info.mock.calls.find(([tag]) => tag === '[ai] input estimate')).toBeUndefined();
   });
 });

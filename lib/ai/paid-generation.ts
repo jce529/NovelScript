@@ -2,7 +2,15 @@ import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { checkWriteAccess } from '@/lib/auth/write-access';
-import { BYOK_MAX_OUTPUT_TOKENS, computeDebitAmount, computeMaxOutputTokens, type VendorPricing } from '@/lib/ai/cost';
+import {
+  BYOK_MAX_OUTPUT_TOKENS,
+  PER_REQUEST_MAX_OUTPUT_TOKENS,
+  computeDebitAmount,
+  computeMaxOutputTokens,
+  computeMaxOutputTokensWithInput,
+  estimateInputTokens,
+  type VendorPricing,
+} from '@/lib/ai/cost';
 import { CHAT_COPY, type ChatFailureKind, type ChatResult } from '@/lib/ai/chat-result';
 import { GenerationRejectedError } from '@/lib/ai/generation-rejected';
 import { ProviderCallError, logProviderFailure, toSanitizedProviderError } from '@/lib/ai/providers/errors';
@@ -25,6 +33,8 @@ export interface ServicePaidGenerationContext {
   model: string;
   pricing: VendorPricing;
   maxOutputTokens: number;
+  /** Conservative input token estimate recorded by finalizeServiceOutputCap (BUG-04). */
+  estimatedInputTokens?: number;
   release?: () => Promise<void>;
 }
 export interface ByokPaidGenerationContext {
@@ -231,6 +241,104 @@ export async function preflightPaidGeneration(
   }
 }
 
+export type PromptContentLike =
+  | string
+  | null
+  | undefined
+  | { text?: string | null; content?: PromptContentLike; parts?: readonly PromptContentLike[] }
+  | readonly PromptContentLike[];
+
+export interface PromptCapInput {
+  systemInstruction?: PromptContentLike;
+  contents?: PromptContentLike;
+}
+
+function collectPromptTexts(value: PromptContentLike, out: string[]): void {
+  if (!value) return;
+  if (typeof value === 'string') {
+    if (value.length > 0) out.push(value);
+    return;
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) collectPromptTexts(item, out);
+    return;
+  }
+  if (typeof value === 'object') {
+    const obj = value as { text?: unknown; content?: unknown; parts?: unknown };
+    if (typeof obj.text === 'string' && obj.text.length > 0) out.push(obj.text);
+    if (obj.content !== undefined && obj.content !== null) {
+      collectPromptTexts(obj.content as PromptContentLike, out);
+    }
+    if (Array.isArray(obj.parts)) {
+      for (const part of obj.parts) collectPromptTexts(part as PromptContentLike, out);
+    }
+  }
+}
+
+function extractPromptTexts(prompt: PromptCapInput): string[] {
+  const texts: string[] = [];
+  collectPromptTexts(prompt.systemInstruction, texts);
+  collectPromptTexts(prompt.contents, texts);
+  return texts;
+}
+
+export type FinalizeOutputCapResult<TCtx extends AnyPaidGenerationContext = AnyPaidGenerationContext> =
+  | { ok: true; ctx: TCtx }
+  | { ok: false; chatResult: ChatResult };
+
+/**
+ * Finalizes the per-request output token cap once the prompt is assembled, still inside the
+ * wallet lease acquired by preflightPaidGeneration (BUG-04).
+ * - BYOK contexts bypass wallet budgeting and keep BYOK_MAX_OUTPUT_TOKENS unchanged.
+ * - Service contexts deduct the estimated input cost from walletBalance; if no output budget
+ *   remains, the wallet lease is released and an insufficient_balance failure is returned.
+ */
+export function finalizeServiceOutputCap(
+  ctx: ServicePaidGenerationContext,
+  prompt: PromptCapInput,
+): Promise<FinalizeOutputCapResult<ServicePaidGenerationContext>>;
+export function finalizeServiceOutputCap(
+  ctx: ByokPaidGenerationContext,
+  prompt: PromptCapInput,
+): Promise<{ ok: true; ctx: ByokPaidGenerationContext }>;
+export function finalizeServiceOutputCap(
+  ctx: AnyPaidGenerationContext,
+  prompt: PromptCapInput,
+): Promise<FinalizeOutputCapResult<AnyPaidGenerationContext>>;
+export async function finalizeServiceOutputCap(
+  ctx: AnyPaidGenerationContext,
+  prompt: PromptCapInput,
+): Promise<FinalizeOutputCapResult<AnyPaidGenerationContext>> {
+  if (ctx.route.keySource === 'byok') {
+    return { ok: true, ctx };
+  }
+  const serviceCtx = ctx as ServicePaidGenerationContext;
+  const estimatedInputTokens = estimateInputTokens(
+    extractPromptTexts(prompt),
+    serviceCtx.route.providerId,
+  );
+  const maxOutputTokens = computeMaxOutputTokensWithInput({
+    walletBalance: serviceCtx.walletBalance,
+    pricing: serviceCtx.pricing,
+    estimatedInputTokens,
+    cap: Math.min(serviceCtx.maxOutputTokens, PER_REQUEST_MAX_OUTPUT_TOKENS),
+  });
+  if (maxOutputTokens <= 0) {
+    await serviceCtx.release?.();
+    return {
+      ok: false,
+      chatResult: failed('insufficient_balance', CHAT_COPY.insufficientBalanceForInput, {
+        wasCapped: true,
+        remainingBalance: serviceCtx.walletBalance,
+      }),
+    };
+  }
+  return {
+    ok: true,
+    ctx: { ...serviceCtx, maxOutputTokens, estimatedInputTokens },
+  };
+}
+
 export type SettleOutcome =
   | { kind: 'completed'; result: GenerateResult; debitAmount: number; remainingBalance: number }
   | { kind: 'terminal'; chatResult: ChatResult };
@@ -362,6 +470,18 @@ async function settleInner(
     return { kind: 'terminal', chatResult: failed('settlement', CHAT_COPY.settlement) };
   }
   const remainingBalance = settlement.remainingBalance;
+  if (serviceCtx.estimatedInputTokens !== undefined) {
+    const estimated = serviceCtx.estimatedInputTokens;
+    const actual = result.usage.inputTokens;
+    const ratio = estimated > 0 ? Number((actual / estimated).toFixed(4)) : null;
+    console.info('[ai] input estimate', {
+      provider: serviceCtx.route.providerId,
+      model: serviceCtx.route.model,
+      estimated,
+      actual,
+      ratio,
+    });
+  }
   if (result.refusal) return { kind: 'terminal', chatResult: {
     ok: false, status: 'refused', error: CHAT_COPY.refusedTitle, remainingBalance,
     refusal: { stage: result.refusal.stage, reasonCode: result.refusal.reasonCode, debitAmount },

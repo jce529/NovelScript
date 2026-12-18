@@ -6,7 +6,7 @@ import {
 } from '@/lib/ai/prompt';
 import type { ProviderId, ProviderClient } from '@/lib/ai/providers/types';
 import { cappedCompletionFields, type ChatResult } from '@/lib/ai/chat-result';
-import { preflightPaidGeneration, settlePaidGeneration } from '@/lib/ai/paid-generation';
+import { finalizeServiceOutputCap, preflightPaidGeneration, settlePaidGeneration } from '@/lib/ai/paid-generation';
 import { runDocumentPlanningStrategy } from '@/lib/ai/document-plan';
 import type { DecisionClient } from '@/lib/ai/decision/types';
 import { parseChatResponse } from '@/lib/ai/chat-parse';
@@ -122,9 +122,12 @@ export async function chat(supabase: SupabaseClient, client: ProviderClient, inp
       contextKind: input.contextKind,
     });
     const contents = assembleUserContent({ mentionedDocs, precedingText: input.precedingText, chatHistory: input.chatHistory, contextKind: input.contextKind });
-    const generationModel = 'walletBalance' in pre.ctx ? pre.ctx.model : pre.ctx.route.trusted.selection.model;
-    const settled = await settlePaidGeneration(activeClient, pre.ctx, { ...id, workId: input.workId, chapterId: input.chapterId ?? null, ledgerReason: chatLedgerReason(input) },
-      () => activeClient.generateContent({ model: generationModel, systemInstruction, contents, maxOutputTokens: pre.ctx.maxOutputTokens, temperature: 0.9 }));
+    const capped = await finalizeServiceOutputCap(pre.ctx, { systemInstruction, contents });
+    if (!capped.ok) return capped.chatResult;
+    const activeCtx = capped.ctx;
+    const generationModel = 'walletBalance' in activeCtx ? activeCtx.model : activeCtx.route.trusted.selection.model;
+    const settled = await settlePaidGeneration(activeClient, activeCtx, { ...id, workId: input.workId, chapterId: input.chapterId ?? null, ledgerReason: chatLedgerReason(input) },
+      () => activeClient.generateContent({ model: generationModel, systemInstruction, contents, maxOutputTokens: activeCtx.maxOutputTokens, temperature: 0.9 }));
     if (settled.kind === 'terminal') return settled.chatResult;
 
     const { reply, draft, proposal } = parseChatResponse(settled.result.text);
@@ -134,7 +137,7 @@ export async function chat(supabase: SupabaseClient, client: ProviderClient, inp
       reply,
       draft,
       proposal,
-      ...cappedCompletionFields({ maxOutputTokens: pre.ctx.maxOutputTokens, finishReason: settled.result.finishReason, usage: settled.result.usage }),
+      ...cappedCompletionFields({ maxOutputTokens: activeCtx.maxOutputTokens, finishReason: settled.result.finishReason, usage: settled.result.usage }),
       ...('remainingBalance' in settled ? { remainingBalance: settled.remainingBalance } : {}),
     };
   } finally {

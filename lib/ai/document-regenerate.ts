@@ -3,7 +3,7 @@ import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { validateTargetFolder, validateTargetTemplate, formatFolderPath, TEMPLATE_REVALIDATION_FAILED } from '@/lib/kb/actions';
-import { preflightPaidGeneration, settlePaidGeneration, type PaidGenerationIdentity } from '@/lib/ai/paid-generation';
+import { finalizeServiceOutputCap, preflightPaidGeneration, settlePaidGeneration, type PaidGenerationIdentity } from '@/lib/ai/paid-generation';
 import { composeSystemInstruction, type DocumentProposal, type PresetLevel, type StylePresetId } from '@/lib/ai/prompt';
 import { validateDocumentAgainstPlan } from '@/lib/ai/document-contract';
 import { CHAT_COPY, type ChatResult } from '@/lib/ai/chat-result';
@@ -169,19 +169,29 @@ export async function regenerateDocumentWithTemplate(
     });
     const linkPolicy = await linkPolicyPrompt(supabase, { ownerId: input.ownerId, workId: input.workId, selfName: input.proposal.name });
     const contents = `문서 이름은 반드시 "${input.proposal.name}" 그대로 유지하고 본문 제목에도 같은 이름을 쓸 것.\n질문이나 확인 요청 없이 [DOCUMENT] 블록만 출력할 것([REPLY]로 되묻지 말 것). 기존 결과에 없는 칸은 "미정"으로 채울 것.\n기존 생성 결과(사실 원천 — 새 템플릿 구조로 다시 정리하고, 여기에 없는 사실을 새로 확정하지 말 것):\n${input.proposal.content}${linkPolicy}`;
+    const capped = await finalizeServiceOutputCap(preflight.ctx, { systemInstruction, contents });
+    if (!capped.ok) {
+      return {
+        ok: false,
+        error: capped.chatResult.error ?? CHAT_COPY.insufficientBalanceForInput,
+        status: capped.chatResult.status,
+        failureKind: capped.chatResult.failureKind,
+      };
+    }
+    const activeCtx = capped.ctx;
     // BUG-06: 검증은 차감 전에(콜백 안에서) 한다. 거부되면 과금하지 않고 같은 키로 재시도할 수 있다.
     let validatedContent: string | null = null;
-    const generationModel = 'walletBalance' in preflight.ctx ? preflight.ctx.model : preflight.ctx.route.trusted.selection.model;
-    const settled = await settlePaidGeneration(activeClient, preflight.ctx, {
+    const generationModel = 'walletBalance' in activeCtx ? activeCtx.model : activeCtx.route.trusted.selection.model;
+    const settled = await settlePaidGeneration(activeClient, activeCtx, {
       ...identity, workId: input.workId, chapterId: null, ledgerReason: `document_regenerate:${input.workId}`,
     }, async () => {
       const generated = await activeClient.generateContent({
         model: generationModel, systemInstruction, contents,
-        maxOutputTokens: preflight.ctx.maxOutputTokens, temperature: 0.7,
+        maxOutputTokens: activeCtx.maxOutputTokens, temperature: 0.7,
       });
       // BUG-07 관측: 잘림(max_tokens)·사고 토큰 비중을 확인하기 위한 로그. 본문은 남기지 않는다.
       console.info('[ai] regenerate observed', {
-        provider: client.provider, finishReason: generated.finishReason, maxOutputTokens: preflight.ctx.maxOutputTokens,
+        provider: client.provider, finishReason: generated.finishReason, maxOutputTokens: activeCtx.maxOutputTokens,
         outputTokens: generated.usage.outputTokens, thoughtsTokens: generated.usage.thoughtsTokens,
         textLength: generated.text.length, idempotencyKey: input.idempotencyKey,
       });
