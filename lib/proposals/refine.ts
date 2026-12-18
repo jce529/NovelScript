@@ -5,6 +5,7 @@ import type { ChatInput } from '@/lib/ai/chat';
 import { CHAT_COPY, type ChatResult } from '@/lib/ai/chat-result';
 import { DEFAULT_STYLE_PRESET, createUntrustedBoundary, neutralizeProtocolTags, quoteUntrusted, stripProtocolTags, type ChatTurn } from '@/lib/ai/prompt';
 import { isKnownModel } from '@/lib/ai/providers/catalog';
+import { checkWriteAccess } from '@/lib/auth/write-access';
 import type { GenerationRoute } from '@/lib/ai/providers/byok';
 import type { Selection } from '@/lib/ai/providers/selection';
 import type { ProviderClient } from '@/lib/ai/providers/types';
@@ -164,6 +165,11 @@ export async function refineChunk(deps: RefineDeps, raw: unknown): Promise<Refin
 
   // 4. Same route resolution as chatAction: service key or BYOK, replacement proposal on a bad key.
   const selection: Selection = { providerId: input.providerId, model: input.model, keySource: input.keySource };
+  // Phase 11 BUG-03: a suspended writer's BYOK key must not be decrypted before chat()'s preflight check.
+  if (selection.keySource === 'byok') {
+    const access = await checkWriteAccess(supabase, userId);
+    if (!access.ok) return chatFail({ ok: false, status: 'failed', failureKind: 'write_denied', error: access.error, code: access.code });
+  }
   let route: GenerationRoute;
   try {
     route = await deps.resolveRoute(selection);

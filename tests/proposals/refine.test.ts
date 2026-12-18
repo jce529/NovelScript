@@ -98,6 +98,7 @@ beforeEach(() => {
     mcp_proposals: [proposal(1)],
   });
   fake.rpcHandlers.set('read_chapter_content', () => ({ data: chapterContent }));
+  fake.rpcHandlers.set('get_write_access', () => ({ data: { can_write: true, reason: 'ok' } }));
 });
 
 const snapshotProposals = () => JSON.stringify(fake.tables.mcp_proposals);
@@ -287,6 +288,15 @@ describe('refineChunk: gateway failures reuse the AI panel outcomes', () => {
     chatResult = { ok: false, status: 'refused', refusal: { stage: 'input', reasonCode: 'SAFETY', debitAmount: 3 }, remainingBalance: 10 };
     const result = await refineChunk(deps(), input());
     expect(result).toMatchObject({ ok: false, code: 'chat', chat: { status: 'refused', refusal: { reasonCode: 'SAFETY' }, remainingBalance: 10 } });
+  });
+
+  it('Phase 11 BUG-03: a suspended writer never reaches BYOK route resolution', async () => {
+    fake.rpcHandlers.set('get_write_access', () => ({ data: { can_write: false, reason: 'suspended', sanctioned_until: null } }));
+    const resolveRoute = vi.fn();
+    const result = await refineChunk(deps({ resolveRoute: resolveRoute as never }), input({ keySource: 'byok' }));
+    expect(result).toMatchObject({ ok: false, code: 'chat', chat: { failureKind: 'write_denied', code: 'write_suspended' } });
+    expect(resolveRoute).not.toHaveBeenCalled();
+    expect(chatCalls).toHaveLength(0);
   });
 
   it('returns replacement_required for an unusable BYOK key without calling the provider', async () => {

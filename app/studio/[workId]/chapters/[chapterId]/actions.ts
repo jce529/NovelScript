@@ -21,6 +21,7 @@ import { loadConnectedByokModels } from '@/lib/ai/providers/byok-models';
 import { CHAT_COPY, type ChatResult } from '@/lib/ai/chat-result';
 import { CHAT_HISTORY_SERVER_MAX_TURNS, CHAT_TURN_MAX_CHARS, type PresetLevel, type StylePresetId, type ChatTurn } from '@/lib/ai/prompt';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { checkWriteAccess } from '@/lib/auth/write-access';
 import { getAiDocPlanningMode } from '@/lib/ai/decision/activation';
 import { createJevClient } from '@/lib/ai/decision/jev';
 import { readDecisionFixture, createFixtureDecisionClient } from '@/lib/ai/decision/fixture';
@@ -230,6 +231,14 @@ export async function chatAction(input: ChatActionInput): Promise<ChatResult> {
   });
   if (!instructions.ok) return { ok: false, status: 'failed', failureKind: 'unknown', error: CHAT_COPY.unknown };
 
+  // Phase 11 BUG-03: a suspended writer's BYOK key must not be decrypted. resolveGenerationRoute
+  // reads the secret before chat()'s preflight write check, so gate BYOK here first (the service
+  // path is still checked once, in preflightPaidGeneration).
+  if (parsed.data.keySource === 'byok') {
+    const access = await checkWriteAccess(supabase, user.id);
+    if (!access.ok) return { ok: false, status: 'failed', failureKind: 'write_denied', error: access.error, code: access.code };
+  }
+
   let route: GenerationRoute;
   try {
     route = await resolveGenerationRoute({
@@ -412,6 +421,11 @@ export async function regenerateDocumentWithTemplateAction(raw: unknown): Promis
     workId: parsed.data.workId, presetLevel: parsed.data.presetLevel, customInstruction: parsed.data.customInstruction,
   });
   if (!instructions.ok) return { ok: false, failureKind: 'unknown', error: CHAT_COPY.unknown };
+  // Phase 11 BUG-03: write access before any BYOK secret decryption.
+  if (parsed.data.keySource === 'byok') {
+    const access = await checkWriteAccess(supabase, user.id);
+    if (!access.ok) return { ok: false, status: 'failed', failureKind: 'write_denied', error: access.error };
+  }
   let route: GenerationRoute;
   try {
     route = await resolveGenerationRoute({ supabase, admin: createAdminClient() as never, ownerId: user.id,

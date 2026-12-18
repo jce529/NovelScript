@@ -12,6 +12,7 @@ const h = vi.hoisted(() => ({
   chat: vi.fn(),
   from: vi.fn(),
   resolveRoute: vi.fn(),
+  writeAccess: vi.fn(),
   client: { provider: 'gemini', generateContent: vi.fn() },
 }));
 
@@ -41,6 +42,7 @@ vi.mock('@/lib/supabase/server', () => ({
 }));
 vi.mock('@/lib/ai/chat', () => ({ chat: h.chat }));
 vi.mock('@/lib/ai/providers/byok', () => ({ resolveGenerationRoute: h.resolveRoute }));
+vi.mock('@/lib/auth/write-access', () => ({ checkWriteAccess: h.writeAccess }));
 vi.mock('@/lib/access/actions', () => ({ readChapterContent: vi.fn() }));
 vi.mock('@/lib/chapters/actions', () => ({ saveChapterContent: vi.fn(), publishChapter: vi.fn(), unpublishChapter: vi.fn() }));
 vi.mock('@/lib/ai/mentions', () => ({ searchMentionNodes: vi.fn(), quickAddMentionNode: vi.fn() }));
@@ -79,6 +81,8 @@ beforeEach(() => {
   h.from.mockReset();
   h.chat.mockImplementation(async () => h.chatResult);
   h.resolveRoute.mockReset();
+  h.writeAccess.mockReset();
+  h.writeAccess.mockResolvedValue({ ok: true });
   h.resolveRoute.mockImplementation(async ({ selection }: { selection: { providerId: string; model: string; keySource: string } }) => ({ kind: selection.keySource, selection, client: h.client, keyId: 'server-key' }));
   errorSpy?.mockRestore();
   errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -103,6 +107,18 @@ describe('chatAction boundary', () => {
     await chatAction(validInput({ precedingText: '본문', chatHistory: [{ role: 'user', content: 'hi', ignored: 'remove me' }] }));
     expect(h.chat.mock.calls[0][2]).toMatchObject({ precedingText: '본문', chatHistory: [{ role: 'user', content: 'hi' }] });
     expect(h.chat.mock.calls[0][2].chatHistory[0]).not.toHaveProperty('ignored');
+  });
+  it('Phase 11 BUG-03: a suspended writer never reaches BYOK route resolution (no secret decryption)', async () => {
+    h.writeAccess.mockResolvedValueOnce({ ok: false, code: 'write_suspended', error: '정지됨', permanent: false, sanctionedUntil: null });
+    const result = await chatAction(validInput({ keySource: 'byok' }));
+    expect(result).toMatchObject({ ok: false, status: 'failed', failureKind: 'write_denied', code: 'write_suspended' });
+    expect(h.resolveRoute).not.toHaveBeenCalled();
+    expect(h.chat).not.toHaveBeenCalled();
+  });
+  it('Phase 11 BUG-03: the service path is not double-checked here (preflight still checks once)', async () => {
+    await chatAction(validInput({ keySource: 'service' }));
+    expect(h.writeAccess).not.toHaveBeenCalled();
+    expect(h.resolveRoute).toHaveBeenCalled();
   });
   it('returns replacement_required for unavailable BYOK before chat', async () => {
     h.resolveRoute.mockResolvedValueOnce({ kind: 'replacement_required', replacement: { providerId: 'openai', model: 'gpt-4o-mini', keySource: 'service' } });

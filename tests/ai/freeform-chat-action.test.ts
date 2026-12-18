@@ -17,6 +17,7 @@ const h = vi.hoisted(() => ({
   chat: vi.fn(),
   regenerate: vi.fn(),
   resolveRoute: vi.fn(),
+  writeAccess: vi.fn(),
   getWorkInstruction: vi.fn(),
   readWorkInstructionForVerifiedOwner: vi.fn(),
   queries: [] as { table: string; calls: unknown[][] }[],
@@ -53,6 +54,7 @@ vi.mock('@/lib/ai/work-instructions', () => ({
   readWorkSystemInstructionForVerifiedOwner: h.readWorkInstructionForVerifiedOwner,
 }));
 vi.mock('@/lib/ai/providers/byok', () => ({ resolveGenerationRoute: h.resolveRoute }));
+vi.mock('@/lib/auth/write-access', () => ({ checkWriteAccess: h.writeAccess }));
 vi.mock('@/lib/access/actions', () => ({ readChapterContent: vi.fn() }));
 vi.mock('@/lib/chapters/actions', () => ({ saveChapterContent: vi.fn(), publishChapter: vi.fn(), unpublishChapter: vi.fn() }));
 vi.mock('@/lib/ai/mentions', () => ({ searchMentionNodes: vi.fn(), quickAddMentionNode: vi.fn() }));
@@ -105,6 +107,8 @@ const regenForwarded = () => h.regenerate.mock.calls[0][2] as Record<string, unk
 
 beforeEach(() => {
   h.sessionUserId = SESSION_USER;
+  h.writeAccess.mockReset();
+  h.writeAccess.mockResolvedValue({ ok: true });
   h.queries = [];
   h.chat.mockReset();
   h.chat.mockImplementation(async () => h.chatResult);
@@ -204,6 +208,13 @@ describe('chatAction server-read work instruction', () => {
 });
 
 describe('regenerateDocumentWithTemplateAction instructions', () => {
+  it('Phase 11 BUG-03: a suspended writer never reaches BYOK route resolution', async () => {
+    h.writeAccess.mockResolvedValueOnce({ ok: false, code: 'write_suspended', error: '정지됨', permanent: false, sanctionedUntil: null });
+    const result = await regenerateDocumentWithTemplateAction(regenInput({ keySource: 'byok' }));
+    expect(result).toMatchObject({ ok: false, failureKind: 'write_denied' });
+    expect(h.resolveRoute).not.toHaveBeenCalled();
+    expect(h.regenerate).not.toHaveBeenCalled();
+  });
   it('forwards the validated customInstruction and the server-read work instruction after a single works ownership check', async () => {
     const result = await regenerateDocumentWithTemplateAction(regenInput({ customInstruction: CUSTOM }));
     expect(result).toBe(h.regenResult);
