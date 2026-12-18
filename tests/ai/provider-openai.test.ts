@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { OPENAI_BASE_URL } from '@/lib/ai/providers/endpoints';
 import { PROVIDER_CALL_TIMEOUT_MS } from '@/lib/ai/providers/types';
 import { createOpenAiProvider, mapOpenAiResponse } from '@/lib/ai/providers/openai';
 import { OPENAI_PRICING_USD_PER_MILLION } from '@/lib/ai/providers/openai/cost';
@@ -68,7 +69,7 @@ describe('createOpenAiProvider', () => {
     sdk.create.mockResolvedValue(response);
     const provider = createOpenAiProvider({ apiKey: 'k' });
     expect(provider.provider).toBe('openai');
-    expect(sdk.ctorOptions).toEqual([{ apiKey: 'k', maxRetries: 0 }]);
+    expect(sdk.ctorOptions).toEqual([{ apiKey: 'k', maxRetries: 0, baseURL: OPENAI_BASE_URL }]);
     const result = await provider.generateContent(params);
     expect(sdk.create).toHaveBeenCalledTimes(1);
     expect(sdk.create).toHaveBeenCalledWith({

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ANTHROPIC_BASE_URL } from '@/lib/ai/providers/endpoints';
 import { PROVIDER_CALL_TIMEOUT_MS } from '@/lib/ai/providers/types';
 import { createAnthropicProvider, mapAnthropicResponse } from '@/lib/ai/providers/anthropic';
 import { ProviderCallError, toSanitizedProviderError } from '@/lib/ai/providers/errors';
@@ -57,7 +58,7 @@ describe('createAnthropicProvider', () => {
     sdk.create.mockResolvedValue(response);
     const provider = createAnthropicProvider({ apiKey: 'k' });
     expect(provider.provider).toBe('anthropic');
-    expect(sdk.ctorOptions).toEqual([{ apiKey: 'k', maxRetries: 0 }]);
+    expect(sdk.ctorOptions).toEqual([{ apiKey: 'k', maxRetries: 0, baseURL: ANTHROPIC_BASE_URL }]);
     const result = await provider.generateContent(params);
     expect(sdk.create).toHaveBeenCalledTimes(1);
     expect(sdk.create).toHaveBeenCalledWith({

@@ -1,4 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { GEMINI_BASE_URL } from '@/lib/ai/providers/endpoints';
 import type { GenerateContentResponse } from '@google/genai';
 import { createGeminiProvider, mapGeminiResponse } from '@/lib/ai/providers/gemini';
 import { createPlatformProvider } from '@/lib/ai/providers/registry';
@@ -125,7 +126,7 @@ describe('createGeminiProvider', () => {
 
   it('constructs the SDK with a single attempt (no hidden retry)', () => {
     createGeminiProvider({ apiKey: 'k' });
-    expect(sdk.ctorOptions).toEqual([{ apiKey: 'k', httpOptions: { retryOptions: { attempts: 1 } } }]);
+    expect(sdk.ctorOptions).toEqual([{ apiKey: 'k', httpOptions: { baseUrl: GEMINI_BASE_URL, retryOptions: { attempts: 1 } } }]);
   });
 
   it('classifies BYOK authentication failures as invalid_key', async () => {

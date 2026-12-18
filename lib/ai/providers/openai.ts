@@ -2,6 +2,7 @@ import 'server-only';
 import OpenAI from 'openai';
 import { PROVIDER_CALL_TIMEOUT_MS, type GenerateResult, type ProviderClient, type ProviderErrorContext, type UsageReport } from './types';
 import { ProviderCallError, toSanitizedProviderError } from './errors';
+import { OPENAI_BASE_URL } from './endpoints';
 
 /** Convert structured Responses API signals to the shared provider result. */
 export function mapOpenAiResponse(response: OpenAI.Responses.Response): GenerateResult {
@@ -38,7 +39,7 @@ export function supportsTemperature(model: string): boolean {
 
 /** Construct the SDK once; only sanitized errors leave the adapter boundary. */
 export function createOpenAiProvider({ apiKey, errorContext = { keySource: 'service' } }: { apiKey: string; errorContext?: ProviderErrorContext }): ProviderClient {
-  const client = new OpenAI({ apiKey, maxRetries: 0 });
+  const client = new OpenAI({ apiKey, maxRetries: 0, baseURL: OPENAI_BASE_URL });
   return {
     provider: 'openai',
     async generateContent({ model, systemInstruction, contents, maxOutputTokens, temperature, timeoutMs }) {

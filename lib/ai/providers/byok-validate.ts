@@ -5,6 +5,7 @@ import { GoogleGenAI } from '@google/genai';
 import type { ProviderId } from './types';
 import { PROVIDER_MODELS } from './catalog';
 import { toSanitizedProviderError } from './errors';
+import { ANTHROPIC_BASE_URL, GEMINI_BASE_URL, OPENAI_BASE_URL } from './endpoints';
 
 export type ByokFailureReason = 'format' | 'invalid' | 'forbidden' | 'rate_limited' | 'unavailable';
 export type ByokValidationResult = { ok: true; modelIds: string[] } | { ok: false; reason: ByokFailureReason };
@@ -16,17 +17,17 @@ export type ListModelIds = (apiKey: string, opts: { signal: AbortSignal }) => As
 const TIMEOUT_MS = 10_000;
 async function* openAiModels(apiKey: string, { signal }: { signal: AbortSignal }): AsyncIterable<string> {
   // Model listing validates access without invoking generation.
-  const client = new OpenAI({ apiKey, maxRetries: 0, timeout: TIMEOUT_MS });
+  const client = new OpenAI({ apiKey, maxRetries: 0, timeout: TIMEOUT_MS, baseURL: OPENAI_BASE_URL });
   for await (const model of client.models.list({ signal })) yield model.id;
 }
 async function* anthropicModels(apiKey: string): AsyncIterable<string> {
   // Model listing validates access without invoking generation.
-  const client = new Anthropic({ apiKey, maxRetries: 0, timeout: TIMEOUT_MS });
+  const client = new Anthropic({ apiKey, maxRetries: 0, timeout: TIMEOUT_MS, baseURL: ANTHROPIC_BASE_URL });
   for await (const model of client.models.list()) yield model.id;
 }
 async function* geminiModels(apiKey: string, { signal }: { signal: AbortSignal }): AsyncIterable<string> {
   // Model listing validates access without invoking generation.
-  const client = new GoogleGenAI({ apiKey });
+  const client = new GoogleGenAI({ apiKey, httpOptions: { baseUrl: GEMINI_BASE_URL } });
   const pager = await client.models.list({ config: { httpOptions: { timeout: TIMEOUT_MS }, abortSignal: signal } });
   for await (const model of pager) {
     if (model.name && (!model.supportedActions || model.supportedActions.includes('generateContent'))) {

@@ -2,6 +2,7 @@ import 'server-only';
 import Anthropic from '@anthropic-ai/sdk';
 import { PROVIDER_CALL_TIMEOUT_MS, type GenerateResult, type ProviderClient, type ProviderErrorContext, type UsageReport } from './types';
 import { ProviderCallError, toSanitizedProviderError } from './errors';
+import { ANTHROPIC_BASE_URL } from './endpoints';
 
 /** Convert a Messages response to the shared provider result. */
 export function mapAnthropicResponse(response: Anthropic.Messages.Message): GenerateResult {
@@ -26,7 +27,7 @@ export function mapAnthropicResponse(response: Anthropic.Messages.Message): Gene
 
 /** Construct the SDK once; only sanitized errors leave the adapter boundary. */
 export function createAnthropicProvider({ apiKey, errorContext = { keySource: 'service' } }: { apiKey: string; errorContext?: ProviderErrorContext }): ProviderClient {
-  const client = new Anthropic({ apiKey, maxRetries: 0 });
+  const client = new Anthropic({ apiKey, maxRetries: 0, baseURL: ANTHROPIC_BASE_URL });
   return {
     provider: 'anthropic',
     async generateContent({ model, systemInstruction, contents, maxOutputTokens, timeoutMs }) {

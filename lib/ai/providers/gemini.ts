@@ -1,5 +1,6 @@
 import 'server-only';
 import { GoogleGenAI, type GenerateContentResponse } from '@google/genai';
+import { GEMINI_BASE_URL } from './endpoints';
 import { PROVIDER_CALL_TIMEOUT_MS, type GenerateResult, type ProviderClient, type ProviderErrorContext, type RefusalReasonCode, type UsageReport } from './types';
 import { ProviderCallError, toSanitizedProviderError } from './errors';
 
@@ -70,7 +71,7 @@ export interface GeminiProviderOptions {
 
 /** The only Gemini SDK construction site. Retry attempts pinned to one HTTP attempt; Phase 11 owns retry policy. */
 export function createGeminiProvider({ apiKey, errorContext = { keySource: 'service' } }: GeminiProviderOptions): ProviderClient {
-  const ai = new GoogleGenAI({ apiKey, httpOptions: { retryOptions: { attempts: 1 } } });
+  const ai = new GoogleGenAI({ apiKey, httpOptions: { baseUrl: GEMINI_BASE_URL, retryOptions: { attempts: 1 } } });
   return {
     provider: 'gemini',
     async generateContent({ model, systemInstruction, contents, maxOutputTokens, temperature, timeoutMs }) {
