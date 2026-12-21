@@ -211,7 +211,7 @@ const notice = (over: Partial<CommentNotice>): CommentNotice => ({
 describe('댓글 조치 알림 UI (account-notices)', () => {
   it('headline: 숨김·기간·영구 문구를 구분한다', () => {
     expect(commentNoticeHeadline({ kind: 'comment_hidden', endsAt: null })).toContain('숨겨졌어요');
-    expect(commentNoticeHeadline({ kind: 'comment_suspension', endsAt: '2026-12-20T00:00:00Z' }, () => 'T'))
+    expect(commentNoticeHeadline({ kind: 'comment_suspension', endsAt: '2026-12-20T00:00:00Z' }, () => 'T', Date.parse('2026-12-01T00:00:00Z')))
       .toBe('댓글 작성이 제한된 계정이에요 (T 까지)');
     expect(commentNoticeHeadline({ kind: 'comment_permanent_suspension', endsAt: null }))
       .toBe('댓글 작성이 제한된 계정이에요');
