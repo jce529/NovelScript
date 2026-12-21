@@ -342,9 +342,9 @@ Explicitly excluded. Documented to prevent scope creep.
 | AUTH-06 | Phase 24 | Code complete (일회용 DB 검증: 로그인·트리거·유료 발행·집계 제외. 메일 가입 end-to-end는 SMTP 제한으로 미검증) |
 | AUTH-07 | Phase 24 | Code complete (일회용 DB 검증: 로그인·트리거·유료 발행·집계 제외. 메일 가입 end-to-end는 SMTP 제한으로 미검증) |
 | AUTH-08 | Phase 24 | Code complete (일회용 DB 검증: 로그인·트리거·유료 발행·집계 제외. 메일 가입 end-to-end는 SMTP 제한으로 미검증) |
-| AUTH-09 | Phase 25 | Planned (2026-12-15 PLAN 사용자 검증 끝, 실행 전) |
-| AUTH-10 | Phase 25 | Planned (2026-12-15 PLAN 사용자 검증 끝, 실행 전) |
-| AUTH-11 | Phase 25 | Planned (2026-12-15 PLAN 사용자 검증 끝, 실행 전) |
+| AUTH-09 | Phase 25 | Code complete (사용자 검증 끝 2026-12-21, 공유 DB 수동 확인 PASS·취소 항목 생략, 브랜치 `claude/phase25-exec-45ecb0` 미병합, 마이그레이션 없음) |
+| AUTH-10 | Phase 25 | Code complete (사용자 검증 끝 2026-12-21, 공유 DB 수동 확인 PASS·취소 항목 생략, 브랜치 `claude/phase25-exec-45ecb0` 미병합, 마이그레이션 없음) |
+| AUTH-11 | Phase 25 | Code complete (사용자 검증 끝 2026-12-21, 공유 DB 수동 확인 PASS·취소 항목 생략, 브랜치 `claude/phase25-exec-45ecb0` 미병합, 마이그레이션 없음) |
 | KB-01 | Phase 2 | Complete (Phase 2 재개 보완 02-07~13: 일회용 DB·브라우저 UAT 통과 2026-10-19) |
 | KB-02 | Phase 2 | Complete (Phase 2 재개 보완 02-07~13: 일회용 DB·브라우저 UAT 통과 2026-10-19) |
 | KB-03 | Phase 04.1 | Complete |
