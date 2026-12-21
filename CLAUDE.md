@@ -6,7 +6,7 @@
 
 # 로드맵 · SSOT · 그래프 동기화
 
-로드맵(`.planning/`)·SSOT(`docs/SSOT-PLANNING-IMPLEMENTATION.md`)·그래프(`graphify-out/`)가 어긋났는지 점검하거나 맞추라는 요청, 또는 phase 상태가 바뀐 직후에는 `traceability-sync` 스킬(`/traceability-sync`)을 따른다. 실제 절차는 `.planning/skills/traceability-sync.md`에 있고(`.claude/skills/`·`.codex/skills/`는 포인터), 핵심은 REQUIREMENTS → ROADMAP → STATE → SSOT 순으로 문서를 맞춘 뒤 `graphify update .` 직후 `python3 scripts/graph-link-requirements.py`로 요구사항 ID 노드를 다시 잇는 것이다. 요구사항 ID ↔ 코드 매핑은 PLAN/SUMMARY frontmatter와 `.planning/req-map.json`이 원본이다.
+로드맵(`.planning/`)·SSOT(`docs/SSOT-PLANNING-IMPLEMENTATION.md`)·그래프(`graphify-out/`)가 어긋났는지 점검하거나 맞추라는 요청, 또는 phase 상태가 바뀐 직후에는 `traceability-sync` 스킬(`/traceability-sync`)을 따른다. 실제 절차 원본은 `.agents/skills/traceability-sync/SKILL.md`에 있고, 핵심은 REQUIREMENTS → ROADMAP → STATE → SSOT 순으로 문서를 맞춘 뒤 `graphify update .` 직후 `python3 scripts/graph-link-requirements.py`로 요구사항 ID 노드를 다시 잇는 것이다. 요구사항 ID ↔ 코드 매핑은 PLAN/SUMMARY frontmatter와 `.planning/req-map.json`이 원본이다.
 
 # UI 설계 이어가기
 
@@ -18,7 +18,7 @@
 
 # Jev 모델 자동 배정
 
-에이전트·plan·task를 어떤 모델로 돌릴지 정하는 모든 순간(plan-phase, execute-phase, quick, bug-execute, "모델 배정" 요청 등)에는 `jev-model-routing` 스킬(`/jev-model-routing`)을 먼저 따른다. 규칙 원본은 `.planning/skills/jev-model-routing.md`, 검증된 모델 ID는 `.planning/model-routing/models.md`, 결과 로그는 `.planning/model-routing/log.md`다. `config.json`의 `model_overrides`에 값이 있는 역할(현재 planner `gpt-6-sol`, checker `sonnet`)과 사용자가 대화에서 지정한 모델이 항상 우선이고, 그 외(특히 executor·researcher)는 Jev 분류 → 고정 표로 배정한다. 호출 전 한 줄 보고·`model:` 줄 확인은 아래 AGENTS.md 규칙 그대로다.
+에이전트·plan·task를 어떤 모델로 돌릴지 정하는 모든 순간(plan-phase, execute-phase, quick, bug-execute, "모델 배정" 요청 등)에는 `jev-model-routing` 스킬(`/jev-model-routing`)을 먼저 따른다. 규칙 원본은 `.agents/skills/jev-model-routing/SKILL.md`, 검증된 모델 ID는 `.planning/model-routing/models.md`, 결과 로그는 `.planning/model-routing/log.md`다. `config.json`의 `model_overrides`에 값이 있는 역할(현재 planner `gpt-6-sol`, checker `sonnet`)과 사용자가 대화에서 지정한 모델이 항상 우선이고, 그 외(특히 executor·researcher)는 Jev 분류 → 고정 표로 배정한다. 호출 전 한 줄 보고·`model:` 줄 확인은 아래 AGENTS.md 규칙 그대로다.
 
 # GSD plan-phase 모델 분담 (Codex planner + Claude checker)
 
@@ -34,11 +34,11 @@ Agent 도구는 Claude 모델(`opus`/`sonnet`/`haiku`/`fable`)만 받는다. `.p
 
 모델은 `config.json`의 `model_overrides`가 기준이다(현재 planner `gpt-6-sol`, researcher/executor `gpt-6-luna`, checker `sonnet`). 지원하지 않는 모델이면 임의 대체하지 말고 사용자에게 묻는다.
 
-**Codex 사용 한도 폴백 (2026-12-15 사용자 결정):** planner Codex가 ChatGPT 사용 한도에 걸리면 Claude로 바로 넘기지 않고 **같은 티어 Gemini Neon(agy) → Claude** 순서로 이어간다. planner(`gpt-6-sol`, T3)는 `agy -p ... --model gemini-4-neon-medium --mode accept-edits --add-dir <phase 폴더>`로 남은 수정만 하게 하고(위험도 high·architectural이면 `gemini-4-neon-high`), checker는 계속 Claude `sonnet`이다. 해제 시각은 오류 메시지 그대로 사용자에게 알리고, agy도 실패하면 Claude로 간다. 절차 원본은 `.planning/skills/jev-model-routing.md` "한도 초과 폴백 절차"다.
+**Codex 사용 한도 폴백 (2026-12-15 사용자 결정):** planner Codex가 ChatGPT 사용 한도에 걸리면 Claude로 바로 넘기지 않고 **같은 티어 Gemini Neon(agy) → Claude** 순서로 이어간다. planner(`gpt-6-sol`, T3)는 `agy -p ... --model gemini-4-neon-medium --mode accept-edits --add-dir <phase 폴더>`로 남은 수정만 하게 하고(위험도 high·architectural이면 `gemini-4-neon-high`), checker는 계속 Claude `sonnet`이다. 해제 시각은 오류 메시지 그대로 사용자에게 알리고, agy도 실패하면 Claude로 간다. 절차 원본은 `.agents/skills/jev-model-routing/SKILL.md` "한도 초과 폴백 절차"다.
 
 # GSD manager · phase 세션 분리
 
-`/gsd:manager`가 phase를 dispatch하거나, 사용자가 승인한 phase를 각자 세션으로 돌리라고 할 때는 `phase-session-dispatch` 스킬(`/phase-session-dispatch`)을 따른다. 규칙 원본은 `.planning/skills/phase-session-dispatch.md`이고 `.claude/skills/`·`.codex/skills/`는 포인터다. 핵심: 사용자가 허용한 phase만 phase당 세션 1개로 만들고, 총괄 세션은 진행도(STATE·ROADMAP·SSOT·그래프)만 관리한다.
+`/gsd:manager`가 phase를 dispatch하거나, 사용자가 승인한 phase를 각자 세션으로 돌리라고 할 때는 `phase-session-dispatch` 스킬(`/phase-session-dispatch`)을 따른다. 규칙 원본은 `.agents/skills/phase-session-dispatch/SKILL.md`다. 핵심: 사용자가 허용한 phase만 phase당 세션 1개로 만들고, 총괄 세션은 진행도(STATE·ROADMAP·SSOT·그래프)만 관리한다.
 
 # GSD 실행 후 로드맵 동기화
 
@@ -60,6 +60,6 @@ UI 관련 phase(`/gsd:ui-phase` 등)에서 UI-SPEC.md 작성/검증이 끝나면
 
 # 버그 워크플로
 
-버그를 발견/조사/수정/정리하는 전 과정은 `bug-plan` → `bug-execute` → `bug-complete` 세 스킬로 한다 (사용자가 `/bug-plan`, `/bug-execute`, `/bug-complete`로 직접 부를 수도 있다). 세 스킬 모두 `.claude/skills/`와 `.codex/skills/`에 동일하게 있고(각 에이전트가 자기 폴더만 읽으므로 `.agents/skills/`에는 중복 배치하지 않는다 — Codex가 `.agents/`도 같이 읽어서 명령이 두 번 뜨는 문제가 있었음), 실제 절차는 `.planning/skills/bug-plan.md` / `bug-execute.md` / `bug-complete.md`에 있다 — 이 문서들이 규칙의 원본이므로 버그 처리 절차를 바꿀 때는 거기를 고친다.
+버그를 발견/조사/수정/정리하는 전 과정은 `bug-plan` → `bug-execute` → `bug-complete` 세 스킬로 한다 (사용자가 `/bug-plan`, `/bug-execute`, `/bug-complete`로 직접 부를 수도 있다). 모든 프로젝트 스킬 원본은 `.agents/skills/<name>/SKILL.md` 한 곳에만 둔다(Antigravity·Codex는 `.agents/skills/`를 직접 스캔하므로 `.codex/skills/`는 중복 방지를 위해 비워 두고, Claude는 `.gitignore`된 `.claude/skills` 디렉터리 정션 링크로 같은 폴더를 읽는다). 따라서 버그 처리 절차를 바꿀 때는 `.agents/skills/bug-plan/SKILL.md` · `bug-execute/SKILL.md` · `bug-complete/SKILL.md`를 직접 고친다.
 
 요약: 버그 발견 시 `bug-plan`이 원인 phase의 `bugs/` 폴더에 `BUG-NN-....md`를 만들고(정책 결정이 필요하면 사용자에게 먼저 확인), `bug-execute`가 그 방향대로 고치고 커밋하고, `bug-complete`가 검증된 수정만 `.planning/fixed/{phase}-{NN} 간단한 정리.md`로 옮기고 원본 문서/인덱스를 정리한다.

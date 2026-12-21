@@ -1,6 +1,6 @@
 # 모델 ID 확인 기록
 
-확인일: 2026-11-02 · 출처: `~/.codex/models_cache.json` (visibility=list) + `codex exec` 실제 호출(codex-cli 0.166.0, effort=low, unelevated, read-only) · 규칙 원본: `.planning/skills/jev-model-routing.md`
+확인일: 2026-11-02 · 출처: `~/.codex/models_cache.json` (visibility=list) + `codex exec` 실제 호출(codex-cli 0.166.0, effort=low, unelevated, read-only) · 규칙 원본: `.agents/skills/jev-model-routing/SKILL.md`
 
 표의 5개 ID는 모두 호출 성공(로그 `model:` 줄이 요청 모델과 일치, 응답 `OK`). 10-25에 `model_not_found`였던 `gpt-6.1-sol`도 이번엔 통과 — 계정 상태가 바뀌었을 수 있으니 실패하면 다시 확인한다.
 
@@ -23,7 +23,7 @@
 
 **2026-12-12 교체:** Phase 27 실행 중 `gemini-4-argon-high`가 거부돼 확인해 보니, 현재 목록에 Gemini 4 Argon과 Gemini 3.8 Flash가 모두 없다. 지금 목록은 Gemini 4 Neon(low·medium·high·xhigh), Carbon(low·medium·high), Hydrogen(low·medium·high·xhigh)과 Orchestrator 3종, Claude 5.5다. 표를 아래처럼 바꿨다.
 
-2026-11-16 사용자 결정: Claude·GPT 토큰 절약을 위해 agy를 **자족 작업의 1순위 채널**로 자동 배정에 넣는다. 규칙은 `.planning/skills/jev-model-routing.md`의 §1 "Antigravity 채널"·"agy 폴백"과 §4 ③을 따른다.
+2026-11-16 사용자 결정: Claude·GPT 토큰 절약을 위해 agy를 **자족 작업의 1순위 채널**로 자동 배정에 넣는다. 규칙은 `.agents/skills/jev-model-routing/SKILL.md`의 §1 "Antigravity 채널"·"agy 폴백"과 §4 ③을 따른다.
 
 | 티어(가설) | agy `--model` | 표시 이름 | 호출 확인 |
 |---|---|---|---|

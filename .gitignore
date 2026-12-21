@@ -42,6 +42,9 @@ next-env.d.ts
 
 # Platty local state (generated database/cache; exported SSOT is kept separately)
 .platty/
+# Claude local directory junction pointing to shared .agents/skills/
+/.claude/skills
+/.claude/skills/
 
 # graphify regenerable extraction cache (re-derivable via `graphify update .`)
 graphify-out/cache/
@@ -59,3 +62,6 @@ graphify-out/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/
 # graphify interactive viz (regenerable from graph.json; also requires the unpkg CDN at runtime)
 graphify-out/graph.html
 lib/ai/decision/eval/.last-eval-report.json
+
+# 일회용 DB 접속 정보(서비스 키 포함) — 커밋 금지
+/env.disposable
