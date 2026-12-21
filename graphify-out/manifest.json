@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "app/studio/[workId]/chapters/[chapterId]/actions.ts": {
-    "mtime": 1797833566.8579078,
-    "seen": 1797834246.9834175,
-    "ast_hash": "5a027fe29272462c11f4086e113da58b",
+    "mtime": 1797839614.5283592,
+    "seen": 1797839837.519231,
+    "ast_hash": "077f0471eabc74b40234f2da20749006",
     "semantic_hash": ""
   },
   "app/studio/[workId]/chapters/[chapterId]/ai-panel/AiPanel.tsx": {
@@ -906,21 +906,21 @@
     "semantic_hash": ""
   },
   ".planning/REQUIREMENTS.md": {
-    "mtime": 1797834210.05173,
-    "seen": 1797834246.984653,
-    "ast_hash": "0145523568d641945f4994438880f417",
+    "mtime": 1797839568.1454785,
+    "seen": 1797839837.5201082,
+    "ast_hash": "4917c9141161d9059cd0e66cb377e3fd",
     "semantic_hash": ""
   },
   ".planning/ROADMAP.md": {
-    "mtime": 1797834210.0569263,
-    "seen": 1797834246.9846542,
-    "ast_hash": "8e60bb2bf26b7edca3a067436f67fe37",
+    "mtime": 1797839568.1454785,
+    "seen": 1797839837.520109,
+    "ast_hash": "2f84aa8ca1f9367fc24227ce2fd11ada",
     "semantic_hash": ""
   },
   ".planning/STATE.md": {
-    "mtime": 1797834210.0625262,
-    "seen": 1797834246.9846551,
-    "ast_hash": "2c2a18b4c0959b96bb10693549ec8731",
+    "mtime": 1797838541.1391687,
+    "seen": 1797839837.5201097,
+    "ast_hash": "e58f1fad903eb7154db4712b32abeb84",
     "semantic_hash": ""
   },
   ".planning/phases/01-foundation-wallet-infrastructure/01-01-PLAN.md": {
@@ -3678,9 +3678,9 @@
     "semantic_hash": ""
   },
   ".planning/phases/09-openai-anthropic/09-CONTEXT.md": {
-    "mtime": 1790165557.8860154,
-    "seen": 1797564979.3832214,
-    "ast_hash": "4f72987c714daecd07ab353d6fbd40a7",
+    "mtime": 1797839568.1454785,
+    "seen": 1797839837.5204005,
+    "ast_hash": "40f160d8587dc67ef4b73f1538d801f2",
     "semantic_hash": ""
   },
   ".planning/phases/09-openai-anthropic/09-DISCUSSION-LOG.md": {
@@ -4068,9 +4068,9 @@
     "semantic_hash": ""
   },
   "app/studio/[workId]/chapters/[chapterId]/ai-panel/SaveDocumentPlanModal.tsx": {
-    "mtime": 1792581191.6030939,
-    "seen": 1797564979.3818789,
-    "ast_hash": "2ca44352908a255ef7bc85960614e104",
+    "mtime": 1797839614.5283592,
+    "seen": 1797839837.5192401,
+    "ast_hash": "3e52a2b7d15107d7a0d8202dbb52280c",
     "semantic_hash": ""
   },
   "lib/ai/document-regenerate.ts": {
@@ -4092,9 +4092,9 @@
     "semantic_hash": ""
   },
   "tests/ai/save-validation.test.ts": {
-    "mtime": 1790498304.9234202,
-    "seen": 1797564979.3825016,
-    "ast_hash": "baab09fb9050d3ab2a32560c6f026c09",
+    "mtime": 1797839635.7804978,
+    "seen": 1797839837.5198643,
+    "ast_hash": "95fad8b8b4d9c47ba9e6c2b73b8c4f80",
     "semantic_hash": ""
   },
   "lib/ai/decision/shadow-scenarios.ts": {
@@ -4152,9 +4152,9 @@
     "semantic_hash": ""
   },
   ".planning/phases/15-jev-ai/bugs/README.md": {
-    "mtime": 1791517169.4064877,
-    "seen": 1797564979.3834243,
-    "ast_hash": "588d8c3c231b714ede9edcf99a52247c",
+    "mtime": 1797839266.4594767,
+    "seen": 1797839837.520549,
+    "ast_hash": "7a73fc4bf74a2dfec1c7d2881dbfccf8",
     "semantic_hash": ""
   },
   ".planning/fixed/15-01 \ud68c\ucc28 \ud3b8\uc9d1\uae30 Turbopack fs \ud328\ub2c9 \uc218\uc815.md": {
@@ -4212,9 +4212,9 @@
     "semantic_hash": ""
   },
   "tests/ai/save-document-plan-modal.test.ts": {
-    "mtime": 1792581191.969731,
-    "seen": 1797564979.3825006,
-    "ast_hash": "99fa0339196442c1480891915750023b",
+    "mtime": 1797839635.7804978,
+    "seen": 1797839837.5198636,
+    "ast_hash": "4f034483e5e62288de641b632bf8550a",
     "semantic_hash": ""
   },
   "tests/kb/template-tree-mutations.test.ts": {
@@ -4350,9 +4350,9 @@
     "semantic_hash": ""
   },
   "tests/ai/ai-panel-model.test.ts": {
-    "mtime": 1797507465.2475727,
-    "seen": 1797564979.3824337,
-    "ast_hash": "bd7d2f06b8e1ff4e9ea2ea4d6479d838",
+    "mtime": 1797839547.81737,
+    "seen": 1797839837.5198116,
+    "ast_hash": "78f28b20efa4017b1be4672a7f27c5ee",
     "semantic_hash": ""
   },
   ".planning/phases/09-openai-anthropic/09-03-SUMMARY.md": {
@@ -4620,9 +4620,9 @@
     "semantic_hash": ""
   },
   ".planning/phases/11-byok-ux/11-CONTEXT.md": {
-    "mtime": 1792581191.5758576,
-    "seen": 1797564979.3832839,
-    "ast_hash": "d56fdd4c95d8ab6f25841c5d71c7c239",
+    "mtime": 1797839568.1454785,
+    "seen": 1797839837.5204446,
+    "ast_hash": "6b6c2500dd37aaa5417c8d53a09dc1e9",
     "semantic_hash": ""
   },
   ".planning/phases/11-byok-ux/11-DISCUSSION-LOG.md": {
@@ -5766,9 +5766,9 @@
     "semantic_hash": ""
   },
   ".planning/model-routing/log.md": {
-    "mtime": 1797566683.7862282,
-    "seen": 1797566725.9387732,
-    "ast_hash": "c19183dc2127f6aa9649822c3c77b157",
+    "mtime": 1797839793.8665037,
+    "seen": 1797839837.5202188,
+    "ast_hash": "394d109cc5168c3d4ad47015c20ea624",
     "semantic_hash": ""
   },
   ".planning/model-routing/models.md": {
@@ -12828,9 +12828,33 @@
     "semantic_hash": ""
   },
   ".planning/phases/11-byok-ux/bugs/BUG-04-byok-lock-oauth-boundary.md": {
-    "mtime": 1797837128.8356535,
-    "seen": 1797837170.6485007,
-    "ast_hash": "1ccd97d3dcba0747463466abaf27ea2d",
+    "mtime": 1797838541.1391687,
+    "seen": 1797839837.5204484,
+    "ast_hash": "4ee4fab4c9e1e3b72da64d8810891d0c",
+    "semantic_hash": ""
+  },
+  ".planning/phases/15-jev-ai/bugs/BUG-09-model-override-scope-doc-drift.md": {
+    "mtime": 1797839793.8665037,
+    "seen": 1797839837.5205476,
+    "ast_hash": "6b47a94879edc10f3c08082e1c226dd4",
+    "semantic_hash": ""
+  },
+  ".planning/phases/15-jev-ai/bugs/BUG-10-save-modal-silent-default-fallback.md": {
+    "mtime": 1797839793.8665037,
+    "seen": 1797839837.5205483,
+    "ast_hash": "750ce123f703c6b654f995f9fcea8238",
+    "semantic_hash": ""
+  },
+  ".planning/phases/17-bugfix-consolidation/bugs/BUG-01-service-output-cap-doc-drift.md": {
+    "mtime": 1797839793.8644834,
+    "seen": 1797839837.5205774,
+    "ast_hash": "70b494053b43d369a0f7d72e0a71111b",
+    "semantic_hash": ""
+  },
+  ".planning/phases/17-bugfix-consolidation/bugs/README.md": {
+    "mtime": 1797839266.2200587,
+    "seen": 1797839837.5205784,
+    "ast_hash": "7b19a783da1a663aff43bd6dd5194384",
     "semantic_hash": ""
   }
 }
