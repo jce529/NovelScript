@@ -4,8 +4,7 @@ BYOK UX 코드에서 원인이 발생한 버그를 모은다.
 
 | ID | 제목 | 심각도 | 발견 | 상태 |
 |---|---|---|---|---|
-
-현재 열린 버그 없음.
+| [BUG-04](BUG-04-byok-lock-oauth-boundary.md) | 0067 BYOK 생성 잠금 테이블·RPC에 MCP OAuth 경계(D-17) 누락 | Low | 2026-12-21 | Open |
 
 완전히 고쳐진 버그는 이 폴더에서 지우고 `.planning/fixed/`로 옮긴다 — 현재: [`11-01 invalid_key 설정 링크 nativeButton 경고 수정.md`](../../../fixed/11-01%20invalid_key%20%EC%84%A4%EC%A0%95%20%EB%A7%81%ED%81%AC%20nativeButton%20%EA%B2%BD%EA%B3%A0%20%EC%88%98%EC%A0%95.md) (BUG-01), [`11-02 BYOK 재전송 중복 호출 방지.md`](../../../fixed/11-02%20BYOK%20%EC%9E%AC%EC%A0%84%EC%86%A1%20%EC%A4%91%EB%B3%B5%20%ED%98%B8%EC%B6%9C%20%EB%B0%A9%EC%A7%80.md) (BUG-02), [`11-03 BYOK 키 복호화 전 쓰기 권한 확인.md`](../../../fixed/11-03%20BYOK%20%ED%82%A4%20%EB%B3%B5%ED%98%B8%ED%99%94%20%EC%A0%84%20%EC%93%B0%EA%B8%B0%20%EA%B6%8C%ED%95%9C%20%ED%99%95%EC%9D%B8.md) (BUG-03)
 

@@ -25,7 +25,7 @@ const FIRST_CHECKED = 40;
 const MCP_READ_TABLES = new Set(['works', 'chapters', 'kb_nodes', 'work_ai_instructions']);
 
 /** `onlyIn`: the exception covers that migration file only; any other definition must be guarded. */
-type Exception = { kind: 'private' | 'mcp-guard' | 'keep' | 'pre-0039'; why: string; onlyIn?: string };
+type Exception = { kind: 'private' | 'mcp-guard' | 'keep' | 'pre-0039' | 'superseded'; why: string; onlyIn?: string };
 /** Definer functions after 0039 that intentionally do not call mcp_reject_oauth_caller(). */
 const DEFINER_EXCEPTIONS: Record<string, Exception> = {
   // MCP bearer entry points: a live grant (+ owner) is re-checked inside the body.
@@ -38,6 +38,9 @@ const DEFINER_EXCEPTIONS: Record<string, Exception> = {
   world_work_public_meta_visible: { kind: 'keep', why: '0050 rewrite of the 0039 keep helper' },
   // Applied before 0039 by design; 0039 section 4b injects the guard into it.
   soft_delete_kb_node: { kind: 'pre-0039', why: '0040 restore, guarded by 0039', onlyIn: '0040_restore_soft_delete_kb_node_guard.sql' },
+  // Phase 11 BUG-04: 0067 (already on the shared DB, service_role only) shipped unguarded; 0068 redefines both with the guard.
+  acquire_byok_generation_lock: { kind: 'superseded', why: '0067 service_role-only lease, guarded by 0068', onlyIn: '0067_byok_generation_locks.sql' },
+  release_byok_generation_lock: { kind: 'superseded', why: '0067 service_role-only lease, guarded by 0068', onlyIn: '0067_byok_generation_locks.sql' },
   // Called only from other definer bodies or triggers; nobody may EXECUTE them.
   user_is_verified: { kind: 'private', why: '0051/0052 helper of complete_chapter and the paid gate' },
   enforce_verified_for_paid_chapter: { kind: 'private', why: '0051 trigger function' },
