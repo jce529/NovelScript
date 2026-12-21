@@ -39,6 +39,11 @@ export interface SaveDocumentPlanModalProps {
 
 const LOAD_FAILED = '저장 위치를 불러오지 못했어요. 다시 시도해주세요.';
 const REGENERATION_FAILED = '문서를 다시 생성하지 못했어요. 다시 시도해주세요.';
+/** Phase 15 BUG-10: neutral notes when a Jev recommendation could not be used and the default is shown instead. */
+export const RECOMMENDATION_FALLBACK_COPY = {
+  folder: '추천한 폴더를 쓸 수 없어 최상위 폴더를 보여드려요.',
+  template: '추천한 템플릿을 쓸 수 없어 기본 템플릿을 보여드려요.',
+} as const;
 const CANONICAL_TEMPLATE_VALUE = '__canonical__';
 const TEMPLATE_GROUPS = [
   { scope: 'work', label: '작품 템플릿' },
@@ -241,6 +246,12 @@ export function SaveDocumentPlanModal({ workId, open, onOpenChange, proposal, ge
                 onUseServiceKey={() => void handleRegenConfirm()}
                 onCancelReplacement={() => setReplacement(null)}
               />}
+              {(recommended.fallback?.folder || recommended.fallback?.template) && (
+                <div id="save-recommendation-fallback" role="status" className="rounded-md border bg-muted/50 p-3 text-sm text-muted-foreground">
+                  {recommended.fallback.folder && <p>{RECOMMENDATION_FALLBACK_COPY.folder}</p>}
+                  {recommended.fallback.template && <p>{RECOMMENDATION_FALLBACK_COPY.template}</p>}
+                </div>
+              )}
               <div>
                 <p className="text-sm font-semibold">추천 폴더: {recommended.folderPath}</p>
                 <p className="text-xs text-muted-foreground">추천 템플릿: {recommended.templateName}</p>

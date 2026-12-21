@@ -339,6 +339,8 @@ const saveSchema = z.object({
 export interface SaveRecommendation {
   source: 'jev' | 'default'; folderId: string; folderPath: string; folderVersion: string;
   templateId: string | null; templateName: string;
+  /** Phase 15 BUG-10: which supplied Jev recommendation failed validation and was replaced by the default. */
+  fallback: { folder: boolean; template: boolean };
 }
 
 export async function loadSavePlanAction(
@@ -363,15 +365,17 @@ export async function loadSavePlanAction(
     const recommendedTemplate = rec?.templateId !== undefined
       ? await validateTargetTemplate(supabase, { ownerId: user.id, workId, category, templateId: rec.templateId })
       : null;
-    const jevValid = recommendedFolder?.ok && recommendedTemplate?.ok;
-    const folder = jevValid ? recommendedFolder.folder : listed.root;
-    const template = jevValid ? recommendedTemplate.template : defaultTemplate;
+    // Phase 15 BUG-10: judge folder and template separately — keep whichever recommendation is still
+    // valid, replace only the invalid one, and report the replacement so the modal can say so (AIDOC-03).
+    const folder = recommendedFolder?.ok ? recommendedFolder.folder : listed.root;
+    const template = recommendedTemplate?.ok ? recommendedTemplate.template : defaultTemplate;
     return {
       status: 'ok',
       recommended: {
-        source: jevValid ? 'jev' : 'default', folderId: folder.id,
+        source: recommendedFolder?.ok && recommendedTemplate?.ok ? 'jev' : 'default', folderId: folder.id,
         folderPath: formatFolderPath(category, folder.path, ' › '), folderVersion: folder.version,
         templateId: template.id, templateName: template.name,
+        fallback: { folder: recommendedFolder !== null && !recommendedFolder.ok, template: recommendedTemplate !== null && !recommendedTemplate.ok },
       },
       folders: listed.candidates,
       templates: templates.map(({ id, name, scope, isDefault }) => ({ id, name, scope, isDefault })),

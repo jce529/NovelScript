@@ -18,6 +18,7 @@
 ### 패널 표시 · 출력 상한 (BYOK-08, BYOK-09)
 - **D-01:** BYOK 모델을 선택하면 지갑 토큰 비용 게이지를 숨기고, 그 자리에 **안내 한 줄**("내 키로 호출해요 · 지갑 토큰은 차감되지 않아요" 계열, 정확한 문구는 UI-SPEC에서 확정)을 보여준다. 누가 비용을 내는지가 배지(`[BYOK]`)와 함께 계속 보이도록 한다.
 - **D-02:** BYOK 호출의 1회 출력 토큰 상한은 **8192 고정**이다 (서비스 키 `PER_REQUEST_MAX_OUTPUT_TOKENS` 2048의 4배). 제공자·모델과 무관한 단일 상수이며, 세 벤더 모두 이 값을 지원해야 한다(플래너/리서처가 각 카탈로그 모델의 실제 최대 출력으로 검증). 서비스 키 상한은 변경하지 않는다.
+  - **개정 2026-12-21 (Phase 17 BUG-01):** 서비스 키 상한은 Phase 17-03(`ceacfef`, 2026-10-23)에서 4096으로 올렸다. 현행은 서비스 키 4096 · BYOK 8192(2배)이고, 위 "2048·4배"는 결정 당시 값이다.
 - **D-03:** BYOK 모델 선택 시 "입력 1,000 + 출력 1,000 토큰 기준 약 N 지갑 토큰" **예시 비용 문구는 숨긴다** (지갑 토큰 개념이 BYOK에 해당하지 않음). Phase 10에서 넣은 "BYOK 모델 호출은 아직 준비 중이에요"(`BYOK_COPY.sendBoundary`)와 [보내기] 비활성 조건(`keySource === 'byok'`)은 이 phase에서 제거한다.
 
 ### 실패 안내 · 재시도 · 대체 (BYOK-05, PROV-06)
@@ -65,7 +66,7 @@
 ### 코드 (수정 대상·연동 지점)
 - `lib/ai/paid-generation.ts` — `preflightPaidGeneration` / `settlePaidGeneration`: BYOK 분기와 사용 기록을 둘 공통 경로
 - `lib/ai/chat.ts`, `lib/ai/chat-request.ts`, `lib/ai/chat-result.ts` — 요청 스키마·결과 타입·실패 문구(`rate_limited`/`unavailable`/`config`)
-- `lib/ai/cost.ts` — `PER_REQUEST_MAX_OUTPUT_TOKENS`(서비스 키 2048), `computeMaxOutputTokens`
+- `lib/ai/cost.ts` — `PER_REQUEST_MAX_OUTPUT_TOKENS`(서비스 키 2048 — 결정 당시 값, 17-03 이후 4096), `computeMaxOutputTokens`
 - `lib/ai/providers/byok.ts`, `byok-copy.ts`, `byok-models.ts`, `selection.ts`, `registry.ts`, `errors.ts` — 키 복호화·상태 전환·문구·선택 값·제공자 오류 정제
 - `app/studio/[workId]/chapters/[chapterId]/ai-panel/AiPanel.tsx` — 게이지·예시 비용·[보내기] 비활성·알림 카드·다시 시도
 - `app/studio/settings/ai-providers/ByokKeyCards.tsx`, `page.tsx`, `actions.ts` — 카드 내 사용량 표시

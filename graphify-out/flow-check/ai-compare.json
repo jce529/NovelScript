@@ -3,7 +3,7 @@
  "steps": [
   {
    "expectedId": "E1",
-   "verdict": "partial",
+   "verdict": "match",
    "actual": [
     {
      "fn": "AiPanel",
@@ -38,11 +38,11 @@
    ],
    "ruleChecks": [
     {
-     "rule": "자유형에는 사용자 지시 입력을 제공하고, 이번 호출의 모델 변경은 해당 전송에만 적용한다.",
-     "result": "violated",
+     "rule": "자유형에는 사용자 지시 입력을 제공하고, 패널의 모델 변경은 그 대화 동안 유지되며 새 대화는 계정 기본값으로 시작한다(2026-12-21 개정, Phase 15 BUG-09).",
+     "result": "kept",
      "file": "app/studio/[workId]/chapters/[chapterId]/ai-panel/AiPanel.tsx",
      "line": 440,
-     "note": "자유형 입력은 AiInstructionControls.tsx:90에 있다. 모델 선택은 패널 상태에 남고, UI도 대화가 끝날 때까지 유지한다고 안내하므로 해당 전송에만 적용되지 않는다."
+     "note": "자유형 입력은 AiInstructionControls.tsx:90에 있다. 모델 선택은 패널 상태에 남고, UI도 대화가 끝날 때까지 유지한다고 안내하므로 해당 전송에만 적용되지 않는다. → 2026-12-21 기준 개정(Phase 15 BUG-09): 대화 동안 유지가 확정 동작이다."
     },
     {
      "rule": "사용 불가 모델은 숨기지 않고 비활성 안내하며 BYOK·서비스 키 배지로 비용 주체를 표시한다.",
@@ -87,7 +87,7 @@
   },
   {
    "expectedId": "E3",
-   "verdict": "partial",
+   "verdict": "match",
    "actual": [
     {
      "fn": "AiPanel",
@@ -112,11 +112,11 @@
    ],
    "ruleChecks": [
     {
-     "rule": "BYOK의 1회 출력 상한은 8192이며 서비스 키의 2048보다 높다.",
-     "result": "violated",
+     "rule": "BYOK의 1회 출력 상한은 8192이며 서비스 키의 4096보다 높다(2026-12-21 개정, Phase 17 BUG-01).",
+     "result": "kept",
      "file": "lib/ai/cost.ts",
      "line": 5,
-     "note": "BYOK 상한은 8192지만 서비스 키 상한은 2048이 아니라 4096이다. preflightPaidGeneration의 BYOK 분기는 이 8192 상수를 사용한다."
+     "note": "BYOK 상한은 8192지만 서비스 키 상한은 2048이 아니라 4096이다. preflightPaidGeneration의 BYOK 분기는 이 8192 상수를 사용한다. → 2026-12-21 기준 개정(Phase 17 BUG-01): 서비스 키 4096이 현행 값이다."
     }
    ],
    "explanation": "E1에서 BYOK를 고르면 예시 비용과 지갑 게이지를 숨기고 내 키 비용 안내를 표시한다(AiPanel.tsx:445; WalletBalanceGauge.tsx:30). BYOK 상한은 맞지만 서비스 키 상한 수치가 기대와 다르다(lib/ai/cost.ts:5)."

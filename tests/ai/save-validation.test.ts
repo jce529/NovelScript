@@ -45,13 +45,42 @@ describe('document save validation', () => {
 
   it('uses root and default template when no recommendation is supplied', async () => {
     const result = await loadSavePlanAction(workId, '인물');
-    expect(result).toMatchObject({ status: 'ok', recommended: { source: 'default', folderId: rootId, templateId } });
+    expect(result).toMatchObject({ status: 'ok', recommended: { source: 'default', folderId: rootId, templateId, fallback: { folder: false, template: false } } });
   });
 
   it('falls back to defaults for an invalid recommended folder or version', async () => {
     mocks.validateFolder.mockResolvedValue({ ok: false, reason: 'folder_changed', error: 'stale' });
     const result = await loadSavePlanAction(workId, '인물', { folderId: rootId, folderVersion: 'stale', templateId });
     expect(result).toMatchObject({ status: 'ok', recommended: { source: 'default', folderId: rootId, templateId } });
+  });
+
+  // Phase 15 BUG-10: folder and template are judged separately; only the invalid one is replaced and flagged.
+  const childFolder = { id: '44444444-4444-4444-8444-444444444444', name: '조연', isRoot: false, path: '조연', version: 'child-v1' };
+  const jevTemplate = { id: '55555555-5555-4555-8555-555555555555', name: '조연 템플릿', isDefault: false, content: '# 조연' };
+
+  it('keeps a valid recommended template when only the folder is invalid, and flags the folder', async () => {
+    mocks.validateFolder.mockResolvedValue({ ok: false, reason: 'folder_changed', error: 'stale' });
+    mocks.validateTemplate.mockResolvedValue({ ok: true, template: jevTemplate });
+    const result = await loadSavePlanAction(workId, '인물', { folderId: childFolder.id, folderVersion: 'stale', templateId: jevTemplate.id });
+    expect(result).toMatchObject({ status: 'ok', recommended: {
+      source: 'default', folderId: rootId, templateId: jevTemplate.id, templateName: jevTemplate.name, fallback: { folder: true, template: false },
+    } });
+  });
+
+  it('keeps a valid recommended folder when only the template is invalid, and flags the template', async () => {
+    mocks.validateFolder.mockResolvedValue({ ok: true, folder: childFolder });
+    mocks.validateTemplate.mockResolvedValue({ ok: false, reason: 'template_changed', error: 'gone' });
+    const result = await loadSavePlanAction(workId, '인물', { folderId: childFolder.id, folderVersion: childFolder.version, templateId: jevTemplate.id });
+    expect(result).toMatchObject({ status: 'ok', recommended: {
+      source: 'default', folderId: childFolder.id, folderVersion: childFolder.version, templateId, templateName: defaultTemplate.name, fallback: { folder: false, template: true },
+    } });
+  });
+
+  it('flags nothing when both recommendations are valid', async () => {
+    mocks.validateFolder.mockResolvedValue({ ok: true, folder: childFolder });
+    mocks.validateTemplate.mockResolvedValue({ ok: true, template: jevTemplate });
+    const result = await loadSavePlanAction(workId, '인물', { folderId: childFolder.id, folderVersion: childFolder.version, templateId: jevTemplate.id });
+    expect(result).toMatchObject({ status: 'ok', recommended: { source: 'jev', folderId: childFolder.id, templateId: jevTemplate.id, fallback: { folder: false, template: false } } });
   });
 
   it('returns root integrity failures without recommendations', async () => {

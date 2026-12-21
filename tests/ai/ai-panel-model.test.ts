@@ -168,6 +168,24 @@ describe('AiPanel consumes the Phase 10 picker/availability contract (04-10 Task
     expect(panel.picker().props.value).toBe('openai:gpt-4o-mini:byok');
   });
 
+  // Phase 15 BUG-09: the per-call model switch lasts for the conversation (PROV-04 revised 2026-12-21);
+  // a successful send must not snap back to the account default, and the next send reuses the choice.
+  it('keeps the switched model for the next send in the same conversation', async () => {
+    const panel = mountPanel({});
+    (panel.picker().props.onSelection as (s: unknown) => void)({ providerId: 'openai', model: 'gpt-4o-mini', keySource: 'byok' });
+    chatMock.mockResolvedValueOnce(completed());
+    panel.type('첫 요청');
+    panel.pressEnter();
+    await flush();
+    expect(panel.picker().props.value).toBe('openai:gpt-4o-mini:byok');
+    chatMock.mockResolvedValueOnce(completed());
+    panel.type('둘째 요청');
+    panel.pressEnter();
+    await flush();
+    expect(chatMock).toHaveBeenCalledTimes(2);
+    expect(chatMock.mock.calls[1][0]).toMatchObject({ providerId: 'openai', model: 'gpt-4o-mini', keySource: 'byok' });
+  });
+
   it('retry after an ambiguous failure checks the frozen attempt selection, not the current UI selection', async () => {
     chatMock.mockResolvedValueOnce({ ok: false, status: 'failed', failureKind: 'settlement' });
     const panel = mountPanel({});

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { ReactNode } from 'react';
-import { SaveDocumentPlanModal } from '@/app/studio/[workId]/chapters/[chapterId]/ai-panel/SaveDocumentPlanModal';
+import { RECOMMENDATION_FALLBACK_COPY, SaveDocumentPlanModal } from '@/app/studio/[workId]/chapters/[chapterId]/ai-panel/SaveDocumentPlanModal';
 
 const mock = vi.hoisted(() => ({
   state: [] as unknown[],
@@ -11,6 +11,7 @@ const mock = vi.hoisted(() => ({
   onValueChange: [] as ((value: string) => void)[],
   refs: [] as { current: unknown }[],
   refCursor: 0,
+  lastHtml: '',
 }));
 
 vi.mock('react', async (importOriginal) => {
@@ -79,6 +80,7 @@ function renderModal() {
     generation: { providerId: 'anthropic', model: 'claude-sonnet-5', keySource: 'byok', presetLevel: 'intermediate', styleId: 'concise-hemingway', genre: '판타지' },
     onSaved: () => {},
   }));
+  mock.lastHtml = html;
   return [...html.matchAll(/data-slot="select-value"[^>]*>([^<]*)/g)].map((match) => match[1]);
 }
 
@@ -118,6 +120,27 @@ describe('SaveDocumentPlanModal select triggers', () => {
     mock.state[1] = 'missing-folder';
     mock.state[3] = 'missing-template';
     expect(renderModal()).toEqual(['폴더를 선택해주세요', '템플릿을 선택해주세요']);
+  });
+
+  // Phase 15 BUG-10: a replaced recommendation is announced, only for the item that was replaced.
+  it('shows no fallback note when the recommendation was used as-is', () => {
+    renderModal();
+    expect(mock.lastHtml).not.toContain('save-recommendation-fallback');
+  });
+
+  it('announces only the replaced folder', () => {
+    mock.state[0] = { ...(mock.state[0] as object), fallback: { folder: true, template: false } };
+    renderModal();
+    expect(mock.lastHtml).toContain('id="save-recommendation-fallback"');
+    expect(mock.lastHtml).toContain(RECOMMENDATION_FALLBACK_COPY.folder);
+    expect(mock.lastHtml).not.toContain(RECOMMENDATION_FALLBACK_COPY.template);
+  });
+
+  it('announces both when folder and template were replaced', () => {
+    mock.state[0] = { ...(mock.state[0] as object), fallback: { folder: true, template: true } };
+    renderModal();
+    expect(mock.lastHtml).toContain(RECOMMENDATION_FALLBACK_COPY.folder);
+    expect(mock.lastHtml).toContain(RECOMMENDATION_FALLBACK_COPY.template);
   });
 
   it('shows the canonical template name for a null template id', () => {
