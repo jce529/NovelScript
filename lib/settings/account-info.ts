@@ -1,4 +1,5 @@
 import type { User } from '@supabase/supabase-js';
+import { getIdentityVerification } from '@/lib/auth/verification';
 
 /**
  * 32-03 (D-08): what the shared account screen shows about the signed-in user, derived from the
@@ -32,16 +33,12 @@ export function maskEmail(email: string | null | undefined): string {
   return `${keep}***@${domain}`;
 }
 
+/** Phase 25: delegates to the single contract in `lib/auth/verification.ts`. */
 export function isVerifiedUser(user: SessionUser): boolean {
-  if (user.phone_confirmed_at) return true;
-  return (user.identities ?? []).some((identity) => identity.provider === 'google' || identity.provider === 'kakao');
+  return getIdentityVerification(user).verified;
 }
 
-/** Phase 25 screen address. null until Phase 25 ships: the `본인 확인하기` button is not rendered. */
-export const VERIFY_IDENTITY_HREF: string | null = null;
-
 export const ACCOUNT_COPY = {
-  unverifiedNotice: '미확인 계정은 유료 회차 발행·랭킹 집계에서 빠져요.',
   nicknameNotice: '독자 닉네임은 나중에 계정 설정에서 바꿀 수 있어요.',
   writerStart: '작품을 쓰고 싶다면 작가로 시작해 보세요.',
 } as const;

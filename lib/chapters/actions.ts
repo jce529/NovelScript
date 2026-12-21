@@ -10,7 +10,7 @@ import { matchesBase, saveConflict } from '../studio/save-conflict';
 export { PRICE_TIERS } from './price-tiers';
 
 export const VERIFICATION_REQUIRED_PAID_MESSAGE =
-  '카카오·구글 또는 번호 인증을 마친 계정만 유료 회차를 발행할 수 있어요. 무료로 발행하거나 인증 후 다시 시도해주세요.';
+  '카카오·구글 계정을 연결해 본인 확인을 마친 계정만 유료 회차를 발행할 수 있어요. 무료로 발행하거나 본인 확인 후 다시 시도해 주세요.';
 
 const ERROR_CREATE_FAILED = '회차를 만들지 못했어요. 잠시 후 다시 시도해주세요.';
 const ERROR_INVALID_FOLDER = '선택한 폴더를 찾을 수 없어요. 새로고침 후 다시 시도해주세요.';
@@ -30,6 +30,8 @@ export interface ChapterMutationResult {
   /** BUG-06: the stored body is no longer the editor's base; nothing was saved. */
   conflict?: boolean;
   currentHash?: string;
+  /** Phase 25 (D-14): paid publish refused because the account is not identity-verified. */
+  verificationRequired?: boolean;
 }
 
 async function assertWorkOwnership(supabase: SupabaseClient, { ownerId, workId }: { ownerId: string; workId: string }) {
@@ -180,9 +182,10 @@ export async function publishChapter(
     .update({ is_published: true, price_tier: parsed.data.priceTier, published_at: new Date().toISOString() })
     .eq('id', input.chapterId);
 
-  // 0051 트리거: 본인 확인(카카오·구글·번호) 없는 계정은 유료 발행 불가.
+  // 0051 트리거: 본인 확인(카카오·구글·번호) 없는 계정은 유료 발행 불가. Phase 25: UI가 문자열 비교 없이
+  // 확인 경로를 붙이도록 verificationRequired 신호를 함께 돌려준다.
   if (error?.message?.includes('verification_required_for_paid')) {
-    return { ok: false, error: VERIFICATION_REQUIRED_PAID_MESSAGE };
+    return { ok: false, error: VERIFICATION_REQUIRED_PAID_MESSAGE, verificationRequired: true };
   }
   if (error) return { ok: false, error: error.message };
   return { ok: true, chapterId: input.chapterId };
