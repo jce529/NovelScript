@@ -75,7 +75,8 @@ OAuth bearer는 `authenticated` 역할로 들어오므로 지금도 테이블과
 - `tests/mcp/read-boundary.database.test.ts`
   - `EXPECTED_PUBLIC_TABLES`에 `byok_generation_locks`를 추가했다(53 → 54).
   - 차단 테이블 수를 49 → 50으로 고쳤다.
-- **일회용 DB(novelscript-p2)에는 0068 적용 끝.** 공유 DB는 아직 적용하지 않았고, 사용자 승인을 기다린다.
+- 일회용 DB(novelscript-p2)에 0068 적용 끝.
+- **공유 DB(NovelScript-DB)에도 2026-12-21 0068 적용 끝(사용자 승인).** 적용 뒤 확인: `oauth_browser_only` 정책 1개(RESTRICTIVE, authenticated), 두 함수 본문에 가드 있음, `anon`·`authenticated` EXECUTE는 false, service_role은 true, API 역할의 테이블 권한 0.
 
 ## 검증
 
@@ -84,7 +85,7 @@ OAuth bearer는 `authenticated` 역할로 들어오므로 지금도 테이블과
 - 일회용 DB의 `read-boundary.database.test.ts`와 `byok-generation-lock.database.test.ts`: 27/27 통과
 - tsc: 0
 - 전체 unit: 5080 통과. 실패 1건(`tests/admin/comment-notices.test.ts`)은 Phase 29의 날짜 의존 테스트로 이 버그와 무관하다. DB 파일 2개는 공유 프로젝트를 거부해서 실행되지 않았다.
-- 남은 일: 공유 DB 0068 적용과 그 뒤 확인(아래 셋째 항목)
+- 공유 DB 적용과 적용 뒤 확인까지 끝났다. 남은 일은 `/bug-complete`로 문서를 정리하는 것이다.
 
 
 - `npx vitest run tests/mcp/migration-oauth-boundary.test.ts` 전부 통과

@@ -7698,9 +7698,9 @@
     "semantic_hash": ""
   },
   ".planning/phases/11-byok-ux/bugs/README.md": {
-    "mtime": 1797568909.983219,
-    "seen": 1797833188.226114,
-    "ast_hash": "b78f744d812ed46920a36480f845569f",
+    "mtime": 1797834517.0203397,
+    "seen": 1797837170.6485019,
+    "ast_hash": "e6f13b12d629b89f41382f379a0db8b5",
     "semantic_hash": ""
   },
   ".planning/phases/12-mcp-oauth/mockups/canvas.json": {
@@ -8514,9 +8514,9 @@
     "semantic_hash": ""
   },
   "tests/mcp/read-boundary.database.test.ts": {
-    "mtime": 1797507465.71271,
-    "seen": 1797564979.3826144,
-    "ast_hash": "5e5523d2d8bf476ef602a2ae73fbd7b9",
+    "mtime": 1797836598.305821,
+    "seen": 1797837170.648024,
+    "ast_hash": "578796a01fcba76c6114e342a93482c1",
     "semantic_hash": ""
   },
   "tests/mcp/tool-annotations.test.ts": {
@@ -10452,9 +10452,9 @@
     "semantic_hash": ""
   },
   "tests/mcp/migration-oauth-boundary.test.ts": {
-    "mtime": 1797253913.1741037,
-    "seen": 1797564979.382611,
-    "ast_hash": "890d9aca6fce8ef16756616f3ba28d3b",
+    "mtime": 1797836356.5425253,
+    "seen": 1797837170.648022,
+    "ast_hash": "658ed9f21d115455c22b76737d7f4f27",
     "semantic_hash": ""
   },
   "supabase/migrations/0045_mcp_whoami.sql": {
@@ -12819,6 +12819,18 @@
     "mtime": 1797833566.8559082,
     "seen": 1797834246.985548,
     "ast_hash": "e773f8f62231e523418844f414821cb1",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/0068_byok_generation_locks_oauth_boundary.sql": {
+    "mtime": 1797836339.8976676,
+    "seen": 1797837170.6478732,
+    "ast_hash": "9ce355e3cb06041ca0ca91bdb189b689",
+    "semantic_hash": ""
+  },
+  ".planning/phases/11-byok-ux/bugs/BUG-04-byok-lock-oauth-boundary.md": {
+    "mtime": 1797837128.8356535,
+    "seen": 1797837170.6485007,
+    "ast_hash": "1ccd97d3dcba0747463466abaf27ea2d",
     "semantic_hash": ""
   }
 }
