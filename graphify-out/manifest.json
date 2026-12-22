@@ -192,9 +192,9 @@
     "semantic_hash": ""
   },
   "app/works/[workId]/page.tsx": {
-    "mtime": 1797088652.8615167,
-    "seen": 1797564979.38195,
-    "ast_hash": "171c44cdb37ffd81e456cb763de61b3e",
+    "mtime": 1797929661.3202994,
+    "seen": 1797929754.0549939,
+    "ast_hash": "9c4edec483d7019b871d60b42029b059",
     "semantic_hash": ""
   },
   "app/write/start/actions.ts": {
@@ -906,21 +906,21 @@
     "semantic_hash": ""
   },
   ".planning/REQUIREMENTS.md": {
-    "mtime": 1797929247.76951,
-    "seen": 1797929294.7040153,
-    "ast_hash": "e0c752067780362d424cf989ce94a841",
+    "mtime": 1797929714.940603,
+    "seen": 1797929754.0556037,
+    "ast_hash": "2c3b211649538da3df81d883b86dd064",
     "semantic_hash": ""
   },
   ".planning/ROADMAP.md": {
-    "mtime": 1797929236.98339,
-    "seen": 1797929294.7040164,
-    "ast_hash": "ce033e417885d3ec45ba5aa4f67f970f",
+    "mtime": 1797929714.940603,
+    "seen": 1797929754.0556045,
+    "ast_hash": "8c270fde2f50abf8e133f6e75c87a8ac",
     "semantic_hash": ""
   },
   ".planning/STATE.md": {
-    "mtime": 1797929254.7825954,
-    "seen": 1797929294.7040172,
-    "ast_hash": "90f10991296713dd5ab4ebe8d890b230",
+    "mtime": 1797929714.940603,
+    "seen": 1797929754.055605,
+    "ast_hash": "95b3a0c23342de5b6bdd8467caaa851b",
     "semantic_hash": ""
   },
   ".planning/phases/01-foundation-wallet-infrastructure/01-01-PLAN.md": {
@@ -1470,9 +1470,9 @@
     "semantic_hash": ""
   },
   "docs/SSOT-PLANNING-IMPLEMENTATION.md": {
-    "mtime": 1797929236.98339,
-    "seen": 1797929294.7046971,
-    "ast_hash": "9cf1eb966fedaa9c4d91bb16267965ec",
+    "mtime": 1797929714.940603,
+    "seen": 1797929754.0562572,
+    "ast_hash": "3ef163e89de2dd3e3814ca1d3c3b8723",
     "semantic_hash": ""
   },
   "docs/Template/\uc0ac\uac74 \ud15c\ud50c\ub9bf.md": {
@@ -6270,9 +6270,9 @@
     "semantic_hash": ""
   },
   "lib/reader/work-detail.ts": {
-    "mtime": 1792581191.9413478,
-    "seen": 1797564979.382279,
-    "ast_hash": "c910eb8f268e8fddcec93e4c1a49b8eb",
+    "mtime": 1797929661.3202994,
+    "seen": 1797929754.0552208,
+    "ast_hash": "7b029910e080e3306284d4fe7c1016ac",
     "semantic_hash": ""
   },
   "scripts/check-env.mjs": {
@@ -6366,9 +6366,9 @@
     "semantic_hash": ""
   },
   "tests/reader/work-detail.test.ts": {
-    "mtime": 1792581191.9943848,
-    "seen": 1797564979.3827136,
-    "ast_hash": "58646817391a5ab338383b4d4efe3b8c",
+    "mtime": 1797929661.3202994,
+    "seen": 1797929754.0555265,
+    "ast_hash": "65d15462bdc79b18e3ef10aba67404e4",
     "semantic_hash": ""
   },
   ".planning/fixed/02-02 \ud15c\ud50c\ub9bf \ud234\ubc14 \uc881\uc740 \ud3ed \uae68\uc9d0 \uc218\uc815.md": {
@@ -7146,9 +7146,9 @@
     "semantic_hash": ""
   },
   "tests/world-tree/entrypoints.test.ts": {
-    "mtime": 1797920441.7898095,
-    "seen": 1797928338.294903,
-    "ast_hash": "83c0915848618b3f007ab15e89e57e7e",
+    "mtime": 1797929661.3202994,
+    "seen": 1797929754.055575,
+    "ast_hash": "8b9a1c39c15eb11120c7eddb7a0a8a12",
     "semantic_hash": ""
   },
   "tests/world-tree/fixtures.ts": {
