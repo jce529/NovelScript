@@ -2,7 +2,8 @@
 phase: 10-byok
 verified: 2026-09-30T00:00:00Z
 documented: 2026-10-04
-status: human_needed
+status: passed
+approved: 2026-12-22
 historical_status: "passed (2026-09-30, Reopen 이전)"
 score: 4/4 success criteria verified (코드 + 라이브 프로브 + 브라우저 UAT 1~9단계)
 residual:
@@ -11,7 +12,7 @@ residual:
   - item: "실제 제공자 라이브 프로브 재실행"
     status: "미확인 — .env.local이 필요해 사용자가 실행해야 함 (마지막 통과 2026-09-30)"
   - item: "10-10 체크포인트 사람 승인"
-    status: "대기"
+    status: "승인됨 (2026-12-22)"
   - item: "BUG-02 (등록·삭제 성공 문구), Phase 11 BUG-06 (불가능한 서비스 키 권유)"
     status: "2026-12-22 수정·재검증됨 (ae034c2, 79ece7d). 종결됨 → .planning/fixed/10-02, 11-06"
 source: "이 문서는 10-06-SUMMARY.md, 10-VALIDATION.md 실행 결과·UAT 기록, 10-VAULT-PROBE.md를 근거로 2026-10-04에 정리했다. 이 정리 시점에 테스트를 다시 실행하지는 않았다."
@@ -24,7 +25,7 @@ source: "이 문서는 10-06-SUMMARY.md, 10-VALIDATION.md 실행 결과·UAT 기
 
 ## Reopen 보완 (2026-10, BUG-03 / 10-07 ~ 10-10)
 
-**현재 상태: human_needed.** 아래 `passed`/`VERIFIED` 기록은 2026-09-30 시점의 역사적 증거이며, Reopen 이후의 PROV-05 현재 증거와 분리한다. (코드 실패나 외부 연결 미완료가 확인되면 `gaps_found`로 바꾼다. 현재는 알려진 코드 실패 없음.)
+**현재 상태: passed (2026-12-22 사용자 승인, `10-10-SUMMARY.md`). 라이브 프로브 재실행과 범위 밖 lint 실패는 알린 채 승인받았다.** 아래 `passed`/`VERIFIED` 기록은 2026-09-30 시점의 역사적 증거이며, Reopen 이후의 PROV-05 현재 증거와 분리한다. (코드 실패나 외부 연결 미완료가 확인되면 `gaps_found`로 바꾼다. 현재는 알려진 코드 실패 없음.)
 
 | 항목 | 현재 증거 | 상태 |
 |---|---|---|

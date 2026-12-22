@@ -75,7 +75,7 @@
 - [x] **PROV-02**: 작가가 OpenAI 모델을 선택해 본문 생성·어시스트를 받을 수 있다 (비스트리밍, 고정 base URL)
 - [x] **PROV-03**: 작가가 Anthropic 모델을 선택해 본문 생성·어시스트를 받을 수 있다 (비스트리밍, 고정 base URL)
 - [x] **PROV-04**: 작가가 계정 설정에서 기본 제공자·모델을 지정하고, AI 패널 드롭다운에서 이 대화 동안 다른 제공자·모델로 전환할 수 있다(새 대화는 계정 기본값으로 시작) — 2026-12-21 개정: 원래 "이번 호출만", Phase 15 BUG-04(`8cfd528`)로 대화 동안 유지로 바뀐 것을 사용자가 확정(Phase 15 BUG-09)
-- [ ] **PROV-05**: 모델 피커는 서비스 키 모델을 숨기지 않고, 호출 불가 모델은 선택 불가(비활성+안내)로 표시한다. 호출 가능 여부는 서버가 실제 키 유무와 BYOK 키의 연결 상태·검증 모델 교집합으로 판정하며, 각 항목의 BYOK / 서비스 키 배지로 비용 주체를 보여 준다. 서비스 키 없는 모델은 AI_PROVIDER_FIXTURE에서도 같은 규칙을 적용하고 서버 호출 경로에서 거부한다(전역 모드 토글 없음).
+- [x] **PROV-05**: 모델 피커는 서비스 키 모델을 숨기지 않고, 호출 불가 모델은 선택 불가(비활성+안내)로 표시한다. 호출 가능 여부는 서버가 실제 키 유무와 BYOK 키의 연결 상태·검증 모델 교집합으로 판정하며, 각 항목의 BYOK / 서비스 키 배지로 비용 주체를 보여 준다. 서비스 키 없는 모델은 AI_PROVIDER_FIXTURE에서도 같은 규칙을 적용하고 서버 호출 경로에서 거부한다(전역 모드 토글 없음).
 - [x] **PROV-06**: 선택한 제공자·모델을 쓸 수 없을 때 작가는 무엇으로 대체됐는지 화면에서 보고 진행 여부를 결정한다 — 서비스 키↔BYOK 간 조용한 전환은 일어나지 않는다
 - [x] **PROV-07**: 서비스 키 모드에서 작가는 선택한 제공자·모델의 실제 단가가 반영된 비용 추정치를 생성 전에 본다 (Gemini 단가를 다른 제공자에 재사용하지 않는다)
 
@@ -94,7 +94,7 @@
 ### AI 과금 경로 (COST)
 
 - [x] **COST-01**: 서비스 키 호출의 토큰 차감이 멱등하다 — 같은 호출이 재시도돼도 두 번 차감되지 않는다 (현재 매 호출 랜덤 `reference_id`를 넘겨 RPC 중복 방지가 무력화된 상태를 수정)
-- [ ] **COST-02**: 모든 AI 호출이 지갑 원장과 분리된 사용 기록에 남아 제공자·모델·토큰 수를 조회할 수 있다 — 지갑 원장에는 0원 행이 기록되지 않는다
+- [x] **COST-02**: 모든 AI 호출이 지갑 원장과 분리된 사용 기록에 남아 제공자·모델·토큰 수를 조회할 수 있다 — 지갑 원장에는 0원 행이 기록되지 않는다
 
 ### MCP 서버 (MCP)
 
@@ -382,20 +382,20 @@ Explicitly excluded. Documented to prevent scope creep.
 | PROV-02 | Phase 9 | Complete |
 | PROV-03 | Phase 9 | Complete |
 | PROV-04 | Phase 9 | Complete |
-| PROV-05 | Phase 10 | Code complete (10-10 UAT pending; 서비스 키 없는 모델은 비활성 표시) |
-| PROV-06 | Phase 11 | Code complete (browser UAT pending) |
+| PROV-05 | Phase 10 | Complete (10-10 승인 2026-12-22; 서비스 키 없는 모델은 비활성 표시) |
+| PROV-06 | Phase 11 | Complete (11-12 승인 2026-12-22) |
 | PROV-07 | Phase 9 | Complete |
 | BYOK-01 | Phase 10 | Complete |
 | BYOK-02 | Phase 10 | Complete |
 | BYOK-03 | Phase 10 | Complete |
 | BYOK-04 | Phase 10 | Complete |
-| BYOK-05 | Phase 11 | Code complete (browser UAT pending) |
-| BYOK-06 | Phase 11 | Code complete (browser UAT pending) |
-| BYOK-07 | Phase 11 | Code complete (browser UAT pending) |
-| BYOK-08 | Phase 11 | Code complete (browser UAT pending) |
-| BYOK-09 | Phase 11 | Code complete (browser UAT pending) |
+| BYOK-05 | Phase 11 | Complete (11-12 승인 2026-12-22) |
+| BYOK-06 | Phase 11 | Complete (11-12 승인 2026-12-22) |
+| BYOK-07 | Phase 11 | Complete (11-12 승인 2026-12-22) |
+| BYOK-08 | Phase 11 | Complete (11-12 승인 2026-12-22) |
+| BYOK-09 | Phase 11 | Complete (11-12 승인 2026-12-22) |
 | COST-01 | Phase 8 | Complete |
-| COST-02 | Phase 11 | Code complete (0030 공유 DB 적용 2026-11-05; 11-12 실DB 회귀 pending) |
+| COST-02 | Phase 11 | Complete (11-12 승인 2026-12-22; 0030 공유 DB 적용 2026-11-05) |
 | MCP-01 | Phase 12 | Complete (실제 Claude 왕복 PASS, 12-06 #7·#8·#9 PASS 2026-12-13) |
 | MCP-02 | Phase 13 | Complete (일회용 DB 실제 Claude 인수 통과, 공유 DB 0037~0040 적용 2026-11-05) |
 | MCP-03 | Phase 13 | Complete (일회용 DB 실제 Claude 인수 통과, 공유 DB 0037~0040 적용 2026-11-05) |
@@ -513,7 +513,7 @@ Explicitly excluded. Documented to prevent scope creep.
 - 내서재(LIB, 2026-11-18): 5 defined / mapped 5 (Phase 22)
 - 랭킹 목록(RANK, 2026-11-18): 4 defined / mapped 4 (Phase 23)
 - 출시 게이트(LEGAL): 4 total / mapped 4 (phase 아님, ROADMAP "Launch Gate" 절)
-- Reopened(청사진 갭, 2026-10-12): KB-01·02는 2026-10-19 실DB·브라우저 검증을 통과해 Complete로 복구. ADMIN-01~03은 07-15 승인(2026-12-22)으로 Complete 복구. READ-01~04, PROV-05, COST-02, STUDIO-04, PAY-01·03, WTREE-01~08·10은 보완 코드 완료·실DB/브라우저 검증 대기(체크박스 해제 유지). EDIT-03은 04-09·04-10으로 자유형 지시 입력·전달을 구현해 코드 완료(04-12 대기). PAY-02는 Phase 6이 GSD 밖이라 아직 Reopened. 구현·검증 기록은 유효
+- Reopened(청사진 갭, 2026-10-12): KB-01·02는 2026-10-19 실DB·브라우저 검증을 통과해 Complete로 복구. ADMIN-01~03은 07-15 승인(2026-12-22)으로 Complete 복구, PROV-05·COST-02는 10-10·11-12 승인(2026-12-22)으로 Complete 복구. READ-01~04, STUDIO-04, PAY-01·03, WTREE-01~08·10은 보완 코드 완료·실DB/브라우저 검증 대기(체크박스 해제 유지). EDIT-03은 04-09·04-10으로 자유형 지시 입력·전달을 구현해 코드 완료(04-12 대기). PAY-02는 Phase 6이 GSD 밖이라 아직 Reopened. 구현·검증 기록은 유효
 - 전체: 130 mapped, 0 unmapped ✓ (see .planning/ROADMAP.md)
 
 ---

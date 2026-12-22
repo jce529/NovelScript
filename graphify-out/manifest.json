@@ -906,21 +906,21 @@
     "semantic_hash": ""
   },
   ".planning/REQUIREMENTS.md": {
-    "mtime": 1797937211.675276,
-    "seen": 1797937288.5059297,
-    "ast_hash": "90325e6267fe960e94ebe158e9101fe7",
+    "mtime": 1797938047.2399738,
+    "seen": 1797938098.2677057,
+    "ast_hash": "aa4ba7dbcdd6094a1a4ba573867660e7",
     "semantic_hash": ""
   },
   ".planning/ROADMAP.md": {
-    "mtime": 1797937911.3508892,
-    "seen": 1797937954.4261343,
-    "ast_hash": "1b61c4220a76a5457a45c8f5615e30e5",
+    "mtime": 1797938047.2384703,
+    "seen": 1797938098.2677073,
+    "ast_hash": "e7f30ba91c4b33d484873d95a69b7c8f",
     "semantic_hash": ""
   },
   ".planning/STATE.md": {
-    "mtime": 1797937911.3518884,
-    "seen": 1797937954.4261353,
-    "ast_hash": "69d4c4e59334f5344297d660b6fc7fef",
+    "mtime": 1797938047.2595048,
+    "seen": 1797938098.2677088,
+    "ast_hash": "83e0e14576594c5de40a2d0c33239d92",
     "semantic_hash": ""
   },
   ".planning/phases/01-foundation-wallet-infrastructure/01-01-PLAN.md": {
@@ -1470,9 +1470,9 @@
     "semantic_hash": ""
   },
   "docs/SSOT-PLANNING-IMPLEMENTATION.md": {
-    "mtime": 1797937222.8035548,
-    "seen": 1797937288.5065765,
-    "ast_hash": "9dc2b5673d3937c726fbc1aef467814c",
+    "mtime": 1797938053.523849,
+    "seen": 1797938098.268798,
+    "ast_hash": "8353fc8d3acf70f1d82a0a76119cf740",
     "semantic_hash": ""
   },
   "docs/Template/\uc0ac\uac74 \ud15c\ud50c\ub9bf.md": {
@@ -4590,9 +4590,9 @@
     "semantic_hash": ""
   },
   ".planning/phases/10-byok/10-VALIDATION.md": {
-    "mtime": 1797937874.8747435,
-    "seen": 1797937954.4267635,
-    "ast_hash": "6d0add2044f1dca54722fbd02407709f",
+    "mtime": 1797938047.2364697,
+    "seen": 1797938098.26824,
+    "ast_hash": "779fab49a66fb7e8b12811242796188b",
     "semantic_hash": ""
   },
   ".planning/phases/10-byok/10-VAULT-PROBE.md": {
@@ -4800,9 +4800,9 @@
     "semantic_hash": ""
   },
   ".planning/phases/11-byok-ux/11-VALIDATION.md": {
-    "mtime": 1797937874.878253,
-    "seen": 1797937954.4268064,
-    "ast_hash": "f0a5929185a2387597c55ac4ce62349e",
+    "mtime": 1797938047.2374706,
+    "seen": 1797938098.2682772,
+    "ast_hash": "de5fc04b2b69429f44ffc49e33315955",
     "semantic_hash": ""
   },
   "app/studio/[workId]/chapters/[chapterId]/ai-panel/PlacementTree.tsx": {
@@ -5220,9 +5220,9 @@
     "semantic_hash": ""
   },
   ".planning/phases/10-byok/10-VERIFICATION.md": {
-    "mtime": 1797937874.8762484,
-    "seen": 1797937954.4267662,
-    "ast_hash": "28f66f48c5661d30188c02329d245c7c",
+    "mtime": 1797938047.2364697,
+    "seen": 1797938098.268242,
+    "ast_hash": "7f94c4c1526f32e3fe62afc2ebbcf499",
     "semantic_hash": ""
   },
   ".planning/phases/11-byok-ux/11-01-SUMMARY.md": {
@@ -5268,9 +5268,9 @@
     "semantic_hash": ""
   },
   ".planning/phases/11-byok-ux/11-VERIFICATION.md": {
-    "mtime": 1797937874.879757,
-    "seen": 1797937954.4268079,
-    "ast_hash": "2ba60ee9d27964b67bbe62d62f2b072e",
+    "mtime": 1797938047.2374706,
+    "seen": 1797938098.2682784,
+    "ast_hash": "5ed1dd4ca779377cdba0af395b101ac2",
     "semantic_hash": ""
   },
   ".planning/phases/15-jev-ai/15-DESIGN-SOURCE-04-BUG-01.md": {
@@ -13023,6 +13023,24 @@
     "mtime": 1797937874.8735769,
     "seen": 1797937954.4263053,
     "ast_hash": "69b7ada7931f8e852a2bc7231a74630b",
+    "semantic_hash": ""
+  },
+  ".planning/phases/10-byok/10-10-SUMMARY.md": {
+    "mtime": 1797938047.2354014,
+    "seen": 1797938098.268234,
+    "ast_hash": "7ddca03b20f0fae375d48685a50995f0",
+    "semantic_hash": ""
+  },
+  ".planning/phases/11-byok-ux/11-08-SUMMARY.md": {
+    "mtime": 1797938047.2354014,
+    "seen": 1797938098.2682607,
+    "ast_hash": "50a2515582f6dbae6ff51324adafb7e9",
+    "semantic_hash": ""
+  },
+  ".planning/phases/11-byok-ux/11-12-SUMMARY.md": {
+    "mtime": 1797938047.2354014,
+    "seen": 1797938098.2682698,
+    "ast_hash": "52822fa8a3800c970087f56531982028",
     "semantic_hash": ""
   }
 }

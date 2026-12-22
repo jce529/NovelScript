@@ -131,4 +131,4 @@ created: 2026-10-01
 - [ ] DB gate passes with skipped 0 after `supabase db push`
 - [ ] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending — 2026-12-22 실행 결과의 사람 승인과 범위 밖 lint 실패가 남아 있다.
+**Approval:** approved 2026-12-22 — 라이브 프로브 미실행과 범위 밖 lint 실패를 알린 상태에서 사용자가 승인했다.

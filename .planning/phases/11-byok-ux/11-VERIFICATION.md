@@ -1,7 +1,8 @@
 ---
 phase: 11-byok-ux
 verified: 2026-10-08T00:00:00Z
-status: human_needed
+status: passed
+approved: 2026-12-22
 score: 7/7 requirements code-verified (브라우저 UAT 6건 실행, UAT-4에 결함 2건)
 re_verification:
   previous_status: gaps_found
@@ -16,9 +17,6 @@ human_verification:
   - test: "실제 벤더의 rate_limited / credit_exhausted / unavailable 응답"
     expected: "11-UI-SPEC.md 표의 문구로 구분 표시"
     why_human: "2026-12-22에는 로컬 가짜 제공자로 확인함. 실제 오류는 안정적으로 유도할 수 없음"
-  - test: "11-12 체크포인트 승인"
-    expected: "11-VALIDATION.md의 2026-12-22 결과를 사용자가 확인하고 승인"
-    why_human: "승인 권한은 사용자에게 있음"
 resolved_bugs:
   - "BUG-05 모달 대체 동의 카드의 초기 포커스·role=alert 누락 (UAT-4 일부 FAIL) — c9b4e16으로 수정·재검증, 종결(fixed/11-05)"
   - "BUG-06 서비스 키가 없는 제공자에도 서비스 키로 대신 보내기를 권함 (UAT-4 일부 FAIL) — 79ece7d로 수정·재검증, 종결(fixed/11-06)"
@@ -28,7 +26,7 @@ resolved_bugs:
 
 **Phase Goal:** 지갑 잔액이 0인 작가도 자기 키로 막힘없이 생성하고, 실패했을 때 원인별로 다른 안내를 받으며, 이번 달 자기 키의 제공자별 호출 수·토큰 수를 확인할 수 있다.
 **Verified:** 2026-10-08
-**Status:** human_needed (2026-12-22 브라우저 UAT 실행. UAT-4의 BUG-05·BUG-06은 수정·재검증했고 사람 승인 대기)
+**Status:** passed (2026-12-22 브라우저 UAT 실행, BUG-05·BUG-06 수정·재검증, 같은 날 사용자 승인)
 **Re-verification:** Yes - 2026-10-08 재검증 (커밋 b1182f3 이후)
 **작업 폴더:** C:UsersMSINovelScript-p11 (master worktree)
 
@@ -103,7 +101,7 @@ UAT 중 발견·처리한 것
 | UAT-5 | **PASS** | error 상태와 호출수 내림차순 정렬 확인 |
 | UAT-6 | **PASS** | 실패·동의 카드가 375px에서 넘치지 않고 줄바꿈 |
 
-자동 게이트: DB 61/61(skip 0), unit 4621/4621, tsc 통과. lint는 Phase 11 밖 기존 파일 때문에 실패. 전체 상태는 `human_needed`를 유지한다.
+자동 게이트: DB 61/61(skip 0), unit 4621/4621, tsc 통과. lint는 Phase 11 밖 기존 파일 때문에 실패. 2026-12-22 사용자 승인으로 전체 상태를 `passed`로 바꿨다.
 
 2026-10-09 당시 남은 미확인(위 표로 해소): UAT-3의 3종(`rate_limited`·`credit_exhausted`·`unavailable`), UAT-4 문서 재생성 모달 경로, UAT-5 error 상태·정렬, UAT-6 모바일 action 줄바꿈. 모두 해당 오류/상태를 만들 수단이 있을 때 확인한다.
 
