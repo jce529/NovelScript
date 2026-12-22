@@ -627,7 +627,7 @@ export function BranchWizard({ sourceWorkId, sourceTitle, eligibility, eraOption
             {BRANCH_FLOW_COPY.completeTitle}
           </h2>
           <p className="text-sm">
-            “{state.info.title.trim()}”이 초안으로 만들어졌어요. {BRANCH_FLOW_COPY.newWorkPublishNote}
+            “{state.info.title.trim()}” 작품이 초안으로 만들어졌어요. {BRANCH_FLOW_COPY.newWorkPublishNote}
           </p>
           <div className="flex flex-wrap gap-3">
             <Link href={`/studio/${state.result.workId}/world`} className={cn(buttonVariants({ variant: 'outline' }), 'min-h-11')}>
