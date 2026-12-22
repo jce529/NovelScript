@@ -7,13 +7,20 @@ export interface ParsedChatResponse {
   proposal: DocumentProposal | null;
 }
 
+/** BUG-06: a [DRAFT]/[DOCUMENT] tag opens a block only at the start of a line or right after a closing tag.
+ * Tags the model merely mentions mid-sentence stay reply text. */
+const DRAFT_BLOCK = /(?:^|\[\/(?:REPLY|DOCUMENT)\])[ \t]*\[DRAFT\]([\s\S]*?)\[\/DRAFT\]/m;
+const DOCUMENT_BLOCK = /(?:^|\[\/(?:REPLY|DRAFT)\])[ \t]*\[DOCUMENT\]([\s\S]*?)\[\/DOCUMENT\]/m;
+/** Ends at [/REPLY], at the next block when [/REPLY] is missing, or at the end of the text. */
+const REPLY_BLOCK = /\[REPLY\]([\s\S]*?)(?:\[\/REPLY\]|^[ \t]*\[(?:DRAFT|DOCUMENT)\]|(?![\s\S]))/m;
+
 /** Parses the chat response protocol, dropping malformed document blocks. */
 export function parseChatResponse(raw: string): ParsedChatResponse {
-  const replyMatch = raw.match(/\[REPLY\]([\s\S]*?)(?:\[\/REPLY\]|\[DRAFT\]|\[DOCUMENT\]|$)/);
+  const replyMatch = raw.match(REPLY_BLOCK);
   const reply = (replyMatch ? replyMatch[1] : raw).trim();
-  const draftMatch = raw.match(/\[DRAFT\]([\s\S]*?)\[\/DRAFT\]/);
+  const draftMatch = raw.match(DRAFT_BLOCK);
   const draft = draftMatch ? draftMatch[1].trim() || null : null;
-  const docMatch = raw.match(/\[DOCUMENT\]([\s\S]*?)\[\/DOCUMENT\]/);
+  const docMatch = raw.match(DOCUMENT_BLOCK);
   let proposal: DocumentProposal | null = null;
   if (docMatch) {
     const block = docMatch[1];
