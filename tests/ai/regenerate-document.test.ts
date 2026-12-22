@@ -18,7 +18,7 @@ vi.mock('@/lib/ai/paid-generation', () => ({
   settlePaidGeneration: mocks.settle,
 }));
 
-import { REGENERATION_FAILED, REGENERATION_TRUNCATED, regenerateDocumentWithTemplate } from '@/lib/ai/document-regenerate';
+import { REGENERATION_FAILED, REGENERATION_TRUNCATED, REGENERATION_TRUNCATED_BY_BALANCE, regenerateDocumentWithTemplate } from '@/lib/ai/document-regenerate';
 import { CHAT_COPY } from '@/lib/ai/chat-result';
 import { GenerationRejectedError } from '@/lib/ai/generation-rejected';
 
@@ -301,14 +301,19 @@ ${body}
       expect(debits.count).toBe(0);
     });
 
-    it('rejects a max_tokens response as truncated, not structure, without debiting (BUG-07)', async () => {
+    // BUG-07 (truncated is not "structure") and BUG-11 (a balance-sized limit names the balance).
+    it.each([
+      ['the per-request limit', 4096, REGENERATION_TRUNCATED],
+      ['a balance-reduced limit', 734, REGENERATION_TRUNCATED_BY_BALANCE],
+    ])('rejects a response cut at %s with its own copy and no debit', async (_name, maxOutputTokens, copy) => {
+      mocks.preflight.mockResolvedValue({ ok: true, ctx: { ...ctx, maxOutputTokens } });
       const cut = doc(`# 미라
 ## 성격
 차분`);
       provider.generateContent = vi.fn(async () => ({ ...generated(cut), finishReason: 'max_tokens' }) as GenerateResult);
       const result = await regenerateDocumentWithTemplate(db, provider, input);
-      expect(result).toMatchObject({ ok: false, error: REGENERATION_TRUNCATED, failureKind: 'rejected_output' });
-      expect(REGENERATION_TRUNCATED).not.toBe(REGENERATION_FAILED);
+      expect(result).toMatchObject({ ok: false, error: copy, failureKind: 'rejected_output' });
+      expect(copy).not.toBe(REGENERATION_FAILED);
       expect(debits.count).toBe(0);
     });
 

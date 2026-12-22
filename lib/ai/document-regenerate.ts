@@ -6,7 +6,7 @@ import { validateTargetFolder, validateTargetTemplate, formatFolderPath, TEMPLAT
 import { finalizeServiceOutputCap, preflightPaidGeneration, settlePaidGeneration, type PaidGenerationIdentity } from '@/lib/ai/paid-generation';
 import { composeSystemInstruction, type DocumentProposal, type PresetLevel, type StylePresetId } from '@/lib/ai/prompt';
 import { validateDocumentAgainstPlan } from '@/lib/ai/document-contract';
-import { CHAT_COPY, type ChatResult } from '@/lib/ai/chat-result';
+import { CHAT_COPY, classifyCappedReason, type ChatResult } from '@/lib/ai/chat-result';
 import { parseChatResponse } from '@/lib/ai/chat-parse';
 import { GenerationRejectedError } from '@/lib/ai/generation-rejected';
 import { KB_CATEGORIES } from '@/lib/kb/categories';
@@ -19,6 +19,8 @@ import type { Selection } from '@/lib/ai/providers/selection';
 export const REGENERATION_FAILED = '문서를 다시 생성하지 못했어요. 다시 시도해주세요.';
 /** BUG-07: 응답이 출력 길이 한도에 닿아 잘린 경우. 구조 오류와 구분해 안내하며 차감하지 않는다. */
 export const REGENERATION_TRUNCATED = '문서가 길어서 생성 도중 잘렸어요. 사용한 토큰은 차감되지 않았어요. 다시 시도해주세요.';
+/** BUG-11: 잔액이 출력 한도를 줄여 잘린 경우. 충전 전에는 다시 시도해도 같은 결과라 원인을 따로 알린다. */
+export const REGENERATION_TRUNCATED_BY_BALANCE = '남은 토큰이 적어서 생성 도중 멈췄어요. 사용한 토큰은 차감되지 않았어요. 토큰을 충전한 뒤 다시 시도해주세요.';
 
 export type RegenerateResult =
   | { ok: true; content: string; name: string; remainingBalance?: number }
@@ -197,7 +199,10 @@ export async function regenerateDocumentWithTemplate(
       });
       if (generated.refusal) return generated; // 안전 거부는 기존대로 사용량만큼 과금된다(D-05..D-08)
       // BUG-07: 잘린 응답은 구조 검증 전에 별도 사유로 거부한다(무과금, 같은 키로 재시도 가능).
-      if (generated.finishReason === 'max_tokens') throw new GenerationRejectedError(REGENERATION_TRUNCATED, 'truncated');
+      if (generated.finishReason === 'max_tokens') {
+        const byBalance = classifyCappedReason({ maxOutputTokens: activeCtx.maxOutputTokens, usage: generated.usage }) === 'balance';
+        throw new GenerationRejectedError(byBalance ? REGENERATION_TRUNCATED_BY_BALANCE : REGENERATION_TRUNCATED, 'truncated');
+      }
       const rejection = await validateRegeneratedDocument(supabase, {
         text: generated.text, ownerId: input.ownerId, workId: input.workId, proposal: input.proposal,
         templateContent: targetTemplate.template.content,
