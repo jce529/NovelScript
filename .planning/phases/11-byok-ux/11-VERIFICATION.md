@@ -20,15 +20,15 @@ human_verification:
     expected: "11-VALIDATION.md의 2026-12-22 결과를 사용자가 확인하고 승인"
     why_human: "승인 권한은 사용자에게 있음"
 open_bugs:
-  - "BUG-05 모달 대체 동의 카드의 초기 포커스·role=alert 누락 (UAT-4 일부 FAIL)"
-  - "BUG-06 서비스 키가 없는 제공자에도 서비스 키로 대신 보내기를 권함 (UAT-4 일부 FAIL)"
+  - "BUG-05 모달 대체 동의 카드의 초기 포커스·role=alert 누락 (UAT-4 일부 FAIL) — c9b4e16으로 수정·재검증, 문서 종결 대기"
+  - "BUG-06 서비스 키가 없는 제공자에도 서비스 키로 대신 보내기를 권함 (UAT-4 일부 FAIL) — 79ece7d로 수정·재검증, 문서 종결 대기"
 ---
 
 # Phase 11: BYOK 호출 경로 · 사용 기록 · 실패 UX 검증 보고서
 
 **Phase Goal:** 지갑 잔액이 0인 작가도 자기 키로 막힘없이 생성하고, 실패했을 때 원인별로 다른 안내를 받으며, 이번 달 자기 키의 제공자별 호출 수·토큰 수를 확인할 수 있다.
 **Verified:** 2026-10-08
-**Status:** human_needed (2026-12-22 브라우저 UAT 실행. UAT-4에 BUG-05·BUG-06이 열려 있고 사람 승인 대기)
+**Status:** human_needed (2026-12-22 브라우저 UAT 실행. UAT-4의 BUG-05·BUG-06은 수정·재검증했고 사람 승인 대기)
 **Re-verification:** Yes - 2026-10-08 재검증 (커밋 b1182f3 이후)
 **작업 폴더:** C:UsersMSINovelScript-p11 (master worktree)
 
@@ -99,7 +99,7 @@ UAT 중 발견·처리한 것
 | # | 결과 | 요약 |
 | --- | --- | --- |
 | UAT-3 | **PASS** | 나머지 3종을 채팅과 모달에서 확인. 문구 일치, 자동 재시도·서비스 전환 없음 |
-| UAT-4 | **부분 FAIL** | 모달의 과금 흐름은 PASS(동의 전 0회, 동의 후 같은 키로 1회 호출·원장 1행). 초기 포커스·`role=alert`는 FAIL(BUG-05), 서비스 키가 없는 제공자 권유는 FAIL(BUG-06) |
+| UAT-4 | **부분 FAIL → 수정 후 PASS** | 모달의 과금 흐름은 PASS(동의 전 0회, 동의 후 같은 키로 1회 호출·원장 1행). 초기 포커스·`role=alert`는 FAIL(BUG-05), 서비스 키가 없는 제공자 권유는 FAIL(BUG-06) |
 | UAT-5 | **PASS** | error 상태와 호출수 내림차순 정렬 확인 |
 | UAT-6 | **PASS** | 실패·동의 카드가 375px에서 넘치지 않고 줄바꿈 |
 

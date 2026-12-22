@@ -13,7 +13,7 @@ residual:
   - item: "10-10 체크포인트 사람 승인"
     status: "대기"
   - item: "BUG-02 (등록·삭제 성공 문구), Phase 11 BUG-06 (불가능한 서비스 키 권유)"
-    status: "open — 2026-12-22 발견, 수정 여부 결정 대기"
+    status: "2026-12-22 수정·재검증됨 (ae034c2, 79ece7d). 문서 종결만 남음"
 source: "이 문서는 10-06-SUMMARY.md, 10-VALIDATION.md 실행 결과·UAT 기록, 10-VAULT-PROBE.md를 근거로 2026-10-04에 정리했다. 이 정리 시점에 테스트를 다시 실행하지는 않았다."
 ---
 
@@ -31,11 +31,11 @@ source: "이 문서는 10-06-SUMMARY.md, 10-VALIDATION.md 실행 결과·UAT 기
 | 키 없는 service 호출 거부 (fixture 포함) | 10-07 registry 가드, 10-09 `tests/ai/service-key-route.test.ts` (실제 registry 경계, 100/100 관련 테스트 통과) | 코드 확인 |
 | 피커 비활성+안내 계약 | 10-07 `buildModelChoices`, 10-08 ModelPicker/hook 테스트 | 코드 확인 |
 | AiPanel 소비 (04-10/04-11) | 2026-12-22 브라우저: 회차·설정 문서 패널에서 fixture on, 회차 패널에서 fixture off 확인. 위조 service 요청은 `config`로 거부, 차감 0 | PASS |
-| UAT 10 (검증 실패 상태), UAT 11 (등록/피커 키보드) | 2026-12-22 브라우저 확인 (`10-VALIDATION.md` "10-10 실행 결과") | PASS (문구 결함 BUG-02) |
+| UAT 10 (검증 실패 상태), UAT 11 (등록/피커 키보드) | 2026-12-22 브라우저 확인 (`10-VALIDATION.md` "10-10 실행 결과") | PASS (문구 결함 BUG-02는 `ae034c2`로 수정) |
 | 실DB/Vault 회귀, unit, tsc | 2026-12-22: DB 61/61(byok-db 14/14, skip 0), unit 4621/4621, tsc 통과 | PASS |
 | 전체 lint | 2026-12-22: Phase 10 밖 기존 파일 오류 2·경고 2 | FAIL (소유 phase 처리 필요) |
 | 실제 제공자 라이브 프로브 | 실행 안 함 | 미확인 (사용자) |
-| BYOK → 서비스 대체 후보의 가용성 | 서비스 키가 없는 OpenAI를 권함. 호출·차감은 0 | FAIL → Phase 11 BUG-06 |
+| BYOK → 서비스 대체 후보의 가용성 | 처음에는 서비스 키가 없는 OpenAI를 권함(호출·차감 0). `79ece7d` 뒤에는 Gemini를 권하거나 동의 버튼을 숨김 | PASS (수정 후 재검증) |
 
 2026-12-22 확인은 일회용 DB와 로컬 가짜 제공자로 했다. BUG-01은 `aa5ee95`가 현재 코드에 있고 브라우저에서도 재현되지 않는다.
 

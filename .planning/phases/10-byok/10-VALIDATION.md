@@ -167,12 +167,12 @@ UAT 중 발견·수정한 결함:
 | 항목 | 판정 | 확인한 내용 |
 |---|---|---|
 | UAT 10 검증 실패 카드 | **PASS** | Anthropic 키를 failed로 두자 `검증 실패` 배지, 끝 4자리, 등록일, 다시 확인, 삭제가 유지됐다. 연결된 OpenAI BYOK 2개는 설정과 피커에 그대로 있고 기본값 대체 안내도 없었다 |
-| UAT 11 등록·확인·삭제 키보드 | **PASS** (문구 결함 BUG-02) | Tab으로 입력해 Enter/Space로 등록. 무효 키는 `role=alert`, 입력 비움, 입력란 포커스 유지. 다시 확인은 `role=status`. 삭제 창 초기 포커스 취소, Esc 뒤 삭제 버튼으로 복귀, Tab으로 삭제 확정. 평문 키와 secret_id는 HTML에 없음 |
+| UAT 11 등록·확인·삭제 키보드 | **PASS** (문구 결함 BUG-02 → 같은 날 `ae034c2`로 수정, 재검증 PASS) | Tab으로 입력해 Enter/Space로 등록. 무효 키는 `role=alert`, 입력 비움, 입력란 포커스 유지. 다시 확인은 `role=status`. 삭제 창 초기 포커스 취소, Esc 뒤 삭제 버튼으로 복귀, Tab으로 삭제 확정. 평문 키와 secret_id는 HTML에 없음 |
 | UAT 11 피커 키보드 | **PASS** | Enter로 열기, 방향키 이동, Enter 선택, Esc 뒤 트리거로 포커스 복귀. 비활성 서비스 행은 사유가 `aria-label`로 읽히고 Enter로 선택되지 않음 |
 | PROV-05 fixture off | **PASS** | `OPENAI_API_KEY`가 빈 서버의 설정·회차 피커에서 OpenAI 서비스 행이 비활성, 사유와 키 관리 링크 표시, BYOK 행은 선택 가능 |
 | PROV-05 fixture on (`slow`) | **PASS** | 설정·회차·설정 문서(`/kb/{nodeId}`) 세 화면 모두 같은 비활성 규칙 |
 | 위조 service/OpenAI 요청 | **PASS** (fixture on) | 설정 문서 화면의 실제 서버 액션 요청 본문을 `openai`/`service`로 바꿔 전송 → `failureKind: config`로 거부. 잔액 997, 원장 3행 그대로, usage 추가 없음. fixture off에서는 브라우저로 보내지 않았고 `service-key-route.test.ts`가 증거다 |
-| 불가능한 대체 후보 | **FAIL** | 서비스 키가 없는데 `[서비스 키]로 대신 보낼 수 있어요`라고 권한다. 호출·차감은 0 → Phase 11 BUG-06 |
+| 불가능한 대체 후보 | **FAIL → 수정 후 PASS** (`79ece7d`) | 서비스 키가 없는데 `[서비스 키]로 대신 보낼 수 있어요`라고 권한다. 호출·차감은 0 → Phase 11 BUG-06 |
 
 설정 문서 화면은 fixture on에서만 확인했다.
 
