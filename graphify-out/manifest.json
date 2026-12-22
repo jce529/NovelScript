@@ -138,9 +138,9 @@
     "semantic_hash": ""
   },
   "app/studio/[workId]/layout.tsx": {
-    "mtime": 1794394768.8037593,
-    "seen": 1797564979.3818963,
-    "ast_hash": "da2cb81baca9cf7cdf616c3ca385d2e1",
+    "mtime": 1797944225.2706354,
+    "seen": 1797944376.9312458,
+    "ast_hash": "124b0205c481fbdb0cc51e2a5b3721e9",
     "semantic_hash": ""
   },
   "app/studio/[workId]/page.tsx": {
@@ -300,9 +300,9 @@
     "semantic_hash": ""
   },
   "components/studio/kb-tree.tsx": {
-    "mtime": 1794394769.1609108,
-    "seen": 1797564979.3820584,
-    "ast_hash": "952b45be609d899c7c3363e3ca56218b",
+    "mtime": 1797944173.326775,
+    "seen": 1797944376.9314425,
+    "ast_hash": "1e3983e8b1b95ff2c34d88d199e662da",
     "semantic_hash": ""
   },
   "components/ui/badge.tsx": {
@@ -906,9 +906,9 @@
     "semantic_hash": ""
   },
   ".planning/REQUIREMENTS.md": {
-    "mtime": 1797943409.7607954,
-    "seen": 1797943453.3606908,
-    "ast_hash": "fef24d83cb69e78c6f375576716d4089",
+    "mtime": 1797943460.7404737,
+    "seen": 1797944376.9324071,
+    "ast_hash": "0cccd3e8ed3de5f93c3fc98d07c94141",
     "semantic_hash": ""
   },
   ".planning/ROADMAP.md": {
@@ -4806,9 +4806,9 @@
     "semantic_hash": ""
   },
   "app/studio/[workId]/chapters/[chapterId]/ai-panel/PlacementTree.tsx": {
-    "mtime": 1790906331.40113,
-    "seen": 1797564979.3818762,
-    "ast_hash": "9b6ff22922d81d35ef068eec8ce64ae9",
+    "mtime": 1797944202.9359598,
+    "seen": 1797944376.9312236,
+    "ast_hash": "25e40594ede8569af9dab71798734cd4",
     "semantic_hash": ""
   },
   "app/studio/[workId]/chapters/[chapterId]/ai-panel/UploadFilesDialog.tsx": {
@@ -5028,15 +5028,15 @@
     "semantic_hash": ""
   },
   ".planning/phases/16-studio-workflow-upload/16-UAT.md": {
-    "mtime": 1797933328.4847767,
-    "seen": 1797933364.773311,
-    "ast_hash": "527d627582ce9bf9a5fbf1eb0b866cff",
+    "mtime": 1797944335.1942194,
+    "seen": 1797944376.9331882,
+    "ast_hash": "e3265e76559ed9b264996e2d46db6eba",
     "semantic_hash": ""
   },
   ".planning/phases/16-studio-workflow-upload/16-VERIFICATION.md": {
-    "mtime": 1790906331.3991318,
-    "seen": 1797564979.3834355,
-    "ast_hash": "121401016fd27b1830e3c9dcd61f2e7f",
+    "mtime": 1797944335.1942194,
+    "seen": 1797944376.9331892,
+    "ast_hash": "95378844c0738221dad17db5f0f2973e",
     "semantic_hash": ""
   },
   ".planning/phases/17-bugfix-consolidation/17-CONTEXT.md": {
@@ -6558,9 +6558,9 @@
     "semantic_hash": ""
   },
   "components/studio/workspace/StudioPane.tsx": {
-    "mtime": 1792581191.6840782,
-    "seen": 1797564979.3820727,
-    "ast_hash": "24d86a2cce7fd38ab675c55e15ad0c24",
+    "mtime": 1797944202.9359598,
+    "seen": 1797944376.9314594,
+    "ast_hash": "6bbe13354d15f931ffaaa0bc7281717c",
     "semantic_hash": ""
   },
   "components/studio/workspace/StudioStage.tsx": {
@@ -6570,9 +6570,9 @@
     "semantic_hash": ""
   },
   "components/studio/workspace/mobile-pane-state.ts": {
-    "mtime": 1792581191.6840782,
-    "seen": 1797564979.382075,
-    "ast_hash": "22c7c28aef33142762af5d4e8c90be89",
+    "mtime": 1797944202.9370606,
+    "seen": 1797944376.931462,
+    "ast_hash": "70298b842bc5f0c0b00d1c99a699dd03",
     "semantic_hash": ""
   },
   "components/studio/workspace/mobile-tabs.tsx": {
@@ -7746,15 +7746,15 @@
     "semantic_hash": ""
   },
   "components/studio/sidebar-groups.tsx": {
-    "mtime": 1793493420.249269,
-    "seen": 1797564979.382063,
-    "ast_hash": "a37a0f2712339448da358ae691c067a9",
+    "mtime": 1797944202.9349604,
+    "seen": 1797944376.9314482,
+    "ast_hash": "21502205ed4715b9ca0fa30160f25d9f",
     "semantic_hash": ""
   },
   "components/studio/tree-dnd.tsx": {
-    "mtime": 1793493420.250268,
-    "seen": 1797564979.3820674,
-    "ast_hash": "8d459e48f7e077588f4827f58c1409cc",
+    "mtime": 1797944173.3262727,
+    "seen": 1797944376.931454,
+    "ast_hash": "93b18bcf70a33f3c87b274df6942b0e0",
     "semantic_hash": ""
   },
   "lib/auth/redirect.ts": {
@@ -7908,9 +7908,9 @@
     "semantic_hash": ""
   },
   "tests/studio/sidebar-tree.test.ts": {
-    "mtime": 1793511647.2269266,
-    "seen": 1797564979.3827589,
-    "ast_hash": "b821488f198d087edace570497186e9d",
+    "mtime": 1797944202.9370606,
+    "seen": 1797944376.9323266,
+    "ast_hash": "8acb8fb95b26a841fd9703353ab5e543",
     "semantic_hash": ""
   },
   "tests/studio/studio-shell-layout.test.ts": {
@@ -8166,9 +8166,9 @@
     "semantic_hash": ""
   },
   ".planning/phases/16-studio-workflow-upload/bugs/README.md": {
-    "mtime": 1793493420.2290907,
-    "seen": 1797564979.3834424,
-    "ast_hash": "d4f844908d2ba84a738d38a3d5542898",
+    "mtime": 1797944335.1932156,
+    "seen": 1797944376.9332,
+    "ast_hash": "2912e4732ac42015b1d8665fa91538a5",
     "semantic_hash": ""
   },
   ".planning/phases/17-bugfix-consolidation/17-01-PLAN.md": {
@@ -9330,9 +9330,9 @@
     "semantic_hash": ""
   },
   ".planning/phases/14-mcp-write-review/14-UI-SPEC.md": {
-    "mtime": 1797941884.9054081,
-    "seen": 1797941928.4380853,
-    "ast_hash": "0dd94eacaad58f83a2555d11ca61f94c",
+    "mtime": 1797944225.2706354,
+    "seen": 1797944376.9331071,
+    "ast_hash": "0526f8b5e61bae1b3197bee072605ef8",
     "semantic_hash": ""
   },
   ".planning/phases/14-mcp-write-review/14-VALIDATION.md": {
@@ -12906,9 +12906,9 @@
     "semantic_hash": ""
   },
   ".planning/phases/18-world-tree/18-12-UAT-2026-12-22.md": {
-    "mtime": 1797942827.067571,
-    "seen": 1797943453.361188,
-    "ast_hash": "e41eaeb33f74fc246c3e1ddb436a033d",
+    "mtime": 1797943625.8620126,
+    "seen": 1797944376.933255,
+    "ast_hash": "64bf37a5af80e9f1f24c77778b38a1ca",
     "semantic_hash": ""
   },
   ".planning/todos/completed/2026-09-17-phase-07-deferred-browser-checks.md": {
@@ -13056,9 +13056,39 @@
     "semantic_hash": ""
   },
   ".planning/phases/18-world-tree/18-12-SUMMARY.md": {
-    "mtime": 1797943409.623041,
-    "seen": 1797943453.361187,
-    "ast_hash": "87e7f0d8be7282338ecb07a95a2d9f48",
+    "mtime": 1797943625.8630123,
+    "seen": 1797944376.9332535,
+    "ast_hash": "08dc7bdc10fad9abdb58dab478d34805",
+    "semantic_hash": ""
+  },
+  "components/studio/drop-region.ts": {
+    "mtime": 1797944173.206053,
+    "seen": 1797944376.9314287,
+    "ast_hash": "9bbb017af0e93fefc74e332525c42842",
+    "semantic_hash": ""
+  },
+  "tests/studio/drop-region.test.ts": {
+    "mtime": 1797944202.9701252,
+    "seen": 1797944376.932309,
+    "ast_hash": "e2efe8ab4ff2494be2c901d0de5a33cf",
+    "semantic_hash": ""
+  },
+  "tests/studio/same-document-tap.test.ts": {
+    "mtime": 1797944203.004205,
+    "seen": 1797944376.932319,
+    "ast_hash": "c5922af391a3dc878a551472428f6d04",
+    "semantic_hash": ""
+  },
+  ".planning/phases/16-studio-workflow-upload/bugs/BUG-07-placement-drag-offset.md": {
+    "mtime": 1797944335.188215,
+    "seen": 1797944376.9331975,
+    "ast_hash": "876a616893c3c2a630e5c28d2250b404",
+    "semantic_hash": ""
+  },
+  ".planning/phases/16-studio-workflow-upload/bugs/BUG-08-same-document-tap.md": {
+    "mtime": 1797944335.1932156,
+    "seen": 1797944376.9331987,
+    "ast_hash": "3b468200b12f99bb5b0528fcc38cc1bc",
     "semantic_hash": ""
   }
 }
