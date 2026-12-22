@@ -23,7 +23,7 @@ export const REGENERATION_TRUNCATED = '문서가 길어서 생성 도중 잘렸�
 export type RegenerateResult =
   | { ok: true; content: string; name: string; remainingBalance?: number }
   | { kind: 'replacement_required'; ok: false; error: string; status: 'failed'; failureKind: 'unavailable'; replacement: Selection; original: Pick<Selection, 'providerId' | 'model'> }
-  | { ok: false; error: string; status?: ChatResult['status']; failureKind?: ChatResult['failureKind'] };
+  | { ok: false; error: string; status?: ChatResult['status']; failureKind?: ChatResult['failureKind']; failureOrigin?: ChatResult['failureOrigin'] };
 
 const UUID = z.string().uuid();
 const LINKABLE_NAME_LIMIT = 200;
@@ -212,6 +212,7 @@ export async function regenerateDocumentWithTemplate(
         error: settled.chatResult.error ?? (settled.chatResult.status === 'refused' ? CHAT_COPY.refusedTitle : CHAT_COPY.unknown),
         status: settled.chatResult.status,
         failureKind: settled.chatResult.failureKind,
+        ...(settled.chatResult.failureOrigin ? { failureOrigin: settled.chatResult.failureOrigin } : {}),
       };
     }
     if (validatedContent === null) return { ok: false, error: REGENERATION_FAILED };

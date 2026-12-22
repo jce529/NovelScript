@@ -13,7 +13,7 @@ import {
 } from '@/lib/ai/cost';
 import { CHAT_COPY, type ChatFailureKind, type ChatResult } from '@/lib/ai/chat-result';
 import { GenerationRejectedError } from '@/lib/ai/generation-rejected';
-import { ProviderCallError, logProviderFailure, toSanitizedProviderError } from '@/lib/ai/providers/errors';
+import { ProviderCallError, logProviderFailure, isByokSideFailure, toSanitizedProviderError } from '@/lib/ai/providers/errors';
 import { markByokFailed, type GenerationRoute } from '@/lib/ai/providers/byok';
 import { MODEL_TIER_TO_ID } from '@/lib/ai/providers/models';
 import { GEMINI_PRICING_USD_PER_MILLION } from '@/lib/ai/providers/gemini/cost';
@@ -391,7 +391,8 @@ async function settleInner(
       catch { console.error('[ai] BYOK status update failed', { stage: 'status_update', provider: client.provider, idempotencyKey: id.idempotencyKey }); }
     }
     const failureKind = info.kind;
-    return { kind: 'terminal', chatResult: failed(failureKind, CHAT_COPY[failureKind]) };
+    return { kind: 'terminal', chatResult: failed(failureKind, CHAT_COPY[failureKind],
+      ctx.route.keySource === 'byok' && isByokSideFailure(info) ? { failureOrigin: 'byok' } : {}) };
   }
 
   // BUGFIX-01 A-2 관측: 잘림·사고 토큰 비중 확인용. 응답 본문, 프롬프트, 키는 남기지 않는다.

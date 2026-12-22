@@ -44,17 +44,18 @@ export function createOpenAiProvider({ apiKey, errorContext = { keySource: 'serv
     provider: 'openai',
     async generateContent({ model, systemInstruction, contents, maxOutputTokens, temperature, timeoutMs }) {
       let response: OpenAI.Responses.Response;
+      const limit = timeoutMs ?? PROVIDER_CALL_TIMEOUT_MS;
+      const signal = AbortSignal.timeout(limit);
       try {
-        const limit = timeoutMs ?? PROVIDER_CALL_TIMEOUT_MS;
         response = await client.responses.create({
           model,
           instructions: systemInstruction,
           input: contents,
           max_output_tokens: maxOutputTokens,
           ...(supportsTemperature(model) ? { temperature } : {}),
-        }, { signal: AbortSignal.timeout(limit), timeout: limit, maxRetries: 0 });
+        }, { signal, timeout: limit, maxRetries: 0 });
       } catch (err) {
-        throw new ProviderCallError(toSanitizedProviderError('openai', err, errorContext));
+        throw new ProviderCallError(toSanitizedProviderError('openai', err, { ...errorContext, timedOut: signal.aborted }));
       }
       return mapOpenAiResponse(response);
     },

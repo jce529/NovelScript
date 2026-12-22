@@ -129,6 +129,15 @@ describe('createGeminiProvider', () => {
     expect(sdk.ctorOptions).toEqual([{ apiKey: 'k', httpOptions: { baseUrl: GEMINI_BASE_URL, retryOptions: { attempts: 1 } } }]);
   });
 
+  it('reports our call timeout as DEADLINE_EXCEEDED', async () => {
+    sdk.generateContent.mockImplementation(({ config }: { config: { abortSignal: AbortSignal } }) => new Promise((_, reject) => {
+      config.abortSignal.addEventListener('abort', () => reject(new DOMException('This operation was aborted', 'AbortError')));
+    }));
+    const provider = createGeminiProvider({ apiKey: 'k', errorContext: { keySource: 'byok' } });
+    await expect(provider.generateContent({ model: 'm', systemInstruction: 'S', contents: 'C', maxOutputTokens: 10, temperature: 0.9, timeoutMs: 10 }))
+      .rejects.toMatchObject({ info: { kind: 'unavailable', status: null, providerErrorCode: 'DEADLINE_EXCEEDED' } });
+  });
+
   it('classifies BYOK authentication failures as invalid_key', async () => {
     sdk.generateContent.mockRejectedValue(Object.assign(new Error('secret'), { status: 401 }));
     const provider = createGeminiProvider({ apiKey: 'k', errorContext: { keySource: 'byok' } });

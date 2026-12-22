@@ -2,7 +2,7 @@ import { describe, expect, it, vi, afterEach } from 'vitest';
 import { REFUSAL_REASON_CODES } from '@/lib/ai/providers/types';
 import { MODEL_TIER_TO_ID } from '@/lib/ai/providers/models';
 import { CHAT_COPY } from '@/lib/ai/chat-result';
-import { toSanitizedProviderError, ProviderCallError, logProviderFailure } from '@/lib/ai/providers/errors';
+import { isByokSideFailure, toSanitizedProviderError, ProviderCallError, logProviderFailure } from '@/lib/ai/providers/errors';
 import type { SanitizedProviderError } from '@/lib/ai/providers/types';
 
 describe('contracts', () => {
@@ -168,5 +168,25 @@ describe('toSanitizedProviderError', () => {
       });
       expect(JSON.stringify(spy.mock.calls)).not.toContain(SENTINEL);
     });
+  });
+});
+
+describe('isByokSideFailure', () => {
+  const side = (provider: 'gemini' | 'openai' | 'anthropic', err: unknown, timedOut = false) =>
+    isByokSideFailure(toSanitizedProviderError(provider, err, { keySource: 'byok', timedOut }));
+
+  it.each([401, 402, 403, 404, 408, 429, 500, 503, 529])('vendor status %s belongs to the key side', (status) => {
+    for (const provider of ['gemini', 'openai', 'anthropic'] as const) expect(side(provider, { status })).toBe(true);
+  });
+
+  it.each([400, 413, 422])('a request the vendor calls malformed (%s) is ours', (status) => {
+    for (const provider of ['gemini', 'openai', 'anthropic'] as const) expect(side(provider, { status })).toBe(false);
+  });
+
+  it('separates an invalid Gemini key (400) and a vendor timeout from a call that never reached the vendor', () => {
+    expect(side('gemini', { status: 400, message: 'reason: API_KEY_INVALID' })).toBe(true);
+    expect(side('gemini', new DOMException('This operation was aborted', 'AbortError'), true)).toBe(true);
+    expect(side('openai', new Error('Request timed out.'))).toBe(true);
+    expect(side('gemini', new TypeError('fetch failed'))).toBe(false);
   });
 });

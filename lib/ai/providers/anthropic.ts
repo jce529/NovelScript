@@ -33,16 +33,17 @@ export function createAnthropicProvider({ apiKey, errorContext = { keySource: 's
     async generateContent({ model, systemInstruction, contents, maxOutputTokens, timeoutMs }) {
       // Current catalog models reject temperature; build the SDK arguments explicitly.
       let response: Anthropic.Messages.Message;
+      const limit = timeoutMs ?? PROVIDER_CALL_TIMEOUT_MS;
+      const signal = AbortSignal.timeout(limit);
       try {
-        const limit = timeoutMs ?? PROVIDER_CALL_TIMEOUT_MS;
         response = await client.messages.create({
           model,
           system: systemInstruction,
           messages: [{ role: 'user', content: contents }],
           max_tokens: maxOutputTokens,
-        }, { signal: AbortSignal.timeout(limit), timeout: limit, maxRetries: 0 });
+        }, { signal, timeout: limit, maxRetries: 0 });
       } catch (err) {
-        throw new ProviderCallError(toSanitizedProviderError('anthropic', err, errorContext));
+        throw new ProviderCallError(toSanitizedProviderError('anthropic', err, { ...errorContext, timedOut: signal.aborted }));
       }
       return mapAnthropicResponse(response);
     },

@@ -68,6 +68,8 @@ export type ProviderErrorKind = 'invalid_key' | 'rate_limited' | 'credit_exhaust
 
 export interface ProviderErrorContext {
   keySource: 'service' | 'byok';
+  /** The adapter's own call-timeout signal fired: the vendor did not answer in time. */
+  timedOut?: boolean;
 }
 
 export const PROVIDER_ERROR_CODES = [

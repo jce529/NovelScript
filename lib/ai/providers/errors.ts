@@ -52,6 +52,11 @@ function isGeminiInvalidKey(err: unknown): boolean {
   return message !== null && message.includes('API_KEY_INVALID');
 }
 
+/** The OpenAI/Anthropic SDK timer has the same limit as our signal and may win the race; this is its fixed message. */
+function isTimeout(err: unknown, context: ProviderErrorContext): boolean {
+  return context.timedOut === true || readString(property(err, 'message')) === 'Request timed out.';
+}
+
 export function toSanitizedProviderError(
   provider: ProviderId,
   err: unknown,
@@ -71,7 +76,18 @@ export function toSanitizedProviderError(
     || (provider === 'gemini' && status === 400 && isGeminiInvalidKey(err)))) kind = 'invalid_key';
   else kind = 'config';
 
-  return { provider, status, kind, providerErrorCode: structuredCode ?? (status !== null ? STATUS_TO_CODE[status] ?? null : null) };
+  return { provider, status, kind, providerErrorCode: structuredCode ?? (status !== null ? STATUS_TO_CODE[status] ?? null : isTimeout(err, context) ? 'DEADLINE_EXCEEDED' : null) };
+}
+
+/**
+ * Whether a failed BYOK call belongs to the writer's key/vendor account side rather than to us:
+ * the vendor answered with an auth, model-access, quota, credit or server error, or never answered in time.
+ * A request the vendor rejects as malformed (400/413/422) and a call that never reached the vendor are ours.
+ */
+export function isByokSideFailure(info: SanitizedProviderError): boolean {
+  if (info.kind === 'invalid_key') return true;
+  if (info.status === null) return info.providerErrorCode === 'DEADLINE_EXCEEDED';
+  return [401, 402, 403, 404, 408, 429].includes(info.status) || info.status >= 500;
 }
 
 export class ProviderCallError extends Error {

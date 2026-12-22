@@ -144,11 +144,22 @@ describe('paid generation lifecycle', () => {
     const settled = await settlePaidGeneration(client, pre.ctx, { ownerId: OWNER, idempotencyKey: requestKey, providerId: 'openai', model: 'gpt-4o-mini', ledgerReason: 'test' }, async () => {
       throw new ProviderCallError({ provider: 'openai', status, kind, providerErrorCode: status === 401 ? 'UNAUTHENTICATED' : status === 503 ? 'UNAVAILABLE' : 'RESOURCE_EXHAUSTED' });
     });
-    expect(settled).toMatchObject({ kind: 'terminal', chatResult: { ok: false, failureKind: kind } });
+    expect(settled).toMatchObject({ kind: 'terminal', chatResult: { ok: false, failureKind: kind, failureOrigin: 'byok' } });
     const marks = admin.rpc.mock.calls.filter(([name]) => name === 'mark_byok_failed');
     if (label === 'invalid_key') expect(marks).toEqual([['mark_byok_failed', { p_owner: OWNER, p_provider: 'openai', p_expected_key_id: 'key-current' }]]);
     else expect(marks).toHaveLength(0);
     expect(usageState.record).not.toHaveBeenCalled();
+  });
+
+  it('leaves failureOrigin unset when a BYOK call fails on our side', async () => {
+    setup({ balances: { [OWNER]: 0 } });
+    const route = { kind: 'byok' as const, selection: { providerId: 'openai' as const, model: 'gpt-4o-mini', keySource: 'byok' as const }, keyId: 'key-current', client: createMockProvider() };
+    const id = { ownerId: OWNER, idempotencyKey: `${KEY.slice(0, -1)}5`, providerId: 'openai' as const, model: 'gpt-4o-mini' };
+    const pre = await preflightPaidGeneration(session(), id, route);
+    if (!pre.ok || pre.ctx.route.keySource !== 'byok') throw new Error('BYOK preflight failed');
+    const settled = await settlePaidGeneration(route.client, pre.ctx, { ...id, ledgerReason: 'test' }, async () => { throw new TypeError('fetch failed'); });
+    expect(settled).toMatchObject({ kind: 'terminal', chatResult: { ok: false, failureKind: 'unavailable' } });
+    expect((settled as { chatResult: object }).chatResult).not.toHaveProperty('failureOrigin');
   });
 
   it('denies writes before reading the wallet', async () => {

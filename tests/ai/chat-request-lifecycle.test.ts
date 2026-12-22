@@ -205,15 +205,33 @@ describe('resolveChatOutcome', () => {
       title: 'OpenAI 키를 사용할 수 없어요', retryable: false,
       byokAction: { kind: 'invalid_key', settingsHref: '/settings/writer/ai' },
     } });
-    const retryCopies = [
-      ['rate_limited', 'Anthropic 요청 한도에 도달했어요', '잠시 뒤 다시 시도해 주세요. 키 상태는 그대로예요.'],
-      ['credit_exhausted', 'Anthropic 크레딧이 부족해요', 'Anthropic에서 크레딧을 충전한 뒤 다시 시도해 주세요. 키 상태는 그대로예요.'],
-      ['unavailable', 'Anthropic에 연결할 수 없어요', '잠시 뒤 다시 시도해 주세요. 키 상태는 그대로예요.'],
+    const keySide = [
+      ['rate_limited', '이 키의 Anthropic 요청 한도에 도달했어요. 잠시 뒤 다시 시도해 주세요.'],
+      ['credit_exhausted', '이 키의 Anthropic 크레딧이 부족해요. 충전한 뒤 다시 시도해 주세요.'],
+      ['unavailable', 'Anthropic에서 응답을 받지 못했어요. 잠시 뒤 다시 시도하고, 계속되면 Anthropic에서 키 상태를 확인해 주세요.'],
+      ['config', '이 키에 권한이 없거나 이 모델을 쓸 수 없어요. Anthropic에서 키 설정을 확인해 주세요.'],
     ] as const;
-    for (const [failureKind, title, body] of retryCopies) {
-      const outcome = resolveChatOutcome({ ok: false, status: 'failed', failureKind }, 'anthropic');
-      expect(outcome).toMatchObject({ kind: 'notice', notice: { title, body, retryable: true, byokAction: { kind: 'retry', providerId: 'anthropic' } } });
+    for (const [failureKind, body] of keySide) {
+      const outcome = resolveChatOutcome({ ok: false, status: 'failed', failureKind, failureOrigin: 'byok' }, 'anthropic');
+      expect(outcome).toMatchObject({ kind: 'notice', notice: {
+        title: '등록한 Anthropic 키로 호출하지 못했어요', body, retryable: true, byokAction: { kind: 'retry', providerId: 'anthropic' },
+      } });
     }
+  });
+
+  it('never blames the key when our side fails on a BYOK send', () => {
+    for (const failureKind of ['unavailable', 'config', 'unknown', undefined] as const) {
+      const outcome = resolveChatOutcome({ ok: false, status: 'failed', failureKind }, 'gemini');
+      expect(outcome).toMatchObject({ kind: 'notice', notice: {
+        title: 'NovelScript에 일시적인 문제가 생겼어요',
+        body: '등록한 Gemini 키 문제는 아니에요. 잠시 뒤 다시 시도하고, 계속되면 문의해 주세요.', retryable: true,
+      } });
+    }
+    // A specific server message is kept, and service-key failures keep their copy.
+    expect(resolveChatOutcome({ ok: false, status: 'failed', failureKind: 'unknown', error: '폴더 안내' }, 'gemini'))
+      .toMatchObject({ notice: { title: '폴더 안내' } });
+    expect(resolveChatOutcome({ ok: false, status: 'failed', failureKind: 'unavailable' }))
+      .toMatchObject({ notice: { title: CHAT_COPY.unavailable } });
   });
 
   it('maps replacement_required to a consent action without exposing raw fields', () => {

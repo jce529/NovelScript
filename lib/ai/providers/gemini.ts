@@ -76,10 +76,11 @@ export function createGeminiProvider({ apiKey, errorContext = { keySource: 'serv
     provider: 'gemini',
     async generateContent({ model, systemInstruction, contents, maxOutputTokens, temperature, timeoutMs }) {
       let response: GenerateContentResponse;
+      const signal = AbortSignal.timeout(timeoutMs ?? PROVIDER_CALL_TIMEOUT_MS);
       try {
-        response = await ai.models.generateContent({ model, contents, config: { systemInstruction, maxOutputTokens, temperature, abortSignal: AbortSignal.timeout(timeoutMs ?? PROVIDER_CALL_TIMEOUT_MS) } });
+        response = await ai.models.generateContent({ model, contents, config: { systemInstruction, maxOutputTokens, temperature, abortSignal: signal } });
       } catch (err) {
-        throw new ProviderCallError(toSanitizedProviderError('gemini', err, errorContext));
+        throw new ProviderCallError(toSanitizedProviderError('gemini', err, { ...errorContext, timedOut: signal.aborted }));
       }
       return mapGeminiResponse(response);
     },

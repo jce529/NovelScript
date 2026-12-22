@@ -228,19 +228,30 @@ export function resolveChatOutcome(result: ChatResult, providerId?: ProviderId):
   }
 
   const kind: ChatFailureKind = result.failureKind ?? 'unknown';
-  if (providerId && (kind === 'invalid_key' || kind === 'rate_limited' || kind === 'credit_exhausted' || kind === 'unavailable')) {
-    const label = BYOK_PROVIDER_LABEL[providerId];
-    const copy = {
-      invalid_key: { title: `${label} 키를 사용할 수 없어요`, body: '키가 유효하지 않거나 폐기됐어요. 설정에서 키를 확인하고 다시 등록해 주세요. 이 키는 검증 실패로 표시했어요.' },
-      rate_limited: { title: `${label} 요청 한도에 도달했어요`, body: '잠시 뒤 다시 시도해 주세요. 키 상태는 그대로예요.' },
-      credit_exhausted: { title: `${label} 크레딧이 부족해요`, body: `${label}에서 크레딧을 충전한 뒤 다시 시도해 주세요. 키 상태는 그대로예요.` },
-      unavailable: { title: `${label}에 연결할 수 없어요`, body: '잠시 뒤 다시 시도해 주세요. 키 상태는 그대로예요.' },
-    }[kind];
+  const label = providerId ? BYOK_PROVIDER_LABEL[providerId] : '';
+  if (providerId && (kind === 'invalid_key' || kind === 'rate_limited' || kind === 'credit_exhausted' || result.failureOrigin === 'byok')) {
+    // The writer's key / vendor account side: name the key and say what to do about it.
     const invalid = kind === 'invalid_key';
+    const body = kind === 'rate_limited' ? `이 키의 ${label} 요청 한도에 도달했어요. 잠시 뒤 다시 시도해 주세요.`
+      : kind === 'credit_exhausted' ? `이 키의 ${label} 크레딧이 부족해요. 충전한 뒤 다시 시도해 주세요.`
+      : kind === 'config' ? `이 키에 권한이 없거나 이 모델을 쓸 수 없어요. ${label}에서 키 설정을 확인해 주세요.`
+      : `${label}에서 응답을 받지 못했어요. 잠시 뒤 다시 시도하고, 계속되면 ${label}에서 키 상태를 확인해 주세요.`;
     return { kind: 'notice', notice: {
-      variant: 'error', title: copy.title, body: copy.body, meta: null, reasonLine: null,
+      variant: 'error',
+      title: invalid ? `${label} 키를 사용할 수 없어요` : `등록한 ${label} 키로 호출하지 못했어요`,
+      body: invalid ? '키가 유효하지 않거나 폐기됐어요. 설정에서 키를 확인하고 다시 등록해 주세요. 이 키는 검증 실패로 표시했어요.' : body,
+      meta: null, reasonLine: null,
       retryable: !invalid, removeUserTurn: invalid, restoreInput: invalid, refreshBalance: false,
       byokAction: invalid ? { kind: 'invalid_key', settingsHref: DASHBOARD_ROUTES.writerAi.href } : { kind: 'retry', providerId },
+    } };
+  }
+  if (providerId && (kind === 'unavailable' || kind === 'config' || (kind === 'unknown' && (!result.error || result.error === CHAT_COPY.unknown)))) {
+    // Our side failed while the writer's own key was selected: never blame the key or its vendor.
+    return { kind: 'notice', notice: {
+      variant: 'error', title: 'NovelScript에 일시적인 문제가 생겼어요',
+      body: `등록한 ${label} 키 문제는 아니에요. 잠시 뒤 다시 시도하고, 계속되면 문의해 주세요.`,
+      meta: null, reasonLine: null, retryable: true, removeUserTurn: false, restoreInput: false, refreshBalance: false,
+      byokAction: { kind: 'retry', providerId },
     } };
   }
   const retryable = RETRYABLE_KINDS.has(kind);

@@ -193,9 +193,10 @@ export function SaveDocumentPlanModal({ workId, open, onOpenChange, proposal, ge
         }
         const outcome = resolveChatOutcome({
           ok: false, status: result.status ?? 'failed', failureKind: result.failureKind, error: result.error,
+          failureOrigin: 'failureOrigin' in result ? result.failureOrigin : undefined,
         }, generation.keySource === 'byok' ? generation.providerId : undefined);
         setBanner(result.status === 'already_processed' ? CHAT_COPY.processedBody
-          : outcome.kind === 'notice' && result.failureKind && ['invalid_key', 'rate_limited', 'credit_exhausted', 'unavailable'].includes(result.failureKind)
+          : outcome.kind === 'notice' && result.failureKind && ['invalid_key', 'rate_limited', 'credit_exhausted', 'unavailable', ...(generation.keySource === 'byok' ? ['config'] : [])].includes(result.failureKind)
             ? [outcome.notice.title, outcome.notice.body].filter(Boolean).join(' ')
             : result.error ?? REGENERATION_FAILED);
         setReplacement(null);

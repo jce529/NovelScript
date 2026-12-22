@@ -91,6 +91,8 @@ export interface ChatResult {
   ok: boolean;
   status?: ChatStatus;
   failureKind?: ChatFailureKind;
+  /** Set only when a BYOK call failed on the writer's key/vendor side. Absent on a BYOK failure → our side. */
+  failureOrigin?: 'byok';
   error?: string;
   reply?: string;
   draft?: string | null;
