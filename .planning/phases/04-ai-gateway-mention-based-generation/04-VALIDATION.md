@@ -79,3 +79,11 @@ Folded into Plan 04-01 (Wave 1) rather than a separate Wave 0, since the mockabl
 - [x] `nyquist_compliant: true` set in frontmatter
 
 **Approval:** approved 2026-08-30 (via gsd-plan-checker verification, 0 blockers)
+
+## Reopen 보완 검증 (2026-10-12 재개, 04-07~12)
+
+| 트랙 | 명령·근거 | 결과 (2026-12-22) |
+|---|---|---|
+| 단위 | `npx vitest run --project unit tests/ai` | 통과 (전체 unit 4644/4644) |
+| 실DB RLS | `npx vitest run --project db tests/ai/work-instructions.database.test.ts` (일회용 DB) | 5/5 |
+| 브라우저 | `04-HUMAN-UAT.md` "04-12 체크포인트" | 전 항목 PASS, 사용자 승인 대기 |

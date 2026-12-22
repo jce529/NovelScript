@@ -172,3 +172,14 @@ No third-party registries declared for this phase. `components.json` `registries
 **Recommendation (non-blocking):** Several single-word Korean verb CTAs ("생성하기", "다시 생성", "지우기", "만들기") lack an explicit object noun. Context (panel title, dialog title, field prefill) strongly disambiguates each and mirrors the already-approved Phase 2 dialog pattern, so no change is required.
 
 **Post-approval revision note:** The header-control layout, D-15's 문체 프리셋 addition, and D-10rev's permission-prompt pattern (see Revision callout above) were all applied after this checker pass, based on direct founder feedback on the published mockup — not re-verified by gsd-ui-checker. No new component or registry risk was introduced (all reuse already-installed `select`/`dropdown-menu`/`button`/`input` primitives — the permission card and its free-text row are plain composed markup, not a new shadcn block), so this is flagged for awareness rather than re-blocking; re-run the checker if the planner wants a fresh Dimension 1/2 pass on the new copy and the D-10rev interaction pattern.
+
+## Reopen 보완 계약 (2026-10-12 결정, 2026-12-22 검증)
+
+위 본문과 다르면 이 절이 우선한다. 위 본문은 2026-08-30 당시 기록이다.
+
+- **자유형:** 프리셋 바로 아래 인라인 "커스텀 지시사항" 입력. 다른 프리셋에서는 숨기고 돌아오면 값을 유지한다.
+- **작품 시스템 지시(⚙ 모달):** 기본 지시는 읽기 전용, 추가 지시만 작품별로 저장(최대 4,000자)하고 회차·설정 문서 편집기가 공유한다. 중급자·자유형에 적용, 초보자에서는 ⚙ 비활성.
+- **⚙ 오류:** 조회 실패 "작품 시스템 지시를 불러오지 못했어요. 다시 시도해주세요." + `다시 불러오기`, 저장 비활성. 저장 실패 "작품 시스템 지시를 저장하지 못했어요. 다시 시도해주세요.", 입력 유지. 서버가 거절한 경우에는 서버 문구를 표시한다.
+- **지갑 게이지:** "보유 지갑 토큰 N", "최근 AI 차감 N토큰". 성공·거부·이미 처리됨·응답 유실·차단·재생성 뒤 갱신한다.
+- **BYOK:** 게이지 대신 "내 키로 호출해요 · 지갑 토큰은 차감되지 않아요".
+- **EDIT-05:** 이 게이지는 사전 추정이 아니다. countTokens 사전 추정은 2026-09-18 결정으로 제외했다.

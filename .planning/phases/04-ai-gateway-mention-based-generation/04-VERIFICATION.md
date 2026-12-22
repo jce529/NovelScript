@@ -131,3 +131,10 @@ The only unresolved item is the live Gemini API round-trip itself (EDIT-04/EDIT-
 
 *Verified: 2026-08-30T16:40:00Z*
 *Verifier: Claude (gsd-verifier)*
+
+## Reopen 재판정 (2026-10-12 재개, 2026-12-22 검증)
+
+- **EDIT-03 / truth 3:** 위의 과거 VERIFIED는 문서와 코드가 달랐던 기록이다(당시 자유형 지시 입력이 화면에 없었음). 04-09·04-10 보완 뒤 다시 판정한다. 근거: `tests/ai/prompt-composition.test.ts`, `tests/ai/work-instructions.database.test.ts`, `04-HUMAN-UAT.md` "04-12 체크포인트". 결과 **PASS, 사용자 승인 대기**.
+- **EDIT-04:** 실제 Gemini 호출·차감·삽입 확인(`04-HUMAN-UAT.md` 1·3·4·5번).
+- **EDIT-05:** 지갑 게이지로 다시 충족했다고 보지 않는다. 사전 추정은 2026-09-18 결정으로 제외했고, 남은 문구 정리는 traceability-sync 소유다(`.planning/gaps/2026-10-12-blueprint-reconcile.md` Phase 4).
+- 안전 거부 화면은 임시로 만든 거부 결과로 확인했다. 실제 모델의 거부 응답은 보지 못했다.
