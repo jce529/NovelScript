@@ -45,6 +45,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 15: Jev 선계획 기반 AI 문서 생성 · 저장 위치 선택** - AI가 문서를 만들기 전에 작업·카테고리·폴더·템플릿을 계획하고, 작가가 결과와 저장 위치를 확인한 뒤 안전하게 저장한다 (code complete 2026-09-27 — activation blocked on data-policy review / real-vendor eval / shadow samples; browser UAT pending)
 - [x] **Phase 16: 스튜디오 작업 흐름 확장 (BYOK 요약 · 설정 문서 AI · 파일 업로드 · 모바일)** - 작가가 계정 설정에서 BYOK 현황을 보고, 설정 문서에서도 AI와 대화하며, 로컬 작업물을 업로드해 Jev가 제안한 배치를 트리에서 수정·승인해 저장하고, 모바일 세로 화면에서도 스튜디오를 쓴다 (completed 2026-12-22; 최초 구현은 2026-10-02 GSD 밖, 16-01~03으로 보완·검증)
+- [x] **Phase 17: 버그 수정 통합 (Phase 16 UAT 갭 + 누적 미해결 버그)** (completed 2026-12-22) - 응답 잘림 안내, 문서 재생성·저장, 업로드 다이얼로그, 재시도 모델, 테스트·린트 기준선을 정리한다
 - [x] **Phase 18: 세계수 (셀프 가지 · 연표 · 세계수 보기)** - 작가가 자기 세계관을 가지 쳐 If·확장 가지 작품을 연재하고, 연표로 작품을 배치하며, 독자가 작품 상세 세계관 탭에서 세계수를 본다
 - [x] **Phase 19: 작가용 작품 홈 디자인 (`/studio/[workId]`)** - 제목·시놉시스·밑줄 링크 3개뿐인 작가용 작품 홈을 디자인한다 (UI phase — UI-SPEC → 예시 목업 Artifact까지)
 
@@ -627,7 +628,7 @@ Plans:
   4. AI 패널 "다시 시도"가 현재 선택된 모델로 재전송된다 (확인 후 필요 시 수정)
   5. `npx tsc --noEmit`·`eslint`가 깨끗하고, 전체 `vitest` 실패의 원인이 분류되어 환경 요인(supabaseUrl env 등)과 실제 결함이 분리된다
 
-**Plans**: TBD (`/gsd:plan-phase 17`로 분할)
+**Plans**: 7/7 plans complete (17-01~17-07)
 **UI hint**: yes
 **Source**: Phase 16 UAT 갭 4건 (`.planning/phases/16-studio-workflow-upload/16-UAT.md`) + Phase 8 BUG-04, Phase 15 BUG-03·04, Phase 8 기록의 eslint·테스트 기준선 이슈
 **Notes**: 범위·분류·진행 기준은 `17-CONTEXT.md`. Phase 8 BUG-04(thinking 토큰 정책)는 2026-10-08 결정 완료(단계 A 먼저, 후보 4는 관측 후).
@@ -1059,7 +1060,7 @@ Plans:
 | 14. MCP 쓰기 도구 + 스튜디오 리뷰 큐 | 13/13 | Complete — 사용자 승인(2026-12-22). 14-09 실제 Claude 인수(2026-12-13), 사이드 채팅 6회 상한·빈 답·BYOK 확인(2026-12-22), BUG 6건 fixed(`fixed/14-01~06`), 공유 DB 0041~0046 적용, read-boundary 20/20. 스크린리더는 접근성 트리 기준(실제 음성 미청취) | 2026-12-22 |
 | 15. Jev 선계획 기반 AI 문서 생성 · 저장 위치 선택 | 11/11 | Code complete (activation blocked) | 2026-09-27 |
 | 16. 스튜디오 작업 흐름 확장 (BYOK 요약 · 설정 문서 AI · 파일 업로드 · 모바일) | 3/3 | Complete — 사용자 승인(2026-12-22). 16-03 통합 확인 통과(`16-03-SUMMARY.md`), BUG 16-07·16-08 fixed. 실제 기기 터치·키보드·안전 영역은 Phase 20 | 2026-12-22 |
-| 17. 버그 수정 통합 (Phase 16 UAT 갭 + 누적 미해결 버그) | 7/7 | Code complete — 수동 UAT(실키·실기기·E1·E2 등 `17-UAT.md` M1~M13) 대기. 코드 완료이며 검증 완료 아님 | - |
+| 17. 버그 수정 통합 (Phase 16 UAT 갭 + 누적 미해결 버그) | 7/7 | Complete — 사용자 승인(2026-12-22, `17-UAT.md`). 실기기 항목(M8·M9)은 Phase 20 | 2026-12-22 |
 | 18. 세계수 (셀프 가지 · 연표 · 세계수 보기) | 14/14 | Complete — 사용자 승인(2026-12-22). 18-12 실DB 96건·브라우저·성능 통과(`18-12-SUMMARY.md`), BUG 18-02·18-03 fixed, 0032~0036 공유 DB 적용(2026-11-05) | 2026-12-22 |
 | 19. 작가용 작품 홈 디자인 (`/studio/[workId]`) | 4/4 | Complete (사용자 실화면 UAT 2026-12-22) | 2026-11-01 |
 | 20. 최종 모바일 실기기 확인 | 0/0 | Not planned | - |

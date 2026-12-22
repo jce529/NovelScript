@@ -134,11 +134,11 @@
 
 ### 버그 수정 통합 (BUGFIX)
 
-- [ ] **BUGFIX-01**: AI 응답이 잘렸을 때 원인(잔액 캡 / 요청당 출력 상한 / thinking 토큰 소진)에 맞는 안내가 표시되고, 잔액이 충분하면 "토큰 소진" 문구가 나오지 않는다
-- [ ] **BUGFIX-02**: 템플릿 재생성·저장 후에도 문서 이름과 저장 위치가 의도대로 유지되고, 템플릿 카테고리 폴더의 남은 UAT 항목이 검증된다
-- [ ] **BUGFIX-03**: 파일 업로드 다이얼로그가 콘솔 경고 없이 동작하고 파일 입력 기본 문구가 보이지 않는다
-- [ ] **BUGFIX-04**: AI 패널 재시도가 현재 선택된 모델·제공자로 요청을 다시 보낸다
-- [ ] **BUGFIX-05**: 타입체크·린트가 깨끗하고 전체 테스트 실패가 환경 요인과 실제 결함으로 분류된다
+- [x] **BUGFIX-01**: AI 응답이 잘렸을 때 원인(잔액 캡 / 요청당 출력 상한 / thinking 토큰 소진)에 맞는 안내가 표시되고, 잔액이 충분하면 "토큰 소진" 문구가 나오지 않는다
+- [x] **BUGFIX-02**: 템플릿 재생성·저장 후에도 문서 이름과 저장 위치가 의도대로 유지되고, 템플릿 카테고리 폴더의 남은 UAT 항목이 검증된다
+- [x] **BUGFIX-03**: 파일 업로드 다이얼로그가 콘솔 경고 없이 동작하고 파일 입력 기본 문구가 보이지 않는다
+- [x] **BUGFIX-04**: AI 패널 재시도가 현재 선택된 모델·제공자로 요청을 다시 보낸다
+- [x] **BUGFIX-05**: 타입체크·린트가 깨끗하고 전체 테스트 실패가 환경 요인과 실제 결함으로 분류된다
 
 **v1.1 범위 노트**
 
@@ -413,11 +413,11 @@ Explicitly excluded. Documented to prevent scope creep.
 | STUDIO-02 | Phase 16 | Complete (16-03 승인 2026-12-22) |
 | STUDIO-03 | Phase 16 | Complete (16-03 승인 2026-12-22) |
 | STUDIO-04 | Phase 16 | Complete (16-03 승인 2026-12-22, 계정·설정 페이지 포함 에뮬레이션 확인; 실제 기기는 Phase 20) |
-| BUGFIX-01 | Phase 17 | Not started |
-| BUGFIX-02 | Phase 17 | Mostly fixed (fixed/15-03·15-04 2026-10-02; 잔여 검증·문서 갱신) |
-| BUGFIX-03 | Phase 17 | Not started |
-| BUGFIX-04 | Phase 17 | Not started |
-| BUGFIX-05 | Phase 17 | Not started |
+| BUGFIX-01 | Phase 17 | Complete (2026-12-22, 사용자 승인, `17-UAT.md`) |
+| BUGFIX-02 | Phase 17 | Complete (2026-12-22, 사용자 승인, `17-UAT.md`) |
+| BUGFIX-03 | Phase 17 | Complete (2026-12-22, 사용자 승인, `17-UAT.md`) |
+| BUGFIX-04 | Phase 17 | Complete (2026-12-22, 사용자 승인, `17-UAT.md`) |
+| BUGFIX-05 | Phase 17 | Complete (2026-12-22, 사용자 승인, `17-UAT.md`) |
 | WTREE-01 | Phase 18 | Complete (18-12 실DB·브라우저 통과, 사용자 승인 2026-12-22) |
 | WTREE-02 | Phase 18 | Complete (18-12 실DB·브라우저 통과, 사용자 승인 2026-12-22) |
 | WTREE-03 | Phase 18 | Complete (18-12 실DB·브라우저 통과, 사용자 승인 2026-12-22) |

@@ -1,6 +1,7 @@
----undefined 일회용 DB+fixture 서버(웹팩 dev)에서 다이얼로그를 열고 폴더 선택값 표시. 콘솔에 uncontrolled 경고·Next 오버레이 없음 (2026-10-25, 에이전트 자동) | PASS 화면에 "파일 선택"·"폴더째 선택" 버튼만 보임. file input 2개 모두 `sr-only`(약 1px), tabindex=-1, aria-label 있음, 기본 문구 비노출 | PASS accessibility 트리에서 버튼과 숨은 input이 분리됨(자동 테스트 7건 통과). 실제 키보드·선택창 오픈은 미확인 | pending 모바일 에뮬레이션·실기기 미확인 | pending 기존 제한은 단위 테스트로만 확인, 브라우저 미확인 | pending fixture 호출 성공 시 서버 로그 `[ai] generation observed`: provider=gemini, keySource=service, finishReason=stop, wasCapped=false, maxOutputTokens=4096, outputTokens=200, thoughtsTokens=null, idempotencyKey 있음. 본문·프롬프트·키 없음 (실키 아님, fixture) | PASS (fixture) fixture `rate_limited` 실패 후 모델을 GPT-4o mini로 바꿔 재시도: 요청 모델 gemini-3.5-flash→gpt-4o-mini, 멱등 키 24a5ba98…→18853705… (새 키). 원장 차감 없음 | PASS 같은 실패에서 모델 변경 없이 재시도: gemini-3.5-flash, 같은 키 24a5ba98…로 재전송 | PASS fixture `drop-response`(응답 유실=unknown 취급)로 모델을 바꾸고 재시도: 모델 gemini-3.5-flash, 같은 키 fcff109e…. 토스트 "이전 요청의 처리 여부가 확실하지 않아 처음 고른 모델로 다시 보내요. 바꾼 모델은 새 메시지부터 적용돼요." 서버는 "이미 처리된 요청" 응답. DB 원장에 해당 키 -1 한 건뿐, 잔액 20000→19999 | PASS 실키 필요, fixture에 max_tokens 응답 없음. 문구 분류는 단위 테스트(capped-reason·capped-ux)로만 확인 | blocked 실키 필요 | blocked 잔액 한도 잘림 재현에 max_tokens 응답 필요, 단위 테스트로만 확인 | blocked 실키 필요(fixture 응답은 문서 구조가 아님) | blocked 실키 필요 | blocked 실키·잘림 재현 필요, 단위 테스트(regenerate-document)로만 확인 | blocked 실키 필요 | blocked 미확인 | pending 일회용 DB 시드 필요, 미확인 | pending 사용자 확인 필요 | pending 사용자 결정 필요 | pending |undefined|undefined|undefined|undefined|undefined|undefined|undefined|undefined|undefined|undefined|undefined|undefined|undefined|undefined|undefined|undefined|undefined|undefined|undefined|
+---
 phase: 17-bugfix-consolidation
-status: pending
+status: complete
+completed: 2026-12-22
 created: 2026-10-23
 ---
 
@@ -29,7 +30,7 @@ created: 2026-10-23
 | M9 | 17-07 터치 기기 이동 | deferred (최종 모바일 실기기 단계로 이월, 데스크탑 웹 완료 후 진행) | 휴대폰에서 사이드바 트리 행의 "…"(또는 길게 누르기)로 "이동…" 선택 → 폴더 고르기. 트리 행을 끌어서도 시도 | 이동은 행 메뉴로 된다. 터치 드래그는 의도적으로 꺼 두었으므로 끌어도 이동하지 않고 스크롤만 된다 | 휴대폰, 회차·설정 폴더가 있는 작품 |
 | M10 | 17-07 DB 가드 거부 문구 (0023·0034) | PASS (0034는 2026-11-01, 0023은 2026-12-22: 템플릿 이름을 `인물`로 변경 시도 → "기본 템플릿 이름은 사용할 수 없어요…", DB 이름 그대로) | 일회용 DB의 확정 가지가 있는 작품(`UAT If Branch`, `UAT 확장 가지 작품`, `UAT 손자 가지`)에서 확정된 가지 안의 문서·폴더를 다른 폴더로 이동. 잠금 노드·예약 템플릿 이름 충돌은 UI에서 이미 막히므로 다른 탭에서 먼저 잠그거나 이름을 바꿔 경합을 만든다 | 서버가 거부해도 토스트·다이얼로그에 한국어 안내가 나오고(영문 DB 오류 그대로 노출 없음) 트리는 원래대로 유지된다 | 일회용 DB(공유 DB 금지), 확정 가지 작품 |
 | M11 | E1 공유 DB 적용 여부 | PASS (2026-12-22, 공유 DB에 `purge_account_data` 1행, 실행 권한 service_role만) | 공유 Supabase SQL 편집기에서 읽기 전용으로 `select proname from pg_proc where proname = 'purge_account_data';` 실행 | 1행이면 적용됨(0022 → 0028 개명은 파일명뿐이라 영향 없음). 0행이면 총괄에 알려 적용 계획을 세운다 | 공유 Supabase 접근 권한 |
-| M12 | E2 일회용 DB 잔여물 | pending (사용자 결정) | 선택지 A: 일회용 DB를 새로 만든다. B: 일회용 DB에서 확정 가지 작품 3개(`UAT If Branch`, `UAT 확장 가지 작품`, `UAT 손자 가지`)만 지우고 DB 전체 suite를 다시 실행. C: 그대로 두고 1건 실패를 알려진 항목으로 둔다 | A·B 후 전체 suite 실패 0. C는 17-05-SUMMARY 기록 유지 | 일회용 DB 접근, 위 M10에서 이 작품들을 쓸 거면 M10 뒤에 정리 |
+| M12 | E2 일회용 DB 잔여물 | 완료 (2026-12-22, 잔여 작품 3개는 이미 없음, 전체 DB 테스트 재실행·실패 분류 — E2) | 선택지 A: 일회용 DB를 새로 만든다. B: 일회용 DB에서 확정 가지 작품 3개(`UAT If Branch`, `UAT 확장 가지 작품`, `UAT 손자 가지`)만 지우고 DB 전체 suite를 다시 실행. C: 그대로 두고 1건 실패를 알려진 항목으로 둔다 | A·B 후 전체 suite 실패 0. C는 17-05-SUMMARY 기록 유지 | 일회용 DB 접근, 위 M10에서 이 작품들을 쓸 거면 M10 뒤에 정리 |
 | M13 | Phase 2 BUG-04 (미분류 툴팁) 결정 | 완료 (2026-11-01 `f4c261d`: "미분류" 그룹에 안내 문구 추가, 도달 불가 코드 제거) | `.planning/phases/02-studio-core-writer-loop-no-ai/bugs/BUG-04-uncategorized-tooltip-unreachable.md`를 읽고 방향을 고른다: (1) "미분류" 그룹 제목에 툴팁 추가, (2) 도달할 수 없는 `TreeRow` 코드를 제거 | 고른 방향을 알려 주면 bug-plan → bug-execute로 처리한다 | 문서 읽기뿐 |
 
 **이번 세션에서 닫힌 것**: 17-07 키보드 드래그(G1~G3), 계정 폴더 이동(G4·G5), BUG-03·04·05·06 눈 확인(G6~G10). 17-07의 DB 가드 문구(M10)와 실기기 터치(M9)만 남았다.
@@ -58,8 +59,8 @@ created: 2026-10-23
 
 | # | 확인 | 기대 | 실제 | 판정 |
 |---|---|---|---|---|
-| A1 | 다이얼로그를 열고 폴더 선택 드롭다운을 연다 | 콘솔에 Base UI `Select` uncontrolled→controlled 경고 없음, Next 오버레이 "1 Issue" 없음 | | |
-| A2 | 파일 선택 영역을 본다 | 브라우저 기본 "선택된 파일 없음" 문구가 보이지 않고, "파일 선택"·"폴더째 선택" 버튼만 보인다 (대화 첨부 모드에서는 폴더 버튼 없음) | | |
+| A1 | 다이얼로그를 열고 폴더 선택 드롭다운을 연다 | 콘솔에 Base UI `Select` uncontrolled→controlled 경고 없음, Next 오버레이 "1 Issue" 없음 | 일회용 DB+fixture 서버(웹팩 dev)에서 다이얼로그를 열고 폴더 선택값 표시. 콘솔에 uncontrolled 경고·Next 오버레이 없음 (2026-10-25, 에이전트 자동) | PASS |
+| A2 | 파일 선택 영역을 본다 | 브라우저 기본 "선택된 파일 없음" 문구가 보이지 않고, "파일 선택"·"폴더째 선택" 버튼만 보인다 (대화 첨부 모드에서는 폴더 버튼 없음) | 화면에 "파일 선택"·"폴더째 선택" 버튼만 보임. file input 2개 모두 `sr-only`(약 1px), tabindex=-1, aria-label 있음, 기본 문구 비노출 | PASS |
 | A3 | 키보드로 Tab 이동 후 Enter/Space | "파일 선택" 버튼으로 파일 선택창이 열린다 | 375px 에뮬레이션, 다이얼로그에서 "파일 선택" 버튼에 포커스 후 실제 키 입력: Enter와 Space 모두 숨은 파일 입력의 click()을 호출(네이티브 선택창은 열지 않도록 click 호출만 가로채 확인). Tab으로 다음 이동 시 숨은 input이 아니라 "폴더째 선택" 버튼으로 이동(숨은 input은 tabindex=-1). 실제 OS 선택창 오픈은 미확인 | PASS (선택창 오픈 자체는 실기기 확인 권장) |
 | A4 | 모바일 기기(또는 모바일 에뮬레이션)에서 두 버튼 | 파일/폴더 선택창이 열린다. 실기기는 별도 기록 | 375×812 모바일 에뮬레이션: "폴더째 선택" 버튼 실제 클릭이 폴더 입력 click()으로 연결됨. 버튼 73×28, 84×28px로 화면 안. 터치 대상 높이 28px는 권장(44px)보다 낮음(관찰). 실기기 선택창은 미확인 | PASS (에뮬레이션) / 실기기 pending |
 | A5 | 파일 5개 초과·용량 초과 등 기존 제한 | 기존과 같은 안내 문구가 나온다 | 설정 문서 모드: .pdf 1개+100,001자 1개 → "1개는 .md/.txt 파일이 아니라서 제외했어요. 1개는 100,000자를 넘어서 제외했어요.", 버튼 "1개 저장"; 51개 → "한 번에 50개까지만 올릴 수 있어요. 1개를 제외했어요.", "50개 저장". 첨부 모드: 6개 → "한 번에 5개까지만 올릴 수 있어요. 1개를 제외했어요.", "5개 첨부"; 30,001자 → "1개는 30,000자를 넘어서 제외했어요.", "0개 첨부" | PASS |
@@ -90,28 +91,40 @@ created: 2026-10-23
 
 | # | 확인 | 기대 | 실제 | 판정 |
 |---|---|---|---|---|
-| D1 | 요청 실패(rate_limited/credit_exhausted/unavailable/config 중 하나) 후 모델을 바꾸고 "다시 시도" | 네트워크 탭에서 요청이 **새 멱등 키 + 바꾼 모델**로 전송된다 | | |
-| D2 | 모델을 안 바꾸고 "다시 시도" | 이전과 **같은 멱등 키**로 재전송된다 | | |
-| D3 | 실패 종류가 모호한 경우(settlement/unknown/응답 유실) 모델을 바꾸고 "다시 시도" | **같은 멱등 키 + 이전 모델**로 재전송되고, 바꾼 모델은 다음 메시지부터 적용된다는 토스트가 뜬다. 지갑 원장에 이중 차감 없음 | | |
+| D1 | 요청 실패(rate_limited/credit_exhausted/unavailable/config 중 하나) 후 모델을 바꾸고 "다시 시도" | 네트워크 탭에서 요청이 **새 멱등 키 + 바꾼 모델**로 전송된다 | fixture `rate_limited` 실패 후 모델을 GPT-4o mini로 바꿔 재시도: 요청 모델 gemini-3.5-flash→gpt-4o-mini, 멱등 키 24a5ba98…→18853705… (새 키). 원장 차감 없음 | PASS |
+| D2 | 모델을 안 바꾸고 "다시 시도" | 이전과 **같은 멱등 키**로 재전송된다 | 같은 실패에서 모델 변경 없이 재시도: gemini-3.5-flash, 같은 키 24a5ba98…로 재전송 | PASS |
+| D3 | 실패 종류가 모호한 경우(settlement/unknown/응답 유실) 모델을 바꾸고 "다시 시도" | **같은 멱등 키 + 이전 모델**로 재전송되고, 바꾼 모델은 다음 메시지부터 적용된다는 토스트가 뜬다. 지갑 원장에 이중 차감 없음 | fixture `drop-response`(응답 유실=unknown 취급)로 모델을 바꾸고 재시도: 모델 gemini-3.5-flash, 같은 키 fcff109e…. 토스트 "이전 요청의 처리 여부가 확실하지 않아 처음 고른 모델로 다시 보내요. 바꾼 모델은 새 메시지부터 적용돼요." 서버는 "이미 처리된 요청" 응답. DB 원장에 해당 키 -1 한 건뿐, 잔액 20000→19999 | PASS |
 
 ## E. 기준선 (BUGFIX-05) 사용자 확인 항목
 
-> 2026-12-22 재측정: 타입체크 0건, 린트 0건(`cab6566`에서 4건 정리, `.claude/` 제외), 단위 테스트 4,653건 통과. DB 테스트는 실행 중.
+> 2026-12-22 재측정: 타입체크 0건, 린트 0건(`cab6566`에서 4건 정리, `.claude/` 제외), 단위 테스트 4,653건 통과. 전체 DB 테스트 839건 중 824 통과·4 skip·11 실패. 실패 11건은 모두 원인을 확인했고 제품 결함은 0건(아래 "DB 테스트 실패 분류").
 
 | # | 확인 | 기대 | 실제 | 판정 |
 |---|---|---|---|---|
-| E1 | 공유 Supabase에 `purge_account_data`(구 0022_account_deletion_purge)가 이미 적용돼 있는가 | 적용 여부를 확인한다. 이력 테이블이 없어 파일명만 `0028_account_deletion_purge.sql`로 바뀌었다 | | |
-| E2 | 일회용 DB 잔여물(확정 가지 작품 3개 `UAT If Branch`, `UAT 확장 가지 작품`, `UAT 손자 가지`) 처리 방식 | 일회용 DB를 재생성하거나 직접 정리하면 전체 suite 실패 0을 확인할 수 있다 | | |
+| E1 | 공유 Supabase에 `purge_account_data`(구 0022_account_deletion_purge)가 이미 적용돼 있는가 | 적용 여부를 확인한다. 이력 테이블이 없어 파일명만 `0028_account_deletion_purge.sql`로 바뀌었다 | 2026-12-22 공유 DB에 `purge_account_data` 1행, 실행 권한은 service_role만 (M11) | PASS |
+| E2 | 일회용 DB 잔여물(확정 가지 작품 3개 `UAT If Branch`, `UAT 확장 가지 작품`, `UAT 손자 가지`) 처리 방식 | 일회용 DB를 재생성하거나 직접 정리하면 전체 suite 실패 0을 확인할 수 있다 | 확정 가지 작품 3개는 2026-11-01에 이미 일회용 DB에서 사라져 있었다. 2026-12-22 전체 재실행: 전체 DB 테스트 839건 중 824 통과·4 skip·11 실패. 실패 11건은 모두 원인을 확인했고 제품 결함은 0건 | PASS (실패 분류 완료) |
 
 ---
 
 ## 결과 요약 (확인 후 채움)
 
-- PASS: A1, A2, A3, A4(에뮬레이션), A5, B2(fixture), D1, D2, D3
-- partial: C5(그룹 표시 PASS·툴팁 FAIL → Phase 2 BUG-04), C6(카테고리 이름 파일 이동 경로 blocked)
-- 실키 확인(2026-11-01·2026-12-22): B1·C1·C2·C4 PASS, B3 관측 완료(잘림 0), C3 미확인. B4는 Phase 4 `4-재검증`(2026-10-08) 기록 참고
-- pending: A4 실기기, E1, E2
-- FAIL: 없음(C5 툴팁은 partial 항목 안에 기록)
+- **승인: 2026-12-22 사용자("DB 테스트 끝나면 Phase 17 승인하고 완료 처리").**
+- PASS: A1, A2, A3, A4(에뮬레이션), A5, B1, B2, B4, C1, C2, C3, C4, D1, D2, D3, E1, E2
+- 관측 완료: B3(잘림 0). 성공률 관측은 Phase 8 BUG-04 단계 B로 이어진다
+- partial: C6(카테고리 이름 파일의 이동은 0023 트리거가 막아 재현 불가)
+- 해결: C5 툴팁(`f4c261d`)
+- Phase 20으로 이관: A4 실기기(M8), 터치 이동(M9)
+- FAIL: 없음
+
+### DB 테스트 실패 분류 (2026-12-22, 일회용 DB)
+
+| 파일 | 실패 | 분류 | 확인 |
+|---|---|---|---|
+| `tests/world-tree/public-read-cost.database.test.ts` | 6 | 환경: 30초 제한 초과(앞의 초과가 뒤 4건을 연쇄 실패시킴) | 제한 240초로 재실행 통과 |
+| `tests/uat/cleanup-uat-accounts.database.test.ts` | 1 | 환경: 30초 제한 초과 | 제한 240초로 재실행 통과 |
+| `tests/comments/foundation.database.test.ts` | 1 | 환경: 30초 제한 초과 | 제한 240초로 재실행 통과 |
+| `tests/mcp/read-boundary.database.test.ts` | 2 | 환경: 일회용 DB의 `ensure_world_tree` 등 3개 함수에 0039 권한 검사가 없음(0039 뒤 옛 정의로 덮인 흔적). 공유 DB는 해당 함수 모두 정상 | 일회용 DB에 0039의 검사 삽입 블록만 다시 실행한 뒤 통과 |
+| `tests/comments/phase29-integration.database.test.ts` | 1 | 테스트 결함: 0066의 필명 14일 제한보다 먼저 쓴 테스트 | 테스트 수정, 13/13 통과 |
 
 ## 에이전트 자동 확인 환경 (2026-10-25)
 
