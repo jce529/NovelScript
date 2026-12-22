@@ -27,6 +27,7 @@ export function WorkChapterList({ workId, chapters }: { workId: string; chapters
   const go = (next: number) => { setPage(next); setDraft(''); };
   const submitDraft = (event: React.FormEvent) => {
     event.preventDefault();
+    if (draft.trim() === '') return; // an empty submit keeps the current page
     const n = Number(draft);
     if (Number.isInteger(n)) go(n);
   };
