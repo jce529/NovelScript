@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import {
-  createWalletRefreshController, shouldRefreshWalletAfterChat, type WalletLoadResult, type WalletStatusState,
+  createWalletRefreshController, shouldRefreshWalletAfterChat, shouldRefreshWalletOnKeySourceChange, type WalletLoadResult, type WalletStatusState,
 } from '@/lib/ai/wallet-refresh';
 import { resolveChatOutcome } from '@/lib/ai/chat-request';
 
@@ -22,7 +22,7 @@ function setup() {
 }
 
 describe('wallet refresh controller', () => {
-  it('mount / workId / retry show loading then the result; focus / settled / regenerate refresh silently', async () => {
+  it('mount / workId / retry show loading then the result; focus / settled / regenerate / keySource refresh silently', async () => {
     for (const trigger of ['mount', 'workId', 'retry'] as const) {
       const t = setup();
       const p = t.controller.refresh(trigger);
@@ -30,7 +30,7 @@ describe('wallet refresh controller', () => {
       await p;
       expect(t.applied).toEqual([{ kind: 'loading' }, { kind: 'ok', balance: 10, recentDebit: 2 }]);
     }
-    for (const trigger of ['focus', 'settled', 'regenerate'] as const) {
+    for (const trigger of ['focus', 'settled', 'regenerate', 'keySource'] as const) {
       const t = setup();
       const p = t.controller.refresh(trigger);
       t.pending[0].resolve(ok(7));
@@ -84,8 +84,21 @@ describe('shouldRefreshWalletAfterChat', () => {
     expect(shouldRefreshWalletAfterChat(resolveChatOutcome({ ok: false, status: 'already_processed' }))).toBe(true);
   });
 
+  it('re-reads when the send was blocked for insufficient balance (BUG-05)', () => {
+    expect(shouldRefreshWalletAfterChat(resolveChatOutcome({ ok: false, status: 'failed', failureKind: 'insufficient_balance', remainingBalance: 0 }))).toBe(true);
+  });
+
   it('does not re-read for failures that never touched the wallet', () => {
     expect(shouldRefreshWalletAfterChat(resolveChatOutcome({ ok: false, status: 'failed', failureKind: 'unavailable' }))).toBe(false);
+  });
+});
+
+describe('shouldRefreshWalletOnKeySourceChange (BUG-05)', () => {
+  it('re-reads only when switching from the own key back to the service key', () => {
+    expect(shouldRefreshWalletOnKeySourceChange('byok', 'service')).toBe(true);
+    expect(shouldRefreshWalletOnKeySourceChange('service', 'byok')).toBe(false);
+    expect(shouldRefreshWalletOnKeySourceChange('service', 'service')).toBe(false);
+    expect(shouldRefreshWalletOnKeySourceChange('byok', 'byok')).toBe(false);
   });
 });
 
@@ -103,6 +116,12 @@ describe('panel and modal wiring (static, no provider/ledger access)', () => {
     expect((panel.match(/refreshWallet\('settled'\)/g) ?? []).length).toBe(3);
     expect(panel).toContain('onWalletRefresh={() => refreshWallet(\'regenerate\')}');
     expect(panel).toContain('<WalletBalanceGauge keySource={keySource}');
+  });
+
+  it('AiPanel re-reads on key-source change through one effect seeded with the initial value (BUG-05)', () => {
+    expect(panel).toContain('useRef<KeySource>(keySource)');
+    expect(panel).toMatch(/shouldRefreshWalletOnKeySourceChange\(previous, keySource\)\) refreshWallet\('keySource'\);\s*\}, \[keySource\]\);/);
+    expect((panel.match(/refreshWallet\('keySource'\)/g) ?? []).length).toBe(1);
   });
 
   it('modal calls onWalletRefresh on both the resolve and the throw path of regeneration', () => {

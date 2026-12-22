@@ -35,7 +35,7 @@ import type { KbCategory } from '@/lib/kb/categories';
 import { chatAction } from '../actions';
 import { loadAiWalletStatusAction } from '@/app/studio/ai-wallet-actions';
 import {
-  createWalletRefreshController, shouldRefreshWalletAfterChat,
+  createWalletRefreshController, shouldRefreshWalletAfterChat, shouldRefreshWalletOnKeySourceChange,
   type WalletRefreshController, type WalletRefreshTrigger, type WalletStatusState,
 } from '@/lib/ai/wallet-refresh';
 import { WalletBalanceGauge } from './WalletBalanceGauge';
@@ -196,6 +196,15 @@ export function AiPanel({ workId, chapterId, nodeId, content, defaultGenre, defa
       walletControllerRef.current = null;
     };
   }, [workId]);
+
+  // BUG-05: every byok -> service path (model picker, replacement consent) re-reads the wallet silently.
+  // The ref starts at the initial value, so the first render never adds a second read to 'mount'.
+  const previousKeySourceRef = useRef<KeySource>(keySource);
+  useEffect(() => {
+    const previous = previousKeySourceRef.current;
+    previousKeySourceRef.current = keySource;
+    if (shouldRefreshWalletOnKeySourceChange(previous, keySource)) refreshWallet('keySource');
+  }, [keySource]);
 
   const currentSelectionBlockReason = selectionBlockReason(availabilityStatus, canUseSelection({ providerId, model, keySource }));
   const selectionBlockedMessage = currentSelectionBlockReason ?? attemptBlockedReason;
