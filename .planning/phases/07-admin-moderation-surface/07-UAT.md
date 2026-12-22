@@ -161,12 +161,12 @@ Both require logging in as the *sanctioned* user, which the single OAuth admin a
 
 | ID | 심각도 | 내용 | 상태 |
 |---|---|---|---|
-| BUG-10 | low | 390px에서 관리자 탭 이름이 "댓글 신/고"처럼 단어 중간에 꺾임 | open, `bugs/BUG-10-admin-tab-label-wrap.md`. 수정 방향 사용자 확인 대기 |
-| BUG-11 | low | 제재 이력의 기간 변경 항목에 같은 사유가 두 번 표시됨 | open, `bugs/BUG-11-duration-change-duplicate-reasons.md`. 수정 방향 사용자 확인 대기 |
+| BUG-10 | low | 390px에서 관리자 탭 이름이 "댓글 신/고"처럼 단어 중간에 꺾임 | open, `bugs/BUG-10-admin-tab-label-wrap.md`. 코드 수정됨, 병합 뒤 화면 확인 대기 |
+| BUG-11 | low | 제재 이력의 기간 변경 항목에 같은 사유가 두 번 표시됨 | open, `bugs/BUG-11-duration-change-duplicate-reasons.md`. 코드 수정됨, 병합 뒤 화면 확인 대기 |
 | 관찰 | — | 충돌 안내의 `새로고침`을 누르면 값은 갱신되지만 안내 문구가 창에 그대로 남음 | 기록만 |
 | 관찰 | — | 관리자가 없는 신고·재검토 ID를 요청하면 HTTP 상태가 200이다(신고 쪽 화면은 404로 표시, §Results 3에는 404로 기록). `app/admin/loading.tsx` 때문에 응답이 먼저 시작돼서로 보인다(원인 미검증). 비로그인은 404 | 기록만 |
 
 ### 사용자가 할 것
 
 1. **07-15 승인** — 승인하면 SUMMARY를 만든다. 테스트로만 확인한 항목은 위 표의 PASS(DB)·PASS(단위) 행이다.
-2. **BUG-10·BUG-11 수정 여부 결정** — BUG-10은 A 탭 줄 가로 스크롤, B 여백 축소와 단어 단위 줄바꿈 중에서 고른다.
+2. **BUG-10·BUG-11 화면 확인** — 코드는 고쳤다(BUG-10은 B안). 이 브랜치를 병합한 뒤 `/admin` 탭과 `UAT검수작가` 제재 이력을 확인하면 버그 문서를 닫는다.
