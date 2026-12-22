@@ -161,11 +161,20 @@ export function SanctionTimeline({ entries }: { entries: AdminSanctionHistoryEnt
               <EndsAt value={item.previousEndsAt} empty="영구 또는 알 수 없음" /> →{' '}
               <EndsAt value={item.newEndsAt} empty="해제" />
             </p>
-            {item.entries.map((entry) => (
-              <div key={entry.id} data-audit-id={entry.adminActionId ?? undefined} className="flex flex-col gap-1">
-                <Reasons entry={entry} />
-              </div>
-            ))}
+            {item.entries.map((entry, index) => {
+              // Both rows of one change carry the same reasons: show them once, keep both audit ids.
+              const repeated = item.entries
+                .slice(0, index)
+                .some((seen) => seen.internalNote === entry.internalNote && seen.publicReason === entry.publicReason);
+              const auditId = entry.adminActionId ?? undefined;
+              return repeated ? (
+                <div key={entry.id} data-audit-id={auditId} hidden />
+              ) : (
+                <div key={entry.id} data-audit-id={auditId} className="flex flex-col gap-1">
+                  <Reasons entry={entry} />
+                </div>
+              );
+            })}
           </li>
         )
       )}
