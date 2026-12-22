@@ -39,3 +39,10 @@ files:
 ## 검증
 - `tests/ai/chat-request-lifecycle.test.ts`·`tests/ai/wallet-refresh.test.ts`에 잔액 부족 → 갱신 사례 추가.
 - 브라우저에서 위 재현 순서로 0이 보이는지 확인.
+
+## 적용 내용 (2026-12-22, `/bug-execute`)
+- `lib/ai/chat-request.ts`: 일반 실패 분기에서 `failureKind`가 `insufficient_balance`일 때만 `refreshBalance: true`. 다른 실패는 그대로 false. 이 값을 함께 쓰는 `router.refresh()`도 거절·이미 처리됨 알림과 똑같이 실행된다.
+- `lib/ai/wallet-refresh.ts`: 로딩 표시 없는 `keySource` 트리거와 `shouldRefreshWalletOnKeySourceChange`(byok → service만 true) 추가.
+- `AiPanel.tsx`: `keySource`를 지켜보는 effect 하나로 다시 조회한다. 모델 선택, 대체 모델 동의(`handleUseServiceKey`), 대체 전송 성공 경로를 모두 포함한다. 이전 값 ref가 초기값으로 시작하므로 첫 렌더에는 `mount` 조회만 나간다.
+- 테스트: 위 검증 절의 두 파일에 잔액 부족 → 갱신, 전환 판정, 조용한 갱신, 패널 연결(소스 문자열 검사) 사례 추가. `tests/ai` 단위 테스트 1005개와 `tsc --noEmit` 통과.
+- 남은 확인: 브라우저 재현 순서로 게이지가 0이 되는지는 아직 확인하지 않았다. 확인 전까지 `status: open`을 유지한다.

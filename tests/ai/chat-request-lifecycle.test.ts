@@ -184,6 +184,13 @@ describe('resolveChatOutcome', () => {
     expect(n).toMatchObject({ retryable: false, removeUserTurn: true, restoreInput: true });
   });
 
+  it('only insufficient_balance refreshes the balance among general failures (BUG-05)', () => {
+    expect(notice({ ok: false, status: 'failed', failureKind: 'insufficient_balance' }).refreshBalance).toBe(true);
+    for (const failureKind of ['rate_limited', 'credit_exhausted', 'unavailable', 'config', 'settlement', 'generation_in_progress', 'unknown'] as const) {
+      expect(notice({ ok: false, status: 'failed', failureKind }).refreshBalance).toBe(false);
+    }
+  });
+
   it.each(['write_denied', 'unauthenticated', 'invalid_input'] as const)('%s uses server error text', (kind) => {
     const n = notice({ ok: false, status: 'failed', failureKind: kind, error: '이용이 제한된 계정이에요' });
     expect(n.title).toBe('이용이 제한된 계정이에요');

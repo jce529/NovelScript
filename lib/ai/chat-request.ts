@@ -269,7 +269,8 @@ export function resolveChatOutcome(result: ChatResult, providerId?: ProviderId):
       retryable,
       removeUserTurn: !retryable,
       restoreInput: !retryable,
-      refreshBalance: false,
+      // Blocked for lack of balance: the gauge must show the balance that caused the block (BUG-05).
+      refreshBalance: kind === 'insufficient_balance',
     },
   };
 }

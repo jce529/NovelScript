@@ -1,5 +1,6 @@
 /** Client-safe wallet-status refresh controller (04-11). Read-only: never sends to a provider or writes a ledger row. */
 import type { ChatOutcome } from '@/lib/ai/chat-request';
+import type { KeySource } from '@/lib/ai/providers/selection';
 
 export type WalletStatusState =
   | { kind: 'loading' }
@@ -8,8 +9,8 @@ export type WalletStatusState =
 
 export type WalletLoadResult = { ok: true; balance: number; recentDebit: number } | { ok: false; error: string };
 
-/** mount/workId/retry show the loading state; focus/settled/regenerate refresh silently in the background. */
-export type WalletRefreshTrigger = 'mount' | 'workId' | 'retry' | 'focus' | 'settled' | 'regenerate';
+/** mount/workId/retry show the loading state; focus/settled/regenerate/keySource refresh silently in the background. */
+export type WalletRefreshTrigger = 'mount' | 'workId' | 'retry' | 'focus' | 'settled' | 'regenerate' | 'keySource';
 
 const VISIBLE_LOADING: ReadonlySet<WalletRefreshTrigger> = new Set(['mount', 'workId', 'retry']);
 export const WALLET_LOAD_FAILED = '지갑 잔액을 불러오지 못했어요.';
@@ -48,6 +49,11 @@ export function createWalletRefreshController(deps: {
       deps.apply(state);
     },
   };
+}
+
+/** Whether a key-source change makes the wallet gauge visible again (own key -> service key), so it must be re-read. */
+export function shouldRefreshWalletOnKeySourceChange(previous: KeySource, next: KeySource): boolean {
+  return previous === 'byok' && next === 'service';
 }
 
 /** Whether a finished chat attempt should re-read the wallet. null = response lost / settlement error. */
