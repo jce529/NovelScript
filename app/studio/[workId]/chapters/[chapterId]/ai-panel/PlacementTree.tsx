@@ -1,11 +1,13 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   DndContext, DragOverlay, KeyboardSensor, PointerSensor, TouchSensor,
   useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent, type DragStartEvent,
 } from '@dnd-kit/core';
 import { FileText, FilePlus2, Folder, GripVertical } from 'lucide-react';
+import { innermostRegion } from '@/components/studio/drop-region';
 import { buildTree, type FlatKbNode, type TreeNode } from '@/lib/kb/tree';
 
 const TRAY_ID = 'tray';
@@ -60,7 +62,7 @@ export function PlacementTree({ nodes, files, placement, suggested, onMove, disa
   }
 
   return (
-    <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd} onDragCancel={() => setActiveName(null)}>
+    <DndContext sensors={sensors} collisionDetection={innermostRegion} onDragStart={handleDragStart} onDragEnd={handleDragEnd} onDragCancel={() => setActiveName(null)}>
       <div className="flex flex-col gap-2">
         <Tray names={unplaced} disabled={disabled} />
         <ul className="max-h-72 overflow-y-auto rounded-md border border-border py-1 text-sm" aria-label="문서 배치 트리">
@@ -69,9 +71,11 @@ export function PlacementTree({ nodes, files, placement, suggested, onMove, disa
           ))}
         </ul>
       </div>
-      <DragOverlay>
-        {activeName ? <PendingChip name={activeName} dragging /> : null}
-      </DragOverlay>
+      {/* 대화상자는 translate로 가운데 정렬돼 fixed 기준점이 바뀐다. body에 그려야 칩이 포인터를 따라간다. */}
+      {activeName !== null && createPortal(
+        <DragOverlay dropAnimation={null} className="pointer-events-none"><PendingChip name={activeName} dragging /></DragOverlay>,
+        document.body,
+      )}
     </DndContext>
   );
 }
@@ -102,10 +106,10 @@ function FolderRow({ node, depth, filesByFolder, suggested, placement, disabled 
   const pending = filesByFolder[node.id] ?? [];
 
   return (
-    <li>
+    // 폴더는 자기 줄과 안에 든 문서 줄까지 전체가 놓는 자리다. 겹치면 가장 안쪽 폴더가 받는다.
+    <li ref={isFolder ? setNodeRef : undefined} className={isOver ? 'rounded-md bg-primary/10 ring-1 ring-inset ring-primary' : undefined}>
       <div
-        ref={isFolder ? setNodeRef : undefined}
-        className={`flex h-8 items-center gap-1 px-2 ${isOver ? 'bg-primary/10 ring-1 ring-primary' : ''} ${isFolder ? '' : 'text-muted-foreground'}`}
+        className={`flex h-8 items-center gap-1 px-2 ${isFolder ? '' : 'text-muted-foreground'}`}
         style={{ paddingLeft: 8 + depth * 16 }}
       >
         {isFolder ? <Folder size={16} /> : <FileText size={16} />}

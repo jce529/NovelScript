@@ -38,6 +38,10 @@ export function StudioPane({
     }
   }, [view.inert, activePane]);
 
+  // next/link calls preventDefault() on every client navigation before the click bubbles up here, so
+  // remember whether the click was already cancelled when it entered the pane.
+  const cancelledBefore = useRef(false);
+
   const setRefs = (node: HTMLDivElement | null) => {
     innerRef.current = node;
     if (typeof ref === 'function') ref(node);
@@ -60,7 +64,7 @@ export function StudioPane({
             }
           }
           const same = isSameDocumentActivation({
-            defaultPrevented: e.defaultPrevented,
+            defaultPrevented: cancelledBefore.current,
             button: e.button,
             metaKey: e.metaKey,
             ctrlKey: e.ctrlKey,
@@ -84,6 +88,7 @@ export function StudioPane({
       id={domId ? studioPaneDomId(pane) : undefined}
       aria-hidden={view.ariaHidden}
       inert={view.inert || undefined}
+      onClickCapture={pane === 'tree' ? (e) => { cancelledBefore.current = e.defaultPrevented; } : undefined}
       onClick={onClick}
       className={[view.className, aiClass, className].filter(Boolean).join(' ')}
     >

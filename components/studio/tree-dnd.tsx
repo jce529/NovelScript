@@ -5,12 +5,13 @@ import { createContext, useContext, useId, useMemo, useState, useTransition } fr
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import {
-  DndContext, DragOverlay, KeyboardSensor, PointerSensor, pointerWithin, rectIntersection,
+  DndContext, DragOverlay, KeyboardSensor, PointerSensor,
   useDraggable, useDroppable, useSensor, useSensors,
-  type Announcements, type CollisionDetection, type DragEndEvent, type DragOverEvent,
+  type Announcements, type DragEndEvent, type DragOverEvent,
   type DragStartEvent, type PointerSensorOptions,
 } from '@dnd-kit/core';
 import { BookOpen, FileText } from 'lucide-react';
+import { innermostRegion } from '@/components/studio/drop-region';
 import type { ChapterLeaf, TreeNode } from '@/lib/kb/tree';
 import {
   DROP, MOVE_COPY, flattenTree, nodeMapOf, resolveDrop, type DragItem, type DropDecision, type MoveNode,
@@ -68,12 +69,6 @@ class MousePenSensor extends PointerSensor {
     },
   }];
 }
-
-// Pointer first; the keyboard sensor has no pointer, so fall back to rectangle overlap.
-const collision: CollisionDetection = (args) => {
-  const byPointer = pointerWithin(args);
-  return byPointer.length > 0 ? byPointer : rectIntersection(args);
-};
 
 const itemOf = (data: unknown) => (data && typeof data === 'object' && 'kind' in data ? (data as DragItem) : null);
 
@@ -144,7 +139,7 @@ export function TreeDndProvider({
     <TreeMoveContext.Provider value={data}>
       <DragStateContext.Provider value={dragState}>
         <DndContext
-          id={dndId} sensors={sensors} collisionDetection={collision}
+          id={dndId} sensors={sensors} collisionDetection={innermostRegion}
           onDragStart={onDragStart} onDragOver={onDragOver} onDragEnd={onDragEnd} onDragCancel={reset}
           accessibility={{
             announcements,
@@ -216,7 +211,9 @@ export function useTreeDrag(item: DragItem | null) {
   };
 }
 
-/** Droppable binding + drag-over look for a folder row or section header (`dropId` null = not a target). */
+/** Droppable binding + drag-over look for a folder or section (`dropId` null = not a target). `setNodeRef` and
+ * `regionClassName` go on the element wrapping the header row and its contents, so the whole area takes the
+ * drop; `className` and `hint` go on the header row. */
 export function useTreeDrop(dropId: string | null) {
   const state = useContext(DragStateContext);
   const fallbackId = useId();
@@ -226,10 +223,11 @@ export function useTreeDrop(dropId: string | null) {
   const isOver = dragging && dropId !== null && state.overId === dropId;
   const valid = Boolean(decision?.ok && !decision.noop);
   let className = '';
+  let regionClassName = '';
   let hint: React.ReactNode = null;
   if (dragging) {
     if (isOver && valid) {
-      className = ' outline-2 -outline-offset-2 outline-[#4f3cf5] bg-[#ede9fe]';
+      regionClassName = ' rounded-md outline-2 -outline-offset-2 outline-[#4f3cf5] bg-[#ede9fe]';
       hint = <span className="pointer-events-none absolute right-2 shrink-0 whitespace-nowrap text-xs font-medium text-[#4f3cf5]">여기로 이동</span>;
     } else if (!valid) {
       className = ' opacity-40';
@@ -238,7 +236,7 @@ export function useTreeDrop(dropId: string | null) {
       }
     }
   }
-  return { setNodeRef: droppable.setNodeRef, className, hint, title: dragging && !valid ? decision?.message ?? undefined : undefined };
+  return { setNodeRef: droppable.setNodeRef, className, regionClassName, hint, title: dragging && !valid ? decision?.message ?? undefined : undefined };
 }
 
 /** Rows that are never drop targets (documents, chapters) dim while something is being dragged. */

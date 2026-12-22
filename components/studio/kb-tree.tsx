@@ -34,24 +34,23 @@ const folderDropId = (node: TreeNode): string | null => {
   return node.category === '회차' ? DROP.chapterFolder(node.id) : DROP.kbFolder(node.id);
 };
 
-/** Merges a row's drag + drop bindings into one stable ref and the look while dragging. */
+/** A row's drag bindings and look, plus the drop region (`region`) for the `<li>` around a folder's contents. */
 function useRowDnd(item: DragItem | null, dropId: string | null) {
   const drag = useTreeDrag(item);
   const drop = useTreeDrop(dropId);
   const dim = useDragDim(drag.isDragging);
   const { setNodeRef: setDragRef, setActivatorNodeRef } = drag;
-  const { setNodeRef: setDropRef } = drop;
   const ref = useCallback((el: HTMLDivElement | null) => {
     setDragRef(el);
     setActivatorNodeRef(el);
-    setDropRef(el);
-  }, [setDragRef, setActivatorNodeRef, setDropRef]);
+  }, [setDragRef, setActivatorNodeRef]);
   const bindings = useMemo<RowBindings>(
     () => ({ ref, listeners: drag.listeners, attributes: drag.attributes, overlay: drop.hint }),
     [ref, drag.listeners, drag.attributes, drop.hint],
   );
   const look = drag.isDragging ? drag.className : dropId ? drop.className : dim;
-  return { bindings, look, title: drop.title };
+  const region = dropId ? { ref: drop.setNodeRef, className: drop.regionClassName.trim() || undefined } : {};
+  return { bindings, look, title: drop.title, region };
 }
 
 export function KbTree({
@@ -96,7 +95,7 @@ function TreeRow({
   const dnd = useRowDnd(kbDragItem(node), folderDropId(node));
 
   return (
-    <li>
+    <li {...dnd.region}>
       <KbNodeMenu
         workId={workId}
         node={node}

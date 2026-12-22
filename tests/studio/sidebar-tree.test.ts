@@ -36,10 +36,11 @@ describe('SidebarGroup (collapsible tree groups)', () => {
     const html = renderToStaticMarkup(createElement(SidebarGroup, { id: 'g1', label: '작품 폴더', kind: 'root', icon: 'work', aside: '내 작품' },
       createElement('p', null, '내용')));
     expect(html).toContain('aria-expanded="true"');
-    expect(html).toContain('aria-controls="sidebar-group-g1"');
+    const id = html.match(/aria-controls="([^"]+)"/)![1];
+    expect(html).toContain(`id="${id}"`);
     expect(html).toContain('작품 폴더');
     expect(html).toContain('내 작품');
-    expect(html).not.toMatch(/id="sidebar-group-g1"[^>]*hidden/);
+    expect(html).not.toMatch(/role="group"[^>]*hidden|hidden[^>]*role="group"/);
     expect(html).toContain('<p>내용</p>');
   });
 
@@ -47,7 +48,7 @@ describe('SidebarGroup (collapsible tree groups)', () => {
     const html = renderToStaticMarkup(createElement(SidebarGroup, { id: 'tpl', label: '템플릿', defaultOpen: false, badge: '기본 5 · 내 2' },
       createElement('p', null, '내용')));
     expect(html).toContain('aria-expanded="false"');
-    expect(html).toMatch(/id="sidebar-group-tpl"[^>]*hidden/);
+    expect(html).toMatch(/<div id="[^"]+" hidden="" role="group"/);
     expect(html).toContain('기본 5 · 내 2');
   });
 

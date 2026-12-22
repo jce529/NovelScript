@@ -53,6 +53,7 @@ export function getPanePresentation(pane: StudioPaneId, activePane: StudioPaneId
 }
 
 export interface ActivationInfo {
+  /** Cancelled before it reached the pane; next/link's own preventDefault() does not count. */
   defaultPrevented: boolean;
   button: number;
   metaKey: boolean;

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import Link from 'next/link';
 import { BookOpen, ChevronDown, ChevronRight, UserRound } from 'lucide-react';
 import { folderPresentation } from '@/lib/kb/kb-node-menu-controller';
@@ -29,16 +29,16 @@ export function SidebarGroup({
   const presentation = folderPresentation(collapsed, id);
   const expanded = presentation.visible;
   const setExpanded = (next: boolean) => setCollapsed(next ? new Set() : new Set([id]));
-  const contentId = `sidebar-group-${id}`;
-  const { setNodeRef: setDropRef, className: dropLook, hint: dropHint, title: dropTitle } = useTreeDrop(dropId ?? null);
+  // The sidebar is rendered twice (desktop + mobile pane), so the id must be per instance.
+  const contentId = useId();
+  const { setNodeRef: setDropRef, className: dropLook, regionClassName, hint: dropHint, title: dropTitle } = useTreeDrop(dropId ?? null);
   const dropClass = dropId ? dropLook : '';
   const Icon = icon ? ICONS[icon] : null;
   const isRoot = kind === 'root';
 
   return (
-    <div data-sidebar-group={id} className="flex flex-col">
+    <div ref={setDropRef} data-sidebar-group={id} className={`flex flex-col${regionClassName}`}>
       <div
-        ref={setDropRef}
         className={`group/row relative flex h-8 items-center gap-1 pr-2 text-sm max-lg:h-10${dropClass}`}
         style={{ paddingLeft: isRoot ? 8 : 28 }}
         data-drop-id={dropId}
