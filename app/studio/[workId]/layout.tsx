@@ -111,8 +111,6 @@ export default async function WorkLayout({
           >
             <KbTemplateSection defaults={sections.defaultTemplates} mine={sections.myTemplates} workId={workId} baseDepth={2} />
           </SidebarGroup>
-
-          <ReviewQueueNavLink workId={workId} count={pendingCount} />
         </SidebarGroup>
 
         <SidebarGroup id="account"kind="root" icon="account" label="계정 폴더" aside="모든 작품 공용">
@@ -129,6 +127,8 @@ export default async function WorkLayout({
             <KbTree nodes={sections.sharedFolders} chaptersByFolderId={{}} workId={workId} baseDepth={2} />
           </SidebarGroup>
         </SidebarGroup>
+
+        <ReviewQueueNavLink workId={workId} count={pendingCount} />
       </nav>
       </TreeDndProvider>
     </>
