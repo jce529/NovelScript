@@ -6,7 +6,10 @@ import { TocBadge } from '@/components/reader/toc-sheet';
 import { paginateChapters } from '@/lib/reader/work-detail';
 import type { PublicChapterListItem } from '@/lib/chapters/actions';
 
-/** 10 chapters per page, 5-page button groups, page-number input. Keeps original chapter numbers. */
+/**
+ * 10 chapters per page, 5-page button groups, page-number input. Keeps original chapter numbers.
+ * 이전/다음 move one page; the button group follows the current page (2026-12-22 user decision).
+ */
 export function WorkChapterList({ workId, chapters }: { workId: string; chapters: PublicChapterListItem[] }) {
   const [page, setPage] = useState(1);
   const [draft, setDraft] = useState('');
@@ -27,8 +30,6 @@ export function WorkChapterList({ workId, chapters }: { workId: string; chapters
     const n = Number(draft);
     if (Number.isInteger(n)) go(n);
   };
-  const firstButton = view.buttons[0];
-  const lastButton = view.buttons[view.buttons.length - 1];
 
   return (
     <div className="flex flex-col gap-3">
@@ -47,15 +48,15 @@ export function WorkChapterList({ workId, chapters }: { workId: string; chapters
       </ul>
       {view.pageCount > 1 && (
         <nav aria-label="회차 페이지" className="flex flex-wrap items-center justify-center gap-1 text-sm">
-          <button type="button" aria-label="이전 페이지 묶음" disabled={firstButton === 1}
-            onClick={() => go(firstButton - 1)} className="h-8 rounded-lg px-2 disabled:text-muted-foreground">이전</button>
+          <button type="button" aria-label="이전 페이지" disabled={view.page <= 1}
+            onClick={() => go(view.page - 1)} className="h-8 rounded-lg px-2 hover:bg-muted disabled:text-muted-foreground disabled:hover:bg-transparent">이전</button>
           {view.buttons.map((n) => (
             <button key={n} type="button" aria-current={n === view.page ? 'page' : undefined}
               onClick={() => go(n)}
               className={`h-8 min-w-8 rounded-lg px-2 ${n === view.page ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}>{n}</button>
           ))}
-          <button type="button" aria-label="다음 페이지 묶음" disabled={lastButton === view.pageCount}
-            onClick={() => go(lastButton + 1)} className="h-8 rounded-lg px-2 disabled:text-muted-foreground">다음</button>
+          <button type="button" aria-label="다음 페이지" disabled={view.page >= view.pageCount}
+            onClick={() => go(view.page + 1)} className="h-8 rounded-lg px-2 hover:bg-muted disabled:text-muted-foreground disabled:hover:bg-transparent">다음</button>
           <form onSubmit={submitDraft} className="ml-2 flex items-center gap-1">
             <input aria-label="페이지 번호" inputMode="numeric" value={draft} onChange={(e) => setDraft(e.target.value)}
               placeholder={`${view.page}/${view.pageCount}`} className="h-8 w-16 rounded-lg border border-border bg-background px-2 text-center" />
