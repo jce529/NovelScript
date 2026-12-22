@@ -86,4 +86,4 @@ Folded into Plan 04-01 (Wave 1) rather than a separate Wave 0, since the mockabl
 |---|---|---|
 | 단위 | `npx vitest run --project unit tests/ai` | 통과 (전체 unit 4644/4644) |
 | 실DB RLS | `npx vitest run --project db tests/ai/work-instructions.database.test.ts` (일회용 DB) | 5/5 |
-| 브라우저 | `04-HUMAN-UAT.md` "04-12 체크포인트" | 전 항목 PASS, 사용자 승인 대기 |
+| 브라우저 | `04-HUMAN-UAT.md` "04-12 체크포인트" | 전 항목 PASS, 사용자 승인 |

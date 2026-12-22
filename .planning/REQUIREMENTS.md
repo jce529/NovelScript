@@ -31,7 +31,7 @@
 
 - [x] **EDIT-01**: Writer can insert `@`-mention references to KB documents via autocomplete search by name/type
 - [x] **EDIT-02**: Writer can see a visible list of currently-mentioned/in-context documents before generating
-- [ ] **EDIT-03**: Writer can select one of 3 tone presets (초보자/중급자/자유형), with 자유형 offering a custom-instruction textarea
+- [x] **EDIT-03**: Writer can select one of 3 tone presets (초보자/중급자/자유형), with 자유형 offering a custom-instruction textarea
 - [x] **EDIT-04**: Writer can trigger AI generation that sends mentioned KB docs + preset + instruction to Gemini and inserts the result into the canvas
 - [x] **EDIT-05**: Writer sees a token/cost estimate before generating
 
@@ -352,9 +352,9 @@ Explicitly excluded. Documented to prevent scope creep.
 | KB-05 | Phase 04.1 | Complete |
 | EDIT-01 | Phase 4 | Complete |
 | EDIT-02 | Phase 4 | Complete |
-| EDIT-03 | Phase 4 | Code complete (04-12 실제 키·브라우저 pending; 자유형 지시 입력·서버 전달 구현 04-09·04-10) |
-| EDIT-04 | Phase 4 | Complete (live GEMINI_API_KEY UAT pending) |
-| EDIT-05 | Phase 4 | Complete (live GEMINI_API_KEY UAT pending) |
+| EDIT-03 | Phase 4 | Complete (04-12 승인 2026-12-22) |
+| EDIT-04 | Phase 4 | Complete (실제 Gemini 키 UAT 통과 2026-12-22) |
+| EDIT-05 | Phase 4 | Complete (1,000+1,000 토큰 기준 예시 비용 표시; countTokens 사전 추정은 2026-09-18 결정으로 제외) |
 | CONT-01 | Phase 2 | Complete |
 | CONT-02 | Phase 2 | Complete |
 | CONT-03 | Phase 2 | Complete |
@@ -513,7 +513,7 @@ Explicitly excluded. Documented to prevent scope creep.
 - 내서재(LIB, 2026-11-18): 5 defined / mapped 5 (Phase 22)
 - 랭킹 목록(RANK, 2026-11-18): 4 defined / mapped 4 (Phase 23)
 - 출시 게이트(LEGAL): 4 total / mapped 4 (phase 아님, ROADMAP "Launch Gate" 절)
-- Reopened(청사진 갭, 2026-10-12): KB-01·02는 2026-10-19 실DB·브라우저 검증을 통과해 Complete로 복구. ADMIN-01~03은 07-15 승인(2026-12-22)으로 Complete 복구, PROV-05·COST-02는 10-10·11-12 승인(2026-12-22)으로 Complete 복구. READ-01~04, STUDIO-04, PAY-01·03, WTREE-01~08·10은 보완 코드 완료·실DB/브라우저 검증 대기(체크박스 해제 유지). EDIT-03은 04-09·04-10으로 자유형 지시 입력·전달을 구현해 코드 완료(04-12 대기). PAY-02는 Phase 6이 GSD 밖이라 아직 Reopened. 구현·검증 기록은 유효
+- Reopened(청사진 갭, 2026-10-12): KB-01·02는 2026-10-19 실DB·브라우저 검증을 통과해 Complete로 복구. ADMIN-01~03은 07-15 승인(2026-12-22)으로 Complete 복구, PROV-05·COST-02는 10-10·11-12 승인(2026-12-22)으로 Complete 복구. READ-01~04, STUDIO-04, PAY-01·03, WTREE-01~08·10은 보완 코드 완료·실DB/브라우저 검증 대기(체크박스 해제 유지). EDIT-03은 04-09·04-10으로 자유형 지시 입력·전달을 구현했고 04-12 승인(2026-12-22)으로 Complete 복구. PAY-02는 Phase 6이 GSD 밖이라 아직 Reopened. 구현·검증 기록은 유효
 - 전체: 130 mapped, 0 unmapped ✓ (see .planning/ROADMAP.md)
 
 ---

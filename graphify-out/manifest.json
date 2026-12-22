@@ -906,21 +906,21 @@
     "semantic_hash": ""
   },
   ".planning/REQUIREMENTS.md": {
-    "mtime": 1797938047.2399738,
-    "seen": 1797938098.2677057,
-    "ast_hash": "aa4ba7dbcdd6094a1a4ba573867660e7",
+    "mtime": 1797939971.29723,
+    "seen": 1797940013.6731248,
+    "ast_hash": "e16a3c0442557651a53d1b6bff7e1151",
     "semantic_hash": ""
   },
   ".planning/ROADMAP.md": {
-    "mtime": 1797938047.2384703,
-    "seen": 1797938098.2677073,
-    "ast_hash": "e7f30ba91c4b33d484873d95a69b7c8f",
+    "mtime": 1797939971.29723,
+    "seen": 1797940013.673126,
+    "ast_hash": "93dd611d3239269f4056d5c4481ae1db",
     "semantic_hash": ""
   },
   ".planning/STATE.md": {
-    "mtime": 1797938047.2595048,
-    "seen": 1797938098.2677088,
-    "ast_hash": "83e0e14576594c5de40a2d0c33239d92",
+    "mtime": 1797939971.2992284,
+    "seen": 1797940013.6731265,
+    "ast_hash": "562ac40556411e29ca48225934003904",
     "semantic_hash": ""
   },
   ".planning/phases/01-foundation-wallet-infrastructure/01-01-PLAN.md": {
@@ -1260,9 +1260,9 @@
     "semantic_hash": ""
   },
   ".planning/phases/04-ai-gateway-mention-based-generation/04-HUMAN-UAT.md": {
-    "mtime": 1797933328.4796088,
-    "seen": 1797933364.773074,
-    "ast_hash": "44415c995083cdd2006f34eaaa997768",
+    "mtime": 1797939971.294716,
+    "seen": 1797940013.673415,
+    "ast_hash": "97856b20bdaf48411505618052827f63",
     "semantic_hash": ""
   },
   ".planning/phases/04-ai-gateway-mention-based-generation/04-RESEARCH.md": {
@@ -1272,21 +1272,21 @@
     "semantic_hash": ""
   },
   ".planning/phases/04-ai-gateway-mention-based-generation/04-UI-SPEC.md": {
-    "mtime": 1790604935.5470176,
-    "seen": 1797564979.3830953,
-    "ast_hash": "ab7a40875641bbb5c0c3420a5a3fc587",
+    "mtime": 1797939906.438,
+    "seen": 1797940013.6734176,
+    "ast_hash": "6576d7320c5cb5b3dcbce8b98893e17f",
     "semantic_hash": ""
   },
   ".planning/phases/04-ai-gateway-mention-based-generation/04-VALIDATION.md": {
-    "mtime": 1788069147.4420798,
-    "seen": 1797564979.3830962,
-    "ast_hash": "d832da1b699adb05fd820195744d8c2c",
+    "mtime": 1797939971.295221,
+    "seen": 1797940013.6734188,
+    "ast_hash": "3dfaa27d5758e0ee31f12de6a7921588",
     "semantic_hash": ""
   },
   ".planning/phases/04-ai-gateway-mention-based-generation/04-VERIFICATION.md": {
-    "mtime": 1788075393.8698044,
-    "seen": 1797564979.3830974,
-    "ast_hash": "d5ebe0862ae957d0e296d82afbb7e916",
+    "mtime": 1797939971.295221,
+    "seen": 1797940013.67342,
+    "ast_hash": "303ba47384b936ce704ff4f3e0abcebe",
     "semantic_hash": ""
   },
   ".planning/phases/04-ai-gateway-mention-based-generation/deferred-items.md": {
@@ -1470,9 +1470,9 @@
     "semantic_hash": ""
   },
   "docs/SSOT-PLANNING-IMPLEMENTATION.md": {
-    "mtime": 1797938053.523849,
-    "seen": 1797938098.268798,
-    "ast_hash": "8353fc8d3acf70f1d82a0a76119cf740",
+    "mtime": 1797939971.2982285,
+    "seen": 1797940013.6739528,
+    "ast_hash": "e7025adb1ad9cb132535327a73f4e56d",
     "semantic_hash": ""
   },
   "docs/Template/\uc0ac\uac74 \ud15c\ud50c\ub9bf.md": {
@@ -3414,8 +3414,8 @@
     "semantic_hash": ""
   },
   "lib/ai/providers/gemini.ts": {
-    "mtime": 1797931072.6790242,
-    "seen": 1797933364.772417,
+    "mtime": 1797939830.624689,
+    "seen": 1797940013.6725974,
     "ast_hash": "8ba4557a0a64d1a466d0cbea8f42e1fb",
     "semantic_hash": ""
   },
@@ -13041,6 +13041,12 @@
     "mtime": 1797938047.2354014,
     "seen": 1797938098.2682698,
     "ast_hash": "52822fa8a3800c970087f56531982028",
+    "semantic_hash": ""
+  },
+  ".planning/phases/04-ai-gateway-mention-based-generation/04-12-SUMMARY.md": {
+    "mtime": 1797939971.2937152,
+    "seen": 1797940013.6734104,
+    "ast_hash": "066d17525b9d7f2a6fe1e5dd6e9457cc",
     "semantic_hash": ""
   }
 }

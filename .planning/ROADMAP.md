@@ -22,7 +22,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 1: Foundation & Wallet Infrastructure** - Auth works, and the token wallet/ledger is proven safe with fake credits before anything real touches it (completed 2026-08-29)
 - [x] **Phase 2: Studio Core (Writer Loop, No AI)** - Writers build a knowledge base and draft/publish chapters without AI involved (completed 2026-08-29) — 재개(청사진 갭, 2026-10-12: 기본 템플릿 정책·우클릭·패널 접기) 보완 완료 2026-10-19
 - [x] **Phase 3: Reader Core (Reading Loop, No Payment)** - Readers discover and read published chapters end-to-end, all free at this stage (completed 2026-08-30; 재개 보완 완료 2026-12-22, 실제 터치 기기 확인은 Phase 20)
-- [ ] **Phase 4: AI Gateway (Mention-Based Generation)** - Writers generate AI-assisted prose from mentioned KB docs, with cost guardrails from the start (completed 2026-08-30 — live GEMINI_API_KEY round-trip deferred, see 04-VERIFICATION.md) — **재개(청사진 갭, 2026-10-12): EDIT-03 자유형 지시 입력 없음(문서와 코드 불일치)·⚙ 모달**
+- [x] **Phase 4: AI Gateway (Mention-Based Generation)** - Writers generate AI-assisted prose from mentioned KB docs, with cost guardrails from the start (completed 2026-08-30 — live GEMINI_API_KEY round-trip deferred, see 04-VERIFICATION.md) — **재개(청사진 갭, 2026-10-12): EDIT-03 자유형 지시 입력 없음(문서와 코드 불일치)·⚙ 모달**, 보완 completed 2026-12-22
 - [x] **Phase 04.1: 사용자 정의 폴더 기능 (KB 커스텀 폴더 + 회차 폴더 트리)** (INSERTED) - Custom folder creation anywhere in the KB tree, 회차 as a fixed tree folder, account-shared folder space mentionable from any work (completed 2026-08-31)
 - [x] **Phase 5: Real Payment Integration** (8/8 plans) (completed 2026-12-13) - Users convert real money into tokens via a verified, non-spoofable Toss Payments flow
 - [ ] **Phase 6: Paid Chapter Unlock** - Users spend real tokens to unlock paid chapters (completed 2026-10-01; shipped outside GSD, live-DB/E2E verification pending — see Phase 6 detail) — **재개(청사진 갭, 2026-10-12): 대여·정주행·소장함** (정산 화면은 2026-12-15 Phase 31로 이관, Phase 6에는 정산 DB 동시성·E2E 검증만 남음)
@@ -208,7 +208,7 @@ Plans:
 - [x] 04-09-PLAN.md — 기존 실제 호출 경로에 두 지시를 연결한다.
 - [x] 04-10-PLAN.md — 기존 공용 AiPanel 내부에 두 편집 UX를 보완한다.
 - [x] 04-11-PLAN.md — 기존 지갑/원장의 읽기 데이터로 잔액 게이지를 보완한다.
-- [ ] 04-12-PLAN.md — 코드 보완과 별도로 실DB/브라우저 검증을 수행하고 Phase 04의 낡은 문구만 검증 결과에 맞춘다.
+- [x] 04-12-PLAN.md — 코드 보완과 별도로 실DB/브라우저 검증을 수행하고 Phase 04의 낡은 문구만 검증 결과에 맞춘다.
 
 ### Phase 04.1: 사용자 정의 폴더 기능 (KB 커스텀 폴더 + 회차 폴더 트리) (INSERTED)
 
@@ -1045,7 +1045,7 @@ Plans:
 | 1. Foundation & Wallet Infrastructure | 5/5 | Complete   | 2026-08-29 |
 | 2. Studio Core (Writer Loop, No AI) | 13/13 | Complete (재개 보완 02-07~13 완료) | 2026-10-19 (보완), 2026-08-29 (최초) |
 | 3. Reader Core (Reading Loop, No Payment) | 20/20 | Complete — 03-19 사용자 승인·03-20 재판정(2026-12-22, `03-REOPEN-UAT.md`). 실제 터치 기기 확인은 Phase 20으로 이관. READ-09 Superseded | 2026-12-22 |
-| 4. AI Gateway (Mention-Based Generation) | 11/12 | Code complete — 04-12(체크포인트, 수동) 대기. 2026-10-12 재개 보완 04-07~11 완료(0026 공유 DB 적용 2026-11-05, 실제 키·실DB 미검증) | - |
+| 4. AI Gateway (Mention-Based Generation) | 12/12 | Complete — 사용자 승인(2026-12-22). 04-12 PASS(실제 키·실DB·브라우저), BUG-05·06 fixed, 0026 공유 DB 적용(2026-11-05) | 2026-12-22 (보완), 2026-08-30 (최초) |
 | 04.1. 사용자 정의 폴더 기능 (KB 커스텀 폴더 + 회차 폴더 트리) | 5/5 | Complete    | 2026-08-31 |
 | 5. Real Payment Integration | 8/8 | Complete — 05-07 Toss 테스트 키·샌드박스 흐름 사용자 확인(2026-12-13). 05-03~06·05-08 완료(0027 공유 DB 적용 2026-11-05) | 2026-12-13 |
 | 6. Paid Chapter Unlock | n/a (outside GSD) | Reopened — 대여·정주행·소장함 미구현(정산 화면은 2026-12-15 Phase 31로 이관, 정산 DB 동시성·E2E 검증은 여기 남음)(기존 소장·90/10은 유효, E2E 대기); discuss (이전: Complete (live-DB/E2E verification pending)) | 2026-10-01 (최초) |

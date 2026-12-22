@@ -52,9 +52,9 @@ Platty 프로젝트: `NovelScript MVP` (`qlEXtwsu7YJjMVDZhrC2H`)
 | KB | KB-05 회차 폴더 트리 | 구현됨 | 고정 회차 폴더, `chapters.folder_id`, 하위 폴더 |
 | AI | EDIT-01 `@` 멘션 검색 | 구현됨 | mention search/autocomplete/quick-add |
 | AI | EDIT-02 컨텍스트 문서 목록 | 구현됨 | AI panel chip list |
-| AI | EDIT-03 3단계 프리셋 | 부분 구현 (코드 완료·검증 대기) | 자유형 지시 입력과 작품 시스템 지시를 서버가 읽어 프롬프트에 전달(04-09·04-10, `0026` 공유 DB 적용(2026-11-05)). 실제 제공자 키·실DB·브라우저는 04-12에서 확인 |
-| AI | EDIT-04 Gemini 생성 후 캔버스 삽입 | 부분 구현 | 코드·mock 테스트·일부 실연동 근거는 있으나 현재 STATE는 실제 키 기반 전체 흐름 재검증을 요구 |
-| AI | EDIT-05 생성 전 비용 추정 | 부분 구현 | 추정 및 실제 사용량 차감 코드 존재; 실제 키/실잔액 정확도 검증 미완료. 같은 지갑의 유료 생성은 한 번에 하나(지갑별 lease `ai_generation_locks`, 0021)이며 공급자 호출 120초 상한·lease TTL 180초 |
+| AI | EDIT-03 3단계 프리셋 | 구현됨 | 자유형 지시 입력과 작품 시스템 지시를 서버가 읽어 프롬프트에 전달(04-09·04-10, `0026`). 04-12 승인(2026-12-22) |
+| AI | EDIT-04 Gemini 생성 후 캔버스 삽입 | 구현됨 | 실제 Gemini 키로 생성·차감·초안 삽입 확인(04-HUMAN-UAT, 2026-12-22) |
+| AI | EDIT-05 생성 전 비용 추정 | 구현됨 | 생성 전에는 "입력 1,000 + 출력 1,000 토큰 기준" 예시 비용만 표시(countTokens 사전 추정은 2026-09-18 결정으로 제외). 실제 사용량과 차감액 일치 확인(2026-12-22). 같은 지갑의 유료 생성은 한 번에 하나(지갑별 lease `ai_generation_locks`, 0021)이며 공급자 호출 120초 상한·lease TTL 180초 |
 | 콘텐츠 | CONT-01 회차 초안 생성/저장 | 구현됨 | chapter actions와 편집 UI. 순번 부여는 `create_chapter_atomic` RPC(0020)로 원자화해 동시 생성도 연속 순번(2026-10-02) |
 | 콘텐츠 | CONT-02 무료/유료 발행 | 구현됨 | 발행 상태와 0/10/30/50/100 가격 tier |
 | 콘텐츠 | CONT-03 수정/발행 취소 | 구현됨 | ownership guard와 unpublish flow |
@@ -158,7 +158,7 @@ Platty 프로젝트: `NovelScript MVP` (`qlEXtwsu7YJjMVDZhrC2H`)
 ## 문서 간 충돌과 해석
 
 1. `docs/`는 완성형 서비스 청사진이고 `.planning`은 현재 MVP 계약이다. 완성형 기능이 코드에 없다는 사실은 결함이 아니라, 요구사항에 포함된 경우에만 미구현으로 판정한다.
-2. Phase 4의 Gemini 라이브 왕복은 키 쿼터 문제(429)로 아직 재검증되지 않았다. EDIT-04/05는 부분 구현으로 유지한다. 다른 제공자(gpt-4o-mini, claude-haiku-4-5 등)의 라이브 호출은 Phase 9에서 통과했다.
+2. Phase 4의 Gemini 라이브 왕복은 실제 키로 확인했다(2026-12-22, `04-HUMAN-UAT.md`). 다른 제공자(gpt-4o-mini, claude-haiku-4-5 등)의 라이브 호출은 Phase 9에서 통과했다.
 3. PAY-02는 소장·정산 로직과 DB 테스트가 있으나 실충전(PAY-01)이 없어 실제 구매 흐름 전체는 검증되지 않았다. 완료(체크)와 E2E 검증 완료를 구분한다.
 4. 신고 제출(READ-05)과 관리자 처리(ADMIN-01~04)는 모두 구현됐다. Phase 7의 미확인 2건은 `.planning/todos/pending/2026-09-17-phase-07-deferred-browser-checks.md`에서 추적한다.
 5. 기존 phase 문서의 `LayoutProps` 및 discovery test 문제 기록은 과거 worktree 환경 기록이다. 현재 사실은 최신 테스트/빌드로 다시 확인해야 한다.
