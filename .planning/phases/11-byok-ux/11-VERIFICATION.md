@@ -2,7 +2,7 @@
 phase: 11-byok-ux
 verified: 2026-10-08T00:00:00Z
 status: human_needed
-score: 7/7 requirements code-verified (브라우저 UAT 6건 대기)
+score: 7/7 requirements code-verified (브라우저 UAT 6건 실행, UAT-4에 결함 2건)
 re_verification:
   previous_status: gaps_found
   previous_score: 6/7 requirements fully verified (PROV-06 partial)
@@ -13,31 +13,22 @@ re_verification:
   regressions: []
 gaps: []
 human_verification:
-  - test: "UAT-1 모델 피커 전환: 서비스 모델 <-> BYOK 모델 전환 시 비용 게이지/문구 확인"
-    expected: "BYOK 선택 시 '내 키로 호출해요 · 지갑 토큰은 차감되지 않아요'(role=status)가 보이고 비용 추정 게이지는 숨겨진다. 서비스 선택 시 '입력 1,000 + 출력 1,000 토큰 기준 약 N 지갑 토큰' 복귀"
-    why_human: "렌더링/카피/aria-live 실제 표시는 브라우저 확인 필요 (UI-SPEC exact copy)"
-  - test: "UAT-2 잔액 0 BYOK 성공: 지갑 잔액 0 계정 + 연결된 BYOK 키로 생성"
-    expected: "호출 성공, ledger_entries에 해당 idempotency_key 행 0개, wallets.balance 불변, ai_usage 1행(key_source=byok, thoughts_tokens 포함)"
-    why_human: "실제 브라우저 전송 + 원격 DB 결과 확인(사전 조건: 잔액 0 작가 계정, 유효한 BYOK 키 1개 연결). 원격 DB 조회는 사용자가 수행"
-  - test: "UAT-3 실패 4종 카드: invalid_key / rate_limited / credit_exhausted / unavailable 각각 유도"
-    expected: "각 카드가 UI-SPEC exact copy로 구분 표시, invalid_key만 '검증 실패' 전환+설정 링크로 포커스, 나머지는 키 상태 유지+다시 시도 버튼 포커스, 자동 재시도·서비스 폴백 없음"
-    why_human: "실제 벤더 오류 유도가 필요(잘못된 키/폐기 키, 한도 초과, 네트워크 차단 등), focus/ARIA는 브라우저 확인. 사전 조건: 제공자별 BYOK 키(유효/무효), 오류 유도 수단"
-  - test: "UAT-4 대체 동의: 삭제/failed 키 상태에서 BYOK 모델로 전송"
-    expected: "대체 카드가 cancel 버튼에 초기 포커스, 명시 버튼 클릭 전 service 전송 0회(네트워크 탭), 클릭 후 동일 idempotency key로 service 전송 및 지갑 차감. 취소 시 아무 호출 없음. (채팅 경로 + 문서 재생성 모달 경로 모두 확인 대상: 모달은 동의 카드 표시 후 같은 idempotencyKey로 재시도)"
-    why_human: "네트워크 호출 횟수/포커스는 브라우저에서만 관찰 가능. 사전 조건: 키 삭제 또는 failed 상태 키, 창 열어 둔 AI 패널"
-  - test: "UAT-5 설정 usage 카드: connected / failed / empty / error 상태, 모델별 토글 키보드·ARIA·정렬"
-    expected: "이번 달(KST) 제공자별 호출수·입력·출력 토큰 표시(금액 없음), 모델별 토글이 키보드로 동작하고 aria-expanded/controls 정상, 호출수 내림차순 정렬. 사용 기록이 없으면 empty, 조회 실패 시 error"
-    why_human: "시각/키보드/ARIA 확인. 사전 조건: BYOK 호출 이력이 있는 계정과 없는 계정, 조회 실패 상태 재현 수단"
-  - test: "UAT-6 375px 모바일: 설정 usage 요약과 AI 패널 action 줄바꿈"
-    expected: "summary/action 영역이 375px 폭에서 잘림/가로 스크롤 없이 wrap"
-    why_human: "반응형 레이아웃은 시각 확인 필요"
+  - test: "실제 벤더의 rate_limited / credit_exhausted / unavailable 응답"
+    expected: "11-UI-SPEC.md 표의 문구로 구분 표시"
+    why_human: "2026-12-22에는 로컬 가짜 제공자로 확인함. 실제 오류는 안정적으로 유도할 수 없음"
+  - test: "11-12 체크포인트 승인"
+    expected: "11-VALIDATION.md의 2026-12-22 결과를 사용자가 확인하고 승인"
+    why_human: "승인 권한은 사용자에게 있음"
+open_bugs:
+  - "BUG-05 모달 대체 동의 카드의 초기 포커스·role=alert 누락 (UAT-4 일부 FAIL)"
+  - "BUG-06 서비스 키가 없는 제공자에도 서비스 키로 대신 보내기를 권함 (UAT-4 일부 FAIL)"
 ---
 
 # Phase 11: BYOK 호출 경로 · 사용 기록 · 실패 UX 검증 보고서
 
 **Phase Goal:** 지갑 잔액이 0인 작가도 자기 키로 막힘없이 생성하고, 실패했을 때 원인별로 다른 안내를 받으며, 이번 달 자기 키의 제공자별 호출 수·토큰 수를 확인할 수 있다.
 **Verified:** 2026-10-08
-**Status:** human_needed (코드·자동 검증 전부 PASS, Gap 1 해소 확인. 브라우저 UAT 6건만 사용자 단계로 대기)
+**Status:** human_needed (2026-12-22 브라우저 UAT 실행. UAT-4에 BUG-05·BUG-06이 열려 있고 사람 승인 대기)
 **Re-verification:** Yes - 2026-10-08 재검증 (커밋 b1182f3 이후)
 **작업 폴더:** C:UsersMSINovelScript-p11 (master worktree)
 
@@ -101,13 +92,26 @@ UAT 중 발견·처리한 것
 - 계정 탈퇴 후 재로그인 루프 → Phase 01 버그로 수정 완료(`.planning/fixed/01-01 탈퇴 후 재로그인 루프와 탈퇴 확인 모달 수정.md`). 이 UAT를 이어가려고 새 계정으로 작가 전환 후 BYOK를 다시 등록했다.
 - UAT 중 계정 잔액을 0으로 맞추려 `apply_wallet_delta`(-10858)와 복원(+10858)을 사용해 `uat_adjust` 원장 행 2개(합 0)가 남았다. 테스트용 가짜 OpenAI 키는 삭제했다.
 
-남은 미확인: UAT-3의 3종(`rate_limited`·`credit_exhausted`·`unavailable`), UAT-4 문서 재생성 모달 경로, UAT-5 error 상태·정렬, UAT-6 모바일 action 줄바꿈. 모두 해당 오류/상태를 만들 수단이 있을 때 확인한다.
+### 2026-12-22 추가 확인 (11-12)
+
+일회용 DB와 로컬 가짜 제공자로 남은 항목을 실행했다. 상세 근거는 `11-VALIDATION.md`의 "11-12 실행 결과"에 있다.
+
+| # | 결과 | 요약 |
+| --- | --- | --- |
+| UAT-3 | **PASS** | 나머지 3종을 채팅과 모달에서 확인. 문구 일치, 자동 재시도·서비스 전환 없음 |
+| UAT-4 | **부분 FAIL** | 모달의 과금 흐름은 PASS(동의 전 0회, 동의 후 같은 키로 1회 호출·원장 1행). 초기 포커스·`role=alert`는 FAIL(BUG-05), 서비스 키가 없는 제공자 권유는 FAIL(BUG-06) |
+| UAT-5 | **PASS** | error 상태와 호출수 내림차순 정렬 확인 |
+| UAT-6 | **PASS** | 실패·동의 카드가 375px에서 넘치지 않고 줄바꿈 |
+
+자동 게이트: DB 61/61(skip 0), unit 4621/4621, tsc 통과. lint는 Phase 11 밖 기존 파일 때문에 실패. 전체 상태는 `human_needed`를 유지한다.
+
+2026-10-09 당시 남은 미확인(위 표로 해소): UAT-3의 3종(`rate_limited`·`credit_exhausted`·`unavailable`), UAT-4 문서 재생성 모달 경로, UAT-5 error 상태·정렬, UAT-6 모바일 action 줄바꿈. 모두 해당 오류/상태를 만들 수단이 있을 때 확인한다.
 
 ## Human Verification Required
 
-(아래는 원래 11-08 Task 2의 6개 시나리오 목록이다. 위 결과 표가 2026-10-09 기준 최신이며, 진행되지 않은 부분만 남아 있다.)
+(아래는 원래 11-08 Task 2의 6개 시나리오 목록이다. 최신 결과는 위 "2026-12-22 추가 확인"이다.)
 
-11-08 Task 2의 브라우저 UAT 6개 시나리오는 사용자가 수행한다(자동화 불가). 위 frontmatter `human_verification`에 시나리오·기대 결과·사전 조건을 정리했다. 요약:
+11-08 Task 2의 브라우저 UAT 6개 시나리오는 사용자가 수행한다(자동화 불가). 요약:
 
 | # | 시나리오 | 사전 조건 |
 | --- | --- | --- |
