@@ -906,21 +906,21 @@
     "semantic_hash": ""
   },
   ".planning/REQUIREMENTS.md": {
-    "mtime": 1797943460.7404737,
-    "seen": 1797944376.9324071,
-    "ast_hash": "0cccd3e8ed3de5f93c3fc98d07c94141",
+    "mtime": 1797944564.0374837,
+    "seen": 1797944615.2640083,
+    "ast_hash": "631dc59edc8c98e7084f6d430a9ed937",
     "semantic_hash": ""
   },
   ".planning/ROADMAP.md": {
-    "mtime": 1797943409.761796,
-    "seen": 1797943453.3606918,
-    "ast_hash": "ec55dc7cad595b2af32f5d6e25c96083",
+    "mtime": 1797944571.55408,
+    "seen": 1797944615.26401,
+    "ast_hash": "f546e644c33b35f518a0aa3dcec29616",
     "semantic_hash": ""
   },
   ".planning/STATE.md": {
-    "mtime": 1797943409.7627964,
-    "seen": 1797943453.3606925,
-    "ast_hash": "20dad5cecbf2d85476dc27a89549de70",
+    "mtime": 1797944564.0394838,
+    "seen": 1797944615.264011,
+    "ast_hash": "b923472a16cb3cb6c2e2d32d4e7be94f",
     "semantic_hash": ""
   },
   ".planning/phases/01-foundation-wallet-infrastructure/01-01-PLAN.md": {
@@ -1470,9 +1470,9 @@
     "semantic_hash": ""
   },
   "docs/SSOT-PLANNING-IMPLEMENTATION.md": {
-    "mtime": 1797943409.7627964,
-    "seen": 1797943453.3613713,
-    "ast_hash": "2e9912771717c187069e850ec104f211",
+    "mtime": 1797944564.0394838,
+    "seen": 1797944615.2651324,
+    "ast_hash": "de83f42b6d6b68fe94206e1bafca2aa5",
     "semantic_hash": ""
   },
   "docs/Template/\uc0ac\uac74 \ud15c\ud50c\ub9bf.md": {
@@ -5028,15 +5028,15 @@
     "semantic_hash": ""
   },
   ".planning/phases/16-studio-workflow-upload/16-UAT.md": {
-    "mtime": 1797944335.1942194,
-    "seen": 1797944376.9331882,
-    "ast_hash": "e3265e76559ed9b264996e2d46db6eba",
+    "mtime": 1797944564.0404837,
+    "seen": 1797944615.264769,
+    "ast_hash": "dba3b021307b528482333f767099a1b8",
     "semantic_hash": ""
   },
   ".planning/phases/16-studio-workflow-upload/16-VERIFICATION.md": {
-    "mtime": 1797944335.1942194,
-    "seen": 1797944376.9331892,
-    "ast_hash": "95378844c0738221dad17db5f0f2973e",
+    "mtime": 1797944564.0394838,
+    "seen": 1797944615.26477,
+    "ast_hash": "f981910f79676a035995532bb0ff7693",
     "semantic_hash": ""
   },
   ".planning/phases/17-bugfix-consolidation/17-CONTEXT.md": {
@@ -8166,9 +8166,9 @@
     "semantic_hash": ""
   },
   ".planning/phases/16-studio-workflow-upload/bugs/README.md": {
-    "mtime": 1797944335.1932156,
-    "seen": 1797944376.9332,
-    "ast_hash": "2912e4732ac42015b1d8665fa91538a5",
+    "mtime": 1797944564.041484,
+    "seen": 1797944615.264778,
+    "ast_hash": "c24b075718eaa5afa05d9a785d4666d9",
     "semantic_hash": ""
   },
   ".planning/phases/17-bugfix-consolidation/17-01-PLAN.md": {
@@ -13079,16 +13079,22 @@
     "ast_hash": "c5922af391a3dc878a551472428f6d04",
     "semantic_hash": ""
   },
-  ".planning/phases/16-studio-workflow-upload/bugs/BUG-07-placement-drag-offset.md": {
-    "mtime": 1797944335.188215,
-    "seen": 1797944376.9331975,
-    "ast_hash": "876a616893c3c2a630e5c28d2250b404",
+  ".planning/fixed/16-07 \uc5c5\ub85c\ub4dc \ubc30\uce58 \ud2b8\ub9ac \ub4dc\ub86d \uc704\uce58 \uc218\uc815.md": {
+    "mtime": 1797944564.0404837,
+    "seen": 1797944615.2641828,
+    "ast_hash": "0667b90c68cd95e475095a17cee54e5a",
     "semantic_hash": ""
   },
-  ".planning/phases/16-studio-workflow-upload/bugs/BUG-08-same-document-tap.md": {
-    "mtime": 1797944335.1932156,
-    "seen": 1797944376.9331987,
-    "ast_hash": "3b468200b12f99bb5b0528fcc38cc1bc",
+  ".planning/fixed/16-08 \ubaa8\ubc14\uc77c \uac19\uc740 \ubb38\uc11c \ub2e4\uc2dc \ub204\ub974\uae30 \uc218\uc815.md": {
+    "mtime": 1797944564.041484,
+    "seen": 1797944615.2641842,
+    "ast_hash": "ed32233d0db32dab3cab53450f5a8666",
+    "semantic_hash": ""
+  },
+  ".planning/phases/16-studio-workflow-upload/16-03-SUMMARY.md": {
+    "mtime": 1797944564.0424836,
+    "seen": 1797944615.2647638,
+    "ast_hash": "a09822fe944a42818e4c653b1d86176c",
     "semantic_hash": ""
   }
 }

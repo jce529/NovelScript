@@ -120,7 +120,7 @@
 - [x] **STUDIO-01**: 작가가 계정 설정에서 제공자별 BYOK 연결 상태와 키 끝 4자리를 바로 확인하고 관리 페이지로 이동할 수 있다
 - [x] **STUDIO-02**: 작가가 설정 문서 편집 화면에서 회차와 동일한 AI 패널로 대화할 수 있고, 현재 문서가 컨텍스트로 쓰이며 초안 삽입·문서 제안 저장이 동일하게 동작한다
 - [x] **STUDIO-03**: 작가가 로컬 .md/.txt를 업로드해 설정 문서로 일괄 저장하거나 이번 대화에만 첨부할 수 있고, Jev 자동 분류 시 기존 트리 위의 제안 배치를 드래그앤드롭으로 수정·승인한 뒤에만 그 배치대로 저장된다 (저장 시 서버가 폴더를 재검증)
-- [ ] **STUDIO-04**: 스튜디오가 모바일 세로 화면에서 가로 스크롤 없이 사용 가능하다 (작품 사이드바·편집기·AI 패널·계정/설정 페이지)
+- [x] **STUDIO-04**: 스튜디오가 모바일 세로 화면에서 가로 스크롤 없이 사용 가능하다 (작품 사이드바·편집기·AI 패널·계정/설정 페이지)
 
 ### 작가용 작품 홈 (WORKHOME)
 
@@ -409,10 +409,10 @@ Explicitly excluded. Documented to prevent scope creep.
 | AIDOC-02 | Phase 15 | Code complete (activation blocked; browser UAT pending) |
 | AIDOC-03 | Phase 15 | Code complete (activation blocked; browser UAT pending) |
 | AIDOC-04 | Phase 15 | Code complete (activation blocked; browser UAT pending) |
-| STUDIO-01 | Phase 16 | Complete (live Jev/browser/mobile verification pending) |
-| STUDIO-02 | Phase 16 | Complete (live Jev/browser/mobile verification pending) |
-| STUDIO-03 | Phase 16 | Complete (live Jev/browser/mobile verification pending) |
-| STUDIO-04 | Phase 16 | Code complete (16-03 브라우저 UAT pending; 계정·AI 설정 페이지 범위 충돌 미결) |
+| STUDIO-01 | Phase 16 | Complete (16-03 승인 2026-12-22) |
+| STUDIO-02 | Phase 16 | Complete (16-03 승인 2026-12-22) |
+| STUDIO-03 | Phase 16 | Complete (16-03 승인 2026-12-22) |
+| STUDIO-04 | Phase 16 | Complete (16-03 승인 2026-12-22, 계정·설정 페이지 포함 에뮬레이션 확인; 실제 기기는 Phase 20) |
 | BUGFIX-01 | Phase 17 | Not started |
 | BUGFIX-02 | Phase 17 | Mostly fixed (fixed/15-03·15-04 2026-10-02; 잔여 검증·문서 갱신) |
 | BUGFIX-03 | Phase 17 | Not started |
@@ -513,7 +513,7 @@ Explicitly excluded. Documented to prevent scope creep.
 - 내서재(LIB, 2026-11-18): 5 defined / mapped 5 (Phase 22)
 - 랭킹 목록(RANK, 2026-11-18): 4 defined / mapped 4 (Phase 23)
 - 출시 게이트(LEGAL): 4 total / mapped 4 (phase 아님, ROADMAP "Launch Gate" 절)
-- Reopened(청사진 갭, 2026-10-12): KB-01·02는 2026-10-19 실DB·브라우저 검증을 통과해 Complete로 복구. ADMIN-01~03은 07-15 승인(2026-12-22)으로 Complete 복구, PROV-05·COST-02는 10-10·11-12 승인(2026-12-22)으로 Complete 복구. WTREE-01~08·10은 18-12 승인(2026-12-22)으로 Complete. READ-01~04는 03-19 승인(2026-12-22), PAY-01·03은 05-07 확인(2026-12-13)으로 Complete. STUDIO-04는 보완 코드 완료·실DB/브라우저 검증 대기(체크박스 해제 유지). EDIT-03은 04-09·04-10으로 자유형 지시 입력·전달을 구현했고 04-12 승인(2026-12-22)으로 Complete 복구. PAY-02는 Phase 6이 GSD 밖이라 아직 Reopened. 구현·검증 기록은 유효
+- Reopened(청사진 갭, 2026-10-12): KB-01·02는 2026-10-19 실DB·브라우저 검증을 통과해 Complete로 복구. ADMIN-01~03은 07-15 승인(2026-12-22)으로 Complete 복구, PROV-05·COST-02는 10-10·11-12 승인(2026-12-22)으로 Complete 복구. WTREE-01~08·10은 18-12 승인(2026-12-22)으로 Complete. READ-01~04는 03-19 승인(2026-12-22), PAY-01·03은 05-07 확인(2026-12-13)으로 Complete. STUDIO-04는 16-03 승인(2026-12-22)으로 Complete 복구. EDIT-03은 04-09·04-10으로 자유형 지시 입력·전달을 구현했고 04-12 승인(2026-12-22)으로 Complete 복구. PAY-02는 Phase 6이 GSD 밖이라 아직 Reopened. 구현·검증 기록은 유효
 - 전체: 130 mapped, 0 unmapped ✓ (see .planning/ROADMAP.md)
 
 ---

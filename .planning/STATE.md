@@ -8,10 +8,10 @@ last_updated: "2026-12-22T00:00:00.000Z"
 last_activity: 2026-12-22
 progress:
   total_phases: 38
-  completed_phases: 28
+  completed_phases: 29
   total_plans: 256
-  completed_plans: 247
-  percent: 74
+  completed_plans: 248
+  percent: 76
 ---
 
 # Project State
@@ -28,6 +28,7 @@ See: .planning/PROJECT.md (updated 2026-08-25)
 Phase: 21~29 (공개 출시 범위 독자·작가 화면) — 병렬 진행
 Plan: 21·26·28 코드 완료(수동 확인 대기), 27 코드 완료·사용자 검증 끝·master 병합(2026-12-13), 29 Planned(실행 기록 없음), 22·23 Discussed+UI-SPEC(plan 전)
 Status: Executing — 코드 완료 phase 13개가 사람 확인 대기
+**2026-12-22 Phase 16 완료(사용자 승인):** 16-03 통합 확인(공유 DB + next dev 3000)에서 찾은 BUG-07(배치 드롭 위치)·BUG-08(같은 문서 다시 누르기, 트리 id 중복)을 고치고 닫음(`fixed/16-07`·`16-08`, `2fdf844`). 사용자 요청으로 폴더 영역 전체를 놓는 자리로 바꾸고(배치 트리·사이드바 공통 `components/studio/drop-region.ts`), 사이드바 리뷰 큐를 계정 폴더 아래로 옮김(`6d5a058`). STUDIO-04는 계정·설정 페이지까지 에뮬레이션으로 충족. 실제 휴대폰 확인(터치 드래그·키보드·안전 영역, BUG-01~06의 기기 확인)은 Phase 20. 관찰: 회차 목록 페이지에 dnd-kit `aria-describedby` 하이드레이션 경고(미수정).
 **2026-12-22 병렬 UAT(총괄 + 세션 3개):** Phase 7 완료(07-15 승인, BUG-10·11 fixed, 병합 `6df2f99`). Phase 15·16·17 AI 문서·업로드 실키 확인 병합(`03e75b1`), Phase 4 BUG-05·06 fixed, 04-12 전 항목 확인·사용자 승인으로 Phase 4 완료. BYOK 실패 안내를 키 쪽/우리 쪽으로 나눔(`41f9398`). Phase 10·11은 남은 UAT 실행·버그 3건 수정 뒤 병합(`c4f662c`), 10-10·11-12 사용자 승인으로 완료. 실제 제공자 라이브 프로브(`verify-byok-live.mjs`)는 사용자 실행 항목으로 남음. Phase 14는 사이드 채팅 잔여 3건 확인·사용자 승인으로 완료, AI 검토 대기의 작품 필터를 펼침 목록으로 변경.
 **2026-12-22 수동 UAT A 목록 진행(총괄 세션, 공유 DB + next dev 3000):** Phase 3 완료(03-19 사용자 승인, 03-20 재판정·READ-09 Superseded, `03-REOPEN-UAT.md`, 실제 터치 기기 → Phase 20 이관). 19 작가 작품 홈 UAT 통과, 07 제재 계정 3건 PASS, 18-12 브라우저 점검 기록(`18-12-UAT-2026-12-22.md`), 26·28·21 확인. 29 O4 정지 알림 안 B(가운데 알림창 + 헤더 "이용 제한 중") 구현. 21 BUG-02 `0069_chapters_published_at_fill` 공유 DB 적용. 18 BUG-03·21 BUG-02 bug-complete(`.planning/fixed/18-03`·`21-02`). 문서 불일치 정리(21-01~03 SUMMARY 색인, 05-07 SUMMARY, 12-UAT·12-06 최종 판정, 27-VERIFICATION passed, 26 SUMMARY DB 테스트 정정, ROADMAP 21·26·27 공유 DB 적용 반영). **완료 승격(사용자 지시 "같이 맞추기"):** 21·22·23·25·27·29~32를 Complete로 올렸다(사용자 검증 기록 기준, 공유 DB 0051 제외 0066까지 적용 확인). ROADMAP 상단 목록에 빠져 있던 20~25를 추가. 26·28은 사람 승인 전이라 유지. **0051 원문 적용 불가 확인(2026-12-22):** 공유 DB에 남은 미적용은 0051뿐인데, 0051은 0052·0053보다 앞 번호라 그대로 적용하면 `complete_chapter`를 0053 이전 정의로 되돌리고 `user_is_verified` EXECUTE를 authenticated에 다시 연다(0052가 막은 다른 사용자 인증 여부 조회). 공유 DB 현재: 완독 미인증 제외는 0052·0053으로 이미 적용, 남은 것은 조회수 미인증 제외·유료 발행 차단 트리거·`is_verified_account`. 적용하려면 이 세 가지만 담은 새 마이그레이션이 필요. **2026-12-22 사용자 결정: 0051은 적용하지 않는다**(공유 DB에 미인증 조회수 제외·유료 발행 차단 없음, 완독 제외만 0052·0053으로 유지). 26(상세 지표 `work_reading_metrics` 연결 `8ae9d5d`)·28 Complete.
 **2026-12-12 상태 정리(원격 동기화 직후, HEAD `220a4df`):** 로컬 master가 원격보다 26커밋 뒤처져 있던 것을 fast-forward로 받았다. 미병합 브랜치는 로컬·원격 모두 0개. 2026-11-13~18 사이 반영분: Phase 21 연재 목록(0056)·Phase 26 읽기 진도·완독 데이터(0053~0055)·Phase 28 작가 페이지·구독(0057)이 코드 완료·master 병합(공유 DB는 셋 다 미적용, 0056·0053~0055·0057은 일회용 DB만), Phase 22 내서재(LIB-01~05, 0061 배정)·23 랭킹(RANK-01~04, 0062 배정)은 discuss·UI-SPEC 완료, Phase 27 검색(0058)·29 댓글(0059·0060)은 PLAN 작성 완료. **Phase 29는 ROADMAP에 "실행 중(2026-11-18 phase-29 세션)"으로 적혀 있었으나 로컬·원격 어느 ref에도 29의 코드 커밋이 없다** — 다른 기기에서 push하지 않은 작업이 있는지 확인 전까지 Planned로 본다. Phase 27의 선행(21·28)은 모두 병합돼 실행 가능하다. 정리 후보: 병합 완료 워크트리 8개, 빈 폴더 `.claude/worktrees/agent-a6c9f766aa95d18f3`, 원격의 잘못 올라간 브랜치 `origin/origin`.

@@ -44,7 +44,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 **v1.1 — 마무리 품질 페이즈**
 
 - [x] **Phase 15: Jev 선계획 기반 AI 문서 생성 · 저장 위치 선택** - AI가 문서를 만들기 전에 작업·카테고리·폴더·템플릿을 계획하고, 작가가 결과와 저장 위치를 확인한 뒤 안전하게 저장한다 (code complete 2026-09-27 — activation blocked on data-policy review / real-vendor eval / shadow samples; browser UAT pending)
-- [ ] **Phase 16: 스튜디오 작업 흐름 확장 (BYOK 요약 · 설정 문서 AI · 파일 업로드 · 모바일)** - 작가가 계정 설정에서 BYOK 현황을 보고, 설정 문서에서도 AI와 대화하며, 로컬 작업물을 업로드해 Jev가 제안한 배치를 트리에서 수정·승인해 저장하고, 모바일 세로 화면에서도 스튜디오를 쓴다 (completed 2026-10-02; shipped outside GSD, live Jev/browser/mobile verification pending — see Phase 16 detail) — **재개(청사진 갭, 2026-10-12): 검증 gaps_found·모바일 탭/설정 허브 결정 충돌**
+- [x] **Phase 16: 스튜디오 작업 흐름 확장 (BYOK 요약 · 설정 문서 AI · 파일 업로드 · 모바일)** - 작가가 계정 설정에서 BYOK 현황을 보고, 설정 문서에서도 AI와 대화하며, 로컬 작업물을 업로드해 Jev가 제안한 배치를 트리에서 수정·승인해 저장하고, 모바일 세로 화면에서도 스튜디오를 쓴다 (completed 2026-12-22; 최초 구현은 2026-10-02 GSD 밖, 16-01~03으로 보완·검증)
 - [x] **Phase 18: 세계수 (셀프 가지 · 연표 · 세계수 보기)** - 작가가 자기 세계관을 가지 쳐 If·확장 가지 작품을 연재하고, 연표로 작품을 배치하며, 독자가 작품 상세 세계관 탭에서 세계수를 본다
 - [x] **Phase 19: 작가용 작품 홈 디자인 (`/studio/[workId]`)** - 제목·시놉시스·밑줄 링크 3개뿐인 작가용 작품 홈을 디자인한다 (UI phase — UI-SPEC → 예시 목업 Artifact까지)
 
@@ -589,7 +589,7 @@ Plans:
 
 ### Phase 16: 스튜디오 작업 흐름 확장 (BYOK 요약 · 설정 문서 AI · 파일 업로드 · 모바일)
 
-> **재개 표시 (2026-10-12)** — 청사진 갭으로 완료 취소: 검증 gaps_found·모바일 탭/설정 허브 결정 충돌. 갭 목록·이어갈 단계(discuss/research/plan)는 `.planning/gaps/2026-10-12-blueprint-reconcile.md`의 Phase 16 절.
+> **재개 표시 (2026-10-12)** — 청사진 갭으로 완료 취소: 검증 gaps_found·모바일 탭/설정 허브 결정 충돌. 갭 목록·이어갈 단계(discuss/research/plan)는 `.planning/gaps/2026-10-12-blueprint-reconcile.md`의 Phase 16 절. **→ 해소, 사용자 승인으로 완료(2026-12-22).**
 
 **Goal**: 작가가 계정 설정에서 BYOK 등록 현황을 바로 확인하고, 회차뿐 아니라 설정 문서에서도 같은 AI 대화창을 쓰며, 로컬에서 작업한 .md/.txt를 한 번에 웹으로 옮기되(저장·대화 첨부·Jev 자동 분류), Jev의 제안은 기존 트리 위에서 드래그앤드롭으로 고치고 승인한 뒤에만 저장되며, 스튜디오를 모바일 세로 화면에서도 쓸 수 있다.
 **Depends on**: Phase 10 (BYOK 키 관리), Phase 15 (Jev 결정 계층 · 폴더 재검증), Phase 04.1 (KB 폴더 트리)
@@ -612,7 +612,7 @@ Plans:
 
 - [x] 16-01-PLAN.md — D-06 개정의 모바일 하단 탭을 위한 최소 셸과 가시성 계약을 만든다.
 - [x] 16-02-PLAN.md — Phase 2의 공통 슬롯에 모바일 어댑터를 연결하고 기존 계약 검사 2개로 실제 호출부를 검증한다.
-- [ ] 16-03-PLAN.md — 모바일 하단 탭 구현 후 기존 Phase 16의 partial/blocked 갭과 실기기 검증을 한 번에 재실행한다.
+- [x] 16-03-PLAN.md — 모바일 하단 탭 구현 후 기존 Phase 16의 partial/blocked 갭과 실기기 검증을 한 번에 재실행한다.
 
 ### Phase 17: 버그 수정 통합 (Phase 16 UAT 갭 + 누적 미해결 버그)
 
@@ -710,7 +710,7 @@ Plans:
 
 **Goal:** [To be planned]
 
-**이관 항목:** Phase 3 독자 뷰어 실제 터치 입력(03-19, 2026-12-22 사용자 결정: 탭 토글·선택 드래그·목차·설정 팝오버·스크롤 진도를 실제 iOS Safari·Android Chrome에서 확인)
+**이관 항목:** Phase 3 독자 뷰어 실제 터치 입력(03-19, 2026-12-22 사용자 결정: 탭 토글·선택 드래그·목차·설정 팝오버·스크롤 진도를 실제 iOS Safari·Android Chrome에서 확인) · Phase 16 스튜디오(16-03, 2026-12-22: 업로드 배치 트리 터치 드래그, 키보드가 뜬 상태의 하단 탭·입력창, 안전 영역, BUG 16-01~06 기기 확인)
 **Requirements**: TBD
 **Depends on:** Phase 19
 **Plans:** 0 plans
@@ -1058,7 +1058,7 @@ Plans:
 | 13. MCP 읽기 도구 + 집필 컨텍스트 번들 | 6/6 | Complete (2026-11-03 master 병합 6d69b29) — 일회용 DB에서 실제 Claude 커스텀 커넥터 인수 통과(연결·읽기 전용 그룹 인식·항상 허용 후 읽기 도구 무확인 실행·본인 데이터만 반환·해제 후 차단). 성공 기준 4는 사용자 판정으로 충족(메모: 기본 승인 카드는 Claude 클라이언트 정책). 0037~0040 공유 DB 적용 2026-11-05(백업 없이, 테스트 데이터만 있음). 근거 `13-VALIDATION.md` | 2026-11-03 |
 | 14. MCP 쓰기 도구 + 스튜디오 리뷰 큐 | 13/13 | Complete — 사용자 승인(2026-12-22). 14-09 실제 Claude 인수(2026-12-13), 사이드 채팅 6회 상한·빈 답·BYOK 확인(2026-12-22), BUG 6건 fixed(`fixed/14-01~06`), 공유 DB 0041~0046 적용, read-boundary 20/20. 스크린리더는 접근성 트리 기준(실제 음성 미청취) | 2026-12-22 |
 | 15. Jev 선계획 기반 AI 문서 생성 · 저장 위치 선택 | 11/11 | Code complete (activation blocked) | 2026-09-27 |
-| 16. 스튜디오 작업 흐름 확장 (BYOK 요약 · 설정 문서 AI · 파일 업로드 · 모바일) | 2/3 | Code complete — 16-03(브라우저 UAT, 수동) 대기. 16-01·02 완료(모바일 탭 연결), STUDIO-04 범위 충돌 미결 | - |
+| 16. 스튜디오 작업 흐름 확장 (BYOK 요약 · 설정 문서 AI · 파일 업로드 · 모바일) | 3/3 | Complete — 사용자 승인(2026-12-22). 16-03 통합 확인 통과(`16-03-SUMMARY.md`), BUG 16-07·16-08 fixed. 실제 기기 터치·키보드·안전 영역은 Phase 20 | 2026-12-22 |
 | 17. 버그 수정 통합 (Phase 16 UAT 갭 + 누적 미해결 버그) | 7/7 | Code complete — 수동 UAT(실키·실기기·E1·E2 등 `17-UAT.md` M1~M13) 대기. 코드 완료이며 검증 완료 아님 | - |
 | 18. 세계수 (셀프 가지 · 연표 · 세계수 보기) | 14/14 | Complete — 사용자 승인(2026-12-22). 18-12 실DB 96건·브라우저·성능 통과(`18-12-SUMMARY.md`), BUG 18-02·18-03 fixed, 0032~0036 공유 DB 적용(2026-11-05) | 2026-12-22 |
 | 19. 작가용 작품 홈 디자인 (`/studio/[workId]`) | 4/4 | Complete (사용자 실화면 UAT 2026-12-22) | 2026-11-01 |

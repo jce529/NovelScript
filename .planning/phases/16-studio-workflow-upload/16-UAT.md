@@ -1,5 +1,5 @@
 ---
-status: partial
+status: complete
 phase: 16-studio-workflow-upload
 source: [16-SUMMARY.md, 16-VERIFICATION.md]
 started: 2026-10-02T03:00:00.000Z
@@ -65,7 +65,7 @@ partial: 1
 ## Gaps
 
 - truth: "AI 패널의 '토큰이 모두 소진됐어요 / 남은 토큰 범위까지만 응답했어요' 안내는 지갑 잔액이 소진됐을 때만 나타난다."
-  status: failed
+  status: fixed  # 17-01에서 잔액 소진과 요청당 상한을 구분하는 cappedReason 도입(lib/ai/chat-result.ts)
   reason: "잔액 10954인데도 응답이 요청당 출력 상한(PER_REQUEST_MAX_OUTPUT_TOKENS=2048)에서 잘리면 해당 배너와 토스트 '보유 토큰을 모두 사용해서 여기까지만 응답했어요.'가 표시됨. 원인: lib/ai/chat.ts:109, lib/ai/document-plan.ts:82·87의 wasCapped = (finishReason === 'max_tokens')가 잔액 캡과 요청당 상한(또는 thinking 토큰 소진)을 구분하지 않음. Phase 16 신규 코드 경로가 아니라 Phase 4/8 기존 동작이 설정 문서 AI에서도 드러남."
   severity: minor
   test: 2
@@ -81,7 +81,7 @@ partial: 1
   missing: ["Select를 처음부터 controlled(빈 문자열/null 초기값)로 통일"]
 
 - truth: "업로드 다이얼로그의 파일 선택 UI가 스타일된 버튼으로만 보인다."
-  status: failed
+  status: fixed  # BUG-01, 네이티브 입력을 숨기고 버튼이 선택창을 연다. 2026-12-22 화면 확인
   reason: "AI 자동 분류 화면 스크린샷에서 '파일 선택 선택된 파일 없음', '또는 폴더째 선택 선택된 파일 없음'처럼 브라우저 기본 파일 입력 문구가 라벨과 함께 노출됨(sr-only 입력의 기본 문구가 접근성 텍스트로 섞여 보이는지, 실제 시각 노출인지는 추가 확인 필요)."
   severity: cosmetic
   test: 6
@@ -89,7 +89,7 @@ partial: 1
   missing: ["파일 입력 기본 문구가 시각적으로 보이지 않는지 확인하고 숨김 처리"]
 
 - truth: "Gemini 서비스 503(고수요)일 때 사용자가 다른 모델로 바로 재시도할 수 있다."
-  status: failed
+  status: fixed  # BUG-02, 17-04
   reason: "'다시 시도'는 직전 요청(Gemini)을 그대로 재전송한다. 이번 UAT 중 Gemini 503이 길게 이어졌고, 모델 드롭다운을 Claude Haiku로 바꾼 뒤 '다시 시도'를 눌러도 Gemini 호출만 반복됨(서버 로그). 모델 변경이 재시도에 반영되는지는 추가 확인 필요."
   severity: minor
   test: 5
