@@ -244,11 +244,12 @@ describe('work-list pure domain functions (Task 1)', () => {
       expect(formatWorkPriceLabel({ chapters: chaptersWithGaps })).toBe('4화부터 유료');
     });
 
-    it('returns "회차당 {N}토큰~" with minimum positive price_tier when paid from chapter 1', () => {
-      expect(formatWorkPriceLabel([30, 50, 10, 100])).toBe('회차당 10토큰~');
-      // 1화가 유료이면 뒤에 무료 회차가 섞여 있어도 "1화부터 유료" 문구 대신 최저 단가를 표시한다.
-      expect(formatWorkPriceLabel([50, null, 30])).toBe('회차당 30토큰~');
-      expect(formatWorkPriceLabel([100])).toBe('회차당 100토큰~');
+    it('returns no label when paid from chapter 1 (2026-12-22: "회차당 N토큰~" removed)', () => {
+      expect(formatWorkPriceLabel([30, 50, 10, 100])).toBeNull();
+      // 1화가 유료이면 뒤에 무료 회차가 섞여 있어도 문구 없음.
+      expect(formatWorkPriceLabel([50, null, 30])).toBeNull();
+      expect(formatWorkPriceLabel([100])).toBeNull();
+      expect(formatWorkPriceLabel({ firstPaidEpisodeOrder: 1, minPaidPriceTier: 10 })).toBeNull();
     });
   });
 

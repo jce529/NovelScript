@@ -301,10 +301,11 @@ export const getWorkBadge = resolveWorkBadge;
 /**
  * D-07, UI-SPEC 3절·7절: 공개·미삭제 회차의 `order_index` 오름차순 `price_tier` 기준 가격 문구 계산.
  * - 양수 `price_tier` 회차가 없으면 `무료`
- * - 1화부터 유료이면 공개 유료 회차 최저 단가로 `회차당 {N}토큰~`
+ * - 1화부터 유료이면 문구 없음(null). 2026-12-22 사용자 결정으로 `회차당 {N}토큰~`을 뺐다
+ *   (유료 탭에만 나오므로 탭 자체가 유료임을 알려 준다).
  * - 1화가 무료이고 이후 유료 회차가 있으면 1-based 첫 유료 순번으로 `{N}화부터 유료` (N >= 2)
  */
-export function formatWorkPriceLabel(input: WorkPriceLabelInput): string {
+export function formatWorkPriceLabel(input: WorkPriceLabelInput): string | null {
   let tiers: readonly (number | null | undefined)[] | null = null;
 
   if (Array.isArray(input)) {
@@ -327,7 +328,7 @@ export function formatWorkPriceLabel(input: WorkPriceLabelInput): string {
         return '무료';
       }
       if (firstPaid === 1) {
-        return `회차당 ${minPaid}토큰~`;
+        return null;
       }
       return `${firstPaid}화부터 유료`;
     }
@@ -353,7 +354,7 @@ export function formatWorkPriceLabel(input: WorkPriceLabelInput): string {
     return '무료';
   }
   if (firstPaidIndex === 0) {
-    return `회차당 ${minPaidTier}토큰~`;
+    return null;
   }
   return `${firstPaidIndex + 1}화부터 유료`;
 }

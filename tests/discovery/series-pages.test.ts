@@ -349,7 +349,7 @@ describe('/series/free and /series/paid SSR assembly (Task 1 & Task 3)', () => {
     expect(freeHtml.match(/loading="eager"/g)).toHaveLength(FIRST_ROW_PRIORITY_COUNT);
     expect(freeHtml.match(/loading="lazy"/g)).toHaveLength(2);
 
-    // /series/paid renders only paid works with "N화부터 유료" and "회차당 N토큰~"
+    // /series/paid renders only paid works with "N화부터 유료"; paid-from-1 works carry no price text
     mocks.pathname = '/series/paid';
     mocks.rawWorks = [
       makeFreeWork(1),
@@ -367,7 +367,8 @@ describe('/series/free and /series/paid SSR assembly (Task 1 & Task 3)', () => {
     expect(paidHtml).not.toContain('완독률');
     expect(paidHtml).not.toContain('무료 작품 001');
     expect(paidHtml).toContain('3화부터 유료');
-    expect(paidHtml).toContain('회차당 10토큰~');
+    expect(paidHtml).toContain('1화부터 유료작');
+    expect(paidHtml).not.toContain('회차당');
   });
 
   it('renders cumulative 24*page SSR items (page=3 -> 72 items), preserves query on next href, and clamps out-of-range page', async () => {

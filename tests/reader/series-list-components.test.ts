@@ -305,14 +305,14 @@ describe('SeriesCard', () => {
       React.createElement(SeriesCard, {
         work: sampleWork,
         size: 'compact',
-        priceLabel: '회차당 10토큰~',
+        priceLabel: '3화부터 유료',
       }),
     );
 
     expect(html).toContain('data-size="compact"');
     expect(html).toContain('판타지 · 18화');
     expect(html).not.toContain('data-slot="badge"');
-    expect(html).toContain('회차당 10토큰~');
+    expect(html).toContain('3화부터 유료');
   });
 });
 
