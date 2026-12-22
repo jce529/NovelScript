@@ -45,4 +45,8 @@ files:
 - `lib/ai/wallet-refresh.ts`: 로딩 표시 없는 `keySource` 트리거와 `shouldRefreshWalletOnKeySourceChange`(byok → service만 true) 추가.
 - `AiPanel.tsx`: `keySource`를 지켜보는 effect 하나로 다시 조회한다. 모델 선택, 대체 모델 동의(`handleUseServiceKey`), 대체 전송 성공 경로를 모두 포함한다. 이전 값 ref가 초기값으로 시작하므로 첫 렌더에는 `mount` 조회만 나간다.
 - 테스트: 위 검증 절의 두 파일에 잔액 부족 → 갱신, 전환 판정, 조용한 갱신, 패널 연결(소스 문자열 검사) 사례 추가. `tests/ai` 단위 테스트 1005개와 `tsc --noEmit` 통과.
-- 남은 확인: 브라우저 재현 순서로 게이지가 0이 되는지는 아직 확인하지 않았다. 확인 전까지 `status: open`을 유지한다.
+- master 병합(`b293f65`) 뒤 `tests/ai`·`tests/proposals`·`tests/settings` 단위 테스트 1307개와 `tsc --noEmit` 통과.
+- 브라우저 확인 PASS (2026-12-22, 공유 DB, 창 포커스 변경 없이):
+  - 화면 48, 실제 잔액 0에서 서비스 키로 전송 → 차단 문구와 함께 게이지 48 → 0.
+  - BYOK 선택(게이지 숨김) 중 잔액을 48로 복구 → 서비스 키 모델 선택 → 게이지 48.
+- `/bug-complete` 대기.
