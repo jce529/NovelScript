@@ -1,5 +1,5 @@
-// Phase 14 (14-11) global review inbox. Server-renderable, no client state: every tab / chip is a
-// link and the URL is the state. Rows reuse the work queue card; the only addition is the work
+// Phase 14 (14-11) global review inbox. No client state: tabs are links, the work filter is a
+// dropdown (inbox-work-select) and the URL is the state. Rows reuse the work queue card; the only addition is the work
 // title. Client and host names are attacker-controlled and only ever rendered as React text.
 import Link from 'next/link';
 import { AlertCircle, Inbox } from 'lucide-react';
@@ -7,7 +7,8 @@ import type { InboxKind, InboxProposal, InboxScope, InboxWork, ProposalFilter } 
 import { ProposalCard } from './proposal-queue';
 import { AI_CONNECTORS_HREF } from './refine-model';
 import { filterTabLabel, QUEUE_FILTERS } from './review-model';
-import { INBOX_KINDS, INBOX_KIND_LABEL, countBadgeText, inboxHref, inboxResultStatus } from './inbox-model';
+import { INBOX_KINDS, INBOX_KIND_LABEL, inboxHref, inboxResultStatus } from './inbox-model';
+import { InboxWorkSelect } from './inbox-work-select';
 
 export interface ProposalInboxProps {
   filter: ProposalFilter;
@@ -21,7 +22,7 @@ export interface ProposalInboxProps {
   suspended?: boolean;
 }
 
-// Every filter row shares the same three equal columns, so buttons line up across rows.
+// The fixed-size filter rows share the same three equal columns, so buttons line up across rows.
 const ROW = 'grid grid-cols-3 gap-2';
 const TAB = 'inline-flex min-h-11 min-w-0 items-center justify-center rounded-lg border px-2 text-center text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring';
 const tabClass = (active: boolean) => `${TAB} ${active ? 'border-foreground bg-foreground text-background' : 'border-border bg-background hover:bg-muted'}`;
@@ -55,26 +56,7 @@ export function ProposalInbox({
           ))}
         </nav>
 
-        {works.length > 1 && (
-          <nav aria-label="작품" className={ROW}>
-            <Link href={href({ workId: null, chapterId: null })} aria-current={scope.workId ? undefined : 'page'} className={tabClass(!scope.workId)}>
-              모든 작품
-            </Link>
-            {works.map((w) => (
-              <Link
-                key={w.id}
-                href={href({ workId: w.id, chapterId: null })}
-                aria-current={w.id === scope.workId ? 'page' : undefined}
-                title={w.title}
-                aria-label={w.pendingCount > 0 ? `${w.title}, 대기 ${w.pendingCount}건` : w.title}
-                className={tabClass(w.id === scope.workId)}
-              >
-                <span className="min-w-0 truncate">{w.title}</span>
-                {w.pendingCount > 0 && <span aria-hidden className="ml-2 shrink-0 text-xs">{countBadgeText(w.pendingCount)}</span>}
-              </Link>
-            ))}
-          </nav>
-        )}
+        {works.length > 1 && <InboxWorkSelect works={works} workId={scope.workId} filter={filter} kind={kind} />}
       </div>
 
       {scope.chapterId && (

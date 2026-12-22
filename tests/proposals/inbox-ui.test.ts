@@ -62,10 +62,18 @@ describe('ProposalInbox', () => {
     expect(markup).toContain('href="/studio/review?status=done&amp;kind=kb"');
     expect(markup).toContain('aria-current="page"');
     expect(markup).toContain('href="/studio/review?status=done"');
-    expect(markup).toContain(`href="/studio/review?status=done&amp;kind=kb&amp;work=${W2}"`);
   });
 
-  it('shows the scope chip with a way back and hides the work chips for a single work', () => {
+  it('keeps the work filter one control, however many works there are', () => {
+    const works = Array.from({ length: 30 }, (_, i) => ({ id: `w${i}`, title: `작품 ${i}`, pendingCount: 0 }));
+    const markup = html(React.createElement(ProposalInbox, base({ works, scope: { workId: 'w7', chapterId: null }, proposals: [] })));
+    expect(markup.match(/aria-label="작품"/g)).toHaveLength(1);
+    expect(markup).toContain('작품 7');
+    expect(markup).not.toContain('작품 8');
+    expect(markup).not.toContain('work=w8');
+  });
+
+  it('shows the scope chip with a way back and hides the work filter for a single work', () => {
     const scoped = html(React.createElement(ProposalInbox, base({
       scope: { workId: W1, chapterId: 'c1' }, proposals: [],
     })));
