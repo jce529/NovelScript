@@ -244,6 +244,25 @@ describe('sanction history tab', () => {
     expect(html).toContain('→');
   });
 
+  it('shows a duration change reason once, but keeps reasons that differ', () => {
+    const meta = { operation: 'change_duration', changeId: 'c1' };
+    const pair = (liftNote: string) => [
+      entry({ id: 'sus', kind: 'suspension', adminActionId: 'act-sus', internalNote: 'NOTE-A', publicReason: 'PUBLIC-A', metadata: meta }),
+      entry({ id: 'lift', kind: 'lift', adminActionId: 'act-lift', internalNote: liftNote, publicReason: 'PUBLIC-A', metadata: meta }),
+    ];
+    const count = (html: string, text: string) => html.split(text).length - 1;
+
+    const same = render(createElement(SanctionTimeline, { entries: pair('NOTE-A') }));
+    expect(count(same, 'NOTE-A')).toBe(1);
+    expect(count(same, 'PUBLIC-A')).toBe(1);
+    expect(same).toContain('data-audit-id="act-sus"');
+    expect(same).toContain('data-audit-id="act-lift"');
+
+    const different = render(createElement(SanctionTimeline, { entries: pair('NOTE-B') }));
+    expect(count(different, 'NOTE-A')).toBe(1);
+    expect(count(different, 'NOTE-B')).toBe(1);
+  });
+
   it('keeps a lone half of a duration change labeled as a change and drops nothing', () => {
     const items = groupSanctionTimeline([
       entry({ id: 'only', kind: 'lift', metadata: { operation: 'change_duration', changeId: 'c9' } }),

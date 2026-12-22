@@ -113,7 +113,7 @@ export function QueueTabs({ state }: { state: AdminQueueState }) {
     { tab: 'sanctions' as const, label: '제재 이력' },
   ];
   return (
-    <nav aria-label="관리 목록" className="flex gap-1 border-b border-border">
+    <nav aria-label="관리 목록" className="flex border-b border-border sm:gap-1">
       {tabs.map(({ tab, label }) => {
         const active = state.tab === tab;
         return (
@@ -122,7 +122,7 @@ export function QueueTabs({ state }: { state: AdminQueueState }) {
             href={queueHref({ tab, status: 'open', page: 1 })}
             aria-current={active ? 'page' : undefined}
             className={cn(
-              '-mb-px inline-flex min-h-11 items-center border-b-2 px-4 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+              '-mb-px inline-flex min-h-11 items-center border-b-2 px-2 text-sm font-medium break-keep outline-none sm:px-4 focus-visible:ring-3 focus-visible:ring-ring/50',
               active ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'
             )}
           >
