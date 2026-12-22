@@ -64,10 +64,12 @@ export function SaveDocumentPlanModal({ workId, open, onOpenChange, proposal, ge
   const [regenerating, setRegenerating] = useState(false);
   const [regenConfirmOpen, setRegenConfirmOpen] = useState(false);
   const [regenerated, setRegenerated] = useState<{ content: string; name: string; templateId: string | null } | null>(null);
-  const [replacement, setReplacement] = useState<{ selection: { providerId: ProviderId; model: string; keySource: 'service' }; notice: ChatNotice } | null>(null);
+  const [replacement, setReplacement] = useState<{ selection: { providerId: ProviderId; model: string; keySource: 'service' } | null; notice: ChatNotice } | null>(null);
   const regenKeyRef = useRef<{ templateId: string | null; key: string } | null>(null);
   // Synchronous lock: a second click in the same event turn must not issue a second regeneration.
   const regenLockRef = useRef(false);
+  const replacementCancelRef = useRef<HTMLButtonElement>(null);
+  const busy = saving || regenerating;
   const requestKey = JSON.stringify([workId, proposal]);
   const loadState = loadedRequest?.key === requestKey ? loadedRequest.state : 'loading';
 
@@ -101,6 +103,11 @@ export function SaveDocumentPlanModal({ workId, open, onOpenChange, proposal, ge
     });
     return () => { cancelled = true; };
   }, [open, workId, proposal, requestKey]);
+
+  // BUG-05: the card changes who pays, so focus starts on 취소. Wait for busy: a disabled button takes no focus.
+  useEffect(() => {
+    if (replacement && !busy) replacementCancelRef.current?.focus();
+  }, [replacement, busy]);
 
   function handleOpenChange(nextOpen: boolean) {
     if (!nextOpen) {
@@ -177,7 +184,7 @@ export function SaveDocumentPlanModal({ workId, open, onOpenChange, proposal, ge
         ...buildRegeneratePayload({ workId, proposal, templateId: selectedTemplateId,
         targetFolderId: selectedFolderId, folderVersion: selectedFolderVersion,
         ...generation, idempotencyKey: key,
-        ...(replacement ? { replacementConsent: true as const, replacementSelection: replacement.selection } : {}),
+        ...(replacement?.selection ? { replacementConsent: true as const, replacementSelection: replacement.selection } : {}),
         }),
       });
       onWalletRefresh?.();
@@ -185,7 +192,7 @@ export function SaveDocumentPlanModal({ workId, open, onOpenChange, proposal, ge
       if (!result.ok) {
         if (result.status === 'already_processed') regenKeyRef.current = null;
         if ('kind' in result && result.kind === 'replacement_required') {
-          const selection = { ...result.replacement, keySource: 'service' as const };
+          const selection = result.replacement && { ...result.replacement, keySource: 'service' as const };
           const outcome = resolveChatOutcome({ ...result, replacement: selection }, generation.providerId);
           if (outcome.kind === 'notice') setReplacement({ selection, notice: outcome.notice });
           setBanner(null);
@@ -224,7 +231,6 @@ export function SaveDocumentPlanModal({ workId, open, onOpenChange, proposal, ge
     if (recommended) setSelectedTemplateId(recommended.templateId);
   }
 
-  const busy = saving || regenerating;
   const folderLabel = (folder: FolderCandidate) => folder.isRoot ? `${proposal.category} (최상위)` : folder.path;
   const templateLabel = (template: TemplateChoice) => `${template.name}${template.isDefault ? ' (기본)' : ''}`;
 
@@ -239,14 +245,15 @@ export function SaveDocumentPlanModal({ workId, open, onOpenChange, proposal, ge
             <div className="flex flex-col gap-4">
               {regenerating && <p className="text-sm text-muted-foreground">템플릿에 맞춰 문서를 다시 생성하는 중...</p>}
               {banner && <div role="alert" className="flex gap-2 rounded-md border border-destructive/30 bg-muted p-3 text-sm"><AlertCircle className="size-4 shrink-0" />{banner}</div>}
-              {replacement && <AiPanelNotice
+              {replacement && <div role="alert" aria-live="assertive"><AiPanelNotice
                 id="document-regeneration-replacement"
                 notice={replacement.notice}
                 disabled={busy}
+                cancelButtonRef={replacementCancelRef}
                 onDismiss={() => setReplacement(null)}
                 onUseServiceKey={() => void handleRegenConfirm()}
                 onCancelReplacement={() => setReplacement(null)}
-              />}
+              /></div>}
               {(recommended.fallback?.folder || recommended.fallback?.template) && (
                 <div id="save-recommendation-fallback" role="status" className="rounded-md border bg-muted/50 p-3 text-sm text-muted-foreground">
                   {recommended.fallback.folder && <p>{RECOMMENDATION_FALLBACK_COPY.folder}</p>}
@@ -315,7 +322,8 @@ export function SaveDocumentPlanModal({ workId, open, onOpenChange, proposal, ge
         </DialogContent>
       </Dialog>
       <Dialog open={regenConfirmOpen} onOpenChange={(next) => { if (!next) handleRegenCancel(); }}>
-        <DialogContent>
+        {/* BUG-05: closing must not pull focus back from the consent card. */}
+        <DialogContent finalFocus={() => !replacement}>
           <DialogHeader><DialogTitle>템플릿을 바꾸면 문서를 다시 생성해야 해요</DialogTitle></DialogHeader>
           <p>다시 생성할까요? 저장 위치는 그대로 유지돼요.</p>
           <DialogFooter>

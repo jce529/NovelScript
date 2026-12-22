@@ -100,7 +100,7 @@ export async function chat(supabase: SupabaseClient, client: ProviderClient, inp
     ? await preflightPaidGeneration(supabase, identity, route)
     : await preflightPaidGeneration(supabase, identity);
   if (!pre.ok) {
-    if (route?.kind === 'replacement_required' && pre.replacement) return ({
+    if (route?.kind === 'replacement_required' && pre.replacement !== undefined) return ({
       kind: 'replacement_required', ok: false, status: 'failed', failureKind: 'unavailable',
       replacement: pre.replacement, original: { providerId: input.providerId, model: input.model }, error: pre.chatResult.error,
     } as unknown) as ChatResult;

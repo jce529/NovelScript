@@ -26,6 +26,7 @@ function deps(key: typeof row | null = row) {
   return {
     supabase: { from: vi.fn(() => query) },
     admin: { rpc: mocks.rpc },
+    env: { GEMINI_API_KEY: 'service-gemini', OPENAI_API_KEY: 'service-openai' } as Record<string, string | undefined>,
   };
 }
 
@@ -85,6 +86,20 @@ describe('trusted BYOK generation routes', () => {
     const gemini = await resolveGenerationRoute({ ...deps(), ownerId, selection: { providerId: 'openai', model: 'not-in-catalog', keySource: 'byok' } } as never);
     expect(gemini).toMatchObject({ kind: 'replacement_required', replacement: { providerId: 'gemini', keySource: 'service' } });
     expect(mocks.openai).not.toHaveBeenCalled();
+  });
+
+  // BUG-06: never offer a service key the server does not have.
+  it.each([
+    ['its own service key exists', { OPENAI_API_KEY: 'k', GEMINI_API_KEY: 'k' }, { providerId: 'openai', model: 'gpt-4o-mini', keySource: 'service' }],
+    ['only Gemini has a service key', { OPENAI_API_KEY: ' ', GEMINI_API_KEY: 'k' }, { providerId: 'gemini', model: 'gemini-3.5-flash', keySource: 'service' }],
+    ['neither has a service key', { ANTHROPIC_API_KEY: 'k' }, null],
+  ] as const)('replacement when %s', async (_label, env, replacement) => {
+    const selection: Selection = { providerId: 'openai', model: 'gpt-4o-mini', keySource: 'byok' };
+    expect(await resolveGenerationRoute({ ...deps(null), env, ownerId, selection } as never)).toEqual({ kind: 'replacement_required', replacement });
+    mocks.rpc.mockResolvedValueOnce({ data: null, error: null });
+    expect(await resolveGenerationRoute({ ...deps(), env, ownerId, selection } as never)).toEqual({ kind: 'replacement_required', replacement });
+    expect(mocks.openai).not.toHaveBeenCalled();
+    expect(mocks.gemini).not.toHaveBeenCalled();
   });
 
   it('marks only invalid-key failures and treats stale expected ids as no-op', async () => {

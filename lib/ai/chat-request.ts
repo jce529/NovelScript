@@ -79,7 +79,7 @@ export interface ChatNotice {
   byokAction?:
     | { kind: 'invalid_key'; settingsHref: typeof DASHBOARD_ROUTES.writerAi.href }
     | { kind: 'retry'; providerId: ProviderId }
-    | { kind: 'replacement'; selection: { providerId: ProviderId; model: string; keySource: 'service' }; original: { providerId: ProviderId; model: string } };
+    | { kind: 'replacement'; selection: { providerId: ProviderId; model: string; keySource: 'service' } | null; original: { providerId: ProviderId; model: string } };
 }
 
 export type ChatOutcome =
@@ -211,19 +211,22 @@ export function resolveChatOutcome(result: ChatResult, providerId?: ProviderId):
     };
   }
 
-  if (result.kind === 'replacement_required' && result.replacement && result.original) {
+  if (result.kind === 'replacement_required' && result.original) {
     const label = BYOK_PROVIDER_LABEL[result.original.providerId];
     const modelName = PROVIDER_MODELS[result.original.providerId].find((model) => model.id === result.original!.model)?.displayName ?? result.original.model;
-    const replacementName = PROVIDER_MODELS[result.replacement.providerId].find((model) => model.id === result.replacement!.model)?.displayName ?? result.replacement.model;
-    const sameModel = result.original.providerId === result.replacement.providerId && result.original.model === result.replacement.model;
+    const replacement = result.replacement ?? null;
+    const replacementName = replacement && (PROVIDER_MODELS[replacement.providerId].find((model) => model.id === replacement.model)?.displayName ?? replacement.model);
+    const sameModel = result.original.providerId === replacement?.providerId && result.original.model === replacement.model;
     return { kind: 'notice', notice: {
       variant: 'error', title: `선택한 ${label} 키를 사용할 수 없어요`,
-      body: sameModel
+      body: !replacement
+        ? '지금은 대신 보낼 수 있는 서비스 키 모델이 없어요. 설정에서 키를 확인하거나 다른 모델을 골라 주세요.'
+        : sameModel
         ? `${modelName} [서비스 키]로 대신 보낼 수 있어요. 이 경우 지갑 토큰이 차감돼요.`
-        : `${modelName}은 서비스 키로 제공되지 않아요. ${replacementName} [서비스 키]로 대신 보낼 수 있고, 이 경우 지갑 토큰이 차감돼요.`,
+        : `${modelName} 모델은 서비스 키로 제공되지 않아요. ${replacementName} [서비스 키]로 대신 보낼 수 있고, 이 경우 지갑 토큰이 차감돼요.`,
       meta: null, reasonLine: null, retryable: false, removeUserTurn: true, restoreInput: true,
       refreshBalance: false,
-      byokAction: { kind: 'replacement', selection: result.replacement, original: result.original },
+      byokAction: { kind: 'replacement', selection: replacement, original: result.original },
     } };
   }
 

@@ -5,6 +5,7 @@ import { BYOK_COPY, PROVIDER_LABEL, byokFailureMessage } from './byok-copy';
 import { checkKeyFormat, validateByokKey } from './byok-validate';
 import { intersectWithCatalog } from './selection';
 import type { ProviderId } from './types';
+import { getServiceAvailability } from './service-availability';
 import { getDefaultProviderModel } from './settings';
 import type { Selection } from './selection';
 import { createPlatformProvider, createProviderWithApiKey } from './registry';
@@ -20,7 +21,8 @@ function validProvider(value: unknown): value is ProviderId { return value === '
 export type GenerationRoute =
   | { kind: 'service'; selection: Selection; client: ProviderClient }
   | { kind: 'byok'; selection: Selection; keyId: string; client: ProviderClient }
-  | { kind: 'replacement_required'; replacement: Selection };
+  /** replacement is null when no service key can take over: nothing to consent to (Phase 11 BUG-06). */
+  | { kind: 'replacement_required'; replacement: Selection | null };
 
 type GenerationRouteDeps = {
   supabase: Pick<SupabaseClient, 'from'>;
@@ -40,10 +42,11 @@ async function findGenerationKey(supabase: Pick<SupabaseClient, 'from'>, ownerId
   } catch { return null; }
 }
 
-function replacementFor(selection: Selection): Selection {
-  return isKnownModel(selection.providerId, selection.model)
-    ? { ...selection, keySource: 'service' }
-    : { providerId: 'gemini', model: defaultModelFor('gemini'), keySource: 'service' };
+/** Only offers a service key the server really has: same model first, then the Gemini default (Phase 11 BUG-06). */
+function replacementFor(selection: Selection, env: Record<string, string | undefined> = process.env): Selection | null {
+  const available = getServiceAvailability(env);
+  if (available[selection.providerId] && isKnownModel(selection.providerId, selection.model)) return { ...selection, keySource: 'service' };
+  return available.gemini ? { providerId: 'gemini', model: defaultModelFor('gemini'), keySource: 'service' } : null;
 }
 
 /** Re-derive key ownership, status, and model access for each generation request. */
@@ -55,17 +58,17 @@ export async function resolveGenerationRoute(deps: GenerationRouteDeps): Promise
 
   const key = await findGenerationKey(deps.supabase, ownerId, selection.providerId);
   if (!key || key.status !== 'connected' || key.provider !== selection.providerId || !isKnownModel(selection.providerId, selection.model) || !Array.isArray(key.model_ids) || !key.model_ids.includes(selection.model)) {
-    return { kind: 'replacement_required', replacement: replacementFor(selection) };
+    return { kind: 'replacement_required', replacement: replacementFor(selection, deps.env) };
   }
 
   const secret = await getByokSecret(deps.admin, ownerId, selection.providerId);
-  if (!secret) return { kind: 'replacement_required', replacement: replacementFor(selection) };
+  if (!secret) return { kind: 'replacement_required', replacement: replacementFor(selection, deps.env) };
 
   // The secret RPC is provider-scoped. Recheck the key id after decryption so a
   // delete/re-register race never sends the newly registered key for stale intent.
   const current = await findGenerationKey(deps.supabase, ownerId, selection.providerId);
   if (!current || current.id !== key.id || current.status !== 'connected' || !Array.isArray(current.model_ids) || !current.model_ids.includes(selection.model)) {
-    return { kind: 'replacement_required', replacement: replacementFor(selection) };
+    return { kind: 'replacement_required', replacement: replacementFor(selection, deps.env) };
   }
 
   return { kind: 'byok', selection, keyId: key.id, client: createProviderWithApiKey(selection.providerId, secret, { keySource: 'byok' }) };

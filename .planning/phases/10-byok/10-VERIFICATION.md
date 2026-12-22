@@ -6,19 +6,21 @@ status: human_needed
 historical_status: "passed (2026-09-30, Reopen 이전)"
 score: 4/4 success criteria verified (코드 + 라이브 프로브 + 브라우저 UAT 1~9단계)
 residual:
-  - item: "UAT 10단계 — 검증 실패 상태 화면"
-    status: "미확인 (선택 항목)"
-  - item: "UAT 11단계 — 등록·피커 키보드 조작"
-    status: "일부 확인 (다이얼로그 포커스·Esc만). 등록·피커 키보드 조작 미확인"
-  - item: "0015·UI 수정 이후 전체 게이트 재실행"
-    status: "npm test 전체·tsc·lint를 다시 돌리지 못함 (10-06 Known gaps). 관련 테스트(byok-db 14/14, byok-settings-ui 16/16)만 확인"
+  - item: "전체 lint"
+    status: "실패 — Phase 10 밖의 기존 파일에서 오류 2·경고 2 (2026-12-22). 실DB·unit·tsc는 통과"
+  - item: "실제 제공자 라이브 프로브 재실행"
+    status: "미확인 — .env.local이 필요해 사용자가 실행해야 함 (마지막 통과 2026-09-30)"
+  - item: "10-10 체크포인트 사람 승인"
+    status: "대기"
+  - item: "BUG-02 (등록·삭제 성공 문구), Phase 11 BUG-06 (불가능한 서비스 키 권유)"
+    status: "2026-12-22 수정·재검증됨 (ae034c2, 79ece7d). 종결됨 → .planning/fixed/10-02, 11-06"
 source: "이 문서는 10-06-SUMMARY.md, 10-VALIDATION.md 실행 결과·UAT 기록, 10-VAULT-PROBE.md를 근거로 2026-10-04에 정리했다. 이 정리 시점에 테스트를 다시 실행하지는 않았다."
 ---
 
 # Phase 10 검증 보고서
 
 **목표:** 작가가 자신의 API 키를 플랫폼에 맡기고, 키 검증이 돌려준 모델 목록이 곧 피커가 보여주는 "실제 쓸 수 있는 모델"이 된다 — 누가 비용을 내는지가 선택 시점에 보인다.
-**상태:** passed (4/4 성공 기준 충족). 잔여 3건은 위 frontmatter 참조 — 기준 충족을 막는 갭은 아니다.
+**상태:** passed (4/4 성공 기준 충족). 잔여 항목은 위 frontmatter 참조 — 기준 충족을 막는 갭은 아니다.
 
 ## Reopen 보완 (2026-10, BUG-03 / 10-07 ~ 10-10)
 
@@ -28,9 +30,14 @@ source: "이 문서는 10-06-SUMMARY.md, 10-VALIDATION.md 실행 결과·UAT 기
 |---|---|---|
 | 키 없는 service 호출 거부 (fixture 포함) | 10-07 registry 가드, 10-09 `tests/ai/service-key-route.test.ts` (실제 registry 경계, 100/100 관련 테스트 통과) | 코드 확인 |
 | 피커 비활성+안내 계약 | 10-07 `buildModelChoices`, 10-08 ModelPicker/hook 테스트 | 코드 확인 |
-| AiPanel 소비 (04-10/04-11) | 이 plan에서 확인하지 않음 | 미검증 -> 10-10 |
-| UAT 10 (검증 실패 상태), UAT 11 (등록/피커 키보드) | 실행 안 됨 | 미검증 -> 10-10 |
-| 실DB/Vault 회귀, 전체 npm test/tsc/lint | 실행 안 됨 (알려진 baseline: app/layout.tsx LayoutProps 타입, provider-fixture drop-response) | 미검증 -> 10-10 |
+| AiPanel 소비 (04-10/04-11) | 2026-12-22 브라우저: 회차·설정 문서 패널에서 fixture on, 회차 패널에서 fixture off 확인. 위조 service 요청은 `config`로 거부, 차감 0 | PASS |
+| UAT 10 (검증 실패 상태), UAT 11 (등록/피커 키보드) | 2026-12-22 브라우저 확인 (`10-VALIDATION.md` "10-10 실행 결과") | PASS (문구 결함 BUG-02는 `ae034c2`로 수정) |
+| 실DB/Vault 회귀, unit, tsc | 2026-12-22: DB 61/61(byok-db 14/14, skip 0), unit 4621/4621, tsc 통과 | PASS |
+| 전체 lint | 2026-12-22: Phase 10 밖 기존 파일 오류 2·경고 2 | FAIL (소유 phase 처리 필요) |
+| 실제 제공자 라이브 프로브 | 실행 안 함 | 미확인 (사용자) |
+| BYOK → 서비스 대체 후보의 가용성 | 처음에는 서비스 키가 없는 OpenAI를 권함(호출·차감 0). `79ece7d` 뒤에는 Gemini를 권하거나 동의 버튼을 숨김 | PASS (수정 후 재검증) |
+
+2026-12-22 확인은 일회용 DB와 로컬 가짜 제공자로 했다. BUG-01은 `aa5ee95`가 현재 코드에 있고 브라우저에서도 재현되지 않는다.
 
 PROV-05의 이전 VERIFIED 결론은 "서비스 키 없는 모델 노출"이라는 갭 때문에 Reopen되었다. 10-10의 UAT 전에는 Phase 10 완료를 주장하지 않는다. 서비스 키의 실제 계정 권한/쿼터는 여전히 실시간 검증하지 않는다. BUG-01 aa5ee95 수정은 역사로만 참조한다.
 
@@ -61,8 +68,8 @@ PROV-05의 이전 VERIFIED 결론은 "서비스 키 없는 모델 노출"이라�
 | 7 피커·전송 차단 | 통과 — `서비스 키`→`BYOK` 배지, BYOK 선택 시 [보내기] 비활성+안내 |
 | 8 삭제 다이얼로그·기본값 대체 | 통과 — DB `byok_keys` 0건, `default_key_source=service`로 대체 |
 | 9 Vault 잔존 | 통과 (고아 시크릿 결함 발견 → 0015로 수정) |
-| 10 검증 실패 상태 | **미확인 (선택)** |
-| 11 키보드 조작 | **일부** — 다이얼로그 포커스·Esc만 |
+| 10 검증 실패 상태 | 당시 미확인 → 2026-12-22 PASS |
+| 11 키보드 조작 | 당시 일부 → 2026-12-22 PASS |
 
 ## Success Criteria
 | # | 기준 | 상태 | 근거 |
@@ -87,4 +94,4 @@ BYOK-01, BYOK-02, BYOK-03, BYOK-04, PROV-05: 충족. (BYOK 모델 **호출**은 
 - 0015·UI 수정 이후 전체 게이트 재실행 없음 → Phase 11 착수 전 `npx tsc --noEmit && npm run lint && npm test` 한 번 돌려 기준선을 확인할 것.
 
 ## 후속
-- 잔여 3건을 처리하면 이 문서의 `residual`을 지우고 갱신한다.
+- 잔여 항목을 처리하면 이 문서의 `residual`을 지우고 갱신한다.

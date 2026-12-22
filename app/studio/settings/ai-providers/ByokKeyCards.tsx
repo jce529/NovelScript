@@ -25,22 +25,54 @@ export type ByokCardData = {
 type Props = { cards: ByokCardData[] };
 type Result = { ok: boolean; message?: string; reason?: string; modelCount?: number };
 const initial: Result = { ok: false };
+type Feedback = { kind: 'register' | 'recheck' | 'delete'; result: Result };
 
 function ProviderCard({ card }: { card: ByokCardData }) {
   const [modelsOpen, setModelsOpen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [registration, registerAction, registering] = useActionState(registerByokKeyAction, initial);
-  const [recheck, recheckAction, rechecking] = useActionState(recheckByokKeyAction, initial);
-  const [deletion, deleteAction, deleting] = useActionState(async (previous: Result, formData: FormData) => {
+  // Only the action that finished last may speak: a kept registration message must not reappear after a delete (BUG-02).
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [, registerAction, registering] = useActionState(async (previous: Result, formData: FormData) => {
+    const result = await registerByokKeyAction(previous, formData);
+    setFeedback({ kind: 'register', result });
+    return result;
+  }, initial);
+  const [, recheckAction, rechecking] = useActionState(async (previous: Result, formData: FormData) => {
+    const result = await recheckByokKeyAction(previous, formData);
+    setFeedback({ kind: 'recheck', result });
+    return result;
+  }, initial);
+  const [, deleteAction, deleting] = useActionState(async (previous: Result, formData: FormData) => {
     const result = await deleteByokKeyAction(previous, formData);
+    setFeedback({ kind: 'delete', result });
     if (result.ok) setDialogOpen(false);
     return result;
   }, initial);
+  const errorOf = (kind: Feedback['kind']) => feedback?.kind === kind && !feedback.result.ok ? feedback.result.message : undefined;
+  const registerError = errorOf('register');
+  const recheckError = errorOf('recheck');
+  const deleteError = errorOf('delete');
   const inputRef = useRef<HTMLInputElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => { if (registration.message && !registration.ok) inputRef.current?.form?.reset(); }, [registration]);
+  const recheckRef = useRef<HTMLButtonElement>(null);
+  const focusedFeedbackRef = useRef<Feedback | null>(null);
   const busy = rechecking || deleting;
+  const isRegistered = Boolean(card.registered);
+  useEffect(() => {
+    if (feedback?.kind === 'register' && !feedback.result.ok && feedback.result.message) inputRef.current?.form?.reset();
+  }, [feedback]);
+  // The pressed control is disabled or removed by its own action, which drops focus to <body>: hand it on once per result.
+  useEffect(() => {
+    if (!feedback || focusedFeedbackRef.current === feedback || busy || registering) return;
+    if (feedback.kind === 'delete' && !feedback.result.ok) return;
+    const expectRegistered = feedback.kind === 'recheck' || (feedback.kind === 'register' && feedback.result.ok);
+    if (expectRegistered !== isRegistered) return;
+    focusedFeedbackRef.current = feedback;
+    const active = document.activeElement;
+    if (active && active !== document.body && !active.closest('[role="dialog"]')) return;
+    (isRegistered ? recheckRef : inputRef).current?.focus();
+  }, [feedback, busy, registering, isRegistered]);
 
   return (
     <section className="rounded-lg border border-border p-6">
@@ -79,7 +111,7 @@ function ProviderCard({ card }: { card: ByokCardData }) {
             <div className="flex flex-wrap gap-2">
               <form action={recheckAction}>
                 <input type="hidden" name="provider" value={card.providerId} />
-                <Button type="submit" aria-label={`${card.label} 다시 확인`} disabled={busy}>{rechecking ? <span role="status">{BYOK_COPY.loading}</span> : '다시 확인'}</Button>
+                <Button ref={recheckRef} type="submit" aria-label={`${card.label} 다시 확인`} disabled={busy}>{rechecking ? <span role="status">{BYOK_COPY.loading}</span> : '다시 확인'}</Button>
               </form>
               <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
                 <DialogTrigger render={<Button ref={triggerRef} type="button" variant="destructive" aria-label={`${card.label} 삭제`} disabled={busy} onClick={() => setDialogOpen(true)}>삭제</Button>} />
@@ -90,7 +122,7 @@ function ProviderCard({ card }: { card: ByokCardData }) {
                     {card.deleteImpact.defaultReplacementLabel && <span className="block">기본 모델이 {card.deleteImpact.defaultReplacementLabel}로 바뀌어요.</span>}
                     <span className="block">삭제한 키는 복구할 수 없어요. 다른 키를 사용하려면 삭제 후 다시 등록하세요.</span>
                   </DialogDescription>
-                  {deletion.message && !deletion.ok && <p role="alert">{deletion.message}</p>}
+                  {deleteError && <p role="alert">{deleteError}</p>}
                   <DialogFooter>
                     <DialogClose render={<Button ref={cancelRef} type="button" variant="outline">취소</Button>} />
                     <form action={deleteAction} className="contents">
@@ -101,22 +133,21 @@ function ProviderCard({ card }: { card: ByokCardData }) {
                 </DialogContent>
               </Dialog>
             </div>
-            {recheck.message && !recheck.ok && <p role="alert">{recheck.message}</p>}
-            {recheck.message && recheck.ok && <p role="status">{recheck.message}</p>}
+            {recheckError && <p role="alert">{recheckError}</p>}
           </> : <>
             <Badge variant="secondary">{BYOK_COPY.emptyHeading}</Badge>
             <form action={registerAction} className="flex flex-col gap-4 sm:flex-row sm:items-end">
               <input type="hidden" name="provider" value={card.providerId} />
               <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <Label htmlFor={`${card.providerId}-api-key`}>{BYOK_COPY.inputLabel(card.label)}</Label>
-                <Input ref={inputRef} id={`${card.providerId}-api-key`} name="apiKey" type="password" autoComplete="off" placeholder={BYOK_COPY.inputPlaceholder} aria-describedby={registration.message && !registration.ok ? `${card.providerId}-error` : undefined} />
-                {registration.message && !registration.ok && <p id={`${card.providerId}-error`} role="alert">{registration.message}</p>}
+                <Input ref={inputRef} id={`${card.providerId}-api-key`} name="apiKey" type="password" autoComplete="off" placeholder={BYOK_COPY.inputPlaceholder} aria-describedby={registerError ? `${card.providerId}-error` : undefined} />
+                {registerError && <p id={`${card.providerId}-error`} role="alert">{registerError}</p>}
               </div>
               <Button type="submit" aria-label={`${card.label} API 키 등록`} disabled={registering}>{registering ? <span role="status">{BYOK_COPY.loading}</span> : '등록'}</Button>
             </form>
             <p className="mt-2 text-sm text-muted-foreground">{BYOK_COPY.emptyBody}</p>
-            {registration.message && registration.ok && <p role="status">{registration.message}</p>}
           </>}
+          <p role="status" className="text-sm empty:hidden">{feedback?.result.ok ? feedback.result.message : null}</p>
       </div>
       </div>
     </section>

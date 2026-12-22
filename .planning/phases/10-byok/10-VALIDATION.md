@@ -140,12 +140,41 @@ UAT 중 발견·수정한 결함:
 | 10-07 | 순수 선택 계약·서버 키 가드·가용성 액션·registry 선거부 | `tests/ai/provider-selection.test.ts tests/ai/service-availability.test.ts tests/ai/model-availability-action.test.ts tests/ai/provider-fixture.test.ts` | 통과 (10-07-SUMMARY) |
 | 10-08 | ModelPicker 비활성 렌더·useServiceAvailability fail-closed | `tests/ai/model-picker.test.ts` | 통과 (10-08-SUMMARY) |
 | 10-09 | 실제 resolveGenerationRoute→createPlatformProvider 경계의 키 없는 service 거부(fixture off/on/slow), BYOK 비차단, 키 누출 없음 | `tests/ai/service-key-route.test.ts tests/ai/service-availability.test.ts tests/ai/model-picker.test.ts tests/ai/byok-generation.test.ts` | 통과 (7 files / 100 tests, 설정 UI·actions·provider-settings 포함) |
-| 10-10 | 패널 연결(04-10 선행)·UAT 10/11·실DB/Vault·전체 게이트 | `npm test`(실DB 포함), 브라우저 UAT | **미실행** |
+| 10-10 | 패널 연결(04-10 선행)·UAT 10/11·실DB/Vault·전체 게이트 | `npm test`(실DB 포함), 브라우저 UAT | 2026-12-22 실행 — 아래 "10-10 실행 결과". lint·라이브 프로브·사람 승인이 남음 |
 
 - fixture 케이스: 3사 x (fixture 없음 / `slow` / `off`) 빈 키 -> `API_KEY_MISSING`(config); 실제 키가 있는 development fixture는 고정 응답.
 - 서비스 키 없는 기본값: 모든 service 항목 비활성(fail closed). 키 없음 + BYOK 연결 시 BYOK 항목만 활성.
-- 기존 UAT 10(검증 실패 상태)·11(등록/피커 키보드)은 여전히 미확인이며 10-10 대상이다. skip은 검증이 아니다.
-- 실DB(byok-db) 회귀와 전체 `npm test`/tsc/lint는 이 plan에서 실행하지 않았다(10-10).
+- 기존 UAT 10(검증 실패 상태)·11(등록/피커 키보드)과 실DB·전체 게이트는 10-10에서 실행했다(아래). skip은 검증이 아니다.
+
+## 10-10 실행 결과 (2026-12-22)
+
+**환경:** 별도 worktree 서버(`localhost:3110`, HEAD `b293f65`), 일회용 DB, 시험용 작가 계정. 제공자는 로컬 가짜 서버로 대신했다. 실제 SDK 어댑터와 오류 분류 코드는 그대로 거치지만 **실제 벤더 응답은 아니다.** 주소 변경 등 임시 코드는 커밋하지 않고 지웠다.
+
+### Task 1 — 실DB·전체 게이트
+
+| 게이트 | 결과 |
+|---|---|
+| 일회용 DB 회귀 (`byok-db`, `ai-usage-db`, `ai-service-settlement.database`, `paid-generation-lock.database`, `byok-generation-lock.database`, `chat.test.ts`) | 6 files / 61 tests 통과, failed 0, skipped 0 (byok-db 14, settlement 12 포함) |
+| unit 전체 | 285 files / 4621 tests 통과 |
+| `next typegen` + `tsc --noEmit` | 통과 |
+| `eslint . --max-warnings=0` | **실패** — 오류 2, 경고 2. 모두 Phase 10·11 밖의 기존 파일: `components/moderation/suspension-notice.tsx:65,118`(set-state-in-effect), `scripts/flow-spine.mjs:217`, `tests/author/subscriptions.test.ts:30` |
+| 실제 제공자 라이브 프로브 (`verify-byok-live.mjs`) | **미확인** — `.env.local`이 필요해 이 세션에서 실행하지 않음 |
+
+**Task 1 판정:** 실DB·unit·타입은 PASS. lint 실패와 라이브 프로브 미실행 때문에 전체 게이트는 통과로 올리지 않는다.
+
+### Task 2 — 브라우저
+
+| 항목 | 판정 | 확인한 내용 |
+|---|---|---|
+| UAT 10 검증 실패 카드 | **PASS** | Anthropic 키를 failed로 두자 `검증 실패` 배지, 끝 4자리, 등록일, 다시 확인, 삭제가 유지됐다. 연결된 OpenAI BYOK 2개는 설정과 피커에 그대로 있고 기본값 대체 안내도 없었다 |
+| UAT 11 등록·확인·삭제 키보드 | **PASS** (문구 결함 BUG-02 → 같은 날 `ae034c2`로 수정, 재검증 PASS) | Tab으로 입력해 Enter/Space로 등록. 무효 키는 `role=alert`, 입력 비움, 입력란 포커스 유지. 다시 확인은 `role=status`. 삭제 창 초기 포커스 취소, Esc 뒤 삭제 버튼으로 복귀, Tab으로 삭제 확정. 평문 키와 secret_id는 HTML에 없음 |
+| UAT 11 피커 키보드 | **PASS** | Enter로 열기, 방향키 이동, Enter 선택, Esc 뒤 트리거로 포커스 복귀. 비활성 서비스 행은 사유가 `aria-label`로 읽히고 Enter로 선택되지 않음 |
+| PROV-05 fixture off | **PASS** | `OPENAI_API_KEY`가 빈 서버의 설정·회차 피커에서 OpenAI 서비스 행이 비활성, 사유와 키 관리 링크 표시, BYOK 행은 선택 가능 |
+| PROV-05 fixture on (`slow`) | **PASS** | 설정·회차·설정 문서(`/kb/{nodeId}`) 세 화면 모두 같은 비활성 규칙 |
+| 위조 service/OpenAI 요청 | **PASS** (fixture on) | 설정 문서 화면의 실제 서버 액션 요청 본문을 `openai`/`service`로 바꿔 전송 → `failureKind: config`로 거부. 잔액 997, 원장 3행 그대로, usage 추가 없음. fixture off에서는 브라우저로 보내지 않았고 `service-key-route.test.ts`가 증거다 |
+| 불가능한 대체 후보 | **FAIL → 수정 후 PASS** (`79ece7d`) | 서비스 키가 없는데 `[서비스 키]로 대신 보낼 수 있어요`라고 권한다. 호출·차감은 0 → Phase 11 BUG-06 |
+
+설정 문서 화면은 fixture on에서만 확인했다.
 
 ---
 
@@ -171,4 +200,4 @@ UAT 중 발견·수정한 결함:
 - [x] `nyquist_compliant: true` set in frontmatter
 - [x] `byok-db.test.ts` skipped 0 (스킵은 검증이 아님)
 
-**Approval:** approved 2026-09-30 — UAT 1~9단계 통과. 10단계(검증 실패 상태, 선택)와 11단계 중 등록·피커 키보드 조작은 미확인으로 승인.
+**Approval:** approved 2026-09-30 — UAT 1~9단계 통과. 10단계(검증 실패 상태, 선택)와 11단계 중 등록·피커 키보드 조작은 미확인으로 승인. 이 승인은 Reopen 이전 기록이다. 10-10 결과(2026-12-22)는 사람 승인 대기.

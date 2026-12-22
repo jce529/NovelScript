@@ -82,6 +82,43 @@ created: 2026-10-01
 | 설정 카드 desktop/mobile, empty/error/failed 상태, keyboard toggle | BYOK-07 | 반응형 wrap·ARIA 토글·시각 계층 확인 | 3개 제공자 카드에서 합계/상세 정렬·빈 상태·오류 상태를 375px/desktop에서 확인 |
 | 세 제공자 실제 error shape 보조 probe | BYOK-05 | credit/rate 상황은 안정적 재현이 어려움 | 비밀을 출력하지 않는 probe로 성공/401과 가능한 live shape를 확인하고, 재현 불가 항목은 structured fixture를 주 증거로 기록 |
 
+## 11-12 실행 결과 (2026-12-22)
+
+**환경:** 별도 worktree 서버(`localhost:3110`, HEAD `b293f65`), 일회용 DB, 시험용 작가 계정. 제공자는 로컬 가짜 서버로 대신했다. 실제 SDK 어댑터와 오류 분류 코드는 그대로 거치지만 **실제 벤더 응답은 아니다.** 주소 변경 등 임시 코드는 커밋하지 않고 지웠다.
+
+기대 문구는 커밋 `41f9398` 이후의 `11-UI-SPEC.md` 표를 따랐다. 아래의 "제공자 호출 횟수"는 가짜 서버의 수신 기록이다.
+
+### Task 1 — 실DB·자동 게이트
+
+| 게이트 | 결과 |
+|---|---|
+| 일회용 DB 회귀 (`byok-db`, `ai-usage-db`, `ai-service-settlement.database`, `paid-generation-lock.database`, `byok-generation-lock.database`, `chat.test.ts`) | 6 files / 61 tests 통과, failed 0, skipped 0 (byok-db 14, settlement 12 포함) |
+| unit 전체 | 285 files / 4621 tests 통과 |
+| `next typegen` + `tsc --noEmit` | 통과 |
+| `eslint . --max-warnings=0` | **실패** — 오류 2, 경고 2. 모두 Phase 10·11 밖의 기존 파일: `components/moderation/suspension-notice.tsx:65,118`(set-state-in-effect), `scripts/flow-spine.mjs:217`, `tests/author/subscriptions.test.ts:30` |
+
+신규 0원 사용은 원장 0행·usage 1행, 양수 비용은 차감 1회, 동시 요청 1회 차감, 실패 시 롤백, 권한 거부, 과거 이력 보존이 settlement 테스트에서 확인됐다.
+
+### Task 2 — 브라우저 (2026-10-09에 남은 항목)
+
+| 항목 | 판정 | 확인한 내용 |
+|---|---|---|
+| UAT-3 채팅 `rate_limited` / `credit_exhausted` / `unavailable` | **PASS** | OpenAI BYOK로 429 / 429(잔액 소진) / 503을 각각 받음. 문구가 표와 일치, `role=alert`, `다시 시도`에 포커스, 키 상태와 모델 유지. 전송 1회당 제공자 호출 1회로 자동 재시도와 서비스 키 전환 없음. 404와 400도 표와 일치. 총괄 세션이 확인한 채팅 503과도 같은 결과 |
+| UAT-3 문서 재생성 모달 | **PASS** | 같은 5종이 `role=alert` 배너로 표시되고 각 1회 호출. 제목과 본문이 구두점 없이 한 줄로 이어져 읽기가 조금 불편하다(관찰) |
+| UAT-4 모달: 동의 전·취소·재열기 | **PASS** | 동의 전 서비스 호출 0회, 잔액·원장 불변. 취소하면 추가 호출 0회. 닫았다 열면 동의 카드가 사라짐 |
+| UAT-4 모달: 동의 후 | **PASS** | 첫 시도와 같은 요청 키 `842fd4ec…`에 동의 표시가 붙어 서비스 키로 1회 호출, 잔액 998 → 997, 원장 1행의 `reference_id`와 usage 키 일치. 이름 중복으로 저장만 실패한 뒤 다시 저장해도 AI 재호출과 추가 차감이 없었고 문서가 저장됨 |
+| UAT-4 모달: 초기 포커스·`role=alert` | **FAIL → 수정 후 PASS** (`c9b4e16`) | 포커스가 템플릿 선택 상자에 남고 `role=alert`가 없음 → BUG-05 |
+| UAT-4 대체 후보 | **FAIL → 수정 후 PASS** (`79ece7d`) | 서비스 키가 없는 OpenAI도 서비스 키로 보낼 수 있다고 권함(채팅·모달). 호출·차감은 0 → BUG-06 |
+| UAT-5 error 상태 | **PASS** | 조회 실패를 흉내 내자 카드마다 `role=alert` "사용량을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.", 다시 확인·삭제는 계속 동작 |
+| UAT-5 정렬 | **PASS** | 5회 → 2회 내림차순, 3회 동률은 Claude Haiku 4.5 → Sonnet 5 모델명 순. 토글은 키보드로 동작 |
+| UAT-6 375px 줄바꿈 | **PASS** | 채팅 실패 카드, 채팅 동의 카드, 모달 동의 카드에서 가로 스크롤 0, 카드 밖으로 넘친 요소 0. 버튼과 링크가 잘리지 않고 줄바꿈됨 |
+
+기존에 PASS였던 UAT-1·2, `invalid_key`, 채팅 대체 동의, connected/failed/empty 카드는 다시 판정하지 않았다.
+
+**버그 3건 수정 뒤 재검증 (2026-12-22):** unit 286파일 4631/4631, 같은 일회용 DB 6파일 61/61(skip 0), tsc와 변경 파일 eslint 통과. 브라우저는 데스크톱 폭에서 키 관리 카드, 채팅 카드, 모달을 다시 확인했다. 전체 lint와 라이브 프로브는 다시 실행하지 않았고, 새 '후보 없음' 카드는 375px에서 확인하지 않았다.
+
+**한계:** 실제 벤더의 한도 초과·잔액 소진·장애 응답은 확인하지 못했다. 일회용 DB에는 시험 사용자 `uat-byok-p10p11@novelscript.test`와 작품 1개가 남아 있다. 잠긴 기본 폴더와 추가만 되는 원장 규칙 때문에 지워지지 않아 우회하지 않았다. 가짜 키와 usage 행은 지웠다.
+
 ---
 
 ## Validation Sign-Off
@@ -94,4 +131,4 @@ created: 2026-10-01
 - [ ] DB gate passes with skipped 0 after `supabase db push`
 - [ ] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** pending — 2026-12-22 실행 결과의 사람 승인과 범위 밖 lint 실패가 남아 있다.

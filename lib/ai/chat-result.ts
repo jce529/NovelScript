@@ -105,7 +105,8 @@ export interface ChatResult {
   refusal?: ChatRefusalInfo;
   /** Safe proposal returned when a selected BYOK route is unavailable. */
   kind?: 'replacement_required';
-  replacement?: { providerId: import('@/lib/ai/providers/types').ProviderId; model: string; keySource: 'service' };
+  /** null: no service key can take over, so there is nothing to consent to. */
+  replacement?: { providerId: import('@/lib/ai/providers/types').ProviderId; model: string; keySource: 'service' } | null;
   original?: { providerId: import('@/lib/ai/providers/types').ProviderId; model: string };
 }
 

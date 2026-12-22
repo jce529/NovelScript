@@ -22,7 +22,7 @@ export const REGENERATION_TRUNCATED = '문서가 길어서 생성 도중 잘렸�
 
 export type RegenerateResult =
   | { ok: true; content: string; name: string; remainingBalance?: number }
-  | { kind: 'replacement_required'; ok: false; error: string; status: 'failed'; failureKind: 'unavailable'; replacement: Selection; original: Pick<Selection, 'providerId' | 'model'> }
+  | { kind: 'replacement_required'; ok: false; error: string; status: 'failed'; failureKind: 'unavailable'; replacement: Selection | null; original: Pick<Selection, 'providerId' | 'model'> }
   | { ok: false; error: string; status?: ChatResult['status']; failureKind?: ChatResult['failureKind']; failureOrigin?: ChatResult['failureOrigin'] };
 
 const UUID = z.string().uuid();
@@ -137,7 +137,7 @@ export async function regenerateDocumentWithTemplate(
     ? await preflightPaidGeneration(supabase, { ...identity, workId: input.workId, chapterId: null }, input.route)
     : await preflightPaidGeneration(supabase, { ...identity, workId: input.workId, chapterId: null });
   if (!preflight.ok) {
-    if (preflight.replacement) return {
+    if (preflight.replacement !== undefined) return {
       kind: 'replacement_required', ok: false, status: 'failed', failureKind: 'unavailable',
       replacement: preflight.replacement, original: { providerId, model },
       error: preflight.chatResult.error ?? CHAT_COPY.byokPending,
