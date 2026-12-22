@@ -78,3 +78,77 @@ Both require logging in as the *sanctioned* user, which the single OAuth admin a
 
 1. **Warning acknowledgement survives reload** — log in with a second account, have the admin warn it, confirm the notice appears, acknowledge, reload, confirm it stays acknowledged.
 2. **Suspended user UI** — same second account suspended: write actions (studio save, like, report, purchase) show the suspension copy; purchased chapters and wallet balance remain visible.
+
+## 5. 07-15 체크포인트 결과 (2026-12-22, 사용자 승인 전)
+
+`07-15-PLAN.md`의 남은 항목을 기존 기록(§Results 22건, §4)과 대조해 확인했다. **판정은 모두 사용자 승인 대기이며 07-15 SUMMARY는 만들지 않았다.** 코드는 브랜치 `claude/phase07-15-uat-f5353b`(`b293f65`), 앱은 공유 DB에 연결된 `next dev` 3000, 계정은 관리자(Kakao)다. 공유 DB에는 쓰지 않았다.
+
+판정: PASS = 이번이나 이전에 직접 관찰, PASS(DB)·PASS(단위) = 브라우저가 아니라 테스트로만 확인, 미확인 = 근거가 모자람.
+
+### 15-01 실DB — PASS (78/78, 실패 0, skip 0, 762초)
+
+일회용 DB에서 계획이 지정한 8개 파일을 직렬로 한 번 실행했다(재실행 없음).
+
+| 파일 (`tests/admin/*.database.test.ts`) | 통과 | 확인한 것 |
+|---|---|---|
+| blueprint-queries | 7 | 브라우저 역할 거부, 상태 혼합 대상 한 그룹, 25건 페이지, 독자·작가·경고만 있는 사용자 |
+| sanction-adjustment | 12 | 30→1일, 1→7일, 영구→기간, 해제, rollback, 같은 키 재시도, stale, 신규 정지와 2세션 경쟁 |
+| unblind-notifications | 7 | 선호작 독자에게만 1회, 유지·숨김·계정 해제는 없음, 비공개·개별 블라인드 제외, 본인만 조회·확인 |
+| foundation | 9 | 역할·자기 권한 부여 거부, 캐시 보호, 경고 확인 |
+| operations | 15 | 신고 처리·기각, stale, rollback, 재검토 |
+| sanctions | 11 | 정지 중 쓰기 차단, 구매 회차·지갑 읽기 유지 |
+| blinding | 9 | 구매권 보존·해제 후 복구, 이중 차감 없음 |
+| concurrency | 8 | 실제 2세션 lock 대기 경쟁, 결제와 블라인드 순서 |
+
+공유 DB의 0029는 카탈로그 SELECT로만 대조했다. PASS: 관리자 RPC 4개는 PUBLIC·anon·authenticated 실행 불가(service_role만), 알림 확인 함수는 authenticated만, `publication_notifications`는 세 API 역할 모두 테이블 쓰기 권한이 없고 본인 행 조회 정책과 fanout 트리거가 있다.
+
+### 15-02 자동 검사
+
+| 검사 | 결과 |
+|---|---|
+| unit `tests/admin` 전체 + `tests/commerce/actions.test.ts` | PASS — 19파일 548/548 |
+| `tsc --noEmit` | PASS — `next typegen` 뒤 오류 0(새 워크트리에는 생성 타입이 없어 첫 실행은 `LayoutProps` 1건 실패) |
+| ESLint `--max-warnings=0` (`app components lib tests`) | **FAIL** — 오류 2·경고 1. `components/moderation/suspension-notice.tsx:65,118`(`react-hooks/set-state-in-effect`), `tests/author/subscriptions.test.ts:30`(미사용 변수). 07-08~07-13 산출물이 아니라서 여기서 고치지 않았다 |
+
+### 15-02 브라우저
+
+| 계획 항목 | 세부 | 판정 | 근거 |
+|---|---|---|---|
+| 1 | 프로필 메뉴 `관리자` → `/admin`, 작가 메뉴 유지 | PASS | 메뉴에 `작품 관리하기`·`대시보드`와 `관리자`가 함께 보이고 클릭 시 `/admin` |
+| 1 | 비로그인 `/admin`·제재 탭·신고 상세 | PASS | 쿠키 없는 요청 3건 모두 404, 내부 사유·작가 이름 없음 |
+| 1 | 비관리자 `/admin` 404 | PASS | 2026-09-17 §Results 2 |
+| 1 | 비관리자에게 메뉴 링크 숨김, 권한 회수 후 action 거부 | PASS(단위) | `admin-menu`, `action-boundary`. 브라우저는 다른 계정이 필요해 미관찰 |
+| 1 | 1440x900·390x844, light/dark | PASS, 표시 문제 1건 | 신고 목록·신고 상세·제재 이력을 두 폭에서 확인, 390에서 `scrollWidth` 390. dark는 `.dark` 클래스로 목록(390)·상세와 제재 이력(1440)을 확인. 탭 이름 줄바꿈은 BUG-10 |
+| 1 | 200% zoom | PASS(대체) | 1440의 200%에 해당하는 720x450 뷰포트에서 신고 목록 가로 넘침 없음. 브라우저 확대 기능 자체는 쓰지 않음 |
+| 1 | 키보드 | PASS | Tab 순서대로 메뉴·탭·필터·신고 링크에 포커스 표시, 화살표 키로 필터 변경, 계정 메뉴 Enter 열기·Esc 닫기 후 포커스 복귀 |
+| 2 | 세 탭(+Phase 29 댓글 신고 탭) | PASS | 작품·회차 신고, 작가 재검토, 제재 이력 화면을 열어 확인. 재검토 요청은 0건이라 빈 상태만 봄 |
+| 2 | 필터 미처리·처리 완료·기각·전체 | PASS | 각각 0·1·1·2 그룹, URL과 제목 일치 |
+| 2 | 신고 묶음 | PASS | 같은 작품 신고 2건이 한 행("2건 · 신고자 1명") |
+| 2 | 한 대상에 여러 상태가 섞인 묶음 | PASS(DB) | `blueprint-queries`, 배지는 `blueprint-ui`. 공유 DB에 해당 데이터 없음 |
+| 2 | 상세 → 목록 복귀 URL | PASS | `?status=all&page=2` 상세에서 `신고 목록` 클릭 시 같은 URL |
+| 2 | 데이터가 있는 2페이지 이동 | PASS(DB) | 25건 페이지 테스트. 공유 DB는 한 페이지 분량이라 빈 2페이지와 이전 링크만 봄 |
+| 3 | 과거 타임라인: 경고·기간 정지·영구 정지·해제, 만료 | PASS | 사용자 3명. 만료된 정지는 `현재 제재 없음`이고 해제·변경 버튼 0개. 표시 시각과 ISO 일치(예: 08:17Z = 오후 5:17 GMT+9) |
+| 3 | 목록에 없는 사용자 URL | PASS | "선택한 사용자가 현재 목록 페이지에 없습니다…" 안내 |
+| 3 | 독자 행, 경고만 있는 사용자, 현재 정지 중 행 | PASS(DB·단위) | `blueprint-queries`, `blueprint-ui`. 공유 DB에 해당 사용자 없음 |
+| 3 | 프리셋 1·7·30일 계산과 DB 종료 시각 | PASS(DB·단위) | `sanction-presets`, `sanction-adjustment`. 화면에서 고른 값은 미관찰 |
+| 3 | 해제·기간 변경 대화상자: 빈 사유 첫 포커스, Esc, 처리 중 중복 차단, 오류 시 입력 유지, stale 안내 | **미확인** | 현재 제재 중인 사용자가 있어야 열린다. 검증 규칙·stale 거부는 테스트로 통과, 화면 동작은 근거 없음(신고 조치 폼의 빈 사유·Esc·stale은 §Results 8·9·14 PASS) |
+| 4 | 30→1일, 7일 연장, 해제가 이력에 쌓임 | PASS(DB) | `sanction-adjustment`, 합쳐 보이기는 `blueprint-ui`. 관리자 화면 클릭은 **미확인** |
+| 4 | 정지 중 쓰기 차단·만료 복구·구매 회차 열람·잔액·경고 확인 유지 | PASS | §4의 2026-10-08·2026-12-22 기록 |
+| 5 | 선호작 독자에게만 공개 알림, 구독만 한 독자·숨김·계정 해제·유지는 없음 | PASS(DB) | `unblind-notifications`. 독자 화면은 **미확인** |
+| 5 | 확인 실패 시 유지·재시도, 확인 후 새로고침 유지, 내부 사유 비노출 | PASS(DB·단위) | `publication-notices`, `unblind-notifications`. 독자 DOM·네트워크는 **미확인** |
+| 6 | 신고 처리·기각, 재검토 → 해제, 구매 회차 블라인드 후 복구 | PASS | 2026-09-17 §Results 10~20. 이번에는 DB 스위트로만 회귀 확인 |
+
+### 발견
+
+| ID | 심각도 | 내용 | 상태 |
+|---|---|---|---|
+| BUG-10 | low | 390px에서 관리자 탭 이름이 "댓글 신/고"처럼 단어 중간에 꺾임 | open, `bugs/BUG-10-admin-tab-label-wrap.md`. 수정 방향 사용자 확인 대기 |
+| 관찰 | — | 관리자가 없는 신고·재검토 ID를 요청하면 HTTP 상태가 200이다(신고 쪽 화면은 404로 표시, §Results 3에는 404로 기록). `app/admin/loading.tsx` 때문에 응답이 먼저 시작돼서로 보인다(원인 미검증). 비로그인은 404 | 기록만 |
+
+### 사용자가 할 것
+
+1. **미확인 화면 2묶음을 어떻게 할지 결정** — 직접 확인하거나, DB·단위 근거로 받아들인다. 직접 확인은 공유 DB에 쓰는 동작이라 테스트 계정·테스트 작품만 쓴다.
+   - 해제·기간 변경 대화상자: 테스트 계정을 관리자 화면에서 정지 → 제재 이력에서 빈 사유 제출, Esc, 기간 변경, 해제.
+   - 공개 알림: 다른 계정으로 테스트 작품을 선호작에 저장 → 관리자가 블라인드 후 해제 → 그 계정에서 알림 확인 후 새로고침.
+2. **BUG-10 수정 방향 선택** — A 탭 줄 가로 스크롤, B 여백 축소와 단어 단위 줄바꿈.
+3. **07-15 승인** — 승인하면 SUMMARY를 만든다.
