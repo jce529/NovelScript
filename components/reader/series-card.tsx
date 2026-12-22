@@ -92,6 +92,20 @@ export function SeriesCard({
           </span>
         ) : null}
 
+        {/* Price sits on the cover (2026-12-22) so every card's text block has the same height. */}
+        {priceLabel ? (
+          <span
+            data-slot="series-card-price"
+            className={cn(
+              'absolute bottom-2 left-2 z-10 inline-flex max-w-[calc(100%-1rem)] items-center truncate rounded-full bg-background/90 px-2 py-0.5 leading-[1.2] font-semibold shadow-sm',
+              isCompact ? 'text-[11px]' : 'text-[11px] sm:text-xs',
+              priceLabel === '무료' ? 'text-muted-foreground' : 'text-primary',
+            )}
+          >
+            {priceLabel}
+          </span>
+        ) : null}
+
         {hasCorner ? (
           <div data-slot="series-card-corner" className="absolute top-2 right-2 z-10">
             {corner}
@@ -102,7 +116,8 @@ export function SeriesCard({
       <div className={cn('flex min-w-0 flex-col', isCompact ? 'gap-1' : 'gap-1 sm:gap-2')}>
         <h3
           className={cn(
-            'line-clamp-2 leading-[1.2] font-semibold text-foreground',
+            // reserve two lines so short and long titles give the same card height
+            'line-clamp-2 min-h-[2lh] leading-[1.2] font-semibold text-foreground',
             isCompact ? 'text-xs' : 'text-xs sm:text-sm',
           )}
         >
@@ -154,19 +169,6 @@ export function SeriesCard({
             </Badge>
           </div>
         )}
-
-        {priceLabel ? (
-          <p
-            data-slot="series-card-price"
-            className={cn(
-              'truncate leading-[1.5] font-semibold',
-              isCompact ? 'text-[11px]' : 'text-[11px] sm:text-xs',
-              priceLabel === '무료' ? 'text-muted-foreground' : 'text-primary',
-            )}
-          >
-            {priceLabel}
-          </p>
-        ) : null}
 
         {hasFooter ? (
           <div data-slot="series-card-footer" className="min-w-0">
