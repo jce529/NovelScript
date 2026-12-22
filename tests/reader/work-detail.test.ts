@@ -9,8 +9,40 @@ const row = (orderIndex: number, over: Partial<PublicChapterListItem> = {}): Pub
 const rows = (n: number) => Array.from({ length: n }, (_, i) => row(i));
 
 describe('getWorkReadingStats', () => {
-  it('returns null (not 0%) because rates are not computed yet', () => {
-    expect(getWorkReadingStats()).toEqual({ completionRate: null, continuationRate: null });
+  const client = (result: { data?: unknown; error?: unknown } | Error) => ({
+    rpc: async (name: string, args: unknown) => {
+      expect(name).toBe('work_reading_metrics');
+      expect(args).toEqual({ p_work_id: 'w1' });
+      if (result instanceof Error) throw result;
+      return { data: result.data ?? null, error: result.error ?? null };
+    },
+  }) as never;
+  const metrics = (over: Record<string, unknown>) => ({
+    workId: 'w1', reachedReaders: 8, completionRate: 0.625, retentionRate: 0.4, sampleSufficient: true, ...over,
+  });
+
+  it('turns the RPC rates into whole percents', async () => {
+    expect(await getWorkReadingStats(client({ data: metrics({}) }), { workId: 'w1' }))
+      .toEqual({ completionRate: 63, continuationRate: 40 });
+  });
+
+  it('keeps null (not 0%) while the sample is too small', async () => {
+    const small = metrics({ reachedReaders: 1, completionRate: null, retentionRate: null, sampleSufficient: false });
+    expect(await getWorkReadingStats(client({ data: small }), { workId: 'w1' }))
+      .toEqual({ completionRate: null, continuationRate: null });
+  });
+
+  it('shows a real 0% when the sample is sufficient', async () => {
+    expect(await getWorkReadingStats(client({ data: metrics({ completionRate: 0, retentionRate: 0 }) }), { workId: 'w1' }))
+      .toEqual({ completionRate: 0, continuationRate: 0 });
+  });
+
+  it('falls back to null on RPC error, null payload, contract violation or throw', async () => {
+    const empty = { completionRate: null, continuationRate: null };
+    expect(await getWorkReadingStats(client({ error: { message: 'x' } }), { workId: 'w1' })).toEqual(empty);
+    expect(await getWorkReadingStats(client({ data: null }), { workId: 'w1' })).toEqual(empty);
+    expect(await getWorkReadingStats(client({ data: { bogus: true } }), { workId: 'w1' })).toEqual(empty);
+    expect(await getWorkReadingStats(client(new Error('down')), { workId: 'w1' })).toEqual(empty);
   });
 });
 

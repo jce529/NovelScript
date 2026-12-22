@@ -53,7 +53,7 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ wor
   }
 
 
-  const [subscribed, bookmarked, chapters, progress, liked, likeCount, viewCount] = await Promise.all([
+  const [subscribed, bookmarked, chapters, progress, liked, likeCount, viewCount, stats] = await Promise.all([
     user ? getSubscriptionState(supabase, { workId, userId: user.id }) : Promise.resolve(false),
     user ? getBookmarkState(supabase, { workId, userId: user.id }) : Promise.resolve(false),
     listPublicChapters(supabase, { workId }),
@@ -61,8 +61,8 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ wor
     user ? getLikeState(supabase, { workId, userId: user.id }) : Promise.resolve(false),
     getLikeCount(supabase, { workId }),
     getWorkViewCount(supabase, { workId }),
+    getWorkReadingStats(supabase, { workId }),
   ]);
-  const stats = getWorkReadingStats();
   const resume = resolveResumeChapter(chapters, progress);
   const author = await getPublicWorkAuthor(supabase, work);
 

@@ -1,12 +1,35 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { PublicChapterListItem } from '@/lib/chapters/actions';
+import { parseWorkReadingMetrics } from '@/lib/reader/reading-metrics';
 
 export const CHAPTERS_PER_PAGE = 10;
 const BUTTON_GROUP = 5;
 
-/** Completion/continuation rates are not computed yet (Phase 3 only shows "집계 중"). null is never 0%. */
-export function getWorkReadingStats(): { completionRate: null; continuationRate: null } {
-  return { completionRate: null, continuationRate: null };
+export interface WorkReadingStats {
+  /** Whole percent (0-100), or null while the sample is too small / unavailable ("집계 중"). null is never 0%. */
+  completionRate: number | null;
+  continuationRate: number | null;
+}
+
+const toWholePercent = (rate: number | null): number | null => (rate === null ? null : Math.round(rate * 100));
+
+/**
+ * Phase 26 (2026-12-22 연결): public work summary from `work_reading_metrics` (0054). The RPC returns null
+ * rates until MIN_SAMPLE_READERS(5) readers reached the work, so small works keep showing "집계 중".
+ * Any failure (RPC error, contract violation) also falls back to null instead of breaking the page.
+ */
+export async function getWorkReadingStats(
+  supabase: SupabaseClient, { workId }: { workId: string },
+): Promise<WorkReadingStats> {
+  try {
+    const { data, error } = await supabase.rpc('work_reading_metrics', { p_work_id: workId });
+    if (error) return { completionRate: null, continuationRate: null };
+    const metrics = parseWorkReadingMetrics(data);
+    if (!metrics) return { completionRate: null, continuationRate: null };
+    return { completionRate: toWholePercent(metrics.completionRate), continuationRate: toWholePercent(metrics.retentionRate) };
+  } catch {
+    return { completionRate: null, continuationRate: null };
+  }
 }
 
 export interface ChapterPage {

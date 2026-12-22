@@ -68,7 +68,7 @@ vi.mock('@/lib/reader/bookmarks', () => ({ getBookmarkState: async () => false }
 vi.mock('@/lib/reader/progress', () => ({ getReadingProgress: async () => null }));
 vi.mock('@/lib/reader/likes', () => ({ getLikeState: async () => false, getLikeCount: async () => 0 }));
 vi.mock('@/lib/reader/work-detail', () => ({
-  getWorkReadingStats: () => ({ continuationRate: null, completionRate: null }),
+  getWorkReadingStats: async () => ({ continuationRate: null, completionRate: null }),
   getWorkViewCount: async () => 0,
   resolveResumeChapter: () => null,
 }));
