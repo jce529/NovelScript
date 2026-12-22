@@ -8,10 +8,10 @@ last_updated: "2026-12-22T00:00:00.000Z"
 last_activity: 2026-12-22
 progress:
   total_phases: 38
-  completed_phases: 27
+  completed_phases: 28
   total_plans: 256
-  completed_plans: 246
-  percent: 71
+  completed_plans: 247
+  percent: 74
 ---
 
 # Project State
@@ -90,7 +90,7 @@ Last activity: 2026-12-21 — 공유 DB 0064~0066 적용·origin push, 15 BUG-10
 
 **출시 게이트(법무):** ROADMAP "Launch Gate" 절·REQUIREMENTS LEGAL-01~04 — 변호사 자문·법령 원문 대조·AI기본법 고지·BYOK 국외 이전 고지. 공개 출시 전 조건 (Not started).
 
-**세계수(Phase 18):** 설계 확정(2026-10-12) — 규칙 21개는 `.planning/design/WORLD-TREE.md`, 요구사항 WTREE-01~13(Phase 18에 01~08·10 배정, 09·11~13 보류). 18-01~11·13·14 코드 완료(2026-10-19), 18-12(실DB·브라우저) 대기(2026-10-23 기능 점검 통과분은 `gaps/2026-10-23-manual-gate-results.md`, 승인·성능·접근성·관리자 전체 보기 경로는 pending). 알려진 공백: `create_purchase_order`에 가지 초안 검사 없음, 로그아웃 상태 작가의 자기 조회는 조회수에 계속 집계.
+**세계수(Phase 18):** 설계 확정(2026-10-12) — 규칙 21개는 `.planning/design/WORLD-TREE.md`, 요구사항 WTREE-01~13(Phase 18에 01~08·10 배정, 09·11~13 보류). 18-01~11·13·14 코드 완료(2026-10-19), **18-12 사용자 승인으로 Phase 18 완료(2026-12-22, `18-12-SUMMARY.md`)**. 관리자 전체 보기는 화면 경로 없음(DB만 지원). 알려진 공백: `create_purchase_order`에 가지 초안 검사 없음, 로그아웃 상태 작가의 자기 조회는 조회수에 계속 집계.
 
 **청사진 재판정(2026-10-12):** Phase 2·3·4·6·7·10·16 완료 취소(Reopened, 5·11은 기존 미완료). 완료 유지: 1·04.1·8·9·15. 근거·이어갈 단계(discuss/research/plan)는 `.planning/gaps/2026-10-12-blueprint-reconcile.md`. 어느 phase에도 속하지 않는 청사진 영역(댓글·완독 데이터·독자 공간 화면 등)은 ROADMAP "미배정 청사진 영역"에 모았다.
 
