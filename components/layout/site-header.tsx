@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { ReaderHeaderFrame } from '@/components/reader/reader-header-frame';
 import { HeaderTokenBalance } from '@/components/payment/header-token-balance';
 import { AccountPanel } from '@/components/layout/account-panel';
+import { SuspensionHeaderChip } from '@/components/moderation/suspension-notice';
 
 export async function SiteHeader({ reviewEntry }: { reviewEntry?: React.ReactNode } = {}) {
   const supabase = await createClient();
@@ -28,6 +29,7 @@ export async function SiteHeader({ reviewEntry }: { reviewEntry?: React.ReactNod
       account={
         user ? (
           <>
+            <SuspensionHeaderChip />
             {reviewEntry}
             <AccountPanel displayName={displayName} isWriter={isWriter} balance={balance} />
           </>

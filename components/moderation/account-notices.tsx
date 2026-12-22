@@ -5,12 +5,13 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { AlertTriangle, BookOpenCheck, MessageSquareOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { SuspensionDialog } from '@/components/moderation/suspension-notice';
 import {
   acknowledgeCommentNoticeAction, acknowledgePublicationNotificationAction, acknowledgeWarningAction, getAccountNoticesAction,
 } from '@/lib/moderation/actions';
 import {
   NOTICE_ACK_ERROR, NOTICE_ACK_LABEL, NOTICE_LOAD_ERROR, NOTICE_TITLE,
-  type CommentNotice, type PublicationNotice, type WarningNotice,
+  type CommentNotice, type PublicationNotice, type SuspensionNotice, type WarningNotice,
 } from '@/lib/moderation/user-actions';
 
 /*
@@ -23,7 +24,7 @@ import {
 type LoadState =
   | { status: 'idle' | 'loading' | 'anonymous' }
   | { status: 'error' }
-  | { status: 'ready'; warnings: WarningNotice[]; publicationNotices: PublicationNotice[]; commentNotices: CommentNotice[] };
+  | { status: 'ready'; warnings: WarningNotice[]; suspension: SuspensionNotice | null; publicationNotices: PublicationNotice[]; commentNotices: CommentNotice[] };
 
 export const PUBLICATION_NOTICE_TITLE = '공개 알림';
 
@@ -55,7 +56,7 @@ export function AccountNotices() {
       if (seq !== loadSeq.current) return; // 더 새로운 조회가 있으면 이 응답은 버린다.
       const next: LoadState = result.ok
         ? {
-          status: 'ready', warnings: result.warnings, publicationNotices: result.publicationNotices,
+          status: 'ready', warnings: result.warnings, suspension: result.suspension ?? null, publicationNotices: result.publicationNotices,
           commentNotices: result.commentNotices.filter((n) => !ackedComments.current.has(n.id)),
         }
         : result.code === 'unauthenticated' ? { status: 'anonymous' } : { status: 'error' };
@@ -98,10 +99,13 @@ export function AccountNotices() {
       </div>
     );
   }
-  if (state.status !== 'ready' || (state.warnings.length === 0 && state.publicationNotices.length === 0 && state.commentNotices.length === 0)) return null;
+  if (state.status !== 'ready') return null;
+  const suspensionDialog = <SuspensionDialog notice={state.suspension} />;
+  if (state.warnings.length === 0 && state.publicationNotices.length === 0 && state.commentNotices.length === 0) return suspensionDialog;
 
   return (
     <>
+      {suspensionDialog}
       {state.warnings.length > 0 && (
         <section aria-label={NOTICE_TITLE} className="flex flex-col gap-2 border-b border-border bg-muted px-4 py-3">
           {state.warnings.map((warning) => (

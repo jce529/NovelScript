@@ -52,6 +52,30 @@ export interface WarningNotice {
 export interface SuspensionNotice {
   permanent: boolean;
   sanctionedUntil: string | null;
+  /** Latest account-suspension sanction row (O4 dialog: shown once per id). Null if it could not be read. */
+  sanctionId: string | null;
+  /** Admin's public reason for that sanction; never the internal note. */
+  publicReason: string | null;
+}
+
+/** O4 (2026-12-22): the newest suspension/permanent_suspension row; a read failure only drops the reason. */
+async function loadSuspensionDetail(
+  supabase: SupabaseClient, userId: string,
+): Promise<{ sanctionId: string | null; publicReason: string | null }> {
+  try {
+    const { data, error } = await supabase.from('user_sanctions')
+      .select('id, public_reason')
+      .eq('user_id', userId).in('kind', ['suspension', 'permanent_suspension'])
+      .order('created_at', { ascending: false })
+      .limit(1);
+    const row = !error && Array.isArray(data) ? (data[0] as Record<string, unknown> | undefined) : undefined;
+    return {
+      sanctionId: typeof row?.id === 'string' ? row.id : null,
+      publicReason: typeof row?.public_reason === 'string' && row.public_reason.trim() !== '' ? row.public_reason : null,
+    };
+  } catch {
+    return { sanctionId: null, publicReason: null };
+  }
 }
 
 /** Reader-facing "published again" notice. Deliberately carries no blind/reason/actor data. */
@@ -170,7 +194,7 @@ export async function getAccountNotices(
         createdAt: typeof row.created_at === 'string' ? row.created_at : '',
       }));
     const suspension = !access.ok && access.code === 'write_suspended'
-      ? { permanent: access.permanent, sanctionedUntil: access.sanctionedUntil }
+      ? { permanent: access.permanent, sanctionedUntil: access.sanctionedUntil, ...(await loadSuspensionDetail(supabase, userId)) }
       : null;
     return {
       ok: true, warnings, suspension, publicationNotices, commentNotices: commentResult.notices,
