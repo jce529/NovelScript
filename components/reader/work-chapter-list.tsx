@@ -47,7 +47,9 @@ export function WorkChapterList({ workId, chapters }: { workId: string; chapters
         ))}
       </ul>
       {view.pageCount > 1 && (
-        <nav aria-label="회차 페이지" className="flex flex-wrap items-center justify-center gap-1 text-sm">
+        <nav aria-label="회차 페이지" className="flex flex-col items-center gap-2 text-sm sm:grid sm:grid-cols-[1fr_auto_1fr]">
+          <span aria-hidden className="hidden sm:block" />
+          <div className="flex items-center justify-center gap-1">
           <button type="button" aria-label="이전 페이지" disabled={view.page <= 1}
             onClick={() => go(view.page - 1)} className="h-8 rounded-lg px-2 hover:bg-muted disabled:text-muted-foreground disabled:hover:bg-transparent">이전</button>
           {view.buttons.map((n) => (
@@ -57,7 +59,8 @@ export function WorkChapterList({ workId, chapters }: { workId: string; chapters
           ))}
           <button type="button" aria-label="다음 페이지" disabled={view.page >= view.pageCount}
             onClick={() => go(view.page + 1)} className="h-8 rounded-lg px-2 hover:bg-muted disabled:text-muted-foreground disabled:hover:bg-transparent">다음</button>
-          <form onSubmit={submitDraft} className="ml-2 flex items-center gap-1">
+          </div>
+          <form onSubmit={submitDraft} className="flex items-center gap-1 sm:justify-end">
             <input aria-label="페이지 번호" inputMode="numeric" value={draft} onChange={(e) => setDraft(e.target.value)}
               placeholder={`${view.page}/${view.pageCount}`} className="h-8 w-16 rounded-lg border border-border bg-background px-2 text-center" />
             <button type="submit" className="h-8 rounded-lg px-2 hover:bg-muted">이동</button>
