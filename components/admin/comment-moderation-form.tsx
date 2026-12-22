@@ -345,7 +345,7 @@ export function CommentModerationForm({
           aria-disabled={pending}
           className="min-h-11 w-full sm:w-auto"
         >
-          <LoaderCircle aria-hidden="true" className={cn('animate-spin', pending ? 'visible' : 'invisible')} />
+          <LoaderCircle aria-hidden="true" className={cn('animate-spin', pending ? '' : 'hidden')} />
           {option.submit}
         </Button>
       </div>

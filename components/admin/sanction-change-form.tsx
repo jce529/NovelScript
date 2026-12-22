@@ -326,7 +326,7 @@ export function SanctionChangeForm({ userId, userName, current, expectedSeq }: S
                 취소
               </Button>
               <Button type="submit" variant="destructive" disabled={pending} aria-disabled={pending} className="min-h-11 w-full sm:w-auto">
-                <LoaderCircle aria-hidden="true" className={cn('animate-spin', pending ? 'visible' : 'invisible')} />
+                <LoaderCircle aria-hidden="true" className={cn('animate-spin', pending ? '' : 'hidden')} />
                 {submitLabel}
               </Button>
             </DialogFooter>

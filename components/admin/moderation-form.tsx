@@ -266,7 +266,7 @@ function SubmitButton({
       onClick={onClick}
       className="min-h-11 w-full sm:w-auto"
     >
-      <LoaderCircle aria-hidden="true" className={cn('animate-spin', pending ? 'visible' : 'invisible')} />
+      <LoaderCircle aria-hidden="true" className={cn('animate-spin', pending ? '' : 'hidden')} />
       {label}
     </Button>
   );
@@ -642,7 +642,7 @@ export function ReviewDecisionForm({ requestId, targetVersion }: { requestId: st
       <StatusMessage status={cmd.status} onRefresh={cmd.refresh} />
       <div className="flex flex-wrap gap-2">
         <Button type="button" disabled={cmd.pending} className="min-h-11 w-full sm:w-auto" onClick={() => decide('unblinded')}>
-          <LoaderCircle aria-hidden="true" className={cn('animate-spin', cmd.pending && chosen === 'unblinded' ? 'visible' : 'invisible')} />
+          <LoaderCircle aria-hidden="true" className={cn('animate-spin', cmd.pending && chosen === 'unblinded' ? '' : 'hidden')} />
           블라인드 해제
         </Button>
         <Button
@@ -652,7 +652,7 @@ export function ReviewDecisionForm({ requestId, targetVersion }: { requestId: st
           className="min-h-11 w-full sm:w-auto"
           onClick={() => decide('maintained')}
         >
-          <LoaderCircle aria-hidden="true" className={cn('animate-spin', cmd.pending && chosen === 'maintained' ? 'visible' : 'invisible')} />
+          <LoaderCircle aria-hidden="true" className={cn('animate-spin', cmd.pending && chosen === 'maintained' ? '' : 'hidden')} />
           유지
         </Button>
       </div>
