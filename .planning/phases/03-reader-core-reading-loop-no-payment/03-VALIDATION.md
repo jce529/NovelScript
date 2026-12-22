@@ -89,3 +89,39 @@ Existing tests are **integration tests against a live Supabase project** (using 
 - [x] `nyquist_compliant: true` set in frontmatter
 
 **Approval:** approved 2026-08-29
+
+---
+
+## Reopen 검증 계약 (03-20, 2026-12-22)
+
+위 표와 Sign-Off는 2026-08-29 기준(03-01~07)의 과거 승인 기록이다. 그대로 보존한다.
+
+- 과거 계약에서는 reader 테스트 전체가 live DB로 돌았다.
+- Reopen(2026-10-12) 보완 03-08~20은 아래처럼 unit, DB, browser 세 갈래로 나눠 검증한다.
+- DB 테스트는 opt-in 플래그가 있어야 실행되며, 일회용 DB에서 돌린다. 공유 DB에서는 돌리지 않는다.
+
+### 03-08~20 Task 대응표
+
+| Plan | Wave | Requirement | 갈래 | 검증 | 상태 |
+|---|---|---|---|---|---|
+| 03-08 | 1 | READ-01·04·05·07·08 | unit | `tests/reader/work-detail-shell.test.ts`, `work-detail.test.ts` | done |
+| 03-09 | 2 | READ-01 | unit | `tests/reader/navigation.test.ts`, `reader-header.test.ts` | done |
+| 03-10 | 2 | READ-01·04·09(제거) | unit | `tests/reader/home-structure.test.ts` | done |
+| 03-11 | 1 | READ-04 | unit + DB | `reading-state-migration.test.ts` / `reading-state.database.test.ts` (`READING_STATE_DB_TEST=1`) | done, DB 12-22 실행 |
+| 03-12 | 2 | READ-04 | unit + DB | `completion.test.ts`, `completion-migration.test.ts` / `completion.database.test.ts` (`COMPLETION_DB_TEST=1`) | done, DB 12-22 실행 |
+| 03-13 | 3 | READ-04 | unit | `chapter-open.test.ts`, `chapter-reading.test.ts`, `progress-route.test.ts` | done |
+| 03-14 | 2 | READ-03·05 | unit | `viewer-preferences.test.ts`, `viewer-settings.test.ts` | done |
+| 03-15 | 4 | READ-04 | unit | `scroll-progress.test.ts`, `reading-progress-controller.test.ts` | done |
+| 03-16 | 5 | READ-02·03·04·05·07 | unit | `viewer-chrome.test.ts`, `viewer-wiring.test.ts`, `reading-progress-controller.test.ts` | done |
+| 03-17 | 6 | READ-01, PAY-01 | unit | `header-topup.test.ts`, `reader-header.test.ts`, `topup-provider-wiring.test.ts` | done |
+| 03-18 | 7 | READ-02, PAY-01 | unit | `reader-topup.test.ts`, `topup-request.test.ts` | done |
+| 03-19 T1 | 8 | READ-04 경계 | DB | 3 files 47 passed / failed 0 / skipped 0 (일회용 DB), unit 2 files 14 passed | PASS (에이전트) |
+| 03-19 T2 | 8 | 전 READ | browser | `03-REOPEN-UAT.md` | 터치 기기 빼고 PASS, **human_needed** |
+| 03-20 | 9 | 문서 | — | 이 절과 `03-VERIFICATION.md` Reopen 재판정, `03-REQUIREMENT-RECONCILE.md` | done |
+
+- **unit:** `vitest run --project unit tests/reader` (12-22: 573 passed. moderation·admin과 함께 돌린 실행은 1113 passed)
+- **Manual-only(Reopen):**
+  - 실제 scroll geometry·focus·OS 다크는 SSR·mock green으로 대체하지 않는다. `03-REOPEN-UAT.md`에서 실측했다.
+  - 실제 터치 기기는 pending이다.
+
+**Reopen 승인:** 대기. 03-19 터치 기기 항목을 처리하는 방식(Phase 20 이관)을 사용자가 정해야 한다.

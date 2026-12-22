@@ -132,3 +132,33 @@ One non-blocking, warning-level bug was found: the work-detail page's 이어보�
 
 *Verified: 2026-08-30T09:50:00Z*
 *Verifier: Claude (gsd-verifier)*
+
+---
+
+## Reopen 재판정 (03-20, 2026-12-22)
+
+위 보고서의 `status: passed`(2026-08-30)는 Reopen 이전 UI 기준의 과거 판정이다.
+- 2026-10-12 청사진 갭으로 Phase 3 완료가 취소되었다.
+- 이 절이 Reopen 기대값에 대한 현행 판정이다.
+- 증거는 `03-REOPEN-UAT.md`(03-19)다.
+
+**현행 status: human_needed.** 03-19에서 실제 터치 기기 확인 1건이 pending이다.
+
+| Reopen 기대값 | 실제 연결(파일·함수) | 증거 | 판정 |
+|---|---|---|---|
+| 작품 상세 4탭(세계관·리뷰 셸), 집계 중, 상단 신고 | `app/works/[workId]/page.tsx`, 03-08 셸 | UAT #2 | PASS |
+| 독자 헤더 2단 + 서브 행, Phase 5 잔액 슬롯 | `components/layout/site-header.tsx` → `ReaderHeaderFrame`, `HeaderTokenBalance` | UAT #1 | PASS |
+| 홈 4구역·가로 슬라이더, 배너 없음 | `app/page.tsx` (03-10) | UAT #1 | PASS |
+| 설정 5항목·연간 cookie, chrome 탭 표시 | `lib/reader/viewer-preferences`(03-14), viewer chrome(03-16) | UAT #3·#4 | PASS |
+| 스크롤 진도·완독 원천 | `components/reader/use-reading-progress.ts` → `app/api/reader/progress/route.ts` → RPC `save_chapter_reading`·`complete_chapter`(0024·0025), `lib/reader/scroll-progress.ts` | 03-19 T1 DB 47 passed, UAT #5·#6 (scroll root = window, ratio 0.5 저장·복원, 이번 방문 96초 기준 완독 1회) | PASS |
+| READ-09 배너 제거 | 03-10, 홈에 배너 요소 없음 | UAT #1 | PASS (제거 확인). 요구사항 문구 정리는 `03-REQUIREMENT-RECONCILE.md` |
+| Phase 5 소비자 연결(헤더 +, 상세·뷰어 부족 → 단일 모달) | 03-17·03-18 topup provider | UAT #7, 충전 후 잔액 반영 | PASS. 웹훅·청구는 05-07 소유 |
+| 실제 터치 입력 | — | — | **pending** (실기기) |
+
+- 위 Anti-Patterns 표의 "이어보기 CTA가 array index로 화수를 표시" 경고는 이후 코드에서 수정됐다. 현행 미해결로 옮기지 않는다.
+- **범위 밖이며 별도 선행으로 남는 것:**
+  - Phase 18 이후의 완독률·연독률 지표 산출. 상세 화면은 여전히 "집계 중" 고정이다(`lib/reader/work-detail.ts`).
+  - 세계관 본문(Lore 위키는 Phase 36)
+  - 리뷰, 댓글, 대여, 정주행
+
+*Re-verified: 2026-12-22 (03-20, 근거 문서 대조. 새 기능 판정 없음)*
