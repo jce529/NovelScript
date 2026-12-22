@@ -187,12 +187,15 @@ export function SanctionTimeline({ entries }: { entries: AdminSanctionHistoryEnt
 
 function PageNav({
   label,
+  name,
   current,
   hasNext,
   hrefFor,
   pinned = false,
 }: {
   label: string;
+  /** Visible prefix: this tab can show two pagers at once, so each says what it pages. */
+  name: string;
   current: number;
   hasNext: boolean;
   hrefFor: (page: number) => string;
@@ -216,7 +219,7 @@ function PageNav({
           <ChevronLeft />
         </span>
       )}
-      <span className="min-w-12 text-center text-sm text-muted-foreground">{current} 페이지</span>
+      <span className="min-w-12 text-center text-sm text-muted-foreground">{`${name} ${current} 페이지`}</span>
       {hasNext ? (
         <Link href={hrefFor(current + 1)} className={iconClass} aria-label={`${label} 다음`}>
           <ChevronRight />
@@ -313,12 +316,12 @@ export function SanctionHistory({ state, users, history }: SanctionHistoryProps)
           {history ? (
             <>
               <SanctionTimeline entries={history.items} />
-              <PageNav label="이력" current={historyPage} hasNext={history.hasNext} hrefFor={historyHref} />
+              <PageNav label="이력" name="이력" current={historyPage} hasNext={history.hasNext} hrefFor={historyHref} />
             </>
           ) : null}
         </div>
       ) : null}
-      <PageNav label="사용자 목록" current={users.page} hasNext={users.hasNext} hrefFor={listHref} pinned />
+      <PageNav label="사용자 목록" name="사용자" current={users.page} hasNext={users.hasNext} hrefFor={listHref} pinned />
     </section>
   );
 }
