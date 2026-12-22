@@ -3,12 +3,12 @@ status: partial
 phase: 16-studio-workflow-upload
 source: [16-SUMMARY.md, 16-VERIFICATION.md]
 started: 2026-10-02T03:00:00.000Z
-updated: 2026-10-02T03:40:00.000Z
+updated: 2026-12-22T09:35:00.000Z
 ---
 
 ## Current Test
 
-[testing paused — 3번 저장 성공/5번은 Gemini 503 해소 후, 7번은 실제 마우스·터치 필요]
+[3번·5번 PASS(2026-12-22). 남은 것은 7번의 실제 터치 기기 확인뿐 — Phase 20 실기기 단계]
 
 ## Tests
 
@@ -22,8 +22,9 @@ result: PASS (2026-10-02) — 설정 문서(UAT인물A) 페이지에 AI 어시�
 
 ### 3. 설정 문서에서 초안 삽입·문서 제안 저장 (STUDIO-02)
 expected: 설정 문서 AI 응답의 "본문에 삽입하기"가 문서에 반영되고, 문서 제안은 저장 확인 모달을 거쳐 저장된다(회차 화면과 동일).
-result: partial
+result: PASS (2026-12-22, 2026-10-02 partial에서 갱신)
 reported: "문서 제안 → '문서로 저장하기' → 저장 확인 모달(추천 폴더/템플릿, 폴더·템플릿 변경, 저장)은 설정 문서 페이지에서도 동일하게 뜸. 같은 이름 문서가 이미 있어 '이미 같은 이름의 파일/폴더가 있어요. 다른 이름을 사용해주세요.' 오류로 정상 차단(조용한 대체 없음). 이름이 다른 문서로 저장 성공 및 '본문에 삽입하기'는 Gemini 503 지속으로 미확인."
+retest: "2026-12-22 서비스 키 Gemini 3.5 Flash, 공유 DB. 본문 삽입: `UAT대화문서`에서 두 문장 초안 요청 → '본문에 삽입하기' → 커서 위치에 초안만 들어감 → 문서 저장 후 DB content 끝부분 일치. 제안 저장: 같은 화면의 `UAT강서한` 제안을 모달을 거쳐 저장(이름이 겹치지 않는 문서), DB 생성 확인. 회차 화면도 동일(`UAT 회차` 초안 삽입·저장, `UAT등대` 제안을 재생성 없이 저장). 별도 결함 1건은 아래 Gaps(응답 표식 파싱)."
 
 ### 4. 파일 업로드 — 저장 방식 (STUDIO-03)
 expected: 업로드 다이얼로그에서 md/txt를 "저장"으로 올리면 선택한 폴더에 문서가 생성되고 성공 안내가 뜬다.
@@ -31,9 +32,9 @@ result: PASS (2026-10-02) — "설정 문서로 저장" 모드에서 md·txt 2�
 
 ### 5. 파일 업로드 — 대화 첨부 방식 (STUDIO-03)
 expected: "대화 첨부"로 올린 파일이 저장되지 않고 AI 대화 컨텍스트로만 쓰인다(응답에 파일 내용이 반영됨).
-result: blocked
-blocked_by: third-party
+result: PASS (2026-12-22, 2026-10-02 blocked에서 갱신)
 reason: "첨부 단계는 확인(칩 표시, '1개 파일을 이번 대화에 첨부했어요.' 안내, 저장 안 됨). 응답에 파일 내용이 반영되는지는 Gemini 503이 계속되어 확인 못함. 다른 서비스 키 모델(Claude Haiku)로 바꿔 재시도했으나 '다시 시도'가 동일 요청을 재전송해 Gemini 로그만 남음."
+retest: "2026-12-22 `UAT첨부_강서한.txt`를 '이번 대화에만 첨부' → 칩과 '1개 파일을 이번 대화에 첨부했어요.' 표시. 응답에 첨부에만 있는 사실이 반영됨(왼쪽 소매 단추를 세 번 셈, 물미나루, 푸른쥐 일곱째, 남서쪽만 가리키는 청동 나침반). 첨부 파일 이름의 문서는 생기지 않음(DB)."
 
 ### 6. 파일 업로드 — AI 자동 분류와 승인 저장 (STUDIO-03)
 expected: "AI 자동 분류"가 파일을 카테고리 트리에 배치 제안하고(저장 없음), 승인하면 제안대로 저장되며, 미분류·폴더 변경 시 실패가 보고된다.
@@ -51,12 +52,12 @@ result: PASS (2026-10-02, 375px 에뮬레이션) — 사이드바가 "버그 재
 ## Summary
 
 total: 8
-passed: 5
-issues: 0
+passed: 7
+issues: 1
 pending: 0
 skipped: 0
-blocked: 1
-partial: 2
+blocked: 0
+partial: 1
 
 ## Gaps
 
@@ -91,3 +92,11 @@ partial: 2
   test: 5
   artifacts: [app/studio/[workId]/chapters/[chapterId]/ai-panel/AiPanel.tsx]
   missing: ["재시도 시 현재 선택된 모델을 사용하거나, 장애 시 모델 변경 안내"]
+
+- truth: "'본문에 삽입하기'는 AI가 쓴 본문 초안만 넣는다."
+  status: fixed
+  reason: "(코드 수정 0cd1fb9, 회귀 테스트 11건·unit 전체 통과. 병합 뒤 브라우저 확인은 남음.) (2026-12-22) 초안과 문서 제안을 한 번에 요청하자 모델이 답변 문장 안에서 [DRAFT]·[DOCUMENT] 표식을 언급했고, 파서가 그 첫 [DRAFT]부터 초안으로 잡음. 말풍선 답변은 '본문 초안('에서 끊기고, 초안 칸과 삽입된 본문에 답변 문장과 '[/REPLY]', '[DRAFT]' 글자가 그대로 들어감. 저장하지 않고 되돌림. 7회 호출 중 1회 발생. 원인은 Phase 4 커밋 7982325에서 만든 parseChatResponse가 표식 위치를 보지 않는 것."
+  severity: medium
+  test: 3
+  artifacts: [lib/ai/chat-parse.ts]
+  missing: ["병합 뒤 브라우저 확인", "Phase 4 bugs/BUG-06 문서 등록(총괄)"]

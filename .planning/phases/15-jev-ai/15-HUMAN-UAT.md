@@ -1,14 +1,14 @@
 ---
-status: partial
+status: passed
 phase: 15-jev-ai
 source: [15-VERIFICATION.md]
 started: 2026-09-27T20:15:00Z
-updated: 2026-09-28T00:00:00Z
+updated: 2026-12-22T09:35:00Z
 ---
 
 ## Current Test
 
-[blocked — see item 2]
+[완료 — 2026-12-22 item 2 나머지 확인]
 
 ## Tests
 
@@ -29,16 +29,23 @@ why_human: 시각적 UI 상호작용과 비동기 race 조건의 실사용 흐�
 - 미확인: 재생성 "다시 생성하기" 성공/실패 문구(Gemini 추가 호출 필요), 이동·삭제 race 재검증 배너.
 - 참고: 다른 세션이 AiPanel/chat.ts/paid-generation.ts를 수정 중인 작업 트리에서 수행. 테스트 문서 "박도현"(서브인물), "UAT없는이름"(장소)이 남아 있음.
 
+**2026-12-22 나머지 확인 (공유 DB, 작품 `1c3f0b23…`, 서비스 키 Gemini 3.5 Flash, 내장 브라우저) — item 2 result: PASS**
+- PASS 재생성 성공: `UAT강서한` 제안에서 템플릿을 `UAT짧은인물`로 바꿔 저장 → 확인창 → "템플릿에 맞춰 문서를 다시 생성하는 중..." → 토스트 ""UAT강서한" 문서를 저장했어요.", 카드 "문서로 저장됨 ✓". DB 문서는 새 템플릿의 소제목 3개(`UAT 한줄 소개`·`UAT 버릇과 소지품`·`UAT 비밀`) 구조이고 이름·폴더(인물)가 유지됨. 원장 `document_regenerate:` -3(43→40).
+- PASS 재생성 실패: 이 탭의 재생성 요청 1건만 브라우저에서 끊음 → "문서를 다시 생성하지 못했어요. 다시 시도해주세요.", 모달 유지, 템플릿이 추천값으로 복귀, 차감 없음. 제공자 쪽 실패(503·요청 몰림)의 문구는 이번에 발생하지 않아 단위 테스트로만 확인.
+- PASS 삭제 race: 모달에서 `UAT조연` 선택 → 다른 탭에서 폴더 삭제 → 저장 → "저장 위치가 변경되었어요. 다시 선택해주세요.", 모달 유지, 폴더가 "인물 (최상위)"로 재충전, 삭제된 폴더는 목록에서 사라짐, 문서 미생성(DB).
+- PASS 이동 race: `UAT이동` 선택 → 다른 탭에서 `UAT이동처` 아래로 이동 → 저장 → 같은 배너와 재충전, 문서 미생성(DB).
+- 범위 밖: 15-09 plan의 B(dev fixture active 경로)는 dev 서버 재시작이 필요해 하지 않음.
+
 ## Summary
 
 total: 2
-passed: 1
+passed: 2
 issues: 0
 pending: 0
 skipped: 0
 blocked: 0
-partial: 1 (item 2 — 재생성 성공/실패, race 미확인)
+partial: 0
 
 ## Gaps
 
-- Item 2 (SaveDocumentPlanModal 저장/재생성/race 흐름)는 Gemini API의 일시적 503(고수요)으로 미완료. Phase 15 코드 결함이 아니며, Gemini 서비스 정상화 후 재시도로 닫을 수 있다. `AI_PROVIDER_FIXTURE`(Phase 8 dev fixture)는 `[REPLY]/[DRAFT]`만 지원해 문서 생성 플로우 재현에는 쓸 수 없다 — 재확인은 반드시 실제 Gemini 호출로 해야 한다.
+없음. (2026-09-28의 Gemini 503 차단은 2026-10-02와 2026-12-22 재확인으로 해소.)
