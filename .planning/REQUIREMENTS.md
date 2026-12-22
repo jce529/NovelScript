@@ -43,14 +43,14 @@
 
 ### Reader / Discovery (READ)
 
-- [ ] **READ-01**: Reader can browse a discovery feed showing cover, title, synopsis, and a simplified ranking signal (views/likes/next-chapter click-through)
-- [ ] **READ-02**: Reader can read chapters in a viewer with prev/next chapter navigation and a table of contents
-- [ ] **READ-03**: Reader can adjust font size and toggle a dark/alternate theme in the viewer
-- [ ] **READ-04**: Reader's last-read chapter is remembered and resumed on return (이어보기)
+- [x] **READ-01**: Reader can browse a discovery feed showing cover, title, synopsis, and a simplified ranking signal (views/likes/next-chapter click-through)
+- [x] **READ-02**: Reader can read chapters in a viewer with prev/next chapter navigation and a table of contents
+- [x] **READ-03**: Reader can adjust 5 viewer settings (글꼴·모드 라이트/다크/시스템·크기·여백·줄간격) in the viewer; settings persist in a 1-year cookie (`ns_viewer`)
+- [x] **READ-04**: Reader's last-read chapter **and in-chapter scroll position** are remembered and resumed on return (이어보기). Per-chapter scroll/active-time state is the completion source (0024·0025, server-judged `complete_chapter`)
 - [x] **READ-05**: Reader can report a novel or chapter for review from the detail page or viewer
 - [x] **READ-07**: Reader can toggle a per-work new-chapter notification subscription (알림) from the work detail page header, login-gated; subscription state persists to the account. Actual delivery channel (push/email/in-app inbox) is not defined by this requirement and remains open for a later phase — v1 scope is the subscription toggle and its persisted state only.
 - [x] **READ-08**: Reader can save/unsave a work to a personal 선호작 (bookmark) list from the work detail page header, login-gated — distinct from the 좋아요 (like) action, which remains a separate count-based control.
-- [x] **READ-09**: Home/discovery screen displays a promotional banner slot above the "최근 읽은 작품" section — a static content slot (no scheduling/targeting system implied).
+- [x] ~~**READ-09**~~: **Superseded/Removed** — 2026-10-12 결정으로 홍보 배너를 제거했다. 홈 구조는 READ-01 보완(03-10 홈 4구역)으로 대체한다. ID는 이력용으로 유지한다.
 
 ### Payments (PAY)
 
@@ -358,14 +358,14 @@ Explicitly excluded. Documented to prevent scope creep.
 | CONT-01 | Phase 2 | Complete |
 | CONT-02 | Phase 2 | Complete |
 | CONT-03 | Phase 2 | Complete |
-| READ-01 | Phase 3 | Code complete (03-19 실DB·브라우저 pending) |
-| READ-02 | Phase 3 | Code complete (03-19 실DB·브라우저 pending) |
-| READ-03 | Phase 3 | Code complete (03-19 실DB·브라우저 pending) |
-| READ-04 | Phase 3 | Code complete (0024·0025 공유 DB 적용 2026-11-05; 03-19 실DB·브라우저 pending) |
+| READ-01 | Phase 3 | Complete (03-19 승인 2026-12-22, 터치 기기 → Phase 20) |
+| READ-02 | Phase 3 | Complete (03-19 승인 2026-12-22, 터치 기기 → Phase 20) |
+| READ-03 | Phase 3 | Complete (03-19 승인 2026-12-22, 터치 기기 → Phase 20) |
+| READ-04 | Phase 3 | Complete (0024·0025 공유 DB 적용 2026-11-05; 03-19 승인 2026-12-22) |
 | READ-05 | Phase 3 | Complete |
 | READ-07 | Phase 3 | Complete |
 | READ-08 | Phase 3 | Complete |
-| READ-09 | Phase 3 | Complete |
+| READ-09 | Phase 3 | Superseded/Removed (2026-10-12, 03-10 배너 제거) |
 | PAY-01 | Phase 5 | Complete (05-07 Toss 테스트 키 사용자 확인 2026-12-13; 충전은 웹훅 전용) |
 | PAY-02 | Phase 6 | Reopened (청사진 갭: 대여·정주행·소장함 없음; 이전: Complete (DB tests passed 2026-10-01; browser E2E pending)) |
 | PAY-03 | Phase 5 | Complete (05-07 Toss 테스트 키 사용자 확인 2026-12-13) |

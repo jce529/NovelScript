@@ -116,7 +116,7 @@ Existing tests are **integration tests against a live Supabase project** (using 
 | 03-17 | 6 | READ-01, PAY-01 | unit | `header-topup.test.ts`, `reader-header.test.ts`, `topup-provider-wiring.test.ts` | done |
 | 03-18 | 7 | READ-02, PAY-01 | unit | `reader-topup.test.ts`, `topup-request.test.ts` | done |
 | 03-19 T1 | 8 | READ-04 경계 | DB | 3 files 47 passed / failed 0 / skipped 0 (일회용 DB), unit 2 files 14 passed | PASS (에이전트) |
-| 03-19 T2 | 8 | 전 READ | browser | `03-REOPEN-UAT.md` | 터치 기기 빼고 PASS, **human_needed** |
+| 03-19 T2 | 8 | 전 READ | browser | `03-REOPEN-UAT.md` | PASS. 터치 기기는 Phase 20으로 이관, 사용자 승인 2026-12-22 |
 | 03-20 | 9 | 문서 | — | 이 절과 `03-VERIFICATION.md` Reopen 재판정, `03-REQUIREMENT-RECONCILE.md` | done |
 
 - **unit:** `vitest run --project unit tests/reader` (12-22: 573 passed. moderation·admin과 함께 돌린 실행은 1113 passed)
@@ -124,4 +124,4 @@ Existing tests are **integration tests against a live Supabase project** (using 
   - 실제 scroll geometry·focus·OS 다크는 SSR·mock green으로 대체하지 않는다. `03-REOPEN-UAT.md`에서 실측했다.
   - 실제 터치 기기는 pending이다.
 
-**Reopen 승인:** 대기. 03-19 터치 기기 항목을 처리하는 방식(Phase 20 이관)을 사용자가 정해야 한다.
+**Reopen 승인:** 2026-12-22 사용자 승인. 터치 기기 확인은 Phase 20으로 넘겼다.

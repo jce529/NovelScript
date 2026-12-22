@@ -21,7 +21,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundation & Wallet Infrastructure** - Auth works, and the token wallet/ledger is proven safe with fake credits before anything real touches it (completed 2026-08-29)
 - [x] **Phase 2: Studio Core (Writer Loop, No AI)** - Writers build a knowledge base and draft/publish chapters without AI involved (completed 2026-08-29) — 재개(청사진 갭, 2026-10-12: 기본 템플릿 정책·우클릭·패널 접기) 보완 완료 2026-10-19
-- [ ] **Phase 3: Reader Core (Reading Loop, No Payment)** - Readers discover and read published chapters end-to-end, all free at this stage (completed 2026-08-30) — **재개(청사진 갭, 2026-10-12): 독자 화면 구조·완독 데이터·뷰어 chrome**
+- [x] **Phase 3: Reader Core (Reading Loop, No Payment)** - Readers discover and read published chapters end-to-end, all free at this stage (completed 2026-08-30; 재개 보완 완료 2026-12-22, 실제 터치 기기 확인은 Phase 20)
 - [ ] **Phase 4: AI Gateway (Mention-Based Generation)** - Writers generate AI-assisted prose from mentioned KB docs, with cost guardrails from the start (completed 2026-08-30 — live GEMINI_API_KEY round-trip deferred, see 04-VERIFICATION.md) — **재개(청사진 갭, 2026-10-12): EDIT-03 자유형 지시 입력 없음(문서와 코드 불일치)·⚙ 모달**
 - [x] **Phase 04.1: 사용자 정의 폴더 기능 (KB 커스텀 폴더 + 회차 폴더 트리)** (INSERTED) - Custom folder creation anywhere in the KB tree, 회차 as a fixed tree folder, account-shared folder space mentionable from any work (completed 2026-08-31)
 - [x] **Phase 5: Real Payment Integration** (8/8 plans) (completed 2026-12-13) - Users convert real money into tokens via a verified, non-spoofable Toss Payments flow
@@ -143,7 +143,7 @@ Plans:
   5. Reader can report a novel or chapter for review from the detail page or viewer
   6. Reader can toggle a per-work new-chapter notification subscription (알림) from the work detail page — state persists, delivery channel out of scope
   7. Reader can save/unsave a work to a personal 선호작 (bookmark) list from the work detail page, distinct from 좋아요
-  8. Home/discovery screen shows a static promotional banner slot above "최근 읽은 작품"
+  8. Home/discovery shows the blueprint 4 sections (이어 읽기·주간 랭킹·루키 쿼터존·명예의 전당) with no promotional banner (READ-09 superseded 2026-10-12)
 
 **Plans**: 7 plans (Wave 1: reader schema migration + RLS fix; Wave 2: discovery/public-read lib, view+progress lib, likes/subscriptions/bookmarks/reports lib — parallel; Wave 3: discovery feed UI, work detail UI — parallel; Wave 4: chapter viewer UI)
 **UI hint**: yes
@@ -168,7 +168,7 @@ Plans:
 - [x] 03-16-PLAN.md — 뷰어 chrome·경계·설정 cookie와 스크롤 진도 최종 연결
 - [x] 03-17-PLAN.md — Phase 5 provider를 루트에 한 번 마운트하고 헤더 +를 연결
 - [x] 03-18-PLAN.md — 뷰어·작품 상세 잔액 부족을 같은 충전 모달로 연결
-- [ ] 03-19-PLAN.md — 실DB 읽기 원천·권한과 브라우저 독자 전체 흐름 검증
+- [x] 03-19-PLAN.md — 실DB 읽기 원천·권한과 브라우저 독자 전체 흐름 검증
 - [x] 03-20-PLAN.md — 검증 증거 재판정과 READ-09 폐기 문구 인계안
 
 ### Phase 4: AI Gateway (Mention-Based Generation)
@@ -703,9 +703,11 @@ Plans:
 ### Phase 20: 최종 모바일 실기기 확인 (Phase 17 UAT 이월: M8 파일 선택, M9 터치 이동, A4 실기기)
 
 **Goal:** [To be planned]
+
+**이관 항목:** Phase 3 독자 뷰어 실제 터치 입력(03-19, 2026-12-22 사용자 결정: 탭 토글·선택 드래그·목차·설정 팝오버·스크롤 진도를 실제 iOS Safari·Android Chrome에서 확인)
 **Requirements**: TBD
 **Depends on:** Phase 19
-**Plans:** 12/13 plans executed
+**Plans:** 0 plans
 
 Plans:
 
@@ -1036,7 +1038,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Foundation & Wallet Infrastructure | 5/5 | Complete   | 2026-08-29 |
 | 2. Studio Core (Writer Loop, No AI) | 13/13 | Complete (재개 보완 02-07~13 완료) | 2026-10-19 (보완), 2026-08-29 (최초) |
-| 3. Reader Core (Reading Loop, No Payment) | 19/20 | Code complete — 03-20 완료(2026-12-22, 검증 재판정·READ-09 인계안). 03-19는 실제 터치 기기 1건 pending(`03-REOPEN-UAT.md`), 사용자 승인 대기. 2026-10-12 재개 보완 03-08~18 완료(0024·0025 공유 DB 적용 2026-11-05). 코드 완료이며 검증 완료 아님 | - |
+| 3. Reader Core (Reading Loop, No Payment) | 20/20 | Complete — 03-19 사용자 승인·03-20 재판정(2026-12-22, `03-REOPEN-UAT.md`). 실제 터치 기기 확인은 Phase 20으로 이관. READ-09 Superseded | 2026-12-22 |
 | 4. AI Gateway (Mention-Based Generation) | 11/12 | Code complete — 04-12(체크포인트, 수동) 대기. 2026-10-12 재개 보완 04-07~11 완료(0026 공유 DB 적용 2026-11-05, 실제 키·실DB 미검증) | - |
 | 04.1. 사용자 정의 폴더 기능 (KB 커스텀 폴더 + 회차 폴더 트리) | 5/5 | Complete    | 2026-08-31 |
 | 5. Real Payment Integration | 8/8 | Complete — 05-07 Toss 테스트 키·샌드박스 흐름 사용자 확인(2026-12-13). 05-03~06·05-08 완료(0027 공유 DB 적용 2026-11-05) | 2026-12-13 |

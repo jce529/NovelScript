@@ -3,14 +3,14 @@ phase: 03-reader-core-reading-loop-no-payment
 plan: "20"
 type: requirement-reconcile
 written: 2026-12-22
-global_sync: pending
+global_sync: done (2026-12-22 총괄 반영)
 owner: 10-09(요구사항) / 후속 통합 sync(로드맵) — 2026-12-22 현재 공통 문서는 총괄 세션이 단일 소유
-blocked_on: 문구 인계 반영
+blocked_on: none
 ---
 
 # Phase 3 요구사항·로드맵 문구 인계안
 
-global_sync: pending
+global_sync: pending → 2026-12-22 총괄이 REQUIREMENTS·ROADMAP·SSOT에 반영했다.
 
 이 문서는 공통 문서(`.planning/REQUIREMENTS.md`, `.planning/ROADMAP.md`)를 **읽기만 해서** 만든 개정안이다. 03-20 실행에서는 공통 문서를 고치지 않았다. 반영은 공통 문서 소유자가 한다. 원래 소유자는 10-09였고, 지금은 총괄 traceability-sync가 맡는다.
 

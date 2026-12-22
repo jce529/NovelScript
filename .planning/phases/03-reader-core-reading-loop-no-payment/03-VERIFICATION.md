@@ -142,7 +142,7 @@ One non-blocking, warning-level bug was found: the work-detail page's 이어보�
 - 이 절이 Reopen 기대값에 대한 현행 판정이다.
 - 증거는 `03-REOPEN-UAT.md`(03-19)다.
 
-**현행 status: human_needed.** 03-19에서 실제 터치 기기 확인 1건이 pending이다.
+**현행 status: passed (2026-12-22).** 03-19는 사용자가 승인했고, 실제 터치 기기 확인은 Phase 20으로 넘겼다.
 
 | Reopen 기대값 | 실제 연결(파일·함수) | 증거 | 판정 |
 |---|---|---|---|
@@ -153,7 +153,7 @@ One non-blocking, warning-level bug was found: the work-detail page's 이어보�
 | 스크롤 진도·완독 원천 | `components/reader/use-reading-progress.ts` → `app/api/reader/progress/route.ts` → RPC `save_chapter_reading`·`complete_chapter`(0024·0025), `lib/reader/scroll-progress.ts` | 03-19 T1 DB 47 passed, UAT #5·#6 (scroll root = window, ratio 0.5 저장·복원, 이번 방문 96초 기준 완독 1회) | PASS |
 | READ-09 배너 제거 | 03-10, 홈에 배너 요소 없음 | UAT #1 | PASS (제거 확인). 요구사항 문구 정리는 `03-REQUIREMENT-RECONCILE.md` |
 | Phase 5 소비자 연결(헤더 +, 상세·뷰어 부족 → 단일 모달) | 03-17·03-18 topup provider | UAT #7, 충전 후 잔액 반영 | PASS. 웹훅·청구는 05-07 소유 |
-| 실제 터치 입력 | — | — | **pending** (실기기) |
+| 실제 터치 입력 | — | — | Phase 20으로 이관 (2026-12-22 사용자 결정) |
 
 - 위 Anti-Patterns 표의 "이어보기 CTA가 array index로 화수를 표시" 경고는 이후 코드에서 수정됐다. 현행 미해결로 옮기지 않는다.
 - **범위 밖이며 별도 선행으로 남는 것:**
