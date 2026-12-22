@@ -1,14 +1,20 @@
 ---
 phase: 12-mcp-oauth
 plan: 06
-status: in-progress
+status: complete
 task1: pass (human-run, 2026-10-25)
-task2: pending
+task2: pass (#3~#6·#10 2026-11-03 Phase 13 인수, #7~#9 2026-12-13 Phase 14 인수, 사용자 판정)
 requirements: [MCP-01, MCP-08]
-requirements-completed: []   # Task 2(Claude·브라우저 인수) 판정 후 기록
+requirements-completed: [MCP-01, MCP-08]
 ---
 
-# 12-06 수동 게이트 결과 (진행 중)
+# 12-06 수동 게이트 결과
+
+> **2026-12-22 갱신:** Task 2가 끝났다.
+> - #3~#6·#10: 2026-11-03 Phase 13 인수에서 실제 Claude 커넥터로 연결·동의·whoami·관리·해제 후 차단을 확인했다.
+> - #7~#9: 2026-12-13 Phase 14 인수 묶음 3에서 확인했다(`14-09-SUMMARY.md`).
+> - 항목별 판정은 `12-UAT.md` 7절에 있다.
+> - 아래 표의 pending은 당시 기록이다.
 
 ## 수동 확인 필요 (Task 2 — 상태: pending/blocked, PASS 아님)
 

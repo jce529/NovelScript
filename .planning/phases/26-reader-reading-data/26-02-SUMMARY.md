@@ -75,3 +75,10 @@ metrics:
 ## DB 테스트 실행 결과 (2026-11-17)
 
 일회용 DB 실행 통과(26-01 SUMMARY의 합산 결과 참조). 수정 2건, 모두 테스트만: (1) 블라인드 픽스처가 `admin_blinded=true`만 넣어 0006 `*_admin_blind_shape` CHECK를 위반 → `admin_blind_reason`·`admin_blinded_at`을 함께 세팅. (2) 완독률 4/9 비교가 SQL numeric 반올림(0.444444444444444)과 JS 값이 달라 실패 → `toBeCloseTo(4/9, 12)`.
+
+## DB 테스트 실행 결과 정정 (2026-12-22 총괄)
+
+위의 "DB 테스트 미실행"은 이 문서를 쓸 때의 기록이다.
+- 병합 후 2026-11-17에 일회용 DB(0053~0056 적용)에서 `--project db`로 실행했다. 대상은 `completion.database`·`work-reading-metrics.database`·`chapter-dropoff.database` 3개 파일이고, 26건이 모두 통과했다(`7746349`, 26-01-SUMMARY "DB 테스트 실행 결과" 절).
+- 0053~0055는 2026-12-14에 공유 DB에도 적용됐다.
+- 2026-12-22 총괄 점검: 상세 화면 지표는 `lib/reader/work-detail.ts`가 null을 고정으로 반환해 "집계 중"으로만 보인다. 버그가 아니라 지표를 화면에 연결할 시점을 정해야 하는 문제다.

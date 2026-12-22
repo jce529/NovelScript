@@ -1,7 +1,8 @@
 ---
 phase: 27-reader-search
 verified: 2026-12-12
-status: human_needed
+status: passed
+updated: 2026-12-22
 requirements: [SEARCH-01, SEARCH-02, SEARCH-03, SEARCH-04]
 plans_complete: 6/6
 branch: refs/heads/claude/phase27-search-443e26
@@ -10,6 +11,11 @@ branch: refs/heads/claude/phase27-search-443e26
 # Phase 27 검증 — 독자 검색
 
 ## 결론
+
+> **2026-12-22 갱신:**
+> - 사용자 검증은 2026-12-12에 끝났다(로그인 화면 포함, 아래 "브라우저 확인 — 로그인" 절). master 병합은 2026-12-13이다.
+> - 0058은 2026-12-14에 공유 DB에 적용됐다(`record_search_query` 존재 확인).
+> - 아래 "사람 확인 대기"의 키보드·스크린리더 세부와 20개 초과 더보기는 막는 항목이 아니라 남은 확인으로 둔다.
 
 27-01~06 코드 완료(SUMMARY 6개). 단위·실DB 테스트 통과, 일회용 DB 브라우저 확인에서 비로그인 독자 경로는 모두 기대대로 동작했다. **로그인이 필요한 화면(스튜디오 태그 편집, 관리자 검색어 운영)의 브라우저 확인은 사용자 몫으로 남았다.** 공유 DB에는 0058을 적용하지 않았다.
 
@@ -104,5 +110,5 @@ UAT용으로 일회용 DB에 넣은 데이터: `work_tags`(`uat회귀`·`uat판�
 4. **UI-SPEC과 다른 점**: 작가 행 `대표작` 미표시(RPC가 대표작을 반환하지 않음). 나머지 두 건은 `9cf7bd5`로 해소.
 5. **기존 실패 테스트 6건**(Phase 28 mock 누락) — 이 phase 범위 밖.
 6. **워크트리 dev 서버**: `node_modules` junction 때문에 Turbopack이 실패해 `--webpack`으로 실행했다.
-7. 공유 DB 0058 미적용(총괄·사용자 승인 대상).
+7. ~~공유 DB 0058 미적용~~: 2026-12-14에 적용했다.
 8. ~~라우트 오류 화면에서 헤더 사라짐~~ — `9cf7bd5`로 해소(구조 확인, 강제 오류 재현은 안 함).
