@@ -12,13 +12,14 @@ const mock = vi.hoisted(() => ({
   refs: [] as { current: unknown }[],
   refCursor: 0,
   lastHtml: '',
+  effects: [] as (() => unknown)[],
 }));
 
 vi.mock('react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react')>();
   return {
     ...actual,
-    useEffect: () => {},
+    useEffect: (effect: () => unknown) => { mock.effects.push(effect); },
     // 11-13: refs stay stable across the manual re-renders, like real React.
     useRef: (initial: unknown) => (mock.refs[mock.refCursor++] ??= { current: initial }),
     useState: (initial: unknown) => {
@@ -170,7 +171,7 @@ describe('SaveDocumentPlanModal select triggers', () => {
 // SaveDocumentPlanModal is called as a function against the manual hook mock above; each render() re-reads the
 // fresh handler closures from the element tree, exactly like React would after a state update.
 import { Button } from '@/components/ui/button';
-import { Dialog } from '@/components/ui/dialog';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Select } from '@/components/ui/select';
 import { AiPanelNotice } from '@/app/studio/[workId]/chapters/[chapterId]/ai-panel/AiPanelNotice';
 import { regenerateDocumentWithTemplateAction, saveDocumentProposalAction } from '@/app/studio/[workId]/chapters/[chapterId]/actions';
@@ -207,7 +208,7 @@ function mount(initialProps: Record<string, unknown> = {}) {
   const spies = { onOpenChange: vi.fn(), onSaved: vi.fn(), onWalletRefresh: vi.fn() };
   let props: Record<string, unknown> = { workId, open: true, proposal, generation, ...spies, ...initialProps };
   const render = () => {
-    mock.cursor = 0; mock.refCursor = 0;
+    mock.cursor = 0; mock.refCursor = 0; mock.effects = [];
     return walk(SaveDocumentPlanModal(props as never));
   };
   const find = (pred: (el: El) => boolean) => render().filter(pred);
@@ -219,7 +220,7 @@ function mount(initialProps: Record<string, unknown> = {}) {
     selectTemplate(id: string) { (find((el) => el.type === Select)[1].props.onValueChange as (v: string) => void)(id); },
     selectFolder(id: string) { (find((el) => el.type === Select)[0].props.onValueChange as (v: string) => void)(id); },
     notice: () => find((el) => el.type === AiPanelNotice)[0],
-    banner: () => { const el = find((e) => e.props.role === 'alert')[0]; return el ? texts(el.props.children) : null; },
+    banner: () => { const el = find((e) => e.props.role === 'alert')[0]; return el ? texts(el.props.children) || null : null; },
     dialogs: () => find((el) => el.type === Dialog),
     // pick the non-default template and open the regeneration confirmation
     openRegenConfirm(templateToPick: string = secondTemplateId) { api.selectTemplate(templateToPick); api.click('이 위치에 저장하기'); },
@@ -269,6 +270,24 @@ describe('SaveDocumentPlanModal regeneration transitions through real handlers (
     });
     expect(m.onSaved).toHaveBeenCalledWith('node-1', '재생성 본문');
     expect(m.onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  // BUG-05: the consent card is announced and starts on 취소, as in the chat panel.
+  it('the consent card sits in an alert region, takes focus on cancel, and the closing confirmation leaves focus alone', async () => {
+    regenMock.mockResolvedValueOnce(replacementRequired as never);
+    const m = mount();
+    const confirmFinalFocus = () => (m.find((el) => el.type === DialogContent)[1].props.finalFocus as () => boolean)();
+    m.openRegenConfirm();
+    expect(confirmFinalFocus()).toBe(true);
+    await m.confirmRegen();
+    const alert = m.find((el) => el.props.role === 'alert')[0];
+    expect(walk(alert.props.children).some((el) => el.type === AiPanelNotice)).toBe(true);
+    expect(confirmFinalFocus()).toBe(false);
+    const cancelRef = m.notice().props.cancelButtonRef as { current: unknown };
+    const focus = vi.fn();
+    cancelRef.current = { focus };
+    mock.effects.at(-1)!();
+    expect(focus).toHaveBeenCalledTimes(1);
   });
 
   // BUG-06: nothing to consent to -> a retry never claims consent.
