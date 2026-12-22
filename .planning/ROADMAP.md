@@ -169,7 +169,7 @@ Plans:
 - [x] 03-17-PLAN.md — Phase 5 provider를 루트에 한 번 마운트하고 헤더 +를 연결
 - [x] 03-18-PLAN.md — 뷰어·작품 상세 잔액 부족을 같은 충전 모달로 연결
 - [ ] 03-19-PLAN.md — 실DB 읽기 원천·권한과 브라우저 독자 전체 흐름 검증
-- [ ] 03-20-PLAN.md — 검증 증거 재판정과 READ-09 폐기 문구 인계안
+- [x] 03-20-PLAN.md — 검증 증거 재판정과 READ-09 폐기 문구 인계안
 
 ### Phase 4: AI Gateway (Mention-Based Generation)
 
@@ -1036,7 +1036,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Foundation & Wallet Infrastructure | 5/5 | Complete   | 2026-08-29 |
 | 2. Studio Core (Writer Loop, No AI) | 13/13 | Complete (재개 보완 02-07~13 완료) | 2026-10-19 (보완), 2026-08-29 (최초) |
-| 3. Reader Core (Reading Loop, No Payment) | 18/20 | Code complete — 03-19(실DB·브라우저 독자 흐름, 수동)·03-20 대기. 2026-10-12 재개 보완 03-08~18 완료(0024·0025 공유 DB 적용 2026-11-05). 코드 완료이며 검증 완료 아님 | - |
+| 3. Reader Core (Reading Loop, No Payment) | 19/20 | Code complete — 03-20 완료(2026-12-22, 검증 재판정·READ-09 인계안). 03-19는 실제 터치 기기 1건 pending(`03-REOPEN-UAT.md`), 사용자 승인 대기. 2026-10-12 재개 보완 03-08~18 완료(0024·0025 공유 DB 적용 2026-11-05). 코드 완료이며 검증 완료 아님 | - |
 | 4. AI Gateway (Mention-Based Generation) | 11/12 | Code complete — 04-12(체크포인트, 수동) 대기. 2026-10-12 재개 보완 04-07~11 완료(0026 공유 DB 적용 2026-11-05, 실제 키·실DB 미검증) | - |
 | 04.1. 사용자 정의 폴더 기능 (KB 커스텀 폴더 + 회차 폴더 트리) | 5/5 | Complete    | 2026-08-31 |
 | 5. Real Payment Integration | 8/8 | Complete — 05-07 Toss 테스트 키·샌드박스 흐름 사용자 확인(2026-12-13). 05-03~06·05-08 완료(0027 공유 DB 적용 2026-11-05) | 2026-12-13 |
