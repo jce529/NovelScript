@@ -71,8 +71,8 @@ Task-level planned coverage is verified below. [2026-10-19 정리] 아래 07-01~
 | 07-12-01/02 공개 알림 조회·확인 (AccountNotices) | 2 | ADMIN-02 | `npx vitest run tests/admin/publication-notices.test.ts tests/admin/user-flows.test.ts` | 42 passed | 단위 통과, 확인 영속성·RLS 실DB pending |
 | 07-13-01/02 프로필 메뉴 관리자 진입 (menu denied) | 1 | ADMIN-01 | `vitest run tests/admin/admin-menu.test.ts tests/admin/authorization.test.ts` | 22 passed | 단위 통과, 팝오버 키보드·권한 회수 후 동작 pending |
 | 07-14-01/02 UI-SPEC / VALIDATION 문구 개정 | 5 | ADMIN-01/02/03 | `rg` 문구 검사 (문서 전용) | 코드 변경 없음 | 문서 완료 |
-| 07-15-01 실DB 0029 grants·원자성·실제 2세션 경쟁 | 6 | ADMIN-01..04 | 8개 DB suite를 `--no-file-parallelism`으로 실행 (07-15-PLAN 명령 그대로) | 미실행 | **blocking checkpoint, pending** |
-| 07-15-02 관리자/선호작 독자 브라우저 흐름·회귀 | 6 | ADMIN-01..04 | unit/tsc/lint 게이트 + 실제 브라우저 | 미실행 | **blocking checkpoint, pending** |
+| 07-15-01 실DB 0029 grants·원자성·실제 2세션 경쟁 | 6 | ADMIN-01..04 | 8개 DB suite를 `--no-file-parallelism`으로 실행 (07-15-PLAN 명령 그대로) | 78/78, skip 0, 762초 (일회용 DB, 2026-12-22) | PASS, 사용자 승인 |
+| 07-15-02 관리자/선호작 독자 브라우저 흐름·회귀 | 6 | ADMIN-01..04 | unit/tsc/lint 게이트 + 실제 브라우저 | unit 548/548, tsc 0, 저장소 전체 lint 실패(타 phase 파일), 브라우저 통과 (2026-12-22) | PASS, 사용자 승인 — 상세 07-15-SUMMARY |
 
 보완 단위 검사의 알려진 한계(각 SUMMARY 기록): tsc는 이 plan 파일에서 오류 0이나 repo 전체에는 다른 plan(`tests/ai/*`, `tests/payments/*`)의 오류가 있었다(범위 밖). 07-09 `listSanctionUsers` 계열은 0029 컬럼 이름을 SQL 파일 기준으로 가정했고, 알 수 없는 kind의 이력 행은 페이지 처리 뒤 제거돼 `hasNext`가 어긋날 수 있다(cosmetic). graphify는 실행하지 않았다.
 
@@ -104,12 +104,12 @@ Apply the new moderation migration to the verified test target using the reposit
 - [x] Actual execution time and remaining limitations recorded. (DB suites ~24s, concurrency ~5s; limitations in docs/admin-moderation.md and 07-UAT.md)
 - [x] Planning coverage review complete; nyquist_compliant does not assert test execution.
 
-## Reopen 보완 Sign-Off (2026-10-19 기준, 07-15 전까지 미완)
+## Reopen 보완 Sign-Off (2026-12-22 07-15 승인)
 
 - [x] UI-SPEC과 VALIDATION 문구가 Reopen 결정(세 탭·전체·프리셋·현재 행 조정·공개 알림·메뉴 진입)과 일치한다. (07-14)
 - [x] 보완 task별 단위/수집 검사가 위 표에 파일·명령과 연결됐다. (결과는 SUMMARY 관찰값만)
-- [ ] 실DB: 0029 적용, grants, rollback, 2세션 경쟁, 공개 알림 fanout이 skipped 0으로 통과한다. (07-15-01 대기)
-- [ ] 브라우저: 프로필 진입, 세 탭, 전체 필터, 프리셋, 해제/기간 변경, 공개 알림 확인 영속성, light/dark·모바일·키보드 (07-15-02 대기)
-- [ ] 기존 신고 처리/기각·재검토·블라인드·경고·구매권 보존 회귀 재확인 (07-15 대기)
+- [x] 실DB: 0029 적용, grants, rollback, 2세션 경쟁, 공개 알림 fanout이 skipped 0으로 통과한다. (07-15-01, 2026-12-22)
+- [x] 브라우저: 프로필 진입, 세 탭, 전체 필터, 프리셋, 해제/기간 변경, 공개 알림 확인 영속성, light/dark·모바일·키보드 (07-15-02, 2026-12-22)
+- [x] 기존 신고 처리/기각·재검토·블라인드·경고·구매권 보존 회귀 재확인 (07-15, 2026-12-22: DB 스위트, 화면은 이전 기록)
 
 **Approval:** Planning coverage reviewed 2026-09-16. Runtime verification 2026-09-17 (07-07): automated and DB checks pass; browser acceptance partial with 2 manual items pending, Phase 7 marked complete by user decision on 2026-09-17 with those 2 items deferred to `.planning/todos/pending/2026-09-17-phase-07-deferred-browser-checks.md`.

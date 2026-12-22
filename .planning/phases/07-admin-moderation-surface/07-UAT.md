@@ -79,9 +79,9 @@ Both require logging in as the *sanctioned* user, which the single OAuth admin a
 1. **Warning acknowledgement survives reload** — log in with a second account, have the admin warn it, confirm the notice appears, acknowledge, reload, confirm it stays acknowledged.
 2. **Suspended user UI** — same second account suspended: write actions (studio save, like, report, purchase) show the suspension copy; purchased chapters and wallet balance remain visible.
 
-## 5. 07-15 체크포인트 결과 (2026-12-22, 사용자 승인 전)
+## 5. 07-15 체크포인트 결과 (2026-12-22, 사용자 승인)
 
-`07-15-PLAN.md`의 남은 항목을 기존 기록(§Results 22건, §4)과 대조해 확인했다. **판정은 모두 사용자 승인 대기이며 07-15 SUMMARY는 만들지 않았다.** 코드는 브랜치 `claude/phase07-15-uat-f5353b`(`b293f65`), 앱은 공유 DB에 연결된 `next dev` 3000, 계정은 관리자(Kakao)다. 1차 확인은 공유 DB를 읽기만 했고, 사용자 지시로 한 2차 확인만 테스트 계정·작품에 썼다.
+`07-15-PLAN.md`의 남은 항목을 기존 기록(§Results 22건, §4)과 대조해 확인했다. **2026-12-22 사용자가 승인했고 결과 요약은 `07-15-SUMMARY.md`에 있다.** 코드는 브랜치 `claude/phase07-15-uat-f5353b`(`b293f65`), 앱은 공유 DB에 연결된 `next dev` 3000, 계정은 관리자(Kakao)다. 1차 확인은 공유 DB를 읽기만 했고, 사용자 지시로 한 2차 확인만 테스트 계정·작품에 썼다.
 
 판정: PASS = 이번이나 이전에 직접 관찰, PASS(DB)·PASS(단위) = 브라우저가 아니라 테스트로만 확인, 미확인 = 근거가 모자람.
 
@@ -166,7 +166,6 @@ Both require logging in as the *sanctioned* user, which the single OAuth admin a
 | 관찰 | — | 충돌 안내의 `새로고침`을 누르면 값은 갱신되지만 안내 문구가 창에 그대로 남음 | 기록만 |
 | 관찰 | — | 관리자가 없는 신고·재검토 ID를 요청하면 HTTP 상태가 200이다(신고 쪽 화면은 404로 표시, §Results 3에는 404로 기록). `app/admin/loading.tsx` 때문에 응답이 먼저 시작돼서로 보인다(원인 미검증). 비로그인은 404 | 기록만 |
 
-### 사용자가 할 것
+### 남은 일
 
-1. **07-15 승인** — 승인하면 SUMMARY를 만든다. 테스트로만 확인한 항목은 위 표의 PASS(DB)·PASS(단위) 행이다.
-2. **BUG-10·BUG-11 화면 확인** — 코드는 고쳤다(BUG-10은 B안). 이 브랜치를 병합한 뒤 `/admin` 탭과 `UAT검수작가` 제재 이력을 확인하면 버그 문서를 닫는다.
+1. **BUG-10·BUG-11 화면 확인** — 코드는 고쳤다(BUG-10은 B안). 이 브랜치를 병합한 뒤 `/admin` 탭과 `UAT검수작가` 제재 이력을 확인하면 버그 문서를 닫는다.
