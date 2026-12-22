@@ -94,9 +94,9 @@ partial: 1
   missing: ["재시도 시 현재 선택된 모델을 사용하거나, 장애 시 모델 변경 안내"]
 
 - truth: "'본문에 삽입하기'는 AI가 쓴 본문 초안만 넣는다."
-  status: failed
-  reason: "(2026-12-22) 초안과 문서 제안을 한 번에 요청하자 모델이 답변 문장 안에서 [DRAFT]·[DOCUMENT] 표식을 언급했고, 파서가 그 첫 [DRAFT]부터 초안으로 잡음. 말풍선 답변은 '본문 초안('에서 끊기고, 초안 칸과 삽입된 본문에 답변 문장과 '[/REPLY]', '[DRAFT]' 글자가 그대로 들어감. 저장하지 않고 되돌림. 7회 호출 중 1회 발생. 원인은 Phase 4 커밋 7982325에서 만든 parseChatResponse가 표식 위치를 보지 않는 것."
+  status: fixed
+  reason: "(코드 수정 0cd1fb9, 회귀 테스트 11건·unit 전체 통과. 병합 뒤 브라우저 확인은 남음.) (2026-12-22) 초안과 문서 제안을 한 번에 요청하자 모델이 답변 문장 안에서 [DRAFT]·[DOCUMENT] 표식을 언급했고, 파서가 그 첫 [DRAFT]부터 초안으로 잡음. 말풍선 답변은 '본문 초안('에서 끊기고, 초안 칸과 삽입된 본문에 답변 문장과 '[/REPLY]', '[DRAFT]' 글자가 그대로 들어감. 저장하지 않고 되돌림. 7회 호출 중 1회 발생. 원인은 Phase 4 커밋 7982325에서 만든 parseChatResponse가 표식 위치를 보지 않는 것."
   severity: medium
   test: 3
   artifacts: [lib/ai/chat-parse.ts]
-  missing: ["줄 맨 앞에 있는 표식만 블록 시작으로 인정하고 회귀 테스트 추가 — Phase 4 bugs/BUG-06 문서로 등록 예정(총괄)"]
+  missing: ["병합 뒤 브라우저 확인", "Phase 4 bugs/BUG-06 문서 등록(총괄)"]
