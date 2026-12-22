@@ -92,7 +92,7 @@ function Row({ state, group }: { state: AdminQueueState; group: CommentReportGro
 
 export function CommentQueue({ state, page }: { state: AdminQueueState; page: AdminPage<CommentReportGroupSummary> }) {
   return (
-    <section aria-labelledby="comment-queue-heading" className="flex flex-col gap-4">
+    <section aria-labelledby="comment-queue-heading" className="flex flex-1 flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h2 id="comment-queue-heading" className="text-xl font-semibold">
           {QUEUE_FILTER_LABELS[state.status]} 댓글 신고

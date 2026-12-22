@@ -31,7 +31,7 @@ export default async function AdminQueuePage({
     const result = await listCommentReportGroups({ status: state.status, page: state.page });
     if (!result.ok) failLoad(result.error);
     return (
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-1 flex-col gap-6">
         <h1 className="text-2xl font-semibold">신고 관리</h1>
         <QueueTabs state={state} />
         <CommentQueue state={state} page={result.data} />
@@ -43,7 +43,7 @@ export default async function AdminQueuePage({
     const result = await listReviewRequests({ status: 'open', page: state.page });
     if (!result.ok) failLoad(result.error);
     return (
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-1 flex-col gap-6">
         <h1 className="text-2xl font-semibold">신고 관리</h1>
         <QueueTabs state={state} />
         <ReviewQueue state={state} page={result.data} />
@@ -65,7 +65,7 @@ export default async function AdminQueuePage({
       history = loaded.data;
     }
     return (
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-1 flex-col gap-6">
         <h1 className="text-2xl font-semibold">신고 관리</h1>
         <QueueTabs state={state} />
         <SanctionHistory state={state} users={users.data} history={history} />
@@ -76,7 +76,7 @@ export default async function AdminQueuePage({
   const result = await listReportGroups({ status: state.status, page: state.page });
   if (!result.ok) failLoad(result.error);
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-1 flex-col gap-6">
       <h1 className="text-2xl font-semibold">신고 관리</h1>
       <QueueTabs state={state} />
       <ReportQueue state={state} page={result.data} />

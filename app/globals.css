@@ -132,4 +132,8 @@
   html {
     @apply font-sans;
   }
+  /* Pinned pager (components/layout/pinned-pager.ts): keep focused rows above the bar. */
+  html:has([data-pinned-pager]) {
+    scroll-padding-bottom: 7rem;
+  }
 }
