@@ -64,7 +64,7 @@ export function SaveDocumentPlanModal({ workId, open, onOpenChange, proposal, ge
   const [regenerating, setRegenerating] = useState(false);
   const [regenConfirmOpen, setRegenConfirmOpen] = useState(false);
   const [regenerated, setRegenerated] = useState<{ content: string; name: string; templateId: string | null } | null>(null);
-  const [replacement, setReplacement] = useState<{ selection: { providerId: ProviderId; model: string; keySource: 'service' }; notice: ChatNotice } | null>(null);
+  const [replacement, setReplacement] = useState<{ selection: { providerId: ProviderId; model: string; keySource: 'service' } | null; notice: ChatNotice } | null>(null);
   const regenKeyRef = useRef<{ templateId: string | null; key: string } | null>(null);
   // Synchronous lock: a second click in the same event turn must not issue a second regeneration.
   const regenLockRef = useRef(false);
@@ -177,7 +177,7 @@ export function SaveDocumentPlanModal({ workId, open, onOpenChange, proposal, ge
         ...buildRegeneratePayload({ workId, proposal, templateId: selectedTemplateId,
         targetFolderId: selectedFolderId, folderVersion: selectedFolderVersion,
         ...generation, idempotencyKey: key,
-        ...(replacement ? { replacementConsent: true as const, replacementSelection: replacement.selection } : {}),
+        ...(replacement?.selection ? { replacementConsent: true as const, replacementSelection: replacement.selection } : {}),
         }),
       });
       onWalletRefresh?.();
@@ -185,7 +185,7 @@ export function SaveDocumentPlanModal({ workId, open, onOpenChange, proposal, ge
       if (!result.ok) {
         if (result.status === 'already_processed') regenKeyRef.current = null;
         if ('kind' in result && result.kind === 'replacement_required') {
-          const selection = { ...result.replacement, keySource: 'service' as const };
+          const selection = result.replacement && { ...result.replacement, keySource: 'service' as const };
           const outcome = resolveChatOutcome({ ...result, replacement: selection }, generation.providerId);
           if (outcome.kind === 'notice') setReplacement({ selection, notice: outcome.notice });
           setBanner(null);

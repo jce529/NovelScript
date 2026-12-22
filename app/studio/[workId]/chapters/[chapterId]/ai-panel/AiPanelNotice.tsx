@@ -85,9 +85,11 @@ export function AiPanelNotice({
           )}
           {replacement && (
             <>
-              <Button variant="default" size="sm" disabled={disabled} onClick={onUseServiceKey}>
-                서비스 키로 보내기 (지갑 토큰 차감)
-              </Button>
+              {replacement.selection && (
+                <Button variant="default" size="sm" disabled={disabled} onClick={onUseServiceKey}>
+                  서비스 키로 보내기 (지갑 토큰 차감)
+                </Button>
+              )}
               <Button variant="outline" size="sm" ref={cancelButtonRef} disabled={disabled} onClick={onCancelReplacement}>
                 취소
               </Button>

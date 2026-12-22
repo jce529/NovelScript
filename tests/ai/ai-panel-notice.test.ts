@@ -96,10 +96,21 @@ describe('AiPanelNotice', () => {
 
   it('replacement requires explicit consent and exposes cancel and settings actions', () => {
     const html = render({ notice: replacement, onUseServiceKey: noop, onCancelReplacement: noop, cancelButtonRef: null });
-    expect(html).toContain('gpt-5은 서비스 키로 제공되지 않아요');
+    expect(html).toContain('gpt-5 모델은 서비스 키로 제공되지 않아요');
     expect(html).toContain('이 경우 지갑 토큰이 차감돼요.');
     expect(html).toContain('flex flex-wrap gap-2 pt-2');
     expect(html.indexOf('서비스 키로 보내기 (지갑 토큰 차감)')).toBeLessThan(html.indexOf('취소'));
+    expect(html).toContain('href="/settings/writer/ai"');
+  });
+
+  it('without a usable service key it offers no consent button, only cancel and settings (BUG-06)', () => {
+    const notice = toNotice({ ok: false, status: 'failed', kind: 'replacement_required', failureKind: 'unavailable', original: { providerId: 'openai', model: 'gpt-4o-mini' }, replacement: null });
+    const html = render({ notice, onUseServiceKey: noop, onCancelReplacement: noop, cancelButtonRef: null });
+    expect(html).toContain('선택한 OpenAI 키를 사용할 수 없어요');
+    expect(html).toContain('지금은 대신 보낼 수 있는 서비스 키 모델이 없어요.');
+    expect(html).not.toContain('서비스 키로 보내기');
+    expect(html).not.toContain('지갑 토큰이 차감돼요');
+    expect(html).toContain('취소');
     expect(html).toContain('href="/settings/writer/ai"');
   });
 

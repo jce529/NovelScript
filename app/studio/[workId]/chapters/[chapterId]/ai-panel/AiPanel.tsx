@@ -375,7 +375,7 @@ export function AiPanel({ workId, chapterId, nodeId, content, defaultGenre, defa
   function handleUseServiceKey() {
     const action = notice?.notice.byokAction;
     const attempt = failedAttemptRef.current;
-    if (!attempt || !action || action.kind !== 'replacement' || isGenerating || lockRef.current.locked) return;
+    if (!attempt || !action || action.kind !== 'replacement' || !action.selection || isGenerating || lockRef.current.locked) return;
     // Explicit consent goes through the same actual-selection guard; while the replacement
     // service is unusable neither the snapshot nor the visible model/cost owner changes.
     const blocked = selectionBlockReason(availabilityStatus, canUseSelection(action.selection));

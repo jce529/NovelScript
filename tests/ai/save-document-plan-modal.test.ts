@@ -271,6 +271,19 @@ describe('SaveDocumentPlanModal regeneration transitions through real handlers (
     expect(m.onOpenChange).toHaveBeenCalledWith(false);
   });
 
+  // BUG-06: nothing to consent to -> a retry never claims consent.
+  it('replacement null keeps the card and sends no consent on the next attempt', async () => {
+    regenMock.mockResolvedValue({ ...replacementRequired, replacement: null } as never);
+    const m = mount();
+    m.openRegenConfirm();
+    await m.confirmRegen();
+    expect(m.notice().props.notice).toMatchObject({ byokAction: { kind: 'replacement', selection: null } });
+    m.click('이 위치에 저장하기');
+    await m.confirmRegen();
+    expect(regenMock).toHaveBeenCalledTimes(2);
+    expect('replacementConsent' in (regenMock.mock.calls[1][0] as object)).toBe(false);
+  });
+
   it.each([
     ['cancel button', (m: Modal) => (m.notice().props.onCancelReplacement as () => void)()],
     ['notice dismiss', (m: Modal) => (m.notice().props.onDismiss as () => void)()],
