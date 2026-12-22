@@ -25,7 +25,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 4: AI Gateway (Mention-Based Generation)** - Writers generate AI-assisted prose from mentioned KB docs, with cost guardrails from the start (completed 2026-08-30 — live GEMINI_API_KEY round-trip deferred, see 04-VERIFICATION.md) — **재개(청사진 갭, 2026-10-12): EDIT-03 자유형 지시 입력 없음(문서와 코드 불일치)·⚙ 모달**, 보완 completed 2026-12-22
 - [x] **Phase 04.1: 사용자 정의 폴더 기능 (KB 커스텀 폴더 + 회차 폴더 트리)** (INSERTED) - Custom folder creation anywhere in the KB tree, 회차 as a fixed tree folder, account-shared folder space mentionable from any work (completed 2026-08-31)
 - [x] **Phase 5: Real Payment Integration** (8/8 plans) (completed 2026-12-13) - Users convert real money into tokens via a verified, non-spoofable Toss Payments flow
-- [ ] **Phase 6: Paid Chapter Unlock** - Users spend real tokens to unlock paid chapters (completed 2026-10-01; shipped outside GSD, live-DB/E2E verification pending — see Phase 6 detail) — **재개(청사진 갭, 2026-10-12): 대여·정주행·소장함** (정산 화면은 2026-12-15 Phase 31로 이관, Phase 6에는 정산 DB 동시성·E2E 검증만 남음)
+- [x] **Phase 6: Paid Chapter Unlock** (completed 2026-12-23) - Users spend real tokens to unlock paid chapters — 대여·정주행은 Phase 33(v1.2), 소장함은 Phase 22, 정산 화면은 Phase 31
 - [x] **Phase 7: Admin Moderation Surface** - Admins review reports and take corrective action, closing the loop opened by reader reports (completed 2026-09-17, 재개 보완 completed 2026-12-22) — **재개(청사진 갭, 2026-10-12): 관리자 탭 4개·제재 이력·프리셋**
 
 **v1.1 (멀티 프로바이더 AI · BYOK · 구독형 AI MCP) — 1단계: NovelScript가 LLM을 호출한다**
@@ -43,7 +43,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 **v1.1 — 마무리 품질 페이즈**
 
-- [x] **Phase 15: Jev 선계획 기반 AI 문서 생성 · 저장 위치 선택** - AI가 문서를 만들기 전에 작업·카테고리·폴더·템플릿을 계획하고, 작가가 결과와 저장 위치를 확인한 뒤 안전하게 저장한다 (code complete 2026-09-27 — activation blocked on data-policy review / real-vendor eval / shadow samples; browser UAT pending)
+- [x] **Phase 15: Jev 선계획 기반 AI 문서 생성 · 저장 위치 선택** - AI가 문서를 만들기 전에 작업·카테고리·폴더·템플릿을 계획하고, 작가가 결과와 저장 위치를 확인한 뒤 안전하게 저장한다 (code complete 2026-09-27 — completed 2026-12-23; Jev 자동 계획은 정책 승인·평가·관측 조건 전이라 꺼 둠)
 - [x] **Phase 16: 스튜디오 작업 흐름 확장 (BYOK 요약 · 설정 문서 AI · 파일 업로드 · 모바일)** - 작가가 계정 설정에서 BYOK 현황을 보고, 설정 문서에서도 AI와 대화하며, 로컬 작업물을 업로드해 Jev가 제안한 배치를 트리에서 수정·승인해 저장하고, 모바일 세로 화면에서도 스튜디오를 쓴다 (completed 2026-12-22; 최초 구현은 2026-10-02 GSD 밖, 16-01~03으로 보완·검증)
 - [x] **Phase 17: 버그 수정 통합 (Phase 16 UAT 갭 + 누적 미해결 버그)** (completed 2026-12-22) - 응답 잘림 안내, 문서 재생성·저장, 업로드 다이얼로그, 재시도 모델, 테스트·린트 기준선을 정리한다
 - [x] **Phase 18: 세계수 (셀프 가지 · 연표 · 세계수 보기)** - 작가가 자기 세계관을 가지 쳐 If·확장 가지 작품을 연재하고, 연표로 작품을 배치하며, 독자가 작품 상세 세계관 탭에서 세계수를 본다
@@ -267,7 +267,7 @@ Plans:
 
 **Plans**: TBD for remaining work. Existing implementation was outside the GSD plan flow; `06-SUMMARY.md` is a retrospective phase summary, not a completed PLAN. No execution plans are fabricated or marked complete.
 **UI hint**: yes
-**Status**: Complete (2026-10-01) — source implementation done; live-DB/RLS/concurrency/E2E verification still pending. Purchase flow in commits `57e1c8e` / `fc8a4a5`; author settlement in `56b0031`. Originally implemented directly against the Phase 1 token wallet, without going through `/gsd:plan-phase`. Implementation report: `docs/commerce-entitlements.md`.
+**Status**: Complete (2026-10-01) — source implementation done; DB·동시성·브라우저 확인까지 끝나 2026-12-23 사용자 승인(`06-VERIFICATION.md`). Purchase flow in commits `57e1c8e` / `fc8a4a5`; author settlement in `56b0031`. Originally implemented directly against the Phase 1 token wallet, without going through `/gsd:plan-phase`. Implementation report: `docs/commerce-entitlements.md`.
 
 Implemented in source (deployment/runtime verification pending):
 
@@ -281,7 +281,7 @@ Residual (stays in v1.0, not yet done):
 
 - [x] **Author settlement (Success Criterion 3) — implemented in source, DB verification pending.** `supabase/migrations/0017_author_settlement.sql`: single rate point `settlement_author_rate_bps()` (provisional 90%), per-item distribution snapshot on `order_items`, and atomic buyer debit + author credit (`CONTENT_SALE` ledger) inside `pay_purchase_order`. Author share rounds down; platform keeps the remainder. Static tests pass; PostgreSQL tests in `tests/commerce/settlement.test.ts` are not yet run (no `SUPABASE_DB_URL`). Pre-0015 PAID orders are not back-settled.
 - Phase 6 currently runs on the Phase 1 token wallet with **no real top-up path**, because Phase 5 has not been built. `docs/commerce-entitlements.md` states real-currency charging was explicitly out of its scope. This inverts the roadmap's intended 5 → 6 order; Phase 5 layers on top when the Toss keys arrive.
-- [ ] Apply/verify the migration in a test environment, run SQL/RLS and real concurrent-session tests, and validate the purchase E2E. Previous DB tests remain unexecuted by user choice.
+- [x] Migration, SQL/RLS, concurrent-session tests and the purchase E2E are verified (2026-10-01, 2026-10-08, 2026-12-22; `06-VERIFICATION.md`).
 - GSD-format documentation now includes `06-CONTEXT.md`, `06-RESEARCH.md`, retrospective `06-SUMMARY.md`, `06-VERIFICATION.md` (`gaps_found`) and `06-VALIDATION.md`. The verification document records a source audit, not a completed gsd-verifier or live-DB run.
 
 ### Phase 7: Admin Moderation Surface
@@ -1049,7 +1049,7 @@ Plans:
 | 4. AI Gateway (Mention-Based Generation) | 12/12 | Complete — 사용자 승인(2026-12-22). 04-12 PASS(실제 키·실DB·브라우저), BUG-05·06 fixed, 0026 공유 DB 적용(2026-11-05) | 2026-12-22 (보완), 2026-08-30 (최초) |
 | 04.1. 사용자 정의 폴더 기능 (KB 커스텀 폴더 + 회차 폴더 트리) | 5/5 | Complete    | 2026-08-31 |
 | 5. Real Payment Integration | 8/8 | Complete — 05-07 Toss 테스트 키·샌드박스 흐름 사용자 확인(2026-12-13). 05-03~06·05-08 완료(0027 공유 DB 적용 2026-11-05) | 2026-12-13 |
-| 6. Paid Chapter Unlock | n/a (outside GSD) | Reopened — 대여·정주행·소장함 미구현(정산 화면은 2026-12-15 Phase 31로 이관, 정산 DB 동시성·E2E 검증은 여기 남음)(기존 소장·90/10은 유효, E2E 대기); discuss (이전: Complete (live-DB/E2E verification pending)) | 2026-10-01 (최초) |
+| 6. Paid Chapter Unlock | n/a (outside GSD) | Complete — 사용자 승인(2026-12-23). 구매·연타·정산 브라우저 확인(2026-12-22), 동시 구매 6/6(`06-VERIFICATION.md`). 대여·정주행은 Phase 33 | 2026-12-23 |
 | 7. Admin Moderation Surface | 15/15 | Complete — 07-15 사용자 승인(2026-12-22, 일회용 DB 78/78·브라우저, BUG-10·11 fixed). 2026-10-12 재개 보완 07-08~14 완료(0029 공유 DB 적용 2026-11-05) | 2026-12-22 (보완), 2026-09-17 (최초) |
 | 8. 프로바이더 어댑터 기반 · 멱등 차감 수정 | 9/9 | Complete (BUG-03 빌드 실패는 07-03으로 수정) | 2026-09-18 |
 | 9. OpenAI · Anthropic 어댑터 + 제공자별 단가 | 6/6 | Complete (라이브 키·브라우저 UAT 통과; Gemini 라이브는 Phase 4 UAT) | 2026-09-29 |
@@ -1058,7 +1058,7 @@ Plans:
 | 12. MCP OAuth 기반 · 연결/해제 | 6/6 | Complete — 12-06 Task 2 #3~#6·#10은 Phase 13 세션(`13-VALIDATION.md`), #7(동의 화면 상태)·#8(375px·접근성)·#9(1시간 후 refresh 회전·재호출)는 2026-12-13 Phase 14 인수 세션에서 PASS(사용자 판정, 근거 브랜치 `claude/phase14-accept-90de66`의 `14-09-SUMMARY.md`). 0037·0038 공유 DB 적용 2026-11-05 | 2026-12-13 |
 | 13. MCP 읽기 도구 + 집필 컨텍스트 번들 | 6/6 | Complete (2026-11-03 master 병합 6d69b29) — 일회용 DB에서 실제 Claude 커스텀 커넥터 인수 통과(연결·읽기 전용 그룹 인식·항상 허용 후 읽기 도구 무확인 실행·본인 데이터만 반환·해제 후 차단). 성공 기준 4는 사용자 판정으로 충족(메모: 기본 승인 카드는 Claude 클라이언트 정책). 0037~0040 공유 DB 적용 2026-11-05(백업 없이, 테스트 데이터만 있음). 근거 `13-VALIDATION.md` | 2026-11-03 |
 | 14. MCP 쓰기 도구 + 스튜디오 리뷰 큐 | 13/13 | Complete — 사용자 승인(2026-12-22). 14-09 실제 Claude 인수(2026-12-13), 사이드 채팅 6회 상한·빈 답·BYOK 확인(2026-12-22), BUG 6건 fixed(`fixed/14-01~06`), 공유 DB 0041~0046 적용, read-boundary 20/20. 스크린리더는 접근성 트리 기준(실제 음성 미청취) | 2026-12-22 |
-| 15. Jev 선계획 기반 AI 문서 생성 · 저장 위치 선택 | 11/11 | Code complete (activation blocked) | 2026-09-27 |
+| 15. Jev 선계획 기반 AI 문서 생성 · 저장 위치 선택 | 11/11 | Complete — 사용자 승인(2026-12-23), 브라우저 UAT 통과(2026-12-22, `15-HUMAN-UAT.md`). Jev 자동 계획은 활성화 조건 전이라 꺼 둠 | 2026-12-23 |
 | 16. 스튜디오 작업 흐름 확장 (BYOK 요약 · 설정 문서 AI · 파일 업로드 · 모바일) | 3/3 | Complete — 사용자 승인(2026-12-22). 16-03 통합 확인 통과(`16-03-SUMMARY.md`), BUG 16-07·16-08 fixed. 실제 기기 터치·키보드·안전 영역은 Phase 20 | 2026-12-22 |
 | 17. 버그 수정 통합 (Phase 16 UAT 갭 + 누적 미해결 버그) | 7/7 | Complete — 사용자 승인(2026-12-22, `17-UAT.md`). 실기기 항목(M8·M9)은 Phase 20 | 2026-12-22 |
 | 18. 세계수 (셀프 가지 · 연표 · 세계수 보기) | 14/14 | Complete — 사용자 승인(2026-12-22). 18-12 실DB 96건·브라우저·성능 통과(`18-12-SUMMARY.md`), BUG 18-02·18-03 fixed, 0032~0036 공유 DB 적용(2026-11-05) | 2026-12-22 |

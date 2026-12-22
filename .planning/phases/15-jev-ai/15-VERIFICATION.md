@@ -1,19 +1,16 @@
 ---
 phase: 15-jev-ai
 verified: 2026-09-27T20:15:00Z
-status: human_needed
-score: 4/4 must-haves verified (code-level); 1 human UAT item outstanding
-human_verification:
-  - test: "Plan 15-09 Task 2 — 브라우저에서 저장 확인 모달(추천/선택 분리, 폴더 변경 저장, 템플릿 변경 재생성/취소/실패, 저장 content 확인, 이동·삭제 race)과 QuickAddDialog 폴더 선택기를 사람이 직접 조작"
-    expected: "SaveDocumentPlanModal이 추천값과 선택값을 분리해 보여주고, 폴더/템플릿 변경 후 저장이 재검증을 통과하며, 템플릿 변경 시 재생성 확인 단계가 뜨고 성공/취소/실패가 각각 올바른 문구를 보이고, QuickAddDialog에서 카테고리별 실제 폴더를 선택해 저장할 수 있다"
-    why_human: "브라우저 UI 상호작용·시각적 확인이 필요하며, 15-09-PLAN.md의 Task 2(checkpoint:human-verify)가 이 세션 시점까지 수행되지 않았다"
+status: passed
+score: 4/4 must-haves verified; browser UAT 2/2 passed (2026-12-22, 사용자 승인 2026-12-23)
+human_verification: []
 ---
 
 # Phase 15: Jev 선계획 기반 AI 문서 생성 · 저장 위치 선택 Verification Report
 
 **Phase Goal:** 작가가 AI에게 설정 문서를 요청하면 Jev가 먼저 작업 종류·문서 카테고리·저장 폴더·템플릿을 제한된 후보 안에서 계획하고, Gemini가 그 계획과 템플릿을 따라 문서를 생성하며, 작가는 결과와 저장 위치를 확인·변경한 뒤 권한이 검증된 폴더에 저장한다.
 **Verified:** 2026-09-27
-**Status:** human_needed (모든 자동 검증 통과, Plan 15-09 Task 2 브라우저 UAT만 미수행)
+**Status:** passed (2026-12-23 사용자 승인). 브라우저 UAT는 `15-HUMAN-UAT.md`(2026-12-22 통과). Jev 자동 계획은 활성화 조건 전이라 꺼 둔 상태로 완료한다. 아래 본문은 2026-09-27 기록이다.
 **Re-verification:** No — initial verification
 
 ## Important framing (per verification brief)

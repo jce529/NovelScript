@@ -906,21 +906,21 @@
     "semantic_hash": ""
   },
   ".planning/REQUIREMENTS.md": {
-    "mtime": 1797949990.3565824,
-    "seen": 1797950082.6390767,
-    "ast_hash": "174d0dfdeb9e4c8066c780e00e161052",
+    "mtime": 1797982784.010158,
+    "seen": 1797982854.0262766,
+    "ast_hash": "39c3e1b7acbf746d82d8bb03d0bc86bd",
     "semantic_hash": ""
   },
   ".planning/ROADMAP.md": {
-    "mtime": 1797949990.3575833,
-    "seen": 1797950082.6390781,
-    "ast_hash": "541450e4282ce539dc752692eeb3990f",
+    "mtime": 1797982784.010158,
+    "seen": 1797982854.0262785,
+    "ast_hash": "74143a34e4a629181acd32ef58b2a985",
     "semantic_hash": ""
   },
   ".planning/STATE.md": {
-    "mtime": 1797949990.358583,
-    "seen": 1797950082.6390793,
-    "ast_hash": "3bb3d032c94167dab57e2c7a5b4a8b77",
+    "mtime": 1797982784.010158,
+    "seen": 1797982854.0262797,
+    "ast_hash": "d7c8aaf3fd66eb2bf3ff0c998ae9a852",
     "semantic_hash": ""
   },
   ".planning/phases/01-foundation-wallet-infrastructure/01-01-PLAN.md": {
@@ -1470,9 +1470,9 @@
     "semantic_hash": ""
   },
   "docs/SSOT-PLANNING-IMPLEMENTATION.md": {
-    "mtime": 1797949990.358583,
-    "seen": 1797950082.6403108,
-    "ast_hash": "84a1a4061a6cc34828a8368aec87b409",
+    "mtime": 1797982784.0227368,
+    "seen": 1797982854.0273845,
+    "ast_hash": "982deec459878e66185fdab2468bc37b",
     "semantic_hash": ""
   },
   "docs/Template/\uc0ac\uac74 \ud15c\ud50c\ub9bf.md": {
@@ -2904,9 +2904,9 @@
     "semantic_hash": ""
   },
   ".planning/phases/06-paid-chapter-unlock/06-VERIFICATION.md": {
-    "mtime": 1792581191.558016,
-    "seen": 1797564979.3831446,
-    "ast_hash": "911b934ea044dbb00b5a48d6e303aefa",
+    "mtime": 1797982784.010158,
+    "seen": 1797982854.02669,
+    "ast_hash": "a0c44cf2ae53b484c87ac84db5574fd1",
     "semantic_hash": ""
   },
   ".planning/phases/07-admin-moderation-surface/07-01-PLAN.md": {
@@ -4260,9 +4260,9 @@
     "semantic_hash": ""
   },
   ".planning/phases/15-jev-ai/15-VERIFICATION.md": {
-    "mtime": 1791518315.6416564,
-    "seen": 1797564979.3834212,
-    "ast_hash": "c0671050a1efb7cfbfa0a6f1bffcf679",
+    "mtime": 1797982784.010158,
+    "seen": 1797982854.0270133,
+    "ast_hash": "b95c22c298946f2f9407e4436f1fc849",
     "semantic_hash": ""
   },
   ".planning/phases/15-jev-ai/bugs/UAT-CHECKLIST.md": {

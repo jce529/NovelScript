@@ -54,9 +54,9 @@
 
 ### Payments (PAY)
 
-- [ ] **PAY-01**: User can purchase tokens through Toss Payments and see the charge reflected as a wallet balance
-- [ ] **PAY-02**: User can spend tokens to unlock a paid chapter, with balance deducted atomically at unlock time; the chapter's author is credited 90% of the spent tokens, with the remaining 10% retained as a platform fee. This 90/10 split is a **provisional figure** (not final — subject to revision), and must be implemented behind a single adjustable constant rather than hardcoded inline (see `.planning/phases/06-paid-chapter-unlock/06-CONTEXT.md` D-10)
-- [ ] **PAY-03**: Wallet balance is only credited by a verified Toss webhook event, never by a client-side redirect/return callback
+- [x] **PAY-01**: User can purchase tokens through Toss Payments and see the charge reflected as a wallet balance
+- [x] **PAY-02**: User can spend tokens to unlock a paid chapter, with balance deducted atomically at unlock time; the chapter's author is credited 90% of the spent tokens, with the remaining 10% retained as a platform fee. This 90/10 split is a **provisional figure** (not final — subject to revision), and must be implemented behind a single adjustable constant rather than hardcoded inline (see `.planning/phases/06-paid-chapter-unlock/06-CONTEXT.md` D-10)
+- [x] **PAY-03**: Wallet balance is only credited by a verified Toss webhook event, never by a client-side redirect/return callback
 
 ### Admin / Moderation (ADMIN)
 
@@ -98,7 +98,7 @@
 
 ### MCP 서버 (MCP)
 
-- [ ] **MCP-01**: 작가가 Claude에서 NovelScript를 커스텀 커넥터로 연결하고, OAuth 계정 연결로 자기 계정 데이터에만 접근하도록 승인할 수 있다
+- [x] **MCP-01**: 작가가 Claude에서 NovelScript를 커스텀 커넥터로 연결하고, OAuth 계정 연결로 자기 계정 데이터에만 접근하도록 승인할 수 있다
 - [x] **MCP-02**: 연결된 AI가 작가의 작품 목록·회차 목록·회차 본문을 조회할 수 있다
 - [x] **MCP-03**: 연결된 AI가 작가의 설정집 문서를 검색하고 내용을 읽을 수 있다
 - [x] **MCP-04**: 연결된 AI가 멘션 방식 집필 컨텍스트 번들(설정집 + 프리셋 + 문체 조합)을 한 번에 받아 앱 안에서와 같은 구성으로 초안을 쓸 수 있다
@@ -110,10 +110,10 @@
 
 ### AI 문서 계획 · 저장 (AIDOC)
 
-- [ ] **AIDOC-01**: 설정 문서 생성 전에 Jev가 서버가 제공한 제한된 후보 안에서 작업 종류·문서 카테고리·저장 폴더·템플릿을 계획하고, 확신도가 낮으면 문서 생성을 강행하지 않고 추가 질문으로 전환한다
-- [ ] **AIDOC-02**: Gemini가 Jev가 선택한 템플릿의 제목·필수 섹션·순서를 유지해 문서를 생성하고, 작가는 생성 결과와 추천 저장 위치·템플릿을 확인하고 변경할 수 있다
-- [ ] **AIDOC-03**: AI 제안 저장과 @멘션 빠른 추가는 사용자가 선택한 실제 폴더를 서버에서 소유권·작품·범위·카테고리·삭제 상태까지 재검증한 뒤 저장하며, 위치가 유효하지 않으면 다른 폴더로 조용히 대체하지 않는다
-- [ ] **AIDOC-04**: Jev 계획은 정답셋 오프라인 평가·후보 순서 교란 평가·그림자 운영을 거쳐 품질 기준을 충족한 뒤 활성화되고, 데이터 처리 정책 검토 전에는 실제 작품 본문을 프로덕션 Jev 호출에 보내지 않는다
+- [x] **AIDOC-01**: 설정 문서 생성 전에 Jev가 서버가 제공한 제한된 후보 안에서 작업 종류·문서 카테고리·저장 폴더·템플릿을 계획하고, 확신도가 낮으면 문서 생성을 강행하지 않고 추가 질문으로 전환한다
+- [x] **AIDOC-02**: Gemini가 Jev가 선택한 템플릿의 제목·필수 섹션·순서를 유지해 문서를 생성하고, 작가는 생성 결과와 추천 저장 위치·템플릿을 확인하고 변경할 수 있다
+- [x] **AIDOC-03**: AI 제안 저장과 @멘션 빠른 추가는 사용자가 선택한 실제 폴더를 서버에서 소유권·작품·범위·카테고리·삭제 상태까지 재검증한 뒤 저장하며, 위치가 유효하지 않으면 다른 폴더로 조용히 대체하지 않는다
+- [x] **AIDOC-04**: Jev 계획은 정답셋 오프라인 평가·후보 순서 교란 평가·그림자 운영을 거쳐 품질 기준을 충족한 뒤 활성화되고, 데이터 처리 정책 검토 전에는 실제 작품 본문을 프로덕션 Jev 호출에 보내지 않는다
 
 ### 스튜디오 작업 흐름 (STUDIO)
 
@@ -367,7 +367,7 @@ Explicitly excluded. Documented to prevent scope creep.
 | READ-08 | Phase 3 | Complete |
 | READ-09 | Phase 3 | Superseded/Removed (2026-10-12, 03-10 배너 제거) |
 | PAY-01 | Phase 5 | Complete (05-07 Toss 테스트 키 사용자 확인 2026-12-13; 충전은 웹훅 전용) |
-| PAY-02 | Phase 6 | Reopened (청사진 갭: 대여·정주행·소장함 없음; 이전: Complete (DB tests passed 2026-10-01; browser E2E pending)) |
+| PAY-02 | Phase 6 | Complete (2026-12-23 사용자 승인, `06-VERIFICATION.md`; 대여·정주행은 RENT-01~05) |
 | PAY-03 | Phase 5 | Complete (05-07 Toss 테스트 키 사용자 확인 2026-12-13) |
 | ADMIN-01 | Phase 7 | Complete (07-15 승인 2026-12-22) |
 | ADMIN-02 | Phase 7 | Complete (07-15 승인 2026-12-22) |
@@ -405,10 +405,10 @@ Explicitly excluded. Documented to prevent scope creep.
 | MCP-07 | Phase 14 | Complete (14-09 실제 Claude 인수 2026-12-13, 사이드 채팅 잔여 확인·승인 2026-12-22; 공유 DB 0041~0046 적용) |
 | MCP-08 | Phase 12 | Complete (실제 Claude 왕복 PASS, 12-06 #7·#8·#9 PASS 2026-12-13) |
 | MCP-09 | Phase 13 | Complete (일회용 DB 실제 Claude 인수 통과, 공유 DB 0037~0040 적용 2026-11-05) |
-| AIDOC-01 | Phase 15 | Code complete (activation blocked; browser UAT pending) |
-| AIDOC-02 | Phase 15 | Code complete (activation blocked; browser UAT pending) |
-| AIDOC-03 | Phase 15 | Code complete (activation blocked; browser UAT pending) |
-| AIDOC-04 | Phase 15 | Code complete (activation blocked; browser UAT pending) |
+| AIDOC-01 | Phase 15 | Complete (2026-12-23 사용자 승인, `15-HUMAN-UAT.md`; Jev 자동 계획은 꺼 둠) |
+| AIDOC-02 | Phase 15 | Complete (2026-12-23 사용자 승인, `15-HUMAN-UAT.md`; Jev 자동 계획은 꺼 둠) |
+| AIDOC-03 | Phase 15 | Complete (2026-12-23 사용자 승인, `15-HUMAN-UAT.md`; Jev 자동 계획은 꺼 둠) |
+| AIDOC-04 | Phase 15 | Complete (활성화 게이트 구현, 2026-12-23 사용자 승인. 조건 충족 전이라 Jev 자동 계획은 꺼 둠) |
 | STUDIO-01 | Phase 16 | Complete (16-03 승인 2026-12-22) |
 | STUDIO-02 | Phase 16 | Complete (16-03 승인 2026-12-22) |
 | STUDIO-03 | Phase 16 | Complete (16-03 승인 2026-12-22) |

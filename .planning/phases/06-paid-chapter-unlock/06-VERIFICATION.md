@@ -1,37 +1,28 @@
 ---
 phase: 06-paid-chapter-unlock
 verified: 2026-09-15
-updated: 2026-10-12
-status: gaps_found
-score: 1/3 phase success criteria verified at DB level (browser E2E and independent-session concurrency pending); blueprint scope reopened 2026-10-12
-gaps:
-  - truth: "Purchased tokens unlock a chapter for immediate reading"
-    status: partial
-    reason: "Source wiring exists; real top-up and DB/browser E2E not verified"
-    missing:
-      - "Phase 5 integration and runtime evidence"
-  - truth: "Atomic purchase does not double-charge under concurrency"
-    status: partial
-    reason: "2026-10-01 DB tests passed (idempotent retry, rollback); independent-session concurrent purchase evidence for Phase 6 itself is still missing (Phase 7 concurrency suite covers the purchase-vs-blind race only)"
-    missing:
-      - "Independent-session concurrent purchase evidence"
-  - truth: "Author receives the provisional 90 percent share"
-    status: partial
-    reason: "Implemented in 0017_author_settlement.sql (settlement_author_rate_bps = 9000, distribution snapshot); DB tests passed 2026-10-01 (44 tests); browser E2E pending. The 2026-09-15 'not implemented' finding is superseded."
-    missing:
-      - "Browser E2E, live DB re-run"
-  - truth: "Blueprint payment model (2026-10-12): 소장/대여 선택, 대여 기간, 정주행 자동 결제, 소장함, 정산·수익 화면"
-    status: failed
-    reason: "Only permanent purchase is implemented (06-CONTEXT D: 대여 deferred). entitlements.expires_at and can_view already support time limits, so no schema change is required; grant logic and UI are missing."
-    missing:
-      - "소장/대여 선택 팝업, 대여 기간 부여·만료, 정주행 자동 결제, 소장함, 작가 정산·수익 화면 — see .planning/gaps/2026-10-12-blueprint-reconcile.md (Phase 6)"
+updated: 2026-12-23
+status: passed
+score: 3/3 phase success criteria verified (2026-12-22, 사용자 승인 2026-12-23)
+gaps: []
 ---
 
 # Phase 6: Paid Chapter Unlock Verification Report
 
 **Phase Goal:** 구매 토큰으로 회차 소장, 원자적 차감·권한 부여, 작가 정산.
-**Status:** gaps_found (2026-10-12 갱신: 작가 정산 구현 반영, 청사진 갭으로 phase 재개)
+**Status:** passed (2026-12-23 사용자 승인). 아래 "Final Verification" 절이 최종 판정이고, 그 뒤의 절은 당시 기록이다.
 **Scope:** 최신 코드 기준 문서 감사. gsd-verifier 에이전트 실행 보고나 새 DB 검증 결과가 아니다.
+
+## Final Verification (2026-12-22, 공유 DB, 승인 2026-12-23)
+
+| # | 기준 | 판정 | 근거 |
+|---|---|---|---|
+| 1 | 토큰으로 구매하면 본문이 바로 열린다 | PASS | 사용자가 브라우저에서 30토큰 회차 구매: 본문 표시, 잔액 140→110, 다시 들어와도 결제 요청 없음 |
+| 2 | 원자적 차감, 중복 차감 없음 | PASS | 버튼 5회 연속 클릭(에이전트): 소장 1건·주문 항목 1건·차감 −30 한 번(110→80). 독립 세션 동시 구매 6/6(2026-10-08, `06-SUMMARY.md`, `tests/commerce/concurrency.database.test.ts`) |
+| 3 | 작가 90% / 플랫폼 10% | PASS | 구매 뒤 작가 몫 27토큰을 DB에서 대조. DB 테스트 통과(2026-10-01) |
+
+- 토큰 충전: Phase 5에서 완료(2026-12-13).
+- 청사진 갭의 배정: 대여·정주행은 Phase 33(RENT-01~05, v1.2), 소장함은 Phase 22, 정산·수익 화면은 Phase 31에서 구현.
 
 ## Goal Achievement
 
