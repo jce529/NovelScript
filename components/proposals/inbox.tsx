@@ -21,7 +21,9 @@ export interface ProposalInboxProps {
   suspended?: boolean;
 }
 
-const TAB = 'inline-flex min-h-11 items-center rounded-lg border px-4 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring';
+// Every filter row shares the same three equal columns, so buttons line up across rows.
+const ROW = 'grid grid-cols-3 gap-2';
+const TAB = 'inline-flex min-h-11 min-w-0 items-center justify-center rounded-lg border px-2 text-center text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring';
 const tabClass = (active: boolean) => `${TAB} ${active ? 'border-foreground bg-foreground text-background' : 'border-border bg-background hover:bg-muted'}`;
 
 export function ProposalInbox({
@@ -37,40 +39,43 @@ export function ProposalInbox({
         <p className="text-xs text-muted-foreground">지금은 계정이 제한되어 새 제안이 오지 않고 수락도 할 수 없어요. 도착한 제안은 볼 수 있어요.</p>
       )}
 
-      <nav aria-label="상태" className="flex flex-wrap gap-2">
-        {QUEUE_FILTERS.map((f) => (
-          <Link key={f} href={href({ status: f })} aria-current={f === filter ? 'page' : undefined} className={tabClass(f === filter)}>
-            {filterTabLabel(f, pendingTotal)}
-          </Link>
-        ))}
-      </nav>
-      <nav aria-label="종류" className="flex flex-wrap gap-2">
-        {INBOX_KINDS.map((k) => (
-          <Link key={k} href={href({ kind: k })} aria-current={k === kind ? 'page' : undefined} className={tabClass(k === kind)}>
-            {INBOX_KIND_LABEL[k]}
-          </Link>
-        ))}
-      </nav>
-
-      {works.length > 1 && (
-        <nav aria-label="작품" className="flex flex-wrap gap-2">
-          <Link href={href({ workId: null, chapterId: null })} aria-current={scope.workId ? undefined : 'page'} className={tabClass(!scope.workId)}>
-            모든 작품
-          </Link>
-          {works.map((w) => (
-            <Link
-              key={w.id}
-              href={href({ workId: w.id, chapterId: null })}
-              aria-current={w.id === scope.workId ? 'page' : undefined}
-              aria-label={w.pendingCount > 0 ? `${w.title}, 대기 ${w.pendingCount}건` : w.title}
-              className={tabClass(w.id === scope.workId)}
-            >
-              <span className="max-w-48 truncate">{w.title}</span>
-              {w.pendingCount > 0 && <span aria-hidden className="ml-2 text-xs">{countBadgeText(w.pendingCount)}</span>}
+      <div className="flex flex-col gap-3">
+        <nav aria-label="상태" className={ROW}>
+          {QUEUE_FILTERS.map((f) => (
+            <Link key={f} href={href({ status: f })} aria-current={f === filter ? 'page' : undefined} className={tabClass(f === filter)}>
+              {filterTabLabel(f, pendingTotal)}
             </Link>
           ))}
         </nav>
-      )}
+        <nav aria-label="종류" className={ROW}>
+          {INBOX_KINDS.map((k) => (
+            <Link key={k} href={href({ kind: k })} aria-current={k === kind ? 'page' : undefined} className={tabClass(k === kind)}>
+              {INBOX_KIND_LABEL[k]}
+            </Link>
+          ))}
+        </nav>
+
+        {works.length > 1 && (
+          <nav aria-label="작품" className={ROW}>
+            <Link href={href({ workId: null, chapterId: null })} aria-current={scope.workId ? undefined : 'page'} className={tabClass(!scope.workId)}>
+              모든 작품
+            </Link>
+            {works.map((w) => (
+              <Link
+                key={w.id}
+                href={href({ workId: w.id, chapterId: null })}
+                aria-current={w.id === scope.workId ? 'page' : undefined}
+                title={w.title}
+                aria-label={w.pendingCount > 0 ? `${w.title}, 대기 ${w.pendingCount}건` : w.title}
+                className={tabClass(w.id === scope.workId)}
+              >
+                <span className="min-w-0 truncate">{w.title}</span>
+                {w.pendingCount > 0 && <span aria-hidden className="ml-2 shrink-0 text-xs">{countBadgeText(w.pendingCount)}</span>}
+              </Link>
+            ))}
+          </nav>
+        )}
+      </div>
 
       {scope.chapterId && (
         <p className="flex flex-wrap items-center gap-3 rounded-md bg-muted px-4 py-2 text-sm">
