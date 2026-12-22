@@ -906,21 +906,21 @@
     "semantic_hash": ""
   },
   ".planning/REQUIREMENTS.md": {
-    "mtime": 1797928286.2324793,
-    "seen": 1797928338.2949574,
-    "ast_hash": "ccd3e589b16443c71f10f7562e69d929",
+    "mtime": 1797929247.76951,
+    "seen": 1797929294.7040153,
+    "ast_hash": "e0c752067780362d424cf989ce94a841",
     "semantic_hash": ""
   },
   ".planning/ROADMAP.md": {
-    "mtime": 1797928286.2405424,
-    "seen": 1797928338.2949584,
-    "ast_hash": "72919df49e818b0d83c38467f8fda760",
+    "mtime": 1797929236.98339,
+    "seen": 1797929294.7040164,
+    "ast_hash": "ce033e417885d3ec45ba5aa4f67f970f",
     "semantic_hash": ""
   },
   ".planning/STATE.md": {
-    "mtime": 1797928286.2545228,
-    "seen": 1797928338.2949595,
-    "ast_hash": "1bb34993d89c7c1f9d42767994fa70ad",
+    "mtime": 1797929254.7825954,
+    "seen": 1797929294.7040172,
+    "ast_hash": "90f10991296713dd5ab4ebe8d890b230",
     "semantic_hash": ""
   },
   ".planning/phases/01-foundation-wallet-infrastructure/01-01-PLAN.md": {
@@ -1470,9 +1470,9 @@
     "semantic_hash": ""
   },
   "docs/SSOT-PLANNING-IMPLEMENTATION.md": {
-    "mtime": 1797928286.2405424,
-    "seen": 1797928338.2962089,
-    "ast_hash": "c4408b221a94e6502f604a9861a9e7d3",
+    "mtime": 1797929236.98339,
+    "seen": 1797929294.7046971,
+    "ast_hash": "9cf1eb966fedaa9c4d91bb16267965ec",
     "semantic_hash": ""
   },
   "docs/Template/\uc0ac\uac74 \ud15c\ud50c\ub9bf.md": {
@@ -8058,9 +8058,9 @@
     "semantic_hash": ""
   },
   ".planning/phases/12-mcp-oauth/12-06-SUMMARY.md": {
-    "mtime": 1793493419.6093893,
-    "seen": 1797564979.3833032,
-    "ast_hash": "63908089f303853171bf2ae1e9f69b03",
+    "mtime": 1797928934.8774295,
+    "seen": 1797929294.704356,
+    "ast_hash": "39c3f7bf1922a31cc74e65d23bfa4dbd",
     "semantic_hash": ""
   },
   ".planning/phases/12-mcp-oauth/12-CONTEXT.md": {
@@ -8082,9 +8082,9 @@
     "semantic_hash": ""
   },
   ".planning/phases/12-mcp-oauth/12-UAT.md": {
-    "mtime": 1794118230.3317113,
-    "seen": 1797564979.383307,
-    "ast_hash": "d565d06864991867e14763c44c61d516",
+    "mtime": 1797928934.8774295,
+    "seen": 1797929294.7043583,
+    "ast_hash": "0ec3ce1a45fefc744d5e843b5ef4c11b",
     "semantic_hash": ""
   },
   ".planning/phases/12-mcp-oauth/12-UI-SPEC.md": {
@@ -8285,16 +8285,10 @@
     "ast_hash": "02aaa269b2114729f6460d31c9cee26f",
     "semantic_hash": ""
   },
-  ".planning/phases/18-world-tree/bugs/BUG-01-era-board-lint-warning.md": {
-    "mtime": 1793493420.2351024,
-    "seen": 1797564979.3834915,
-    "ast_hash": "4f77d6c468a4c0eda9e802827a86e4b8",
-    "semantic_hash": ""
-  },
   ".planning/phases/18-world-tree/bugs/README.md": {
-    "mtime": 1797920508.1069362,
-    "seen": 1797928338.2958772,
-    "ast_hash": "64794a4955220c7dbec766d48daf829b",
+    "mtime": 1797928797.4456394,
+    "seen": 1797929294.7044864,
+    "ast_hash": "8a285b4a64c0577eab709beaf767f386",
     "semantic_hash": ""
   },
   "tests/ai/upload-placement-custom-folders.test.ts": {
@@ -9774,9 +9768,9 @@
     "semantic_hash": ""
   },
   ".planning/phases/21-reader-series-list/21-04-SUMMARY.md": {
-    "mtime": 1794911014.1723683,
-    "seen": 1797564979.383523,
-    "ast_hash": "6026de9d2da16fb3ccf0d5332a94ea80",
+    "mtime": 1797928907.8226247,
+    "seen": 1797929294.7045102,
+    "ast_hash": "9d884794f9b8a388a7ae8e3df5eed0ec",
     "semantic_hash": ""
   },
   ".planning/phases/21-reader-series-list/21-CONTEXT.md": {
@@ -9810,9 +9804,9 @@
     "semantic_hash": ""
   },
   ".planning/phases/26-reader-reading-data/26-02-SUMMARY.md": {
-    "mtime": 1794911699.1422508,
-    "seen": 1797564979.3835816,
-    "ast_hash": "06067928b75464cd1172cea2f10f996d",
+    "mtime": 1797928907.8441143,
+    "seen": 1797929294.7045531,
+    "ast_hash": "ce6dcb8f7cad47fa0026098deab9ed28",
     "semantic_hash": ""
   },
   ".planning/phases/26-reader-reading-data/26-03-PLAN.md": {
@@ -9822,9 +9816,9 @@
     "semantic_hash": ""
   },
   ".planning/phases/26-reader-reading-data/26-03-SUMMARY.md": {
-    "mtime": 1794911699.1437535,
-    "seen": 1797564979.3835838,
-    "ast_hash": "ad6b2a8005db97409e87727cff5f47f4",
+    "mtime": 1797928907.8669164,
+    "seen": 1797929294.7045546,
+    "ast_hash": "93a6bc5344982f78d749ddc615a6b16f",
     "semantic_hash": ""
   },
   ".planning/phases/26-reader-reading-data/26-CONTEXT.md": {
@@ -10416,9 +10410,9 @@
     "semantic_hash": ""
   },
   ".planning/phases/27-reader-search/27-VERIFICATION.md": {
-    "mtime": 1797132903.7191641,
-    "seen": 1797564979.383603,
-    "ast_hash": "f78e7e4a98daa3ddc4fb988b7fe06c3d",
+    "mtime": 1797928934.8787625,
+    "seen": 1797929294.7045672,
+    "ast_hash": "a5e4138eac5bfc13caee34c7470b023f",
     "semantic_hash": ""
   },
   ".planning/phases/27-reader-search/bugs/README.md": {
@@ -12923,22 +12917,46 @@
     "ast_hash": "b3c2c91c54ce2862d479b0a3e0d226c1",
     "semantic_hash": ""
   },
-  ".planning/phases/18-world-tree/bugs/BUG-03-lore-tab-shows-empty-world-tree.md": {
-    "mtime": 1797920508.0561235,
-    "seen": 1797928338.2958758,
-    "ast_hash": "44b7226cbf98afea26ba81fffb6aaf06",
-    "semantic_hash": ""
-  },
-  ".planning/phases/21-reader-series-list/bugs/BUG-02-published-without-published-at.md": {
-    "mtime": 1797921429.6973937,
-    "seen": 1797928338.2959235,
-    "ast_hash": "b5cb9d2077dc72186b3819fbb4c19458",
-    "semantic_hash": ""
-  },
   ".planning/todos/completed/2026-09-17-phase-07-deferred-browser-checks.md": {
     "mtime": 1791470904.6310198,
     "seen": 1797928338.2961872,
     "ast_hash": "9637067b1835b124320145fe3e7b3577",
+    "semantic_hash": ""
+  },
+  ".planning/fixed/18-03 \uc138\uacc4\uad00 \ud0ed \uac00\uc9c0 \uc5c6\uc73c\uba74 \uc900\ube44 \uc911 \ud45c\uc2dc.md": {
+    "mtime": 1797928797.291935,
+    "seen": 1797929294.7041109,
+    "ast_hash": "e6b81be68e4cf6e3bbbe8d5c3fe890de",
+    "semantic_hash": ""
+  },
+  ".planning/fixed/21-02 \ubc1c\ud589 \ud68c\ucc28 \ube48 \ubc1c\ud589 \uc2dc\uac01 \ubcf4\uc815.md": {
+    "mtime": 1797928808.108012,
+    "seen": 1797929294.704113,
+    "ast_hash": "517014f4b3f61048a8a43af81fb94b2b",
+    "semantic_hash": ""
+  },
+  ".planning/phases/05-real-payment-integration/05-07-SUMMARY.md": {
+    "mtime": 1797928934.7541852,
+    "seen": 1797929294.7042367,
+    "ast_hash": "f82a68af2a28bcc05e9f9a32de697e4a",
+    "semantic_hash": ""
+  },
+  ".planning/phases/21-reader-series-list/21-01-SUMMARY.md": {
+    "mtime": 1797928907.70029,
+    "seen": 1797929294.7045064,
+    "ast_hash": "237bfd3650b6286ae8d3369cf7753bfc",
+    "semantic_hash": ""
+  },
+  ".planning/phases/21-reader-series-list/21-02-SUMMARY.md": {
+    "mtime": 1797928907.725544,
+    "seen": 1797929294.7045076,
+    "ast_hash": "b0a36ad87175349b19c628c727304992",
+    "semantic_hash": ""
+  },
+  ".planning/phases/21-reader-series-list/21-03-SUMMARY.md": {
+    "mtime": 1797928907.7737038,
+    "seen": 1797929294.704509,
+    "ast_hash": "9babc89cddd48393f196dcc2e0ed59c9",
     "semantic_hash": ""
   }
 }
