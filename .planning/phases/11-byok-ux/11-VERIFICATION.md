@@ -19,9 +19,9 @@ human_verification:
   - test: "11-12 체크포인트 승인"
     expected: "11-VALIDATION.md의 2026-12-22 결과를 사용자가 확인하고 승인"
     why_human: "승인 권한은 사용자에게 있음"
-open_bugs:
-  - "BUG-05 모달 대체 동의 카드의 초기 포커스·role=alert 누락 (UAT-4 일부 FAIL) — c9b4e16으로 수정·재검증, 문서 종결 대기"
-  - "BUG-06 서비스 키가 없는 제공자에도 서비스 키로 대신 보내기를 권함 (UAT-4 일부 FAIL) — 79ece7d로 수정·재검증, 문서 종결 대기"
+resolved_bugs:
+  - "BUG-05 모달 대체 동의 카드의 초기 포커스·role=alert 누락 (UAT-4 일부 FAIL) — c9b4e16으로 수정·재검증, 종결(fixed/11-05)"
+  - "BUG-06 서비스 키가 없는 제공자에도 서비스 키로 대신 보내기를 권함 (UAT-4 일부 FAIL) — 79ece7d로 수정·재검증, 종결(fixed/11-06)"
 ---
 
 # Phase 11: BYOK 호출 경로 · 사용 기록 · 실패 UX 검증 보고서

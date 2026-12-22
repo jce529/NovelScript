@@ -4,8 +4,8 @@ BYOK 키 등록 · 검증 · 관리 + 모델 피커 배지 코드에서 원인�
 
 | ID | 제목 | 심각도 | 발견 | 상태 |
 |---|---|---|---|---|
-| [BUG-01](BUG-01-byok-models-loader-wipes-all-on-failed-key.md) | `loadConnectedByokModels`가 failed 키 하나로 모든 BYOK 모델을 숨김 | medium | 2026-10-12 | open (코드는 `aa5ee95`로 수정됨, 2026-12-22 브라우저 확인. 문서 종결만 남음 → `/bug-complete`) |
-| [BUG-02](BUG-02-byok-card-success-message-misplaced.md) | 키 등록·삭제 성공 문구가 엉뚱한 때에 뜨거나 아예 뜨지 않음 | low | 2026-12-22 | open (`ae034c2`로 수정·재검증됨, 문서 종결만 남음 → `/bug-complete`) |
+
+열린 버그 없음. 완전히 고쳐진 버그는 `.planning/fixed/`로 옮겼다 — [`10-01 failed 키가 BYOK 모델 전체를 숨기던 로더 수정.md`](../../../fixed/10-01%20failed%20%ED%82%A4%EA%B0%80%20BYOK%20%EB%AA%A8%EB%8D%B8%20%EC%A0%84%EC%B2%B4%EB%A5%BC%20%EC%88%A8%EA%B8%B0%EB%8D%98%20%EB%A1%9C%EB%8D%94%20%EC%88%98%EC%A0%95.md) (BUG-01), [`10-02 키 등록 삭제 성공 문구와 포커스 수정.md`](../../../fixed/10-02%20%ED%82%A4%20%EB%93%B1%EB%A1%9D%20%EC%82%AD%EC%A0%9C%20%EC%84%B1%EA%B3%B5%20%EB%AC%B8%EA%B5%AC%EC%99%80%20%ED%8F%AC%EC%BB%A4%EC%8A%A4%20%EC%88%98%EC%A0%95.md) (BUG-02)
 
 ## 템플릿
 

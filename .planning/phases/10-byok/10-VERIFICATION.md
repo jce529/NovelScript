@@ -13,7 +13,7 @@ residual:
   - item: "10-10 체크포인트 사람 승인"
     status: "대기"
   - item: "BUG-02 (등록·삭제 성공 문구), Phase 11 BUG-06 (불가능한 서비스 키 권유)"
-    status: "2026-12-22 수정·재검증됨 (ae034c2, 79ece7d). 문서 종결만 남음"
+    status: "2026-12-22 수정·재검증됨 (ae034c2, 79ece7d). 종결됨 → .planning/fixed/10-02, 11-06"
 source: "이 문서는 10-06-SUMMARY.md, 10-VALIDATION.md 실행 결과·UAT 기록, 10-VAULT-PROBE.md를 근거로 2026-10-04에 정리했다. 이 정리 시점에 테스트를 다시 실행하지는 않았다."
 ---
 
