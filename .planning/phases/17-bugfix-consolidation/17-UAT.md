@@ -71,7 +71,7 @@ created: 2026-10-23
 | B1 | 잔액이 충분한 계정으로 설정 문서 AI 패널에 "이 인물의 성격을 한 문장으로 제안해줘." 전송 | 응답이 정상 완료되거나, 잘려도 "토큰이 모두 소진됐어요"가 **나오지 않는다** | 2026-11-01 서비스 키(Gemini 3.5 Flash), 일회용 DB, uat17 계정에서 "이 인물의 성격을 한 문장으로 제안해줘." 전송. 응답 정상 완료, 잘림 아님(finishReason=stop, wasCapped=false, outputTokens=99, thoughtsTokens=268), 소진 문구 없음 | PASS (서비스 키, 일회용 DB) |
 | B2 | 서버 로그에서 `[ai] generation observed` 줄 | provider·keySource·finishReason·wasCapped·maxOutputTokens(4096)·outputTokens·thoughtsTokens·idempotencyKey가 있고, 응답 본문·프롬프트·키는 없다 | 서버 로그 `[ai] generation observed`에 provider=gemini, keySource=service, finishReason, wasCapped, maxOutputTokens=4096, outputTokens, thoughtsTokens, idempotencyKey 존재. 본문·프롬프트·키 없음 | PASS |
 | B3 | 긴 요청을 5회 정도 보내 잘림 빈도를 센다 | 잘림 횟수와 사고 토큰 비율을 기록한다(판정 아님, 단계 B 관측 자료) | 2026-11-01 진행 중: 긴 요청 2회 로그 확인(outputTokens 1521·1988, thoughtsTokens 639·816, finishReason=stop, wasCapped=false, 잘림 0회). 목표 5회 중 2회. 브라우저 패널 크기가 자꾸 바뀌어 전송이 불안정함. 2026-11-01 이어서 3회 추가: outputTokens 1343·1524·1834, wasCapped=false, finishReason=stop. 긴 요청 5회 전부 잘림 0회 (사고 토큰은 로그에 기록) | 관측 완료 (잘림 0/5) |
-| B4 | 잔액을 아주 적게 만든 계정에서 같은 요청 (일회용 DB 또는 테스트 계정) | 잔액 한도에 걸리면 기존 "토큰이 모두 소진됐어요" 문구가 유지된다 | | |
+| B4 | 잔액을 아주 적게 만든 계정에서 같은 요청 (일회용 DB 또는 테스트 계정) | 잔액 한도에 걸리면 기존 "토큰이 모두 소진됐어요" 문구가 유지된다 | 2026-12-22 잔액 2: 출력 상한이 709로 줄어 잘렸고 "토큰이 모두 소진됐어요"와 토스트가 표시됨. 차감 2, 잔액 복원함 | PASS |
 
 ## C. BUGFIX-02 · 문서 재생성 (Phase 15 HUMAN-UAT item 2, BUG-07) `실키 필요`
 
