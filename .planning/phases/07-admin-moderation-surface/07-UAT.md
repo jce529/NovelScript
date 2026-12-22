@@ -71,5 +71,10 @@ Both require logging in as the *sanctioned* user, which the single OAuth admin a
 > - PASS 해제 후 sanction_kind=none, 회차 저장이 다시 "저장했어요."로 동작.
 > - 미확인: 경고 확인 흐름(1번), 지갑 잔액 표시 화면, 기간 정지 만료 자동 복구.
 
+> 2026-12-22 진행 기록(총괄 세션, 공유 DB): p25 테스트 계정(`ded56b8a-…`)에 관리자(Kakao) 명의 admin_actions 행 + `apply_user_sanction`으로 부여, 브라우저는 p25 임시 세션으로 확인했다. 남은 미확인 3건 모두 PASS.
+> - PASS 경고 확인 흐름: 하이드레이션 후 `운영 알림`에 공개 사유 표시 → `확인했습니다` → 알림 사라짐, `warning_acknowledgements` 1행, 새로고침 후 다시 뜨지 않음.
+> - PASS 기간 정지(4분) 중: 좋아요·선호작·알림 받기·유료 회차 구매가 정지 안내 문구로 차단, 작가 구독은 `계정이 정지되어 알림 구독을 바꿀 수 없어요…`(Phase 28 정지 계정 항목), DB에 좋아요·구독·소장 0건. 헤더 지갑 잔액(994) 표시와 무료 회차 열람은 그대로.
+> - PASS 만료 자동 복구: 종료 시각이 지난 뒤 새로고침만으로 좋아요가 다시 동작(시험 좋아요는 취소). 프로필 캐시 `sanction_kind`는 `suspension`으로 남지만 판정은 DB `now()` 기준이라 정상.
+
 1. **Warning acknowledgement survives reload** — log in with a second account, have the admin warn it, confirm the notice appears, acknowledge, reload, confirm it stays acknowledged.
 2. **Suspended user UI** — same second account suspended: write actions (studio save, like, report, purchase) show the suspension copy; purchased chapters and wallet balance remain visible.
