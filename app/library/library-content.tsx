@@ -5,7 +5,8 @@ import { SiteHeader } from '@/components/layout/site-header';
 import { LibraryEmptyState, LibraryErrorCard } from '@/components/reader/library-row';
 import { LibraryReadingList } from '@/components/reader/library-reading-list';
 import { LibraryFavoritesList, LibrarySortChips } from '@/components/reader/library-favorites-list';
-import { LibrarySubscriptionsList } from '@/components/reader/library-subscriptions-list';
+import { LibrarySubscriptionKindChips, LibrarySubscriptionsList } from '@/components/reader/library-subscriptions-list';
+import { normalizeSubscriptionKind } from '@/lib/reader/library-subscriptions-href';
 import { LibraryOwnedFilterChips, LibraryOwnedList } from '@/components/reader/library-owned-list';
 import { buildOwnedLoadMoreHref } from '@/lib/reader/library-owned-href';
 import { listLibraryReading, type LibraryReadingPage } from '@/lib/reader/library-reading';
@@ -132,6 +133,7 @@ export async function LibraryContent({ tab, searchParams, supabase: injected, no
   const nowMs = now === undefined ? currentTimeMs() : new Date(now).getTime();
   const sort = normalizeFavoriteSort(pickFirst(raw.sort));
   const own = normalizeOwnedFilter(pickFirst(raw.own));
+  const kind = normalizeSubscriptionKind(pickFirst(raw.kind));
 
   let headerNode: ReactNode = null;
   try {
@@ -190,6 +192,11 @@ export async function LibraryContent({ tab, searchParams, supabase: injected, no
       <LibrarySortChips sort={sort} />
     ) : tab === 'owned' && userId ? (
       <LibraryOwnedFilterChips own={own} />
+    ) : tab === 'subscriptions' && subscriptions ? (
+      <LibrarySubscriptionKindChips
+        kind={kind}
+        counts={{ work: subscriptions.works.total, author: subscriptions.authors?.total ?? null }}
+      />
     ) : null;
 
   let body: ReactNode;
@@ -207,6 +214,7 @@ export async function LibraryContent({ tab, searchParams, supabase: injected, no
   } else if (tab === 'subscriptions' && subscriptions) {
     body = (
       <LibrarySubscriptionsList
+        kind={kind}
         works={subscriptions.works}
         authors={subscriptions.authors}
         authorsError={subscriptions.authorsError}

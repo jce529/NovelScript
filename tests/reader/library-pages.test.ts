@@ -417,7 +417,7 @@ const sec = <T,>(items: T[], over: Partial<{ total: number; page: number; hasMor
 });
 
 describe('subscriptions tab (LIB-04)', () => {
-  it('renders both sections with role=switch, off rows kept, status text and independent more buttons', async () => {
+  it('splits works and authors behind 작품/작가 chips (2026-12-22), with role=switch, off rows kept and more buttons', async () => {
     m.listSubs.mockResolvedValue({
       works: sec([workSub(), workSub({ workId: 's2', title: '꺼진작', notify: false }), workSub({ workId: 's3', title: '완결작', completed: true })], { total: 60, page: 2, hasMore: true }),
       authors: sec([authorSub(), authorSub({ authorId: '33333333-3333-4333-8333-333333333333', penName: '알 수 없는 작가', linkable: false, notify: false })], { total: 40, hasMore: true }),
@@ -426,52 +426,60 @@ describe('subscriptions tab (LIB-04)', () => {
     const html = await render('subscriptions', { workPage: '2', authorPage: 'x' });
     expect(m.listSubs).toHaveBeenCalledWith(expect.anything(), { userId: USER, workPage: '2', authorPage: 'x' });
     expect(html).toContain('알림 구독</h1>');
+    expect(html).toContain('data-slot="library-subscription-chips"');
+    expect(html).toMatch(/aria-pressed="true"[^>]*>작품<span[^>]*>60<\/span>/);
+    expect(html).toMatch(/aria-pressed="false"[^>]*>작가<span[^>]*>40<\/span>/);
     expect(html).toContain('작품 알림</h2>');
-    expect(html).toContain('작가 알림</h2>');
+    expect(html).not.toContain('작가 알림</h2>');
+    expect(html).not.toContain('aria-label="달빛작가 작가 알림"');
+    const authorHtml = await render('subscriptions', { kind: 'author' });
+    expect(authorHtml).toContain('작가 알림</h2>');
+    expect(authorHtml).not.toContain('작품 알림</h2>');
+    expect(authorHtml).toMatch(/aria-pressed="true"[^>]*>작가/);
     expect(html).toMatch(/<span[^>]*role="switch"[^>]*aria-checked="true"[^>]*aria-label="알림작 새 회차 알림"|role="switch"[^>]*aria-label="알림작 새 회차 알림"/);
     expect(html).toContain('aria-label="꺼진작 새 회차 알림"');
-    expect(html).toContain('aria-label="달빛작가 작가 알림"');
+    expect(authorHtml).toContain('aria-label="달빛작가 작가 알림"');
     expect(html).toContain('알림 켜짐');
     expect(html).toContain('알림 꺼짐');
     expect(html).toContain('꺼진작');
     expect(html).toContain('최근 회차 8화 · 3시간 전');
     expect(html).toContain('완결 · 알림 받을 회차 없음');
-    expect(html).toContain('href="/author/' + AUTHOR + '"');
-    expect(html).toContain('구독한 날 2026.11.02');
-    expect(html).toContain('작가 페이지가 없어요');
-    expect(html).not.toContain('href="/author/33333333');
+    expect(authorHtml).toContain('href="/author/' + AUTHOR + '"');
+    expect(authorHtml).toContain('구독한 날 2026.11.02');
+    expect(authorHtml).toContain('작가 페이지가 없어요');
+    expect(authorHtml).not.toContain('href="/author/33333333');
     expect(html).toContain('aria-label="작품 알림 더 보기"');
-    expect(html).toContain('aria-label="작가 알림 더 보기"');
+    expect(authorHtml).toContain('aria-label="작가 알림 더 보기"');
     expect(html).toContain('알림을 끄면 새 회차가 올라와도 알려드리지 않아요');
-    expect(html).toContain('작가 알림을 켜 두면');
+    expect(authorHtml).toContain('작가 알림을 켜 두면');
   });
 
-  it('shows a one-line note for a single empty section and a Bell card when both are empty', async () => {
+  it('shows a Bell card for whichever chip has no subscriptions', async () => {
     m.listSubs.mockResolvedValue({ works: sec([]), authors: sec([authorSub()]), authorsError: null });
     let html = await render('subscriptions');
-    expect(html).toContain('구독 중인 작품이 없어요');
-    expect(html).not.toContain('data-slot="library-empty"');
-    m.listSubs.mockResolvedValue({ works: sec([workSub()]), authors: sec([]), authorsError: null });
-    html = await render('subscriptions');
-    expect(html).toContain('구독 중인 작가가 없어요');
-    m.listSubs.mockResolvedValue({ works: sec([]), authors: sec([]), authorsError: null });
-    html = await render('subscriptions');
     expect(html).toContain('data-slot="library-empty"');
+    expect(html).toContain('구독 중인 작품이 없어요');
     expect(html).toContain('알림을 켜 두면 새 회차가 올라올 때 알려드려요.');
     expect(html).toContain('작품 찾아보기');
+    html = await render('subscriptions', { kind: 'author' });
+    expect(html).not.toContain('data-slot="library-empty"');
+    m.listSubs.mockResolvedValue({ works: sec([workSub()]), authors: sec([]), authorsError: null });
+    html = await render('subscriptions', { kind: 'author' });
+    expect(html).toContain('data-slot="library-empty"');
+    expect(html).toContain('구독 중인 작가가 없어요');
   });
 
   it('keeps the work section when the author section failed to load', async () => {
     m.listSubs.mockResolvedValue({ works: sec([]), authors: null, authorsError: '구독 설정을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.' });
-    const html = await render('subscriptions');
+    const html = await render('subscriptions', { kind: 'author' });
     expect(html).not.toContain('data-slot="library-empty"');
     expect(html).toContain('구독 설정을 불러오지 못했어요');
   });
 
   it('builds independent load-more hrefs and work meta', () => {
-    expect(buildSubscriptionsLoadMoreHref('work', 3, { workPage: 2, authorPage: 1 })).toBe('/library/subscriptions?workPage=3');
-    expect(buildSubscriptionsLoadMoreHref('author', 2, { workPage: 3, authorPage: 1 })).toBe('/library/subscriptions?workPage=3&authorPage=2');
-    expect(buildSubscriptionsLoadMoreHref('work', 1, { workPage: 1, authorPage: 1 })).toBe('/library/subscriptions');
+    expect(buildSubscriptionsLoadMoreHref('work', 3)).toBe('/library/subscriptions?workPage=3');
+    expect(buildSubscriptionsLoadMoreHref('author', 2)).toBe('/library/subscriptions?kind=author&authorPage=2');
+    expect(buildSubscriptionsLoadMoreHref('work', 1)).toBe('/library/subscriptions');
     expect(buildWorkNotifyMeta({ completed: false, publicChapterCount: 3, lastPublishedAt: null }, NOW)).toBe('최근 회차 3화');
   });
 });

@@ -1,7 +1,8 @@
 'use client';
 
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
@@ -19,8 +20,19 @@ import {
   formatRelativeTime,
   useLibraryLoadMore,
 } from '@/components/reader/library-row';
+import {
+  SUBSCRIPTION_KIND_OPTIONS,
+  buildSubscriptionKindHref,
+  buildSubscriptionsLoadMoreHref,
+  type SubscriptionKind,
+} from '@/lib/reader/library-subscriptions-href';
 
-/** 내서재 알림 구독 탭(22-06, UI-SPEC 3-3). 작품 알림·작가 알림 두 섹션, 꺼도 행은 남는다(D-01·D-02). */
+export { buildSubscriptionsLoadMoreHref };
+
+/**
+ * 내서재 알림 구독 탭(22-06, UI-SPEC 3-3). 꺼도 행은 남는다(D-01·D-02).
+ * 2026-12-22: 작품 알림·작가 알림을 한 화면에 쌓지 않고 `작품`/`작가` 칩으로 나눠 하나씩 보인다.
+ */
 
 export const WORK_NOTIFY_ON_TOAST = '새 회차 알림을 켰어요.';
 export const WORK_NOTIFY_OFF_TOAST = '새 회차 알림을 껐어요.';
@@ -44,21 +56,6 @@ export function buildWorkNotifyMeta(
   const rel = formatRelativeTime(item.lastPublishedAt, nowMs);
   if (rel) parts.push(rel);
   return parts.join(' · ');
-}
-
-/** 섹션별 더보기 href: 다른 섹션의 누적 page는 유지하고 1이면 키를 생략한다. */
-export function buildSubscriptionsLoadMoreHref(
-  section: 'work' | 'author',
-  next: number,
-  pages: { workPage: number; authorPage: number },
-): string {
-  const workPage = section === 'work' ? next : pages.workPage;
-  const authorPage = section === 'author' ? next : pages.authorPage;
-  const params = new URLSearchParams();
-  if (workPage > 1) params.set('workPage', String(workPage));
-  if (authorPage > 1) params.set('authorPage', String(authorPage));
-  const qs = params.toString();
-  return qs ? `/library/subscriptions?${qs}` : '/library/subscriptions';
 }
 
 export interface NotifyToggleDeps {
@@ -233,6 +230,66 @@ function AuthorNotifyRow({ item }: { item: LibraryAuthorSubscriptionItem }) {
   );
 }
 
+/** `작품 N` / `작가 N` 칩. 소장함 필터 칩과 같은 모양·키보드 동작. */
+export function LibrarySubscriptionKindChips({
+  kind,
+  counts,
+}: {
+  kind: SubscriptionKind;
+  counts: { work: number; author: number | null };
+}) {
+  const router = useRouter();
+  const refs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  function select(value: SubscriptionKind) {
+    if (value === kind) return;
+    router.push(buildSubscriptionKindHref(value), { scroll: false });
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    const count = SUBSCRIPTION_KIND_OPTIONS.length;
+    let next: number | null = null;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % count;
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (index - 1 + count) % count;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = count - 1;
+    if (next === null) return;
+    event.preventDefault();
+    refs.current[next]?.focus();
+    select(SUBSCRIPTION_KIND_OPTIONS[next].value);
+  }
+
+  return (
+    <div role="group" aria-label="구독 종류" className="flex flex-wrap gap-2" data-slot="library-subscription-chips">
+      {SUBSCRIPTION_KIND_OPTIONS.map((option, index) => {
+        const selected = option.value === kind;
+        const n = counts[option.value];
+        return (
+          <button
+            key={option.value}
+            ref={(el) => {
+              refs.current[index] = el;
+            }}
+            type="button"
+            aria-pressed={selected}
+            tabIndex={selected ? 0 : -1}
+            onClick={() => select(option.value)}
+            onKeyDown={(event) => onKeyDown(event, index)}
+            className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full border px-4 text-xs leading-[1.5] font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
+              selected
+                ? 'border-foreground bg-foreground text-background'
+                : 'border-border bg-secondary text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            {option.label}
+            {n !== null ? <span className="tabular-nums">{n}</span> : null}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 function SectionBlock({
   id,
   title,
@@ -339,19 +396,43 @@ function AuthorSection({
 }
 
 export interface LibrarySubscriptionsListProps {
+  kind?: SubscriptionKind;
   works: LibrarySubscriptionSection<LibraryWorkSubscriptionItem>;
   authors: LibrarySubscriptionSection<LibraryAuthorSubscriptionItem> | null;
   authorsError: string | null;
   nowMs: number;
 }
 
-export function LibrarySubscriptionsList({ works, authors, authorsError, nowMs }: LibrarySubscriptionsListProps) {
-  const pages = { workPage: works.page, authorPage: authors?.page ?? 1 };
-  // 작가 섹션 조회 실패(authors=null)는 빈 상태로 보지 않는다: 작품이 0이어도 작가 오류 안내를 보인다.
-  const bothEmpty = works.total === 0 && authors !== null && authors.total === 0;
-  if (bothEmpty) {
+export function LibrarySubscriptionsList({ kind = 'work', works, authors, authorsError, nowMs }: LibrarySubscriptionsListProps) {
+  if (kind === 'author') {
+    // 작가 조회 실패(authors=null)는 빈 상태로 보지 않는다: 오류 안내를 보인다.
+    if (authors !== null && authors.total === 0) {
+      return (
+        <div className="flex flex-col gap-4" data-slot="library-subscriptions-list" data-kind="author">
+          <div aria-live="polite" className="sr-only" data-slot="library-count">작가 0명</div>
+          <LibraryEmptyState
+            icon="bell"
+            title="구독 중인 작가가 없어요"
+            description="작가 페이지에서 알림을 받으면 이곳에 모여요."
+            primary={{ label: '작품 찾아보기', href: '/series/free' }}
+          />
+        </div>
+      );
+    }
     return (
-      <div className="flex flex-col gap-4" data-slot="library-subscriptions-list">
+      <div className="flex flex-col gap-8" data-slot="library-subscriptions-list" data-kind="author">
+        <div aria-live="polite" className="sr-only" data-slot="library-count">{`작가 ${authors?.total ?? 0}명`}</div>
+        <AuthorSection
+          section={authors}
+          error={authorsError}
+          loadMoreHref={authors?.hasMore ? buildSubscriptionsLoadMoreHref('author', authors.page + 1) : null}
+        />
+      </div>
+    );
+  }
+  if (works.total === 0) {
+    return (
+      <div className="flex flex-col gap-4" data-slot="library-subscriptions-list" data-kind="work">
         <div aria-live="polite" className="sr-only" data-slot="library-count">작품 0개</div>
         <LibraryEmptyState
           icon="bell"
@@ -363,19 +444,13 @@ export function LibrarySubscriptionsList({ works, authors, authorsError, nowMs }
     );
   }
   return (
-    <div className="flex flex-col gap-8" data-slot="library-subscriptions-list">
+    <div className="flex flex-col gap-8" data-slot="library-subscriptions-list" data-kind="work">
       <div aria-live="polite" className="sr-only" data-slot="library-count">{`작품 ${works.total}개`}</div>
       <WorkSection
         section={works}
-        loadMoreHref={works.hasMore ? buildSubscriptionsLoadMoreHref('work', works.page + 1, pages) : null}
+        loadMoreHref={works.hasMore ? buildSubscriptionsLoadMoreHref('work', works.page + 1) : null}
         nowMs={nowMs}
-      />
-      <AuthorSection
-        section={authors}
-        error={authorsError}
-        loadMoreHref={authors?.hasMore ? buildSubscriptionsLoadMoreHref('author', authors.page + 1, pages) : null}
       />
     </div>
   );
 }
-
