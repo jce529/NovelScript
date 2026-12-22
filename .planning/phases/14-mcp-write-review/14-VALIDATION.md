@@ -1,7 +1,8 @@
 ---
 phase: 14
 slug: mcp-write-review
-status: draft
+status: approved
+approved: 2026-12-22
 nyquist_compliant: false
 wave_0_complete: false
 created: 2026-11-04
@@ -74,7 +75,7 @@ created: 2026-11-04
 - [ ] Feedback latency < 180s
 - [ ] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** approved 2026-12-22 (사용자). 위 체크리스트는 계획 당시 양식으로 따로 점검하지 않았고, 승인 근거는 아래 인수 기록과 "사이드 채팅 잔여 3건"이다.
 
 ## 수동 인수 기록 — 14-09 Task 2 (2026-11-13, 에이전트가 브라우저로 직접 관찰한 부분)
 
@@ -258,7 +259,7 @@ created: 2026-11-04
 | D-P14-11 덩어리당 6회 상한·`empty_answer`·BYOK 경로 | 미확인 → **2026-12-22 PASS** | 아래 "사이드 채팅 잔여 3건" 참조. |
 | 5.14 다른 탭 에디터 덮어쓰기 | 재현(기록 전용) → 후속 수정 | 알려진 한계. 수락한 내용이 경고 없이 사라지므로 별도 후속 후보로 보고한다. **2026-12-13 출시 전 수정 세션에서 BUG-06으로 고침 → `.planning/fixed/14-06 열린 에디터 탭 저장 덮어쓰기 차단.md`.** |
 
-Sign-Off 체크리스트는 FAIL·미확인 항목이 남아 있어 체크하지 않는다(**Approval: pending** 유지).
+당시(2026-12-13)에는 FAIL·미확인 항목이 남아 승인을 보류했다. 2026-12-22에 모두 해소돼 승인했다.
 
 ### 추가 기록 — 스크린리더 점검 (2026-12-13, 에이전트가 Chrome 접근성 트리로 관찰)
 
@@ -293,4 +294,4 @@ Sign-Off 체크리스트는 FAIL·미확인 항목이 남아 있어 체크하지
 
 정리: 시험용 제안과 임시 코드 삭제, 모의 호출 12건의 차감은 UAT_ADJUST +12로 복구(28). 회차 본문은 바뀌지 않았다.
 
-**Approval:** 잔여 3건까지 모두 확인, Phase 14 완료는 사용자 승인 대기.
+**Approval:** 잔여 3건까지 모두 확인, 2026-12-22 사용자 승인으로 Phase 14 완료. 실제 스크린리더 음성은 듣지 않았음을 알린 상태다.

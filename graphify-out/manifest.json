@@ -906,21 +906,21 @@
     "semantic_hash": ""
   },
   ".planning/REQUIREMENTS.md": {
-    "mtime": 1797939971.29723,
-    "seen": 1797940013.6731248,
-    "ast_hash": "e16a3c0442557651a53d1b6bff7e1151",
+    "mtime": 1797941884.9074366,
+    "seen": 1797941928.4374435,
+    "ast_hash": "ff2bbc952fee16b8dcaeaed778b45a7b",
     "semantic_hash": ""
   },
   ".planning/ROADMAP.md": {
-    "mtime": 1797939971.29723,
-    "seen": 1797940013.673126,
-    "ast_hash": "93dd611d3239269f4056d5c4481ae1db",
+    "mtime": 1797941884.9064364,
+    "seen": 1797941928.437445,
+    "ast_hash": "54625194ae86e63c4fc589aa8b3c4b9b",
     "semantic_hash": ""
   },
   ".planning/STATE.md": {
-    "mtime": 1797939971.2992284,
-    "seen": 1797940013.6731265,
-    "ast_hash": "562ac40556411e29ca48225934003904",
+    "mtime": 1797941884.9195087,
+    "seen": 1797941928.4374459,
+    "ast_hash": "b47f711dfd566fb587863f36048c7c0a",
     "semantic_hash": ""
   },
   ".planning/phases/01-foundation-wallet-infrastructure/01-01-PLAN.md": {
@@ -1470,9 +1470,9 @@
     "semantic_hash": ""
   },
   "docs/SSOT-PLANNING-IMPLEMENTATION.md": {
-    "mtime": 1797939971.2982285,
-    "seen": 1797940013.6739528,
-    "ast_hash": "e7025adb1ad9cb132535327a73f4e56d",
+    "mtime": 1797941884.9074366,
+    "seen": 1797941928.4383569,
+    "ast_hash": "5f2031aceb64b90dc18b63758ce3793b",
     "semantic_hash": ""
   },
   "docs/Template/\uc0ac\uac74 \ud15c\ud50c\ub9bf.md": {
@@ -3414,8 +3414,8 @@
     "semantic_hash": ""
   },
   "lib/ai/providers/gemini.ts": {
-    "mtime": 1797939830.624689,
-    "seen": 1797940013.6725974,
+    "mtime": 1797940243.331254,
+    "seen": 1797941928.4366298,
     "ast_hash": "8ba4557a0a64d1a466d0cbea8f42e1fb",
     "semantic_hash": ""
   },
@@ -8862,9 +8862,9 @@
     "semantic_hash": ""
   },
   "app/studio/[workId]/review/[proposalId]/page.tsx": {
-    "mtime": 1794394768.8047583,
-    "seen": 1797564979.3819013,
-    "ast_hash": "233781145e8697c86d1f006db6fcb86e",
+    "mtime": 1797940183.0825574,
+    "seen": 1797941928.4363062,
+    "ast_hash": "9148516f34071222ea6bf95616651e27",
     "semantic_hash": ""
   },
   "app/studio/[workId]/review/[proposalId]/refine-actions.ts": {
@@ -8886,9 +8886,9 @@
     "semantic_hash": ""
   },
   "app/studio/review/page.tsx": {
-    "mtime": 1794394768.8068578,
-    "seen": 1797564979.381932,
-    "ast_hash": "02d85720e7c8ae0d94ff7344974de8fa",
+    "mtime": 1797941833.129941,
+    "seen": 1797941928.4363427,
+    "ast_hash": "d7c9fe15e0c8cb883c26c7c08a1a1eb2",
     "semantic_hash": ""
   },
   "components/proposals/header-review-link.tsx": {
@@ -8904,9 +8904,9 @@
     "semantic_hash": ""
   },
   "components/proposals/inbox.tsx": {
-    "mtime": 1797507464.7153852,
-    "seen": 1797564979.381985,
-    "ast_hash": "b0cbec592542a709fe57a87db45a88ab",
+    "mtime": 1797941804.2113068,
+    "seen": 1797941928.4364133,
+    "ast_hash": "43e963a1afbc214fd6c454c221aa25e6",
     "semantic_hash": ""
   },
   "components/proposals/pending-badges.tsx": {
@@ -9090,9 +9090,9 @@
     "semantic_hash": ""
   },
   "tests/proposals/inbox-ui.test.ts": {
-    "mtime": 1794394769.357197,
-    "seen": 1797564979.3826509,
-    "ast_hash": "5c6c7e1c1cbbf674c69cc93f1336cee3",
+    "mtime": 1797941804.2123072,
+    "seen": 1797941928.4372349,
+    "ast_hash": "8483986a48dd2c737313651e51b96fe9",
     "semantic_hash": ""
   },
   "tests/proposals/kb-tools.database.test.ts": {
@@ -9330,15 +9330,15 @@
     "semantic_hash": ""
   },
   ".planning/phases/14-mcp-write-review/14-UI-SPEC.md": {
-    "mtime": 1794394768.7932515,
-    "seen": 1797564979.383366,
-    "ast_hash": "48f7fc61a570b58e7ab5d26b21fa49cd",
+    "mtime": 1797941884.9054081,
+    "seen": 1797941928.4380853,
+    "ast_hash": "0dd94eacaad58f83a2555d11ca61f94c",
     "semantic_hash": ""
   },
   ".planning/phases/14-mcp-write-review/14-VALIDATION.md": {
-    "mtime": 1797233115.3183825,
-    "seen": 1797564979.383367,
-    "ast_hash": "b963019e504ce7010a072bccf5531a8d",
+    "mtime": 1797941884.9044075,
+    "seen": 1797941928.438086,
+    "ast_hash": "a4ab2684ff0343d51985050b23230948",
     "semantic_hash": ""
   },
   ".planning/phases/14-mcp-write-review/_superseded/desktop-14-mcp/14-01-PLAN.md": {
@@ -10482,9 +10482,9 @@
     "semantic_hash": ""
   },
   ".planning/phases/14-mcp-write-review/14-09-SUMMARY.md": {
-    "mtime": 1797167419.7128608,
-    "seen": 1797564979.383351,
-    "ast_hash": "52f4389638e654108981a30df6b9096d",
+    "mtime": 1797940262.3836005,
+    "seen": 1797941928.4380734,
+    "ast_hash": "3274af9eec98305b4c64f9618bfb884f",
     "semantic_hash": ""
   },
   ".planning/phases/14-mcp-write-review/bugs/README.md": {
@@ -13047,6 +13047,12 @@
     "mtime": 1797939971.2937152,
     "seen": 1797940013.6734104,
     "ast_hash": "066d17525b9d7f2a6fe1e5dd6e9457cc",
+    "semantic_hash": ""
+  },
+  "components/proposals/inbox-work-select.tsx": {
+    "mtime": 1797941804.0382993,
+    "seen": 1797941928.4364114,
+    "ast_hash": "d5fd52001a10b2c22de491c3c049eb33",
     "semantic_hash": ""
   }
 }

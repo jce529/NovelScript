@@ -358,3 +358,9 @@ Destructive reserved for: Dialog 안 `거절하기` 확정 버튼, Dialog 안 `�
 - [x] Dimension 6 Registry Safety: PASS
 
 **Approval:** approved 2026-11-04 (BLOCK 0, FLAG 3 반영). 목업 Artifact 제공 전까지 UI 산출물 미완료.
+
+## 전역 인박스 필터 (2026-12-22 사용자 확정)
+
+- 상태·종류는 같은 너비의 3열 버튼(44px)으로 줄마다 열을 맞춘다.
+- 작품은 버튼이 아니라 펼침 목록 하나다(기본 `모든 작품`, 대기 제안이 있으면 오른쪽에 `대기 n`). 작품 수가 늘어도 필터 높이는 그대로다. 작품이 1개면 표시하지 않는다.
+- 상태는 계속 URL에만 있다(`status`·`kind`·`work`·`chapter`).
