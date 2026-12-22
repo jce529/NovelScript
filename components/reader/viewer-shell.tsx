@@ -309,7 +309,7 @@ export function ViewerShell({
               href={`/works/${workId}/chapters/${next!.id}`}
               scroll={false}
               onClick={() => flush()}
-              className="inline-flex h-11 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground"
+              className="inline-flex h-11 items-center rounded-lg px-4 text-sm font-medium hover:bg-muted"
             >
               다음화
             </Link>
@@ -317,7 +317,7 @@ export function ViewerShell({
             <button
               type="button"
               onClick={() => dispatch({ type: 'next-click', isLast: true })}
-              className="inline-flex h-11 items-center rounded-lg bg-muted px-4 text-sm font-medium text-muted-foreground blur-[0.5px]"
+              className="inline-flex h-11 items-center rounded-lg px-4 text-sm font-medium opacity-40 hover:bg-muted"
             >
               다음화
             </button>
