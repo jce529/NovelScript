@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { PINNED_PAGER_CLASS } from '@/components/layout/pinned-pager';
 import { LocalTime } from '@/components/admin/report-queue';
 import { SanctionChangeForm } from '@/components/admin/sanction-change-form';
 import { queueHref, type AdminQueueState } from '@/lib/admin/queue-params';
@@ -189,16 +190,23 @@ function PageNav({
   current,
   hasNext,
   hrefFor,
+  pinned = false,
 }: {
   label: string;
   current: number;
   hasNext: boolean;
   hrefFor: (page: number) => string;
+  /** Only the page-level pager is pinned; the one inside the user panel stays in the panel. */
+  pinned?: boolean;
 }) {
   const iconClass = cn(buttonVariants({ variant: 'outline', size: 'icon' }), 'size-11');
   const disabled = cn(iconClass, 'pointer-events-none opacity-50');
   return (
-    <nav aria-label={label} className="flex items-center justify-end gap-2">
+    <nav
+      aria-label={label}
+      data-pinned-pager={pinned || undefined}
+      className={cn(pinned && PINNED_PAGER_CLASS, 'flex items-center justify-end gap-2')}
+    >
       {current > 1 ? (
         <Link href={hrefFor(current - 1)} className={iconClass} aria-label={`${label} 이전`}>
           <ChevronLeft />
@@ -242,7 +250,7 @@ export function SanctionHistory({ state, users, history }: SanctionHistoryProps)
   const historyHref = (page: number) => queueHref({ ...state, historyPage: page });
 
   return (
-    <section aria-labelledby="sanction-history-heading" className="flex flex-col gap-4">
+    <section aria-labelledby="sanction-history-heading" className="flex flex-1 flex-col gap-4">
       <h2 id="sanction-history-heading" className="text-xl font-semibold">
         제재 이력
       </h2>
@@ -272,7 +280,6 @@ export function SanctionHistory({ state, users, history }: SanctionHistoryProps)
           })}
         </ul>
       )}
-      <PageNav label="사용자 목록" current={users.page} hasNext={users.hasNext} hrefFor={listHref} />
 
       {state.userId && !selected ? (
         <p role="status" className="rounded-lg border border-border p-4 text-sm text-muted-foreground">
@@ -311,6 +318,7 @@ export function SanctionHistory({ state, users, history }: SanctionHistoryProps)
           ) : null}
         </div>
       ) : null}
+      <PageNav label="사용자 목록" current={users.page} hasNext={users.hasNext} hrefFor={listHref} pinned />
     </section>
   );
 }

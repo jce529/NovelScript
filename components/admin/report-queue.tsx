@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { PINNED_PAGER_CLASS } from '@/components/layout/pinned-pager';
 import type {
   AdminActionRecord,
   AdminReportItem,
@@ -163,7 +164,7 @@ export function Pagination({ state, page }: { state: AdminQueueState; page: Admi
   const hasPrev = state.page > 1;
   const iconClass = cn(buttonVariants({ variant: 'outline', size: 'icon' }), 'size-11');
   return (
-    <nav aria-label="페이지" className="flex items-center justify-end gap-2">
+    <nav aria-label="페이지" data-pinned-pager className={cn(PINNED_PAGER_CLASS, 'flex items-center justify-end gap-2')}>
       {hasPrev ? (
         <Link href={queueHref({ ...state, page: state.page - 1 })} className={iconClass} aria-label="이전 페이지">
           <ChevronLeft />
@@ -196,7 +197,7 @@ export function ReportQueue({ state, page }: { state: AdminQueueState; page: Adm
   const detailHref = (group: ReportGroupSummary) => `/admin/reports/${group.anchorReportId}${returnQuery}`;
 
   return (
-    <section aria-labelledby="report-queue-heading" className="flex flex-col gap-4">
+    <section aria-labelledby="report-queue-heading" className="flex flex-1 flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h2 id="report-queue-heading" className="text-xl font-semibold">
           {QUEUE_FILTER_LABELS[state.status]} 신고
@@ -277,7 +278,7 @@ export function ReportQueue({ state, page }: { state: AdminQueueState; page: Adm
 export function ReviewQueue({ state, page }: { state: AdminQueueState; page: AdminPage<ReviewRequestSummary> }) {
   const returnQuery = queueQuery(state);
   return (
-    <section aria-labelledby="review-queue-heading" className="flex flex-col gap-4">
+    <section aria-labelledby="review-queue-heading" className="flex flex-1 flex-col gap-4">
       <h2 id="review-queue-heading" className="text-xl font-semibold">재검토 요청</h2>
       {page.items.length === 0 ? (
         <p className="py-8 text-muted-foreground">재검토 요청이 없습니다</p>

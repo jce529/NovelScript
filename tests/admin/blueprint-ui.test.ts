@@ -197,6 +197,13 @@ describe('sanction history tab', () => {
     expect(html).toContain(`href="/admin?tab=sanctions&amp;page=2&amp;user=${U1}&amp;historyPage=3"`);
   });
 
+  it('pins only the user list pager, after the selected user panel', () => {
+    const html = render(createElement(SanctionHistory, { state: parseQueueParams({ tab: 'sanctions', user: U1 }), users, history: pageOf([entry()]) }));
+    expect(html.match(/data-pinned-pager/g)).toHaveLength(1);
+    expect(html).toMatch(/<nav aria-label="사용자 목록" data-pinned-pager="true" class="[^"]*sticky bottom-0/);
+    expect(html.indexOf('aria-label="이력"')).toBeLessThan(html.indexOf('aria-label="사용자 목록" data-pinned-pager'));
+  });
+
   it('shows a notice when the selected user is not on the list page', () => {
     const html = render(
       createElement(SanctionHistory, {

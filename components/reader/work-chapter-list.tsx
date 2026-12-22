@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { PINNED_PAGER_CLASS } from '@/components/layout/pinned-pager';
 import { ChapterPurchaseEntry } from '@/components/reader/chapter-purchase-entry';
 import { TocBadge } from '@/components/reader/toc-sheet';
 import { paginateChapters } from '@/lib/reader/work-detail';
@@ -51,7 +52,7 @@ export function WorkChapterList({ workId, chapters }: { workId: string; chapters
   };
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-1 flex-col gap-3">
       <ul className="flex flex-col divide-y divide-border">
         {view.items.map((chapter) => (
           <li key={chapter.id} id={`chapter-${chapter.id}`} className="flex flex-wrap items-center justify-between gap-2">
@@ -68,7 +69,8 @@ export function WorkChapterList({ workId, chapters }: { workId: string; chapters
         ))}
       </ul>
       {view.pageCount > 1 && (
-        <nav aria-label="회차 페이지" className="flex flex-col items-center gap-2 text-sm sm:grid sm:grid-cols-[1fr_auto_1fr]">
+        <nav aria-label="회차 페이지" data-pinned-pager
+          className={`${PINNED_PAGER_CLASS} flex flex-col items-center gap-2 text-sm sm:grid sm:grid-cols-[1fr_auto_1fr]`}>
           <span aria-hidden className="hidden sm:block" />
           <div className="flex items-center justify-center gap-1">
           <button type="button" aria-label="이전 페이지" disabled={view.page <= 1}

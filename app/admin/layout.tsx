@@ -10,9 +10,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   await requireAdminPage();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="flex min-h-screen flex-col bg-background">
       <SiteHeader />
-      <main className="mx-auto w-full max-w-[1280px] px-4 py-6 lg:px-6">
+      <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col px-4 py-6 lg:px-6">
         <AdminNav />
         {children}
       </main>
