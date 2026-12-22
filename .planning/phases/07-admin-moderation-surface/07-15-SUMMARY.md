@@ -8,8 +8,8 @@ provides: ["Reopen 보완(07-08~07-14)의 실DB·브라우저 인수 증거와 �
 affects: []
 key-files:
   created:
-    - .planning/phases/07-admin-moderation-surface/bugs/BUG-10-admin-tab-label-wrap.md
-    - .planning/phases/07-admin-moderation-surface/bugs/BUG-11-duration-change-duplicate-reasons.md
+    - .planning/phases/07-admin-moderation-surface/bugs/BUG-10-admin-tab-label-wrap.md (→ .planning/fixed/07-10)
+    - .planning/phases/07-admin-moderation-surface/bugs/BUG-11-duration-change-duplicate-reasons.md (→ .planning/fixed/07-11)
   modified:
     - .planning/phases/07-admin-moderation-surface/07-UAT.md
     - .planning/phases/07-admin-moderation-surface/07-VALIDATION.md
@@ -45,7 +45,7 @@ completed: 2026-12-22
 - BUG-10(모바일 탭 이름 꺾임): 사용자가 고른 B안(여백 축소)으로 `bea89a4`에서 수정.
 
 ## 승인 때 남아 있던 것
-- BUG-10·11은 고친 코드를 띄운 화면을 아직 보지 않았다. 병합 뒤 확인하고 문서를 닫는다.
+- BUG-10·11은 승인 뒤 병합된 master 화면에서 확인해 닫았다(2026-12-22, `.planning/fixed/07-10`·`07-11`).
 - 테스트로만 확인: 비관리자 메뉴 숨김·권한 회수 후 거부, 구독만 한 독자와 재검토 결과별 알림, 경고만 있는 사용자 행, 데이터가 있는 2페이지.
 - 공개 알림 화면은 관리자 계정이 독자 역할을 겸해 확인했다. 관리자가 아닌 독자 계정으로는 보지 않았다.
 - 200% 확대는 720x450 뷰포트로 대신했다.

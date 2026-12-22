@@ -60,9 +60,9 @@
 
 ### Admin / Moderation (ADMIN)
 
-- [ ] **ADMIN-01**: Admin can view a queue of open reports (reporter, target content, reason category, timestamp, status)
-- [ ] **ADMIN-02**: Admin can unpublish/blind a specific chapter
-- [ ] **ADMIN-03**: Admin can warn, suspend, or ban a user account with a logged reason, and view that user's past reports/actions
+- [x] **ADMIN-01**: Admin can view a queue of open reports (reporter, target content, reason category, timestamp, status)
+- [x] **ADMIN-02**: Admin can unpublish/blind a specific chapter
+- [x] **ADMIN-03**: Admin can warn, suspend, or ban a user account with a logged reason, and view that user's past reports/actions
 - [x] **ADMIN-04**: Admin can mark a report resolved or dismissed with a short note
 
 ## v1.1 Requirements (멀티 프로바이더 AI · BYOK · 구독형 AI MCP)
@@ -369,9 +369,9 @@ Explicitly excluded. Documented to prevent scope creep.
 | PAY-01 | Phase 5 | Complete (05-07 Toss 테스트 키 사용자 확인 2026-12-13; 충전은 웹훅 전용) |
 | PAY-02 | Phase 6 | Reopened (청사진 갭: 대여·정주행·소장함 없음; 이전: Complete (DB tests passed 2026-10-01; browser E2E pending)) |
 | PAY-03 | Phase 5 | Complete (05-07 Toss 테스트 키 사용자 확인 2026-12-13) |
-| ADMIN-01 | Phase 7 | Code complete (07-15 실DB·브라우저 pending) |
-| ADMIN-02 | Phase 7 | Code complete (0029 공유 DB 적용 2026-11-05; 07-15 실DB·브라우저 pending) |
-| ADMIN-03 | Phase 7 | Code complete (0029 공유 DB 적용 2026-11-05; 07-15 실DB·브라우저 pending) |
+| ADMIN-01 | Phase 7 | Complete (07-15 승인 2026-12-22) |
+| ADMIN-02 | Phase 7 | Complete (07-15 승인 2026-12-22) |
+| ADMIN-03 | Phase 7 | Complete (07-15 승인 2026-12-22) |
 | ADMIN-04 | Phase 7 | Complete |
 
 **v1.1 (멀티 프로바이더 AI · BYOK · 구독형 AI MCP)**
@@ -513,7 +513,7 @@ Explicitly excluded. Documented to prevent scope creep.
 - 내서재(LIB, 2026-11-18): 5 defined / mapped 5 (Phase 22)
 - 랭킹 목록(RANK, 2026-11-18): 4 defined / mapped 4 (Phase 23)
 - 출시 게이트(LEGAL): 4 total / mapped 4 (phase 아님, ROADMAP "Launch Gate" 절)
-- Reopened(청사진 갭, 2026-10-12): KB-01·02는 2026-10-19 실DB·브라우저 검증을 통과해 Complete로 복구. READ-01~04, ADMIN-01~03, PROV-05, COST-02, STUDIO-04, PAY-01·03, WTREE-01~08·10은 보완 코드 완료·실DB/브라우저 검증 대기(체크박스 해제 유지). EDIT-03은 04-09·04-10으로 자유형 지시 입력·전달을 구현해 코드 완료(04-12 대기). PAY-02는 Phase 6이 GSD 밖이라 아직 Reopened. 구현·검증 기록은 유효
+- Reopened(청사진 갭, 2026-10-12): KB-01·02는 2026-10-19 실DB·브라우저 검증을 통과해 Complete로 복구. ADMIN-01~03은 07-15 승인(2026-12-22)으로 Complete 복구. READ-01~04, PROV-05, COST-02, STUDIO-04, PAY-01·03, WTREE-01~08·10은 보완 코드 완료·실DB/브라우저 검증 대기(체크박스 해제 유지). EDIT-03은 04-09·04-10으로 자유형 지시 입력·전달을 구현해 코드 완료(04-12 대기). PAY-02는 Phase 6이 GSD 밖이라 아직 Reopened. 구현·검증 기록은 유효
 - 전체: 130 mapped, 0 unmapped ✓ (see .planning/ROADMAP.md)
 
 ---

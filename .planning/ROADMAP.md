@@ -26,7 +26,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 04.1: 사용자 정의 폴더 기능 (KB 커스텀 폴더 + 회차 폴더 트리)** (INSERTED) - Custom folder creation anywhere in the KB tree, 회차 as a fixed tree folder, account-shared folder space mentionable from any work (completed 2026-08-31)
 - [x] **Phase 5: Real Payment Integration** (8/8 plans) (completed 2026-12-13) - Users convert real money into tokens via a verified, non-spoofable Toss Payments flow
 - [ ] **Phase 6: Paid Chapter Unlock** - Users spend real tokens to unlock paid chapters (completed 2026-10-01; shipped outside GSD, live-DB/E2E verification pending — see Phase 6 detail) — **재개(청사진 갭, 2026-10-12): 대여·정주행·소장함** (정산 화면은 2026-12-15 Phase 31로 이관, Phase 6에는 정산 DB 동시성·E2E 검증만 남음)
-- [ ] **Phase 7: Admin Moderation Surface** - Admins review reports and take corrective action, closing the loop opened by reader reports (completed 2026-09-17) — **재개(청사진 갭, 2026-10-12): 관리자 탭 4개·제재 이력·프리셋**
+- [x] **Phase 7: Admin Moderation Surface** - Admins review reports and take corrective action, closing the loop opened by reader reports (completed 2026-09-17, 재개 보완 completed 2026-12-22) — **재개(청사진 갭, 2026-10-12): 관리자 탭 4개·제재 이력·프리셋**
 
 **v1.1 (멀티 프로바이더 AI · BYOK · 구독형 AI MCP) — 1단계: NovelScript가 LLM을 호출한다**
 
@@ -330,7 +330,7 @@ Residual (stays in v1.0, not yet done):
 - [x] 07-12-PLAN.md — 새 공개 알림을 기존 AccountNotices를 통해 선호작 독자에게 전달한다.
 - [x] 07-13-PLAN.md — 프로필 메뉴에서 관리자 진입을 권한자에게만 제공한다.
 - [x] 07-14-PLAN.md — 이번 보완에서 실제로 달라진 관리자 UI·검증 계약 문구만 개정한다.
-- [ ] 07-15-PLAN.md — 완성된 보완 구현을 실DB와 실제 브라우저에서 승인 가능한 증거로 검증한다.
+- [x] 07-15-PLAN.md — 완성된 보완 구현을 실DB와 실제 브라우저에서 승인 가능한 증거로 검증한다.
 
 **Cross-cutting constraints:** 세션 기반 관리자 판정; 조치/감사 기록의 원자성; 제재 중 기존 읽기 유지; 블라인드와 발행 상태 분리; 기존 구매권 보존; DB 검사 skip은 통과로 인정하지 않음.
 **UI hint**: yes
@@ -1049,7 +1049,7 @@ Plans:
 | 04.1. 사용자 정의 폴더 기능 (KB 커스텀 폴더 + 회차 폴더 트리) | 5/5 | Complete    | 2026-08-31 |
 | 5. Real Payment Integration | 8/8 | Complete — 05-07 Toss 테스트 키·샌드박스 흐름 사용자 확인(2026-12-13). 05-03~06·05-08 완료(0027 공유 DB 적용 2026-11-05) | 2026-12-13 |
 | 6. Paid Chapter Unlock | n/a (outside GSD) | Reopened — 대여·정주행·소장함 미구현(정산 화면은 2026-12-15 Phase 31로 이관, 정산 DB 동시성·E2E 검증은 여기 남음)(기존 소장·90/10은 유효, E2E 대기); discuss (이전: Complete (live-DB/E2E verification pending)) | 2026-10-01 (최초) |
-| 7. Admin Moderation Surface | 14/15 | Code complete — 07-15(실DB·브라우저, 수동) 대기. 2026-10-12 재개 보완 07-08~14 완료(0029 공유 DB 적용 2026-11-05) | - |
+| 7. Admin Moderation Surface | 15/15 | Complete — 07-15 사용자 승인(2026-12-22, 일회용 DB 78/78·브라우저, BUG-10·11 fixed). 2026-10-12 재개 보완 07-08~14 완료(0029 공유 DB 적용 2026-11-05) | 2026-12-22 (보완), 2026-09-17 (최초) |
 | 8. 프로바이더 어댑터 기반 · 멱등 차감 수정 | 9/9 | Complete (BUG-03 빌드 실패는 07-03으로 수정) | 2026-09-18 |
 | 9. OpenAI · Anthropic 어댑터 + 제공자별 단가 | 6/6 | Complete (라이브 키·브라우저 UAT 통과; Gemini 라이브는 Phase 4 UAT) | 2026-09-29 |
 | 10. BYOK 키 등록 · 검증 · 관리 + 모델 피커 배지 | 10/11 | Code complete — 10-10(체크포인트, 수동) 대기. 재개 보완 10-07~09 완료(PROV-05 서버 키 가드), 실DB·UAT 미검증 | - |
