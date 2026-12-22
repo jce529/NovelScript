@@ -550,8 +550,13 @@ describe.skipIf(!ready)('Phase 29 comments end to end (0059 + 0060, disposable D
   it('shows the current nickname / pen name on earlier comments after a change', async () => {
     const nick = `새닉${uuid().slice(0, 8)}`;
     const pen = `새필명${uuid().slice(0, 8)}`;
-    // No browser path exists yet (Phase 33): change as the table owner.
+    // Change as the table owner; the settings screen path has its own tests.
     await owner('update public.profiles set reader_nickname = $2 where id = $1', [users.reader, nick]);
+    // 0066 allows a pen name change once every 14 days: backdate the last change with the guard off (test only).
+    await sql.begin(async (tx) => {
+      await tx.unsafe('set local session_replication_role = replica');
+      await tx.unsafe("update public.profiles set pen_name_set_at = now() - interval '15 days' where id = $1", [users.writerA]);
+    });
     await owner('update public.profiles set pen_name = $2 where id = $1', [users.writerA, pen]);
     const p = await page(anon, wA, a1);
     expect(find(p, s.y)!.replies![0]).toMatchObject({ id: s.yReplyReader, author_name: nick, author_role: 'reader' });
