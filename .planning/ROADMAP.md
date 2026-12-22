@@ -424,7 +424,7 @@ Residual (stays in v1.0, not yet done):
 
 ### Phase 10: BYOK 키 등록 · 검증 · 관리 + 모델 피커 배지
 
-> **재개 표시 (2026-10-12)** — 청사진 갭으로 완료 취소: PROV-05·failed 키 전체 은닉 결함. 갭 목록·이어갈 단계(discuss/research/plan)는 `.planning/gaps/2026-10-12-blueprint-reconcile.md`의 Phase 10 절. 발견된 버그: `.planning/phases/10-byok/bugs/BUG-01-byok-models-loader-wipes-all-on-failed-key.md`.
+> **재개 표시 (2026-10-12)** — 청사진 갭으로 완료 취소: PROV-05·failed 키 전체 은닉 결함. 갭 목록·이어갈 단계(discuss/research/plan)는 `.planning/gaps/2026-10-12-blueprint-reconcile.md`의 Phase 10 절. 발견된 버그: 수정 완료 `.planning/fixed/10-01 failed 키가 BYOK 모델 전체를 숨기던 로더 수정.md`.
 
 **Goal**: 작가가 자신의 API 키를 플랫폼에 맡기고, 그 키 검증이 돌려준 모델 목록이 곧 피커가 보여주는 "내가 실제로 쓸 수 있는 모델"이 된다 — 누가 비용을 내는지가 선택 시점에 보인다.
 **Depends on**: Phase 9
@@ -1052,8 +1052,8 @@ Plans:
 | 7. Admin Moderation Surface | 15/15 | Complete — 07-15 사용자 승인(2026-12-22, 일회용 DB 78/78·브라우저, BUG-10·11 fixed). 2026-10-12 재개 보완 07-08~14 완료(0029 공유 DB 적용 2026-11-05) | 2026-12-22 (보완), 2026-09-17 (최초) |
 | 8. 프로바이더 어댑터 기반 · 멱등 차감 수정 | 9/9 | Complete (BUG-03 빌드 실패는 07-03으로 수정) | 2026-09-18 |
 | 9. OpenAI · Anthropic 어댑터 + 제공자별 단가 | 6/6 | Complete (라이브 키·브라우저 UAT 통과; Gemini 라이브는 Phase 4 UAT) | 2026-09-29 |
-| 10. BYOK 키 등록 · 검증 · 관리 + 모델 피커 배지 | 10/11 | Code complete — 10-10(체크포인트, 수동) 대기. 재개 보완 10-07~09 완료(PROV-05 서버 키 가드), 실DB·UAT 미검증 | - |
-| 11. BYOK 호출 경로 · 사용 기록 · 실패 UX | 11/13 | Code complete — 11-08 Task 2(브라우저 UAT 6건)·11-12(실DB 회귀 + UAT) 대기. 11-09~11·13 완료(0030 공유 DB 적용 2026-11-05) | - |
+| 10. BYOK 키 등록 · 검증 · 관리 + 모델 피커 배지 | 10/11 | Code complete — 10-10 확인 실행 PASS(2026-12-22, 일회용 DB·가짜 제공자), 사용자 승인·실제 제공자 라이브 프로브 대기. BUG-01·02 fixed. 재개 보완 10-07~09 완료(PROV-05 서버 키 가드) | - |
+| 11. BYOK 호출 경로 · 사용 기록 · 실패 UX | 11/13 | Code complete — 11-08 Task 2·11-12 확인 실행 완료(2026-12-22, UAT-4 실패 2건은 BUG-05·06으로 수정·재검증), 사용자 승인·라이브 프로브 대기. 11-09~11·13 완료(0030 공유 DB 적용 2026-11-05) | - |
 | 12. MCP OAuth 기반 · 연결/해제 | 6/6 | Complete — 12-06 Task 2 #3~#6·#10은 Phase 13 세션(`13-VALIDATION.md`), #7(동의 화면 상태)·#8(375px·접근성)·#9(1시간 후 refresh 회전·재호출)는 2026-12-13 Phase 14 인수 세션에서 PASS(사용자 판정, 근거 브랜치 `claude/phase14-accept-90de66`의 `14-09-SUMMARY.md`). 0037·0038 공유 DB 적용 2026-11-05 | 2026-12-13 |
 | 13. MCP 읽기 도구 + 집필 컨텍스트 번들 | 6/6 | Complete (2026-11-03 master 병합 6d69b29) — 일회용 DB에서 실제 Claude 커스텀 커넥터 인수 통과(연결·읽기 전용 그룹 인식·항상 허용 후 읽기 도구 무확인 실행·본인 데이터만 반환·해제 후 차단). 성공 기준 4는 사용자 판정으로 충족(메모: 기본 승인 카드는 Claude 클라이언트 정책). 0037~0040 공유 DB 적용 2026-11-05(백업 없이, 테스트 데이터만 있음). 근거 `13-VALIDATION.md` | 2026-11-03 |
 | 14. MCP 쓰기 도구 + 스튜디오 리뷰 큐 | 13/13 | Code complete — 14-09 수동 인수 사용자 판정 끝(2026-12-13), 후속 수정 브랜치 `claude/phase14-accept-90de66`(HEAD `a9130b6`) master 병합(`0d4f60e`, 2026-12-13), 병합 후 tsc 0·unit 3779/3779·일회용 DB read-boundary 20/20. 버그 5건 수정(`fixed/14-01~05`, 0045 `mcp_whoami`·0046 되돌리기 재대기, 공유 DB 적용 2026-12-13). VALIDATION Sign-Off pending(사이드 채팅 일부 미확인). 남은 것: 스크린리더는 접근성 트리·포커스·낭독 영역 기준 PASS(실제 음성 미청취, `a9130b6`; 관찰 3건 기록만: 체크박스 상태 이중 낭독·되돌리기 응답 대기 약 1초 포커스 body·앱 전체 문서 제목 "Create Next App"), 사이드 채팅 6회 상한·`empty_answer`·BYOK 경로 미확인, 5.14 다른 탭 에디터 덮어쓰기는 BUG 14-06으로 수정·master 병합(2026-12-14, 저장 시 기준 본문 비교·충돌 대화상자) | - |
