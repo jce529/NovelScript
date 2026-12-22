@@ -50,5 +50,5 @@ requirements: [BUGFIX-01, BUGFIX-02, BUGFIX-03, BUGFIX-04, BUGFIX-05]
   - Phase 2 BUG-04(미분류 툴팁 도달 불가, UAT C5에서 발견): 수정 방향 결정 대기
   - Phase 8 BUG-04: 단계 A-2 완료, 단계 B(사고/본문 몫 분리)는 관측 후 별도 결정
   - Phase 16 BUG-01·BUG-02는 `fixed-pending-device-check` (UAT 통과 후 `bug-complete`)
-  - Phase 8 BUG-04·Phase 15 BUG-07은 실키 검증 후 `bug-complete`
+  - Phase 8 BUG-04는 실키 검증 후 `bug-complete` (Phase 15 BUG-07은 2026-12-22 `fixed/15-11`로 완료)
 - STATE·ROADMAP·REQUIREMENTS·SSOT·graphify는 이 세션에서 수정하지 않았다.
