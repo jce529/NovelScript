@@ -7,6 +7,24 @@ import { paginateChapters } from '@/lib/reader/work-detail';
 import type { PublicChapterListItem } from '@/lib/chapters/actions';
 
 /**
+ * Right-hand price tag for rows that need no purchase (2026-12-22 user decision): free rows say
+ * 무료, a paid row the reader owns says 소장, and any other readable paid row (author/admin view)
+ * shows its price. Unpurchased rows keep the "N 토큰으로 소장" button; blinded rows show nothing.
+ */
+export function chapterPriceTagLabel(chapter: Pick<PublicChapterListItem, 'state' | 'priceTier' | 'entitled'>): string | null {
+  if (chapter.state !== 'readable') return null;
+  const paid = typeof chapter.priceTier === 'number' && chapter.priceTier > 0;
+  if (!paid) return '무료';
+  return chapter.entitled ? '소장' : `${chapter.priceTier}토큰`;
+}
+
+function ChapterPriceTag({ chapter }: { chapter: PublicChapterListItem }) {
+  const label = chapterPriceTagLabel(chapter);
+  if (!label) return null;
+  return <span className="shrink-0 px-1 text-xs text-muted-foreground" data-part="chapter-price">{label}</span>;
+}
+
+/**
  * 10 chapters per page, 5-page button groups, page-number input. Keeps original chapter numbers.
  * 이전/다음 move one page; the button group follows the current page (2026-12-22 user decision).
  */
@@ -41,8 +59,10 @@ export function WorkChapterList({ workId, chapters }: { workId: string; chapters
               <span>{chapter.orderIndex + 1}화 {chapter.title}</span>
               <TocBadge chapter={chapter} />
             </a>
-            {chapter.state === 'purchase_required' && (
+            {chapter.state === 'purchase_required' ? (
               <ChapterPurchaseEntry chapterId={chapter.id} priceTier={chapter.priceTier} source="work-detail" compact />
+            ) : (
+              <ChapterPriceTag chapter={chapter} />
             )}
           </li>
         ))}
