@@ -250,11 +250,28 @@ describe('WorldTreeTab', () => {
     expect(html).toContain('data-part="metric-failed"');
   });
 
-  it('unavailable renders a neutral notice without titles', async () => {
+  it('unavailable shows the lore coming-soon state without titles (BUG 18-03)', async () => {
     m.getWorldTree.mockResolvedValue({ ok: true, status: 'unavailable' });
     const html = await tabHtml();
-    expect(html).toContain('세계수에 보일 작품이 없어요');
+    expect(html).toContain('세계관 준비 중');
     expect(html).not.toContain(ROOT_TITLE);
+  });
+
+  it('a tree with only its own work (no branches) shows the coming-soon state, not a one-node tree (BUG 18-03)', async () => {
+    const single = { ...readerNormalTree, nodes: readerNormalTree.nodes.filter((n) => n.nodeType === 'work').slice(0, 1) };
+    m.getWorldTree.mockResolvedValue(ok('reader', single));
+    const html = await tabHtml();
+    expect(html).toContain('세계관 준비 중');
+    expect(html).not.toContain('크게 보기');
+    expect(html).not.toContain('data-part="world-tree-tab"');
+  });
+
+  it('the standalone large view still renders a single-work tree', async () => {
+    const single = { ...readerNormalTree, nodes: readerNormalTree.nodes.filter((n) => n.nodeType === 'work').slice(0, 1) };
+    m.getWorldTree.mockResolvedValue(ok('reader', single));
+    const html = renderToStaticMarkup(await page());
+    expect(html).not.toContain('세계관 준비 중');
+    expect(html).toContain('data-part="world-tree-tab"');
   });
 });
 

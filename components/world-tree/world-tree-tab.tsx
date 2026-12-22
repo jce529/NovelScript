@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { BookOpen } from 'lucide-react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/server';
 import { getWorldTree } from '@/lib/world-tree/queries';
@@ -27,6 +28,8 @@ export const WORLD_TREE_TAB_COPY = Object.freeze({
   expand: '크게 보기',
   unavailable: '아직 세계수에 보일 작품이 없어요.',
   manage: '세계관 설정에서 전체 보기',
+  comingSoonTitle: '세계관 준비 중',
+  comingSoonBody: '곧 이 작품의 세계관을 만나보실 수 있어요.',
 });
 
 export type ReaderWorldTreeLoad =
@@ -111,9 +114,37 @@ export function WorldTreeReaderPanel({ workId, load, expanded = false }: { workI
   );
 }
 
-/** 03-08 lore slot content: session client -> reader projection -> metric adapter -> view. */
+/** True when the reader projection shows more than one work, or a broken-branch stub. */
+export function hasWorldBranches(projection: ReaderWorldTreeProjection): boolean {
+  let works = 0;
+  for (const node of projection.nodes) {
+    if (node.nodeType === 'broken') return true;
+    if (node.nodeType === 'work') works += 1;
+  }
+  return works > 1;
+}
+
+/** Lore-tab empty state, the same shape as the reviews tab (BUG 18-03, 2026-12-22 decision). */
+function LoreComingSoon() {
+  return (
+    <div role="status" className="flex flex-col items-center gap-2 py-16 text-center" data-part="lore-coming-soon">
+      <BookOpen className="size-6 text-muted-foreground" aria-hidden />
+      <h3 className="text-xl font-semibold">{WORLD_TREE_TAB_COPY.comingSoonTitle}</h3>
+      <p className="text-muted-foreground">{WORLD_TREE_TAB_COPY.comingSoonBody}</p>
+    </div>
+  );
+}
+
+/**
+ * 03-08 lore slot content: session client -> reader projection -> metric adapter -> view.
+ * Until the lore wiki (Phase 36) exists, a work with no branches (or no tree) shows
+ * "세계관 준비 중" instead of a one-node tree; the standalone large view is unchanged.
+ */
 export async function WorldTreeTab({ workId }: { workId: string }) {
   const supabase = (await createClient()) as unknown as SupabaseClient;
   const load = await loadReaderWorldTree(supabase, workId);
+  if (load.status === 'unavailable' || (load.status === 'ok' && !hasWorldBranches(load.projection))) {
+    return <LoreComingSoon />;
+  }
   return <WorldTreeReaderPanel workId={workId} load={load} />;
 }
