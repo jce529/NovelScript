@@ -27,7 +27,7 @@ function fake(input: {
     eq: vi.fn((column: string, value: unknown) => { filters.push([column, value]); return query; }),
     maybeSingle: vi.fn(async () => input.state ?? { data: null, error: null }),
   };
-  const from = vi.fn((_table: string) => query);
+  const from = vi.fn<(table: string) => typeof query>(() => query);
   const client = {
     auth: { getUser: vi.fn(async () => ({ data: { user: input.userId === null ? null : { id: input.userId ?? userId } }, error: null })) },
     rpc, from,

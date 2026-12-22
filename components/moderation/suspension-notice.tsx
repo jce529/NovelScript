@@ -62,10 +62,11 @@ export function SuspensionDialog({ notice }: { notice: SuspensionNotice | null }
     const active = suspensionActive(notice, Date.now()) ? notice : null;
     window.__nsSuspension = active;
     window.dispatchEvent(new Event(STATE_EVENT));
-    if (active && !readSeen(seenKey(active))) setOpen(true);
-    const reopen = () => setOpen(true);
-    window.addEventListener(OPEN_EVENT, reopen);
-    return () => window.removeEventListener(OPEN_EVENT, reopen);
+    const show = () => setOpen(true);
+    window.addEventListener(OPEN_EVENT, show);
+    // First sight of this sanction opens the dialog the same way the header chip does.
+    if (active && !readSeen(seenKey(active))) window.dispatchEvent(new Event(OPEN_EVENT));
+    return () => window.removeEventListener(OPEN_EVENT, show);
   }, [notice]);
 
   if (!notice) return null;
@@ -115,8 +116,7 @@ export function SuspensionHeaderChip() {
   useEffect(() => {
     if (!notice || notice.permanent || !notice.sanctionedUntil) return;
     const ms = new Date(notice.sanctionedUntil).getTime() - Date.now();
-    if (ms <= 0) { setNotice(null); return; }
-    const timer = window.setTimeout(() => setNotice(null), Math.min(ms, 2_147_000_000));
+    const timer = window.setTimeout(() => setNotice(null), Math.min(Math.max(ms, 0), 2_147_000_000));
     return () => window.clearTimeout(timer);
   }, [notice]);
 

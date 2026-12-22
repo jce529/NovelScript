@@ -14,6 +14,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Nested git worktree checkouts (not part of this project's source tree)
     ".platty/**",
+    ".claude/**",
   ]),
   {
     // CommonJS Node preload scripts legitimately use require().

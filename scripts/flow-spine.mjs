@@ -214,7 +214,7 @@ const out = {
   flows: FLOWS.map(buildFlow),
 };
 writeFileSync(join(ROOT, 'graphify-out/flow-spine.json'), JSON.stringify(out, null, 1));
-const embed = { ...out, flows: out.flows.map(({ dust, ...f }) => f) };
+const embed = { ...out, flows: out.flows.map((f) => { const kept = { ...f }; delete kept.dust; return kept; }) };
 const template = readFileSync(join(ROOT, 'scripts/flow-spine.template.html'), 'utf8');
 writeFileSync(join(ROOT, 'graphify-out/flow-spine.html'),
   template.replace('/*__DATA__*/null', JSON.stringify(embed).replace(/</g, '\\u003c')));
