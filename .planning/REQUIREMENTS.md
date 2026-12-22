@@ -124,13 +124,13 @@
 
 ### 작가용 작품 홈 (WORKHOME)
 
-- [ ] **WORKHOME-01**: 작가가 작품 홈에서 전체 회차·공개·미공개 3칸 현황을 기존 데이터(`listChapters`)만으로 볼 수 있다
-- [ ] **WORKHOME-02**: 첫 연재를 마칠 때까지 4단계 연재 시작 가이드(체크리스트 + 진행 막대)가 보이고, 4단계를 모두 마치면 가이드가 사라진다
-- [ ] **WORKHOME-03**: 가이드가 끝난 뒤 회차 목록·세계관 설정·타임라인·가지 치기 고정 바로가기 4개 카드가 상태 문구와 함께 보인다
-- [ ] **WORKHOME-04**: 홈은 개요, 17-07 왼쪽 트리는 탐색 역할을 유지하며 트리 구조는 바뀌지 않는다
-- [ ] **WORKHOME-05**: 회차가 0개인 새 작품은 현황 3칸을 숨기고 가이드만 크게 보여 주며, 작업 화면 카드는 접혀 있고 트리 빈 폴더에 안내 문구가 있다
-- [ ] **WORKHOME-06**: 모바일에서는 하단 `집필` 탭 안에 홈이 들어가고 현황 2x2, 작업 화면 세로 목록(행 44px 이상), 가이드 버튼 전체 폭 알약으로 보인다
-- [ ] **WORKHOME-07**: 승인된 UI-SPEC과 최종 목업대로 실제 화면이 구현되고, 시안에 없는 UI는 목업을 먼저 보여 준 뒤 넣는다
+- [x] **WORKHOME-01**: 작가가 작품 홈에서 전체 회차·공개·미공개 3칸 현황을 기존 데이터(`listChapters`)만으로 볼 수 있다
+- [x] **WORKHOME-02**: 첫 연재를 마칠 때까지 4단계 연재 시작 가이드(체크리스트 + 진행 막대)가 보이고, 4단계를 모두 마치면 가이드가 사라진다
+- [x] **WORKHOME-03**: 가이드가 끝난 뒤 회차 목록·세계관 설정·타임라인·가지 치기 고정 바로가기 4개 카드가 상태 문구와 함께 보인다
+- [x] **WORKHOME-04**: 홈은 개요, 17-07 왼쪽 트리는 탐색 역할을 유지하며 트리 구조는 바뀌지 않는다
+- [x] **WORKHOME-05**: 회차가 0개인 새 작품은 현황 3칸을 숨기고 가이드만 크게 보여 주며, 작업 화면 카드는 접혀 있고 트리 빈 폴더에 안내 문구가 있다
+- [x] **WORKHOME-06**: 모바일에서는 하단 `집필` 탭 안에 홈이 들어가고 현황 2x2, 작업 화면 세로 목록(행 44px 이상), 가이드 버튼 전체 폭 알약으로 보인다
+- [x] **WORKHOME-07**: 승인된 UI-SPEC과 최종 목업대로 실제 화면이 구현되고, 시안에 없는 UI는 목업을 먼저 보여 준 뒤 넣는다
 
 ### 버그 수정 통합 (BUGFIX)
 
@@ -431,13 +431,13 @@ Explicitly excluded. Documented to prevent scope creep.
 | WTREE-11 | Deferred (스토어 보류 해제 후) | Defined |
 | WTREE-12 | Deferred (스토어 보류 해제 후) | Defined |
 | WTREE-13 | Deferred (스토어 보류 해제 후) | Defined |
-| WORKHOME-01 | Phase 19 | Code complete (실화면 UAT pending) |
-| WORKHOME-02 | Phase 19 | Code complete (실화면 UAT pending) |
-| WORKHOME-03 | Phase 19 | Code complete (실화면 UAT pending) |
-| WORKHOME-04 | Phase 19 | Code complete (실화면 UAT pending) |
-| WORKHOME-05 | Phase 19 | Code complete (실화면 UAT pending) |
-| WORKHOME-06 | Phase 19 | Code complete (실화면 UAT pending) |
-| WORKHOME-07 | Phase 19 | Code complete (실화면 UAT pending) |
+| WORKHOME-01 | Phase 19 | Complete (사용자 실화면 UAT 2026-12-22) |
+| WORKHOME-02 | Phase 19 | Complete (사용자 실화면 UAT 2026-12-22) |
+| WORKHOME-03 | Phase 19 | Complete (사용자 실화면 UAT 2026-12-22) |
+| WORKHOME-04 | Phase 19 | Complete (사용자 실화면 UAT 2026-12-22) |
+| WORKHOME-05 | Phase 19 | Complete (사용자 실화면 UAT 2026-12-22) |
+| WORKHOME-06 | Phase 19 | Complete (사용자 실화면 UAT 2026-12-22) |
+| WORKHOME-07 | Phase 19 | Complete (사용자 실화면 UAT 2026-12-22) |
 | LIST-01 | Phase 21 | Code complete (0056 일회용 DB 적용, 브라우저 화면 확인 pending, 공유 DB 미적용) |
 | LIST-02 | Phase 21 | Code complete (0056 일회용 DB 적용, 브라우저 화면 확인 pending, 공유 DB 미적용) |
 | LIST-03 | Phase 21 | Code complete (0056 일회용 DB 적용, 브라우저 화면 확인 pending, 공유 DB 미적용) |
