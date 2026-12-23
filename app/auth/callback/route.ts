@@ -3,6 +3,8 @@ import { createClient } from '@/lib/supabase/server';
 import { needsEmailCompletion } from '@/lib/auth/email-guard';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { isAccountActive, softDeleteAccount } from '@/lib/auth/account';
+import { finishLogin } from '@/lib/auth/finish-login';
+import { classifyCallbackFailure, mailLinkErrorPath, RESET_PASSWORD_PATH } from '@/lib/auth/mail-link';
 import { safeReturnPath } from '@/lib/auth/redirect';
 import {
   alreadyLinkedPath,
@@ -21,27 +23,18 @@ export async function GET(request: Request) {
 
   const next = safeReturnPath(searchParams.get('next'));
 
+  let errorCode: string | null | undefined = searchParams.get('error_code');
   if (code) {
     const supabase = await createClient();
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
-
     if (!error && data.user) {
-      // BUG-01: 예전 방식으로 deleted_at만 찍힌 채 auth가 남은 계정이면, 여기서 탈퇴를 마무리
-      // (멱등)하고 세션을 버린다. 다음 로그인부터는 새 계정으로 가입된다.
-      const { data: profile } = await supabase.from('profiles').select('deleted_at').eq('id', data.user.id).maybeSingle();
-      if (profile && !isAccountActive(profile)) {
-        await softDeleteAccount(createAdminClient(), data.user.id).catch(() => {});
-        await supabase.auth.signOut();
-        return NextResponse.redirect(`${origin}/login?error=account_deleted`);
-      }
-      if (needsEmailCompletion(data.user)) {
-        return NextResponse.redirect(`${origin}/auth/complete-email`);
-      }
-      return NextResponse.redirect(`${origin}${next}`);
+      return NextResponse.redirect(`${origin}${await finishLogin(supabase, data.user, next)}`);
     }
+    errorCode = error?.code;
   }
 
-  return NextResponse.redirect(`${origin}/auth/auth-code-error`);
+  const failure = classifyCallbackFailure(errorCode);
+  return NextResponse.redirect(`${origin}${mailLinkErrorPath(failure, next === RESET_PASSWORD_PATH)}`);
 }
 
 /**

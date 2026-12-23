@@ -1,11 +1,18 @@
 import Link from 'next/link';
+import { mailLinkErrorView } from '@/lib/auth/mail-link';
 
-export default function AuthCodeErrorPage() {
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+export default async function AuthCodeErrorPage({ searchParams }: { searchParams: SearchParams }) {
+  const { reason, flow } = await searchParams;
+  const view = mailLinkErrorView(reason, flow);
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4">
-      <h1 className="text-xl font-semibold">로그인에 실패했습니다</h1>
-      <p className="text-gray-500">다시 시도해주세요.</p>
-      <Link href="/login" className="underline">로그인 페이지로 돌아가기</Link>
+    <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center">
+      <h1 className="text-xl font-semibold">{view.title}</h1>
+      <p className="max-w-sm text-sm break-keep text-muted-foreground">{view.body}</p>
+      {view.links.map((link) => (
+        <Link key={link.href} href={link.href} className="underline">{link.label}</Link>
+      ))}
     </main>
   );
 }
