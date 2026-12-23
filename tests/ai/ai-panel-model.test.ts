@@ -55,6 +55,7 @@ vi.mock('@/app/studio/[workId]/chapters/[chapterId]/actions', () => ({ chatActio
 
 import { AiPanel, RETRY_KEEPS_FROZEN_MESSAGE } from '@/app/studio/[workId]/chapters/[chapterId]/ai-panel/AiPanel';
 import { ChatMessageBubble } from '@/app/studio/[workId]/chapters/[chapterId]/ai-panel/ChatMessageBubble';
+import { DefaultFallbackNotice } from '@/app/studio/[workId]/chapters/[chapterId]/ai-panel/DefaultFallbackNotice';
 import { AiPanelNotice } from '@/app/studio/[workId]/chapters/[chapterId]/ai-panel/AiPanelNotice';
 import { AiInstructionControls } from '@/app/studio/[workId]/chapters/[chapterId]/ai-panel/AiInstructionControls';
 import { chatAction } from '@/app/studio/[workId]/chapters/[chapterId]/actions';
@@ -474,7 +475,10 @@ describe('AI panel model picker', () => {
     it('shows reason, settings link and a consent choice, and blocks sending until resolved', () => {
       const html = render({ defaultProviderId: 'openai', defaultModel: 'gpt-4o-mini', defaultKeySource: 'service', byokModels: {}, defaultFallback: consent });
       expect(html).toContain('data-fallback-reason="byok_key_missing"');
-      expect(html).toContain('[내 키]를 쓸 수 없어요');
+      expect(html).toContain('선택한 OpenAI 키를 사용할 수 없어요');
+      expect(html).toContain('계정 기본 모델(GPT-4o mini)에 쓸 키가 없거나 키 확인에 실패했어요.');
+      expect(html).toContain('GPT-4o mini [서비스 키]로 대신 보낼 수 있어요. 이 경우 지갑 토큰이 차감돼요.');
+      expect(html).not.toContain('알림 닫기');
       expect(html).toContain('서비스 키로 계속 (지갑 토큰 차감)');
       expect(html).toContain('다른 모델 고르기');
       expect(html).toContain('href="/settings/writer/ai"');
@@ -494,6 +498,58 @@ describe('AI panel model picker', () => {
       expect(html).toContain('기본 모델이 바뀌어 있어요');
       expect(html).not.toContain('서비스 키로 계속');
       expect(sendDisabled(html)).toBe(false);
+    });
+
+    const fallbackCard = (panel: ReturnType<typeof mountPanel>) => panel.find((el) => el.type === DefaultFallbackNotice)[0];
+
+    it('sends nothing before consent, then sends the consented service selection', async () => {
+      const panel = mountPanel({ defaultProviderId: 'openai', defaultModel: 'gpt-4o-mini', byokModels: {}, defaultFallback: consent });
+      panel.type('이어줘');
+      panel.pressEnter();
+      await flush();
+      expect(chatMock).not.toHaveBeenCalled();
+      (fallbackCard(panel).props.onConsent as () => void)();
+      expect(fallbackCard(panel)).toBeUndefined();
+      chatMock.mockResolvedValueOnce(completed());
+      panel.pressEnter();
+      await flush();
+      expect(chatMock).toHaveBeenCalledTimes(1);
+      expect(chatMock.mock.calls[0][0]).toMatchObject({ providerId: 'openai', model: 'gpt-4o-mini', keySource: 'service' });
+    });
+
+    it('consent given after the key failed mid-session moves the panel off the dead BYOK selection', () => {
+      const panel = mountPanel({ defaultProviderId: 'openai', defaultModel: 'gpt-4o-mini', defaultKeySource: 'byok', byokModels: {}, defaultFallback: consent });
+      expect(panel.picker().props.value).toBe('openai:gpt-4o-mini:byok');
+      (fallbackCard(panel).props.onConsent as () => void)();
+      expect(panel.picker().props.value).toBe('openai:gpt-4o-mini:service');
+    });
+
+    it('consent on the blocked-send card also settles the default card (never asks twice)', async () => {
+      const props: Record<string, unknown> = { defaultProviderId: 'openai', defaultModel: 'gpt-4o-mini', defaultKeySource: 'byok' };
+      const panel = mountPanel(props);
+      chatMock.mockResolvedValueOnce({
+        ok: false, status: 'failed', kind: 'replacement_required', failureKind: 'unavailable',
+        original: { providerId: 'openai', model: 'gpt-4o-mini' }, replacement: svc as never,
+      });
+      panel.type('이어줘');
+      panel.pressEnter();
+      await flush();
+      chatMock.mockResolvedValueOnce(completed());
+      (panel.notice().props.onUseServiceKey as () => void)();
+      await flush();
+      props.defaultFallback = consent; // router.refresh() after the send delivers the fallback
+      expect(fallbackCard(panel)).toBeUndefined();
+      expect(panel.input().props.disabled).toBe(false);
+    });
+
+    it('asks for consent for a retired BYOK default', () => {
+      const html = render({ ...serviceDefault, byokModels: {}, defaultFallback: {
+        reason: 'model_retired', original: { providerId: 'openai', model: 'gone-model', keySource: 'byok' },
+        suggested: { providerId: 'gemini', model: 'gemini-3.5-flash', keySource: 'service' }, requiresConsent: true,
+      } });
+      expect(html).toContain('설정해 둔 기본 모델이 더 이상 제공되지 않아요.');
+      expect(html).toContain('서비스 키로 계속 (지갑 토큰 차감)');
+      expect(sendDisabled(html)).toBe(true);
     });
   });
 });

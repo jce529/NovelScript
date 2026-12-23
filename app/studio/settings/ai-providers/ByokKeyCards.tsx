@@ -20,7 +20,7 @@ export type ByokCardData = {
   label: string;
   registered: RegisteredKey | null;
   usage?: Usage;
-  deleteImpact: { modelCount: number; defaultReplacementLabel: string | null };
+  deleteImpact: { modelCount: number; defaultReplacementNotice: string | null };
 };
 type Props = { cards: ByokCardData[] };
 type Result = { ok: boolean; message?: string; reason?: string; modelCount?: number };
@@ -119,7 +119,7 @@ function ProviderCard({ card }: { card: ByokCardData }) {
                   <DialogHeader><DialogTitle>{card.label} API 키 삭제</DialogTitle></DialogHeader>
                   <DialogDescription>
                     <span className="block">BYOK 모델 {card.deleteImpact.modelCount}개가 모델 선택 목록에서 사라져요.</span>
-                    {card.deleteImpact.defaultReplacementLabel && <span className="block">기본 모델이 {card.deleteImpact.defaultReplacementLabel}로 바뀌어요.</span>}
+                    {card.deleteImpact.defaultReplacementNotice && <span className="block">{card.deleteImpact.defaultReplacementNotice}</span>}
                     <span className="block">삭제한 키는 복구할 수 없어요. 다른 키를 사용하려면 삭제 후 다시 등록하세요.</span>
                   </DialogDescription>
                   {deleteError && <p role="alert">{deleteError}</p>}

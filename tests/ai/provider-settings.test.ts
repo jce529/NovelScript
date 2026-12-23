@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getDefaultProviderModel, resolveDefaultProviderModel, setDefaultProviderModel } from '@/lib/ai/providers/settings';
 
-function profileStore(initial: { default_provider: string | null; default_model: string | null; default_key_source?: string | null } | null = null) {
+function profileStore(initial: { default_provider: string | null; default_model: string | null; default_key_source?: string | null } | null = null, readError: { message: string } | null = null) {
   let row = initial;
   let writes = 0;
   const supabase = {
@@ -13,7 +13,7 @@ function profileStore(initial: { default_provider: string | null; default_model:
           expect(columns).toBe('default_provider, default_model, default_key_source');
           return { eq(column: string, id: string) {
             expect([column, id]).toEqual(['id', 'owner-1']);
-            return { async maybeSingle() { return { data: row, error: null }; } };
+            return { async maybeSingle() { return { data: readError ? null : row, error: readError }; } };
           } };
         },
         update(values: { default_provider: string; default_model: string; default_key_source: string }) {
@@ -95,6 +95,19 @@ describe('account default provider/model', () => {
       const r = await resolveDefaultProviderModel(profileStore({ default_provider: 'openai', default_model: 'gone-model' }).supabase, 'owner-1');
       expect(r.fallback).toMatchObject({ reason: 'model_retired', requiresConsent: false });
       expect(r.selection).toEqual(gemini);
+    });
+    it('requires consent when a retired default was BYOK: the substitute changes who pays', async () => {
+      const store = profileStore({ default_provider: 'openai', default_model: 'gone-model', default_key_source: 'byok' });
+      const r = await resolveDefaultProviderModel(store.supabase, 'owner-1', { openai: ['gpt-4o-mini'] });
+      expect(r.fallback).toEqual({
+        reason: 'model_retired', original: { providerId: 'openai', model: 'gone-model', keySource: 'byok' }, suggested: gemini, requiresConsent: true,
+      });
+      const unknown = await resolveDefaultProviderModel(profileStore({ default_provider: 'gone', default_model: 'x', default_key_source: 'byok' }).supabase, 'owner-1', {});
+      expect(unknown.fallback).toMatchObject({ reason: 'model_retired', original: null, requiresConsent: true });
+    });
+    it('does not treat a failed profile read as not_set: the default may be BYOK', async () => {
+      const r = await resolveDefaultProviderModel(profileStore(null, { message: 'boom' }).supabase, 'owner-1');
+      expect(r.fallback).toEqual({ reason: 'load_failed', original: null, suggested: gemini, requiresConsent: true });
     });
     it('reports byok_key_missing and requires consent before switching to the service key', async () => {
       const store = profileStore({ default_provider: 'openai', default_model: 'gpt-4o-mini', default_key_source: 'byok' });

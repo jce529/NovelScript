@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { AlertCircle, ChevronDown, Info, RotateCw, ShieldAlert, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { ChatNotice } from '@/lib/ai/chat-request';
+import { REPLACEMENT_COPY } from '@/lib/ai/providers/byok-copy';
 import { DASHBOARD_ROUTES } from '@/lib/studio/dashboard-routes';
 import { cn } from '@/lib/utils';
 
@@ -12,13 +13,18 @@ export interface AiPanelNoticeProps {
   id: string;
   notice: ChatNotice;
   disabled: boolean;
-  onDismiss: () => void;
+  /** 없으면 닫기 버튼을 숨긴다(고르기 전에는 닫을 수 없는 계정 기본값 동의 카드). */
+  onDismiss?: () => void;
   onRetry?: () => void;
   retryButtonRef?: Ref<HTMLButtonElement>;
   settingsLinkRef?: Ref<HTMLAnchorElement>;
   cancelButtonRef?: Ref<HTMLButtonElement>;
   onUseServiceKey?: () => void;
   onCancelReplacement?: () => void;
+  /** 대체 동의 카드의 버튼 문구. 기본은 전송 카드(`서비스 키로 보내기` / `취소`). */
+  consentLabel?: string;
+  cancelLabel?: string;
+  className?: string;
   /** test/SSR hook only; runtime starts collapsed (UI-SPEC §3) */
   defaultExpanded?: boolean;
 }
@@ -27,7 +33,8 @@ export interface AiPanelNoticeProps {
  * Renders only notice fields — never provider name, HTTP status or idempotency key. */
 export function AiPanelNotice({
   id, notice, disabled, onDismiss, onRetry, retryButtonRef, settingsLinkRef, cancelButtonRef,
-  onUseServiceKey, onCancelReplacement, defaultExpanded,
+  onUseServiceKey, onCancelReplacement, consentLabel = REPLACEMENT_COPY.send, cancelLabel = REPLACEMENT_COPY.cancel,
+  className, defaultExpanded,
 }: AiPanelNoticeProps) {
   const [expanded, setExpanded] = useState(defaultExpanded ?? false);
   const isError = notice.variant === 'error';
@@ -45,6 +52,7 @@ export function AiPanelNotice({
       className={cn(
         'max-h-48 overflow-y-auto rounded-lg bg-muted p-3 border',
         isError ? 'border-destructive/40' : 'border-border',
+        className,
       )}
     >
       <div className="flex items-start gap-2">
@@ -59,15 +67,17 @@ export function AiPanelNotice({
           {notice.body !== null && <p className="text-sm break-keep">{notice.body}</p>}
           {notice.meta !== null && <p className="text-xs text-muted-foreground tabular-nums">{notice.meta}</p>}
         </div>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-8 shrink-0"
-          aria-label="알림 닫기"
-          onClick={onDismiss}
-        >
-          <X aria-hidden />
-        </Button>
+        {onDismiss && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-8 shrink-0"
+            aria-label="알림 닫기"
+            onClick={onDismiss}
+          >
+            <X aria-hidden />
+          </Button>
+        )}
       </div>
 
       {(showRetry || isRefusal || invalidKeyAction || replacement) && (
@@ -87,13 +97,13 @@ export function AiPanelNotice({
             <>
               {replacement.selection && (
                 <Button variant="default" size="sm" disabled={disabled} onClick={onUseServiceKey}>
-                  서비스 키로 보내기 (지갑 토큰 차감)
+                  {consentLabel}
                 </Button>
               )}
               <Button variant="outline" size="sm" ref={cancelButtonRef} disabled={disabled} onClick={onCancelReplacement}>
-                취소
+                {cancelLabel}
               </Button>
-              <Link className="text-sm underline self-center" href={DASHBOARD_ROUTES.writerAi.href}>설정에서 키 확인</Link>
+              <Link className="text-sm underline self-center" href={DASHBOARD_ROUTES.writerAi.href}>{REPLACEMENT_COPY.settings}</Link>
             </>
           )}
           {isRefusal && (

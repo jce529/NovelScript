@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildModelChoices, decodeSelection, encodeSelection, intersectWithCatalog, resolveDeleteReplacement, type ServiceAvailability } from '@/lib/ai/providers/selection';
+import { buildModelChoices, decodeSelection, encodeSelection, intersectWithCatalog, resolveDeleteReplacement, selectionWithoutConsent, type ServiceAvailability } from '@/lib/ai/providers/selection';
 
 const ALL_ON: ServiceAvailability = { gemini: true, openai: true, anthropic: true };
 const ALL_OFF: ServiceAvailability = { gemini: false, openai: false, anthropic: false };
@@ -31,15 +31,28 @@ describe('provider selection codec and picker', () => {
     expect(intersectWithCatalog('openai', ['unknown', 'gpt-5.6-terra', 'gpt-4o-mini'])).toEqual(['gpt-4o-mini', 'gpt-5.6-terra']);
     expect(buildModelChoices({ openai: ['unknown'] }, ALL_ON).filter((choice: { keySource: string }) => choice.keySource === 'byok')).toHaveLength(0);
   });
-  it('replaces a deleted default with the same service model', () => {
-    expect(resolveDeleteReplacement({ providerId: 'openai', model: 'gpt-4o-mini', keySource: 'byok' }, 'openai')).toEqual({ replaced: true, next: { providerId: 'openai', model: 'gpt-4o-mini', keySource: 'service' } });
+  it('replaces a deleted default with the same service model, using the shared fallback reason', () => {
+    const original = { providerId: 'openai', model: 'gpt-4o-mini', keySource: 'byok' } as const;
+    expect(resolveDeleteReplacement(original, 'openai')).toEqual({
+      reason: 'byok_key_missing', original, suggested: { ...original, keySource: 'service' }, requiresConsent: true,
+    });
   });
   it('falls back to the Gemini service default if the selected model is no longer catalogued', () => {
-    expect(resolveDeleteReplacement({ providerId: 'openai', model: 'removed-model', keySource: 'byok' }, 'openai').next).toEqual({ providerId: 'gemini', model: 'gemini-3.5-flash', keySource: 'service' });
+    expect(resolveDeleteReplacement({ providerId: 'openai', model: 'removed-model', keySource: 'byok' }, 'openai')?.suggested).toEqual({ providerId: 'gemini', model: 'gemini-3.5-flash', keySource: 'service' });
   });
   it('does not replace a service default or another provider BYOK default', () => {
-    expect(resolveDeleteReplacement({ providerId: 'openai', model: 'gpt-4o-mini', keySource: 'service' }, 'openai').replaced).toBe(false);
-    expect(resolveDeleteReplacement({ providerId: 'anthropic', model: 'claude-haiku-4-5', keySource: 'byok' }, 'openai').replaced).toBe(false);
+    expect(resolveDeleteReplacement({ providerId: 'openai', model: 'gpt-4o-mini', keySource: 'service' }, 'openai')).toBeNull();
+    expect(resolveDeleteReplacement({ providerId: 'anthropic', model: 'claude-haiku-4-5', keySource: 'byok' }, 'openai')).toBeNull();
+  });
+  it('never hands out the service substitute on a screen that cannot ask for consent', () => {
+    const original = { providerId: 'openai', model: 'gpt-4o-mini', keySource: 'byok' } as const;
+    const service = { ...original, keySource: 'service' } as const;
+    const base = { reason: 'byok_key_missing', original, suggested: service, requiresConsent: true } as const;
+    expect(selectionWithoutConsent({ selection: service })).toEqual(service);
+    expect(selectionWithoutConsent({ selection: service, fallback: { ...base, requiresConsent: false } })).toEqual(service);
+    expect(selectionWithoutConsent({ selection: service, fallback: base })).toEqual(original);
+    expect(selectionWithoutConsent({ selection: service, fallback: { ...base, original: { ...original, model: 'gone-model' } } })).toBeNull();
+    expect(selectionWithoutConsent({ selection: service, fallback: { ...base, original: null } })).toBeNull();
   });
 });
 
