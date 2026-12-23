@@ -337,11 +337,11 @@ Explicitly excluded. Documented to prevent scope creep.
 | AUTH-01 | Phase 1 | Complete |
 | AUTH-02 | Phase 1 | Complete |
 | AUTH-03 | Phase 1 | Complete |
-| AUTH-04 | Phase 24 | Code complete (일회용 DB 검증: 로그인·트리거·유료 발행·집계 제외. 메일 가입 end-to-end는 SMTP 제한으로 미검증) |
-| AUTH-05 | Phase 24 | Code complete (일회용 DB 검증: 로그인·트리거·유료 발행·집계 제외. 메일 가입 end-to-end는 SMTP 제한으로 미검증) |
-| AUTH-06 | Phase 24 | Code complete (일회용 DB 검증: 로그인·트리거·유료 발행·집계 제외. 메일 가입 end-to-end는 SMTP 제한으로 미검증) |
-| AUTH-07 | Phase 24 | Code complete (일회용 DB 검증: 로그인·트리거·유료 발행·집계 제외. 메일 가입 end-to-end는 SMTP 제한으로 미검증) |
-| AUTH-08 | Phase 24 | Code complete (일회용 DB 검증: 로그인·트리거·유료 발행·집계 제외. 메일 가입 end-to-end는 SMTP 제한으로 미검증) |
+| AUTH-04 | Phase 24 | Code complete (실제 메일로 가입·확인·프로필 완료 2026-12-23. 메일 링크 수정(24 BUG-01)의 실제 메일 재확인 대기) |
+| AUTH-05 | Phase 24 | Code complete (비밀번호 로그인·재로그인 실제 확인 2026-12-23. Phase 24 완료 승인 대기) |
+| AUTH-06 | Phase 24 | Code complete (실제 메일로 비밀번호 재설정 확인 2026-12-23. 메일 링크 수정의 재확인 대기) |
+| AUTH-07 | Phase 24 | Code complete (0052·0053·0062 공유 DB 적용. Phase 24 완료 승인 대기) |
+| AUTH-08 | Phase 24 | Code complete (0070 공유 DB 적용 2026-12-23, 일회용 DB 8/8. Phase 24 완료 승인 대기) |
 | AUTH-09 | Phase 25 | Complete (사용자 검증 2026-12-21, 공유 DB 수동 확인 PASS, master 병합 `b6d7b29`. 마이그레이션 없음) |
 | AUTH-10 | Phase 25 | Complete (사용자 검증 2026-12-21, 공유 DB 수동 확인 PASS, master 병합 `b6d7b29`. 마이그레이션 없음) |
 | AUTH-11 | Phase 25 | Complete (사용자 검증 2026-12-21, 공유 DB 수동 확인 PASS, master 병합 `b6d7b29`. 마이그레이션 없음) |

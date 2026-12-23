@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Overview
 status: executing
-stopped_at: 공유 DB 0052~0062 적용(2026-12-14, 사용자 지시) — 공유 DB는 0001~0062에서 0028·0031(기존 결번)·0051을 뺀 전부 적용(0047~0049는 저장소에 파일 없음), 0051만 보류(Phase 25 뒤). Phase 22·23·29·출시 전 수정·BUG 21-01·22-01 master 병합·push 완료
-last_updated: "2026-12-22T00:00:00.000Z"
+stopped_at: 출시 범위 33개 phase 중 31개 완료. 남은 것은 Phase 20(휴대폰 실기기 확인)과 Phase 24(Site URL·메일 템플릿 변경 뒤 실제 메일 확인, 사용자가 미룸). 0070까지 공유 DB 적용, 0051은 적용하지 않음(0070이 대체)
+last_updated: "2026-12-23T00:00:00.000Z"
 last_activity: 2026-12-23
 progress:
   total_phases: 38
@@ -21,16 +21,18 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-25)
 
 **Core value:** 작가가 이 IDE로 실제로 반복해서 집필하고, 독자가 그 결과물에 몰입해서 완독·연독한다 — 창작과 소비 양쪽 루프가 동시에 성립해야 의미가 있다.
-**Current focus:** 공개 출시 범위 독자·작가 화면(Phase 21~29) 실행 + 코드 완료 phase들의 수동 확인 정리
+**Current focus:** 출시 전 사람 확인 2건(Phase 20 휴대폰, Phase 24 메일 링크)과 출시 게이트(LEGAL-01~04, 배포·도메인, Toss 가맹)
 
 ## Current Position
 
-Phase: 21~29 (공개 출시 범위 독자·작가 화면) — 병렬 진행
-Plan: 21·26·28 코드 완료(수동 확인 대기), 27 코드 완료·사용자 검증 끝·master 병합(2026-12-13), 29 Planned(실행 기록 없음), 22·23 Discussed+UI-SPEC(plan 전)
-Status: Executing — 사람 확인이 남은 코드 완료 phase는 24(메일 가입 전체 흐름), 실기기 확인은 20
+Phase: 20·24 (사람 확인 대기) — 나머지 출시 범위 phase는 모두 완료, 33~38은 v1.2
+Plan: 실행 중인 plan 없음
+Status: Executing — 24는 가입·로그인·재설정을 실제 메일로 확인했고 메일 링크 수정(24 BUG-01)의 재확인만 남음, 20은 실기기 확인 전
+**2026-12-23 정리:** 0070(미인증 계정의 유료 발행을 DB에서 차단)을 일회용 DB 8/8 뒤 공유 DB에 적용. 0051은 적용하지 않는다(`complete_chapter`가 0052·0053보다 옛 버전). 버그 세션 3개 병합(`2f47364`): 02 BUG-05·06은 사용자 확인 후 닫음(`fixed/02-05`·`02-06`), 09 BUG-02는 동의 없는 서비스 키 대체를 막았고 동의 카드 화면 확인만 남음. 이미 해결돼 있던 09 BUG-03·05 BUG-01 문서도 닫음. 병합 후 단위 4,703건·타입·린트 통과. 사용자 결정: 미인증 계정도 화면용 조회수에는 포함, 키 삭제·무효는 같은 안내, 08 BUG-04 단계 B는 사용 기록이 쌓인 뒤.
+**열린 버그:** 08 BUG-04(보류), 09 BUG-02(화면 확인), 16 BUG-01~06(휴대폰 확인, Phase 20), 24 BUG-01(실제 메일 확인).
 **2026-12-23 Phase 6·15 완료(사용자 승인):** 2026-12-22에 끝난 확인 결과가 상태 문서에 빠져 있던 것을 반영했다. 6은 구매·연타·정산 브라우저 확인과 동시 구매 6/6(대여·정주행은 Phase 33). 15는 저장 모달·재생성·race UAT 통과, Jev 자동 계획은 활성화 조건 전이라 꺼 둔 채 완료. PAY-01·PAY-03·MCP-01 체크박스도 추적표와 맞춤.
 **2026-12-22 Phase 17 완료(사용자 승인):** 공유 DB에서 잔여 UAT(M3·M6·M10·M11·M13)를 확인하고 15 BUG-07·BUG-11을 닫음(`fixed/15-11`·`15-10`). 타입체크·린트 0건, 단위 4,653건 통과. 전체 DB 테스트 839건 중 824 통과·4 skip·11 실패. 실패 11건은 모두 원인을 확인했고 제품 결함은 0건(시간 제한 8, 일회용 DB의 함수 상태 2, 낡은 테스트 1 → 수정). 휴대폰 확인(파일 선택·터치 이동)은 Phase 20, 성공률 관측은 Phase 8 BUG-04 단계 B.
-**2026-12-22 Phase 16 완료(사용자 승인):** 16-03 통합 확인(공유 DB + next dev 3000)에서 찾은 BUG-07(배치 드롭 위치)·BUG-08(같은 문서 다시 누르기, 트리 id 중복)을 고치고 닫음(`fixed/16-07`·`16-08`, `2fdf844`). 사용자 요청으로 폴더 영역 전체를 놓는 자리로 바꾸고(배치 트리·사이드바 공통 `components/studio/drop-region.ts`), 사이드바 리뷰 큐를 계정 폴더 아래로 옮김(`6d5a058`). STUDIO-04는 계정·설정 페이지까지 에뮬레이션으로 충족. 실제 휴대폰 확인(터치 드래그·키보드·안전 영역, BUG-01~06의 기기 확인)은 Phase 20. 관찰: 회차 목록 페이지에 dnd-kit `aria-describedby` 하이드레이션 경고(미수정).
+**2026-12-22 Phase 16 완료(사용자 승인):** 16-03 통합 확인(공유 DB + next dev 3000)에서 찾은 BUG-07(배치 드롭 위치)·BUG-08(같은 문서 다시 누르기, 트리 id 중복)을 고치고 닫음(`fixed/16-07`·`16-08`, `2fdf844`). 사용자 요청으로 폴더 영역 전체를 놓는 자리로 바꾸고(배치 트리·사이드바 공통 `components/studio/drop-region.ts`), 사이드바 리뷰 큐를 계정 폴더 아래로 옮김(`6d5a058`). STUDIO-04는 계정·설정 페이지까지 에뮬레이션으로 충족. 실제 휴대폰 확인(터치 드래그·키보드·안전 영역, BUG-01~06의 기기 확인)은 Phase 20. 관찰: 회차 목록 페이지에 dnd-kit `aria-describedby` 하이드레이션 경고(2026-12-23 수정, `fixed/02-06`).
 **2026-12-22 병렬 UAT(총괄 + 세션 3개):** Phase 7 완료(07-15 승인, BUG-10·11 fixed, 병합 `6df2f99`). Phase 15·16·17 AI 문서·업로드 실키 확인 병합(`03e75b1`), Phase 4 BUG-05·06 fixed, 04-12 전 항목 확인·사용자 승인으로 Phase 4 완료. BYOK 실패 안내를 키 쪽/우리 쪽으로 나눔(`41f9398`). Phase 10·11은 남은 UAT 실행·버그 3건 수정 뒤 병합(`c4f662c`), 10-10·11-12 사용자 승인으로 완료. 실제 제공자 라이브 프로브(`verify-byok-live.mjs`)는 사용자 실행 항목으로 남음. Phase 14는 사이드 채팅 잔여 3건 확인·사용자 승인으로 완료, AI 검토 대기의 작품 필터를 펼침 목록으로 변경.
 **2026-12-22 수동 UAT A 목록 진행(총괄 세션, 공유 DB + next dev 3000):** Phase 3 완료(03-19 사용자 승인, 03-20 재판정·READ-09 Superseded, `03-REOPEN-UAT.md`, 실제 터치 기기 → Phase 20 이관). 19 작가 작품 홈 UAT 통과, 07 제재 계정 3건 PASS, 18-12 브라우저 점검 기록(`18-12-UAT-2026-12-22.md`), 26·28·21 확인. 29 O4 정지 알림 안 B(가운데 알림창 + 헤더 "이용 제한 중") 구현. 21 BUG-02 `0069_chapters_published_at_fill` 공유 DB 적용. 18 BUG-03·21 BUG-02 bug-complete(`.planning/fixed/18-03`·`21-02`). 문서 불일치 정리(21-01~03 SUMMARY 색인, 05-07 SUMMARY, 12-UAT·12-06 최종 판정, 27-VERIFICATION passed, 26 SUMMARY DB 테스트 정정, ROADMAP 21·26·27 공유 DB 적용 반영). **완료 승격(사용자 지시 "같이 맞추기"):** 21·22·23·25·27·29~32를 Complete로 올렸다(사용자 검증 기록 기준, 공유 DB 0051 제외 0066까지 적용 확인). ROADMAP 상단 목록에 빠져 있던 20~25를 추가. 26·28은 사람 승인 전이라 유지. **0051 원문 적용 불가 확인(2026-12-22):** 공유 DB에 남은 미적용은 0051뿐인데, 0051은 0052·0053보다 앞 번호라 그대로 적용하면 `complete_chapter`를 0053 이전 정의로 되돌리고 `user_is_verified` EXECUTE를 authenticated에 다시 연다(0052가 막은 다른 사용자 인증 여부 조회). 공유 DB 현재: 완독 미인증 제외는 0052·0053으로 이미 적용, 남은 것은 조회수 미인증 제외·유료 발행 차단 트리거·`is_verified_account`. 적용하려면 이 세 가지만 담은 새 마이그레이션이 필요. **2026-12-22 사용자 결정: 0051은 적용하지 않는다**(공유 DB에 미인증 조회수 제외·유료 발행 차단 없음, 완독 제외만 0052·0053으로 유지). 26(상세 지표 `work_reading_metrics` 연결 `8ae9d5d`)·28 Complete.
 **2026-12-12 상태 정리(원격 동기화 직후, HEAD `220a4df`):** 로컬 master가 원격보다 26커밋 뒤처져 있던 것을 fast-forward로 받았다. 미병합 브랜치는 로컬·원격 모두 0개. 2026-11-13~18 사이 반영분: Phase 21 연재 목록(0056)·Phase 26 읽기 진도·완독 데이터(0053~0055)·Phase 28 작가 페이지·구독(0057)이 코드 완료·master 병합(공유 DB는 셋 다 미적용, 0056·0053~0055·0057은 일회용 DB만), Phase 22 내서재(LIB-01~05, 0061 배정)·23 랭킹(RANK-01~04, 0062 배정)은 discuss·UI-SPEC 완료, Phase 27 검색(0058)·29 댓글(0059·0060)은 PLAN 작성 완료. **Phase 29는 ROADMAP에 "실행 중(2026-11-18 phase-29 세션)"으로 적혀 있었으나 로컬·원격 어느 ref에도 29의 코드 커밋이 없다** — 다른 기기에서 push하지 않은 작업이 있는지 확인 전까지 Planned로 본다. Phase 27의 선행(21·28)은 모두 병합돼 실행 가능하다. 정리 후보: 병합 완료 워크트리 8개, 빈 폴더 `.claude/worktrees/agent-a6c9f766aa95d18f3`, 원격의 잘못 올라간 브랜치 `origin/origin`.
@@ -79,7 +81,7 @@ Status: Executing — 사람 확인이 남은 코드 완료 phase는 24(메일 �
 
 **2026-11-03 Phase 13 완료·master 병합(6d69b29):** 6/6 plan(9커밋)이 master에 `--no-ff`로 병합됐다(push 안 함). 일회용 DB(`anzafn…`)+터널+`next start`로 실제 Claude 커스텀 커넥터를 인수했다 — 연결, 읽기 전용 그룹 인식, "항상 허용" 후 읽기 도구 6개 무확인 실행, 본인 데이터만 반환(타인 작품 미노출), 해제 후 같은 연결 호출 차단 통과(12-06 Task 2 #3~#6·#10에 해당). 성공 기준 4는 사용자 판정으로 충족(메모: 기본 승인 카드는 Claude 클라이언트 정책). 12-06 #7·#8·#9는 pending이라 Phase 12는 완료로 올리지 않았다. 병합 후 `tests/mcp`+`tests/ai` 1339개 통과, 22개 실패는 모두 DB 연동 테스트(`tests/ai/chat`·`ai-service-settlement.database`·`ai-usage-db`, 환경 없이 postgres 접속 불가)이며 병합 전과 같은 수, tsc 오류 0건. 남은 것: 0037·0038·0039는 공유 DB 미적용(별도 승인, 이 순서로 적용), 일회용 DB의 임시 작가·작품 "전은재 개패기"는 0023 보호로 삭제 불가(live MCP grant 0), 일회용 Supabase Site URL은 원래 값 이력이 없어 `http://localhost:3100`으로 복구(원래 값 미확인), 터널 터미널 종료는 사용자 몫. 응답 프로토콜 기본 제외는 사용자 확정 기록 없이 계획대로 진행. 워크트리 `.env.disposable` 사본은 삭제했다.
 
-Last activity: 2026-12-21 — 공유 DB 0064~0066 적용·origin push, 15 BUG-10·11 BUG-04 완료 정리, 남은 공유 DB 마이그레이션은 0051(25 배포 뒤)
+Last activity: 2026-12-23 — 0070 공유 DB 적용, 버그 세션 3개 병합, 버그 문서 4개 정리
 
 **Phase 2:** 2026-10-19 완료(검증 포함). 일회용 DB(0001~0023)와 브라우저 UAT 통과, BUG-02·03 수정. 실제 터치 기기·AI 응답 진행 중 접기는 수용(미검증) 항목. 근거는 `02-13-SUMMARY.md`·`02-VERIFICATION.md`.
 
@@ -99,7 +101,7 @@ Last activity: 2026-12-21 — 공유 DB 0064~0066 적용·origin push, 15 BUG-10
 
 **부족한 부분·다음 할 일 점검:** `.planning/gaps/2026-10-04-gap-analysis.md` (우선순위·공백·법무 게이트 정리)
 
-병행 대기: Phase 15 15-09 Task 2 브라우저 UAT(활성화 차단), Phase 5 05-07(Toss 샌드박스 키 대기), Phase 6 브라우저 E2E. 미시작: Phase 12·13·14(MCP, discuss부터), Phase 17(CONTEXT만 있음, plan 전).
+사람 확인 대기(2026-12-23): Phase 20 휴대폰 실기기, Phase 24 메일 링크. 이전 목록(Phase 5·6·12~15·17)은 모두 완료됐다.
 
 > **progress 카운터 기준 (2026-10-19 실측 정정):** `completed_phases`는 ROADMAP에서 `[x]`인 6개(1, 2, 04.1, 8, 9, 15; 2026-10-12 청사진 재판정으로 2,3,4,6,7,10,16 완료 취소 후 Phase 2는 2026-10-19 검증 통과로 복구), `completed_plans`는 SUMMARY.md가 있는 GSD plan 135/145다(`find .planning/phases -name '[0-9]*-[0-9]*-SUMMARY.md'`). Phase 6은 GSD 밖에서 구현돼 plan 카운트에 없고, Phase 16은 16-01·02가 GSD로 실행됐다. `[x]`는 "코드 완료"일 수 있고 검증 상태는 ROADMAP Progress 표 Status 열에 따로 적는다 (Phase 15는 활성화 차단, Phase 6·16은 live 검증 대기).
 
@@ -233,9 +235,9 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-12-12
-Stopped at: 원격 동기화·STATE 정리(Phase 28 병합 이후 상태 반영)
-Next (2026-12-14: Phase 22·23·29·출시 전 수정 master 병합 — 공개 범위 남은 것 25·30~32·Phase 6 재개분; Phase 22 경계 버그 수정 대기; 2026-12-13 출시 로드맵 갱신 `.planning/gaps/2026-11-05-launch-roadmap.md`): **Stage 1 진행 중** — 세션 `phase22-library`(22 plan→실행)·`phase23-ranking`(23 plan→실행)·`phase29-comments`(29 실행, 다른 기기 미푸시 작업 없음을 사용자가 확인)·`prelaunch-fixes`(토큰 환산값 10→7·5.14 덮어쓰기). 법무 자문·Toss 가맹 심사는 사용자가 나중으로 미룸. 다음: 25 본인 확인(0051 보류 해제 전제)·30~32 작가 허브, 공유 DB 0056~0060, 배포 환경·운영 안정성, 사람 검증 일괄. 이전 Next(2026-10-04 정정): 열린 일은 `.planning/gaps/2026-10-04-gap-analysis.md` §0 우선순위를 따른다.
+Last session: 2026-12-23
+Stopped at: 버그 문서·상태 문서 정리. 다음: Phase 20 휴대폰 확인 → Phase 24 Site URL·메일 템플릿 변경 뒤 실제 메일 확인 → 출시 게이트
+이전 Next (기록용, 2026-12-14: Phase 22·23·29·출시 전 수정 master 병합 — 공개 범위 남은 것 25·30~32·Phase 6 재개분; Phase 22 경계 버그 수정 대기; 2026-12-13 출시 로드맵 갱신 `.planning/gaps/2026-11-05-launch-roadmap.md`): **Stage 1 진행 중** — 세션 `phase22-library`(22 plan→실행)·`phase23-ranking`(23 plan→실행)·`phase29-comments`(29 실행, 다른 기기 미푸시 작업 없음을 사용자가 확인)·`prelaunch-fixes`(토큰 환산값 10→7·5.14 덮어쓰기). 법무 자문·Toss 가맹 심사는 사용자가 나중으로 미룸. 다음: 25 본인 확인(0051 보류 해제 전제)·30~32 작가 허브, 공유 DB 0056~0060, 배포 환경·운영 안정성, 사람 검증 일괄. 이전 Next(2026-10-04 정정): 열린 일은 `.planning/gaps/2026-10-04-gap-analysis.md` §0 우선순위를 따른다.
 
   - **v1.1:** Phase 11 코드 완료(11-01~07), 11-08 Task 2 브라우저 UAT 6건 대기(`11-VERIFICATION.md`). Phase 8 BUG-04(사고·본문 몫 분리) 정책은 2026-10-08 결정 완료(후보 4, Gemini만·BYOK 제외, `T` 기본값은 관측 후)라 실행을 막지 않는다. Phase 12는 research-phase 필수. Phase 17은 `/gsd:plan-phase 17`.
   - **v1.0 잔여:** Phase 5 05-03~07 (Toss 키 대기), Phase 6·7·15·16 브라우저 UAT.
