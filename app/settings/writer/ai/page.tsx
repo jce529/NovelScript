@@ -2,14 +2,14 @@ import { PROVIDER_MODELS } from '@/lib/ai/providers/catalog';
 import { listByokKeys } from '@/lib/ai/providers/byok';
 import { loadConnectedByokModels } from '@/lib/ai/providers/byok-models';
 import { buildModelChoices, encodeSelection, resolveDeleteReplacement } from '@/lib/ai/providers/selection';
-import { getDefaultProviderModel } from '@/lib/ai/providers/settings';
+import { resolveDefaultProviderModel } from '@/lib/ai/providers/settings';
 import { getServiceAvailability } from '@/lib/ai/providers/service-availability';
 import { loadMonthlyByokUsage } from '@/lib/ai/usage';
 import type { ProviderId } from '@/lib/ai/providers/types';
 import { getWriterSettingsViewer } from '@/lib/settings/viewer';
 import { saveDefaultAction } from '@/app/studio/settings/ai-providers/actions';
 import ByokKeyCards from '@/app/studio/settings/ai-providers/ByokKeyCards';
-import { BYOK_COPY, PROVIDER_LABEL } from '@/lib/ai/providers/byok-copy';
+import { BYOK_COPY, PROVIDER_LABEL, deleteImpactCopy } from '@/lib/ai/providers/byok-copy';
 
 /**
  * 32-07 (D-04·D-14): the former studio AI provider settings body inside the settings hub
@@ -28,15 +28,15 @@ export default async function WriterAiSettingsPage({
     listByokKeys(supabase, user.id),
     loadMonthlyByokUsage(supabase, user.id),
   ]);
-  const current = await getDefaultProviderModel(supabase, user.id, connectedModels);
+  const { selection: current, fallback } = await resolveDefaultProviderModel(supabase, user.id, connectedModels);
+  // Delete impact depends on the STORED default: with a failed key `current` is already the service substitute.
+  const storedDefault = fallback?.original ?? current;
   const serviceAvailability = getServiceAvailability();
   const choices = buildModelChoices(connectedModels, serviceAvailability);
   const unavailableProviders = (Object.keys(PROVIDER_MODELS) as ProviderId[]).filter((providerId) => !serviceAvailability[providerId]);
   const cards = (['openai', 'anthropic', 'gemini'] as ProviderId[]).map((providerId) => {
     const key = keys.find((item) => item.provider === providerId);
-    const replacement = resolveDeleteReplacement(current, providerId);
-    const replacementModel = replacement.next;
-    const replacementInfo = PROVIDER_MODELS[replacementModel.providerId].find(({ id }) => id === replacementModel.model);
+    const replacement = resolveDeleteReplacement(storedDefault, providerId);
     return {
       providerId,
       label: PROVIDER_LABEL[providerId],
@@ -58,7 +58,7 @@ export default async function WriterAiSettingsPage({
         : { status: 'error' as const } : undefined,
       deleteImpact: {
         modelCount: connectedModels[providerId]?.length ?? 0,
-        defaultReplacementLabel: replacement.replaced ? `${replacementInfo?.displayName ?? replacementModel.model} [서비스 키]` : null,
+        defaultReplacementNotice: replacement && deleteImpactCopy(replacement),
       },
     };
   });

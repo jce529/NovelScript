@@ -7,7 +7,7 @@ const pageMocks = vi.hoisted(() => ({ listKeys: vi.fn(), models: vi.fn(), curren
 vi.mock('@/lib/ai/providers/service-availability', () => ({ getServiceAvailability: pageMocks.availability }));
 vi.mock('@/lib/ai/providers/byok', () => ({ listByokKeys: pageMocks.listKeys }));
 vi.mock('@/lib/ai/providers/byok-models', () => ({ loadConnectedByokModels: pageMocks.models }));
-vi.mock('@/lib/ai/providers/settings', () => ({ getDefaultProviderModel: pageMocks.current }));
+vi.mock('@/lib/ai/providers/settings', () => ({ resolveDefaultProviderModel: pageMocks.current }));
 vi.mock('@/lib/ai/usage', () => ({ loadMonthlyByokUsage: pageMocks.usage }));
 vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({ auth: { getUser: async () => ({ data: { user: { id: 'session-owner' } } }) }, from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { role: 'writer', deleted_at: null } }) }) }) }) }) }));
 type MockProps = { children?: React.ReactNode; render?: React.ReactNode; initialFocus?: unknown; finalFocus?: unknown; [key: string]: unknown };
@@ -34,15 +34,15 @@ const cards = (registered = false, replacement: string | null = null): ByokCardD
     { model: 'gpt-4o-mini', calls: 2, inputTokens: 34, outputTokens: 12 },
     { model: 'gpt-5.6-terra', calls: 1, inputTokens: 20, outputTokens: 30 },
   ] } : undefined,
-  deleteImpact: { modelCount: 2, defaultReplacementLabel: providerId === 'openai' ? replacement : null },
+  deleteImpact: { modelCount: 2, defaultReplacementNotice: providerId === 'openai' ? replacement : null },
 }));
 const html = (items: ReturnType<typeof cards>) => renderToStaticMarkup(React.createElement(ByokKeyCards, { cards: items }));
 async function pageHtml(searchParams: { saved?: string; error?: string } = {}, current = { providerId: 'openai', model: 'gpt-4o-mini', keySource: 'byok' }, usage: { ok: boolean; providers?: { provider: string; calls: number; inputTokens: number; outputTokens: number; models: { model: string; calls: number; inputTokens: number; outputTokens: number }[] }[]; reason?: string } = { ok: true, providers: [{ provider: 'openai', calls: 12, inputTokens: 345, outputTokens: 82, models: [
   { model: 'gpt-4o-mini', calls: 12, inputTokens: 345, outputTokens: 82 },
-] }] }, availability = { gemini: true, openai: true, anthropic: true }) {
+] }] }, availability = { gemini: true, openai: true, anthropic: true }, fallback?: unknown) {
   pageMocks.listKeys.mockResolvedValue([{ id: 'key-id', provider: 'openai', maskedHint: '••••1234', status: 'connected', modelIds: ['gpt-4o-mini'], createdAt: '2026-09-29T00:00:00Z', verifiedAt: null }]);
   pageMocks.models.mockResolvedValue({ openai: ['gpt-4o-mini', 'outside-catalog'] });
-  pageMocks.current.mockResolvedValue(current);
+  pageMocks.current.mockResolvedValue({ selection: current, fallback });
   pageMocks.usage.mockResolvedValue(usage);
   pageMocks.availability.mockReturnValue(availability);
   const tree = await AiProvidersSettingsPage({ searchParams: Promise.resolve(searchParams) });
@@ -111,7 +111,7 @@ describe('BYOK settings cards', () => {
   });
   it('showsRecheckFailureAndLocksCard', () => { expect(html(cards(true))).toContain('삭제'); });
   it('opensDeleteImpactDialog', () => {
-    const output = html(cards(true, 'GPT-4o mini [서비스 키]'));
+    const output = html(cards(true, '기본 모델이 GPT-4o mini [서비스 키]로 바뀌어요.'));
     expect(output).toContain('BYOK 모델 2개');
     expect(output).toContain('GPT-4o mini [서비스 키]');
     expect(output).toContain('삭제한 키는 복구할 수 없어요.');
@@ -173,5 +173,13 @@ describe('BYOK settings cards', () => {
     expect(output).toContain('기본 모델이 GPT-4o mini [서비스 키]로 바뀌어요.');
     const otherDefault = await pageHtml({}, { providerId: 'gemini', model: 'gemini-3.5-flash', keySource: 'service' });
     expect(otherDefault).not.toContain('기본 모델이 GPT-4o mini [서비스 키]로 바뀌어요.');
+  });
+  // Phase 9 BUG-02: a failed key already shows the service substitute, but deleting it still rewrites the stored default.
+  it('warnsAboutDefaultReplacementWhenTheStoredByokKeyHasFailed', async () => {
+    const service = { providerId: 'openai', model: 'gpt-4o-mini', keySource: 'service' };
+    const output = await pageHtml({}, service, undefined, undefined, {
+      reason: 'byok_key_missing', original: { ...service, keySource: 'byok' }, suggested: service, requiresConsent: true,
+    });
+    expect(output).toContain('기본 모델이 GPT-4o mini [서비스 키]로 바뀌어요. 이 모델을 쓰면 지갑 토큰이 차감돼요.');
   });
 });

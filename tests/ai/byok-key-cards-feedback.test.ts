@@ -25,7 +25,7 @@ function walk(node: unknown, out: El[] = []): El[] {
   return out;
 }
 const card = (registered: boolean): ByokCardData => ({
-  providerId: 'openai', label: 'OpenAI', deleteImpact: { modelCount: 2, defaultReplacementLabel: null },
+  providerId: 'openai', label: 'OpenAI', deleteImpact: { modelCount: 2, defaultReplacementNotice: null },
   registered: registered ? { maskedHint: '••••1234', status: 'connected', registeredAtLabel: '2026. 12. 22.', modelCount: 2 } : null,
 });
 function render(registered: boolean) {

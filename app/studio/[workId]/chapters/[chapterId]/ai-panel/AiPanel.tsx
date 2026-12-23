@@ -20,7 +20,7 @@ import {
 } from '@/lib/ai/prompt';
 import type { ProviderId } from '@/lib/ai/providers/types';
 import { PROVIDER_MODELS } from '@/lib/ai/providers/catalog';
-import { buildModelChoices, encodeSelection, KEY_SOURCE_LABEL, type ByokModelMap, type KeySource, type Selection } from '@/lib/ai/providers/selection';
+import { buildModelChoices, encodeSelection, KEY_SOURCE_LABEL, type ByokModelMap, type DefaultFallback, type KeySource, type Selection } from '@/lib/ai/providers/selection';
 import { computeDebitAmount } from '@/lib/ai/cost';
 import { GEMINI_PRICING_USD_PER_MILLION } from '@/lib/ai/providers/gemini/cost';
 import { OPENAI_PRICING_USD_PER_MILLION } from '@/lib/ai/providers/openai/cost';
@@ -42,7 +42,6 @@ import { WalletBalanceGauge } from './WalletBalanceGauge';
 import { ChatMessageBubble } from './ChatMessageBubble';
 import { AiPanelNotice } from './AiPanelNotice';
 import { DefaultFallbackNotice } from './DefaultFallbackNotice';
-import type { DefaultFallback } from '@/lib/ai/providers/settings';
 import { SaveDocumentPlanModal } from './SaveDocumentPlanModal';
 import { UploadFilesDialog } from './UploadFilesDialog';
 import type { ChatAttachment } from '@/lib/ai/attachments';
@@ -175,6 +174,7 @@ export function AiPanel({ workId, chapterId, nodeId, content, defaultGenre, defa
   const retryButtonRef = useRef<HTMLButtonElement>(null);
   const settingsLinkRef = useRef<HTMLAnchorElement>(null);
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
+  const focusInputAfterFallbackRef = useRef(false);
   // 04-11: read-only wallet gauge state. The controller drops stale responses and goes inert on unmount/workId change.
   const [walletStatus, setWalletStatus] = useState<WalletStatusState>({ kind: 'loading' });
   const walletControllerRef = useRef<WalletRefreshController | null>(null);
@@ -226,6 +226,29 @@ export function AiPanel({ workId, chapterId, nodeId, content, defaultGenre, defa
     else if (notice.notice.variant === 'error' && notice.notice.retryable) retryButtonRef.current?.focus();
     else inputRef.current?.focus();
   }, [notice]);
+
+  // 동의·닫기로 카드가 사라지면 포커스를 입력창으로 옮긴다(동의 전에는 입력창이 비활성이라 렌더 뒤에 옮긴다).
+  // 모델 선택기로 해소한 경우에는 선택기가 포커스를 유지한다.
+  useEffect(() => {
+    if (!fallbackResolved || !focusInputAfterFallbackRef.current) return;
+    focusInputAfterFallbackRef.current = false;
+    inputRef.current?.focus();
+  }, [fallbackResolved]);
+
+  function handleFallbackConsent() {
+    if (!defaultFallback) return;
+    // 패널을 연 뒤 키가 무효가 된 경우 선택은 아직 BYOK다. 동의한 대체 모델로 실제 선택을 맞춘다.
+    setProviderId(defaultFallback.suggested.providerId);
+    setModel(defaultFallback.suggested.model);
+    setKeySource(defaultFallback.suggested.keySource);
+    setAttemptBlockedReason(null);
+    handleFallbackDismiss();
+  }
+
+  function handleFallbackDismiss() {
+    focusInputAfterFallbackRef.current = true;
+    setFallbackResolved(true);
+  }
 
   /** Snapshots the CURRENT panel state for one send. `history` is every PRIOR
    * turn (not including `userMessage`) — passed explicitly so 다시 생성하기 can
@@ -387,6 +410,8 @@ export function AiPanel({ workId, chapterId, nodeId, content, defaultGenre, defa
     setProviderId(action.selection.providerId);
     setModel(action.selection.model);
     setKeySource('service');
+    // 같은 동의를 두 번 묻지 않는다: 전송 뒤 새로고침으로 계정 기본값 카드가 다시 뜨는 것을 막는다.
+    setFallbackResolved(true);
     void runAttempt(next);
   }
 
@@ -425,9 +450,9 @@ export function AiPanel({ workId, chapterId, nodeId, content, defaultGenre, defa
       {defaultFallback && !fallbackResolved && (
         <DefaultFallbackNotice
           fallback={defaultFallback}
-          onConsent={() => setFallbackResolved(true)}
+          onConsent={handleFallbackConsent}
           onPickOther={() => document.getElementById('ai-model-select')?.focus()}
-          onDismiss={() => setFallbackResolved(true)}
+          onDismiss={handleFallbackDismiss}
         />
       )}
 

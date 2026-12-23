@@ -3,7 +3,7 @@ import { CHAT_COPY, type ChatFailureKind, type ChatResult } from '@/lib/ai/chat-
 import { REFUSAL_REASON_CODES, type RefusalReasonCode } from '@/lib/ai/providers/types';
 import type { ProviderId } from '@/lib/ai/providers/types';
 import type { KeySource } from '@/lib/ai/providers/selection';
-import { PROVIDER_MODELS } from '@/lib/ai/providers/catalog';
+import { PROVIDER_LABEL, REPLACEMENT_COPY } from '@/lib/ai/providers/byok-copy';
 import { DASHBOARD_ROUTES } from '@/lib/studio/dashboard-routes';
 
 export interface SendAttempt<P> {
@@ -168,8 +168,6 @@ const COPY_TITLE_KINDS: ReadonlySet<ChatFailureKind> = new Set<ChatFailureKind>(
   'generation_in_progress',
 ]);
 
-const BYOK_PROVIDER_LABEL: Record<ProviderId, string> = { openai: 'OpenAI', anthropic: 'Anthropic', gemini: 'Gemini' };
-
 export function resolveChatOutcome(result: ChatResult, providerId?: ProviderId): ChatOutcome {
   if (result.ok) {
     return { kind: 'success', refreshBalance: result.remainingBalance !== undefined };
@@ -212,18 +210,13 @@ export function resolveChatOutcome(result: ChatResult, providerId?: ProviderId):
   }
 
   if (result.kind === 'replacement_required' && result.original) {
-    const label = BYOK_PROVIDER_LABEL[result.original.providerId];
-    const modelName = PROVIDER_MODELS[result.original.providerId].find((model) => model.id === result.original!.model)?.displayName ?? result.original.model;
     const replacement = result.replacement ?? null;
-    const replacementName = replacement && (PROVIDER_MODELS[replacement.providerId].find((model) => model.id === replacement.model)?.displayName ?? replacement.model);
     const sameModel = result.original.providerId === replacement?.providerId && result.original.model === replacement.model;
     return { kind: 'notice', notice: {
-      variant: 'error', title: `선택한 ${label} 키를 사용할 수 없어요`,
-      body: !replacement
-        ? '지금은 대신 보낼 수 있는 서비스 키 모델이 없어요. 설정에서 키를 확인하거나 다른 모델을 골라 주세요.'
-        : sameModel
-        ? `${modelName} [서비스 키]로 대신 보낼 수 있어요. 이 경우 지갑 토큰이 차감돼요.`
-        : `${modelName} 모델은 서비스 키로 제공되지 않아요. ${replacementName} [서비스 키]로 대신 보낼 수 있고, 이 경우 지갑 토큰이 차감돼요.`,
+      variant: 'error', title: REPLACEMENT_COPY.title(PROVIDER_LABEL[result.original.providerId]),
+      body: !replacement ? REPLACEMENT_COPY.none
+        : sameModel ? REPLACEMENT_COPY.offer(replacement)
+        : REPLACEMENT_COPY.offerOtherModel(result.original, replacement),
       meta: null, reasonLine: null, retryable: false, removeUserTurn: true, restoreInput: true,
       refreshBalance: false,
       byokAction: { kind: 'replacement', selection: replacement, original: result.original },
@@ -231,7 +224,7 @@ export function resolveChatOutcome(result: ChatResult, providerId?: ProviderId):
   }
 
   const kind: ChatFailureKind = result.failureKind ?? 'unknown';
-  const label = providerId ? BYOK_PROVIDER_LABEL[providerId] : '';
+  const label = providerId ? PROVIDER_LABEL[providerId] : '';
   if (providerId && (kind === 'invalid_key' || kind === 'rate_limited' || kind === 'credit_exhausted' || result.failureOrigin === 'byok')) {
     // The writer's key / vendor account side: name the key and say what to do about it.
     const invalid = kind === 'invalid_key';
