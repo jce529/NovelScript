@@ -182,7 +182,7 @@ export async function publishChapter(
     .update({ is_published: true, price_tier: parsed.data.priceTier, published_at: new Date().toISOString() })
     .eq('id', input.chapterId);
 
-  // 0051 트리거: 본인 확인(카카오·구글·번호) 없는 계정은 유료 발행 불가. Phase 25: UI가 문자열 비교 없이
+  // 0070 트리거(0051과 같은 이름): 본인 확인(카카오·구글·번호) 없는 계정은 유료 발행 불가. Phase 25: UI가 문자열 비교 없이
   // 확인 경로를 붙이도록 verificationRequired 신호를 함께 돌려준다.
   if (error?.message?.includes('verification_required_for_paid')) {
     return { ok: false, error: VERIFICATION_REQUIRED_PAID_MESSAGE, verificationRequired: true };
