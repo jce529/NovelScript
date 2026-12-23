@@ -13,7 +13,7 @@
 - [ ] **AUTH-04**: User can sign up with email + password (verification mail required); duplicate emails (including social-registered) get an "already registered" notice, no auto-linking
 - [ ] **AUTH-05**: User can log in/out with email + password; unverified, wrong-password and soft-deleted accounts get distinct, non-enumerating messages
 - [ ] **AUTH-06**: User can reset a forgotten password via emailed link
-- [ ] **AUTH-07**: 본인 확인(카카오·구글 연결 또는 번호 인증)이 없는 로그인 계정의 조회·완독 기록은 랭킹 입력 지표에 새로 집계하지 않는다(기존 누적값 유지)
+- [ ] **AUTH-07**: 본인 확인(카카오·구글 연결 또는 번호 인증)이 없는 로그인 계정의 완독 기록은 랭킹 입력 지표에 새로 집계하지 않는다(기존 누적값 유지). 랭킹이 쓰지 않는 화면용 조회수에는 포함한다(2026-12-23 사용자 결정)
 - [ ] **AUTH-08**: 본인 확인이 없는 계정은 회차를 유료로 발행할 수 없다(무료 발행·초안·AI 작성은 허용)
 - [x] **AUTH-09**: 이메일로만 가입한 사용자가 계정 설정의 '본인 확인' 섹션에서 카카오·구글 계정을 연결해 본인 확인을 마치고, 확인 상태를 보며, 연결을 마치면 시작한 화면으로 돌아온다
 - [x] **AUTH-10**: 이미 다른 계정에 연결된 카카오·구글 계정은 연결을 막고 다음 할 일을 안내한다. 화면에서 연결을 해제할 수 없고 계정 합치기는 하지 않는다
