@@ -4,10 +4,8 @@ Phase 2(스튜디오 코어) 코드에서 원인이 발생한 버그를 모은�
 
 | ID | 제목 | 심각도 | 발견 | 상태 |
 |---|---|---|---|---|
-| BUG-05 | [공용 Select 팝업이 스크롤·드래그 때 트리거를 따라오지 않음](BUG-05-select-popup-detaches-on-scroll.md) | medium | 2026-11-03 | fixed-pending-device-check |
-| BUG-06 | [회차 목록 드래그 손잡이의 aria-describedby hydration 경고](BUG-06-dnd-described-by-hydration.md) | low | 2026-12-23 | open |
 
-완전히 고쳐진 버그는 이 폴더에서 지우고 `.planning/fixed/`로 옮긴다 — 현재: [`02-01 회차 동시 생성 순번 경합 수정.md`](../../../fixed/02-01%20%ED%9A%8C%EC%B0%A8%20%EB%8F%99%EC%8B%9C%20%EC%83%9D%EC%84%B1%20%EC%88%9C%EB%B2%88%20%EA%B2%BD%ED%95%A9%20%EC%88%98%EC%A0%95.md) (BUG-01) · [`02-02 템플릿 툴바 좁은 폭 깨짐 수정.md`](../../../fixed/02-02%20%ED%85%9C%ED%94%8C%EB%A6%BF%20%ED%88%B4%EB%B0%94%20%EC%A2%81%EC%9D%80%20%ED%8F%AD%20%EA%B9%A8%EC%A7%90%20%EC%88%98%EC%A0%95.md) (BUG-02) · [`02-03 트리 행 이름 잘림과 버튼 동시 표시 수정.md`](../../../fixed/02-03%20%ED%8A%B8%EB%A6%AC%20%ED%96%89%20%EC%9D%B4%EB%A6%84%20%EC%9E%98%EB%A6%BC%EA%B3%BC%20%EB%B2%84%ED%8A%BC%20%EB%8F%99%EC%8B%9C%20%ED%91%9C%EC%8B%9C%20%EC%88%98%EC%A0%95.md) (BUG-03)
+완전히 고쳐진 버그는 이 폴더에서 지우고 `.planning/fixed/`로 옮긴다 — 현재: [`02-01 회차 동시 생성 순번 경합 수정.md`](../../../fixed/02-01%20%ED%9A%8C%EC%B0%A8%20%EB%8F%99%EC%8B%9C%20%EC%83%9D%EC%84%B1%20%EC%88%9C%EB%B2%88%20%EA%B2%BD%ED%95%A9%20%EC%88%98%EC%A0%95.md) (BUG-01) · [`02-02 템플릿 툴바 좁은 폭 깨짐 수정.md`](../../../fixed/02-02%20%ED%85%9C%ED%94%8C%EB%A6%BF%20%ED%88%B4%EB%B0%94%20%EC%A2%81%EC%9D%80%20%ED%8F%AD%20%EA%B9%A8%EC%A7%90%20%EC%88%98%EC%A0%95.md) (BUG-02) · [`02-03 트리 행 이름 잘림과 버튼 동시 표시 수정.md`](../../../fixed/02-03%20%ED%8A%B8%EB%A6%AC%20%ED%96%89%20%EC%9D%B4%EB%A6%84%20%EC%9E%98%EB%A6%BC%EA%B3%BC%20%EB%B2%84%ED%8A%BC%20%EB%8F%99%EC%8B%9C%20%ED%91%9C%EC%8B%9C%20%EC%88%98%EC%A0%95.md) (BUG-03) · [`02-05 Select 팝업 스크롤 분리 수정.md`](../../../fixed/02-05%20Select%20%ED%8C%9D%EC%97%85%20%EC%8A%A4%ED%81%AC%EB%A1%A4%20%EB%B6%84%EB%A6%AC%20%EC%88%98%EC%A0%95.md) (BUG-05) · [`02-06 드래그 손잡이 hydration 경고 수정.md`](../../../fixed/02-06%20%EB%93%9C%EB%9E%98%EA%B7%B8%20%EC%86%90%EC%9E%A1%EC%9D%B4%20hydration%20%EA%B2%BD%EA%B3%A0%20%EC%88%98%EC%A0%95.md) (BUG-06)
 
 ## 템플릿
 
