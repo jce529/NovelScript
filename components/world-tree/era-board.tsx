@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState, useTransition } from 'react';
+import { useCallback, useId, useMemo, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
@@ -124,6 +124,8 @@ export function EraBoard({ initialState, onSave }: EraBoardProps) {
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const { baseline, works, tabs } = initialState;
+  // Stable SSR/hydration id for dnd-kit's aria-describedby (its own counter differs between server and client).
+  const dndId = useId();
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -284,7 +286,7 @@ export function EraBoard({ initialState, onSave }: EraBoardProps) {
         </div>
       )}
 
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+      <DndContext id={dndId} sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <div className="flex gap-3 overflow-x-auto pb-2">
           {eras.map((era) => {
             const list = lists.get(era.id) ?? [];

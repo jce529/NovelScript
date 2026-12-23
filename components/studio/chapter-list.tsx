@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import Link from 'next/link';
 import { GripVertical } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -43,6 +43,8 @@ function ChapterRow({ workId, chapter }: { workId: string; chapter: ChapterListI
 
 export function ChapterList({ workId, chapters }: { workId: string; chapters: ChapterListItem[] }) {
   const [items, setItems] = useState(chapters);
+  // Stable SSR/hydration id for dnd-kit's aria-describedby (its own counter differs between server and client).
+  const dndId = useId();
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
@@ -50,6 +52,7 @@ export function ChapterList({ workId, chapters }: { workId: string; chapters: Ch
 
   return (
     <DndContext
+      id={dndId}
       sensors={sensors}
       collisionDetection={closestCenter}
       onDragEnd={({ active, over }) => {
