@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Overview
 status: executing
-stopped_at: 출시 범위 33개 phase 중 32개 완료. 남은 것은 Phase 20(휴대폰 실기기 확인). 0070까지 공유 DB 적용, 0051은 적용하지 않음(0070이 대체)
+stopped_at: 출시 범위 33개 phase 중 32개 완료. 남은 것은 Phase 20(Android 확인 끝, iPhone 확인 여부 결정). 0070까지 공유 DB 적용, 0051은 적용하지 않음(0070이 대체)
 last_updated: "2026-12-24T00:00:00.000Z"
 last_activity: 2026-12-24
 progress:
@@ -21,16 +21,17 @@ progress:
 See: .planning/PROJECT.md (updated 2026-08-25)
 
 **Core value:** 작가가 이 IDE로 실제로 반복해서 집필하고, 독자가 그 결과물에 몰입해서 완독·연독한다 — 창작과 소비 양쪽 루프가 동시에 성립해야 의미가 있다.
-**Current focus:** 출시 전 사람 확인 1건(Phase 20 휴대폰)과 출시 게이트(LEGAL-01~04, 배포·도메인, Toss 가맹)
+**Current focus:** 출시 전 사람 확인 1건(Phase 20 iPhone Safari)과 출시 게이트(LEGAL-01~04, 배포·도메인, Toss 가맹)
 
 ## Current Position
 
 Phase: 20 (사람 확인 대기) — 나머지 출시 범위 phase는 모두 완료, 33~38은 v1.2
 Plan: 실행 중인 plan 없음
-Status: Executing — 20은 실기기 확인 전
+Status: Executing — 20은 Android Chrome 확인 끝, iPhone Safari 미확인
+**2026-12-24 Phase 20 Android 확인:** 사용자가 휴대폰으로 뷰어와 스튜디오를 확인했다(`20-UAT.md`). 하단 탭 아래 빈 공간, 설정집·회차 탭에서 하단 탭이 눌리지 않는 문제를 고치고, 모바일 폴더 메뉴와 꾹 눌러 끌어 옮기기를 추가했다(`dea7c09`). 16 BUG-01·03~06·09 닫음.
 **2026-12-24 Phase 24 완료:** 사용자가 Supabase 메일 템플릿을 바꾼 뒤 가입·재설정 링크를 실제 메일로 확인했고 24 BUG-01을 닫음(`fixed/24-01`). 새 링크 뒤 비밀번호 저장은 일회용 DB로 확인. 배포할 때 Supabase Site URL을 실제 도메인으로 바꿔야 한다.
 **2026-12-23 정리:** 0070(미인증 계정의 유료 발행을 DB에서 차단)을 일회용 DB 8/8 뒤 공유 DB에 적용. 0051은 적용하지 않는다(`complete_chapter`가 0052·0053보다 옛 버전). 버그 세션 3개 병합(`2f47364`): 02 BUG-05·06은 사용자 확인 후 닫음(`fixed/02-05`·`02-06`), 09 BUG-02는 동의 없는 서비스 키 대체를 막았고 동의 카드 화면 확인만 남음. 이미 해결돼 있던 09 BUG-03·05 BUG-01 문서도 닫음. 병합 후 단위 4,703건·타입·린트 통과. 사용자 결정: 미인증 계정도 화면용 조회수에는 포함, 키 삭제·무효는 같은 안내, 08 BUG-04 단계 B는 사용 기록이 쌓인 뒤.
-**열린 버그:** 08 BUG-04(보류), 09 BUG-02(화면 확인), 16 BUG-01~06(휴대폰 확인, Phase 20).
+**열린 버그:** 08 BUG-04(보류), 09 BUG-02(화면 확인), 16 BUG-02(AI 실패 뒤 다시 시도 화면 확인).
 **2026-12-23 Phase 6·15 완료(사용자 승인):** 2026-12-22에 끝난 확인 결과가 상태 문서에 빠져 있던 것을 반영했다. 6은 구매·연타·정산 브라우저 확인과 동시 구매 6/6(대여·정주행은 Phase 33). 15는 저장 모달·재생성·race UAT 통과, Jev 자동 계획은 활성화 조건 전이라 꺼 둔 채 완료. PAY-01·PAY-03·MCP-01 체크박스도 추적표와 맞춤.
 **2026-12-22 Phase 17 완료(사용자 승인):** 공유 DB에서 잔여 UAT(M3·M6·M10·M11·M13)를 확인하고 15 BUG-07·BUG-11을 닫음(`fixed/15-11`·`15-10`). 타입체크·린트 0건, 단위 4,653건 통과. 전체 DB 테스트 839건 중 824 통과·4 skip·11 실패. 실패 11건은 모두 원인을 확인했고 제품 결함은 0건(시간 제한 8, 일회용 DB의 함수 상태 2, 낡은 테스트 1 → 수정). 휴대폰 확인(파일 선택·터치 이동)은 Phase 20, 성공률 관측은 Phase 8 BUG-04 단계 B.
 **2026-12-22 Phase 16 완료(사용자 승인):** 16-03 통합 확인(공유 DB + next dev 3000)에서 찾은 BUG-07(배치 드롭 위치)·BUG-08(같은 문서 다시 누르기, 트리 id 중복)을 고치고 닫음(`fixed/16-07`·`16-08`, `2fdf844`). 사용자 요청으로 폴더 영역 전체를 놓는 자리로 바꾸고(배치 트리·사이드바 공통 `components/studio/drop-region.ts`), 사이드바 리뷰 큐를 계정 폴더 아래로 옮김(`6d5a058`). STUDIO-04는 계정·설정 페이지까지 에뮬레이션으로 충족. 실제 휴대폰 확인(터치 드래그·키보드·안전 영역, BUG-01~06의 기기 확인)은 Phase 20. 관찰: 회차 목록 페이지에 dnd-kit `aria-describedby` 하이드레이션 경고(2026-12-23 수정, `fixed/02-06`).
@@ -102,7 +103,7 @@ Last activity: 2026-12-23 — 0070 공유 DB 적용, 버그 세션 3개 병합, 
 
 **부족한 부분·다음 할 일 점검:** `.planning/gaps/2026-10-04-gap-analysis.md` (우선순위·공백·법무 게이트 정리)
 
-사람 확인 대기(2026-12-24): Phase 20 휴대폰 실기기. 이전 목록(Phase 5·6·12~15·17·24)은 모두 완료됐다.
+사람 확인 대기(2026-12-24): Phase 20 iPhone Safari(Android는 확인 끝). 이전 목록(Phase 5·6·12~15·17·24)은 모두 완료됐다.
 
 > **progress 카운터 기준 (2026-10-19 실측 정정):** `completed_phases`는 ROADMAP에서 `[x]`인 6개(1, 2, 04.1, 8, 9, 15; 2026-10-12 청사진 재판정으로 2,3,4,6,7,10,16 완료 취소 후 Phase 2는 2026-10-19 검증 통과로 복구), `completed_plans`는 SUMMARY.md가 있는 GSD plan 135/145다(`find .planning/phases -name '[0-9]*-[0-9]*-SUMMARY.md'`). Phase 6은 GSD 밖에서 구현돼 plan 카운트에 없고, Phase 16은 16-01·02가 GSD로 실행됐다. `[x]`는 "코드 완료"일 수 있고 검증 상태는 ROADMAP Progress 표 Status 열에 따로 적는다 (Phase 15는 활성화 차단, Phase 6·16은 live 검증 대기).
 
@@ -237,7 +238,7 @@ Recent decisions affecting current work:
 ## Session Continuity
 
 Last session: 2026-12-24
-Stopped at: Phase 24 완료. 다음: Phase 20 휴대폰 확인 → 출시 게이트(배포 시 Supabase Site URL 변경 포함)
+Stopped at: Phase 20 Android 확인·수정 완료. 다음: iPhone 확인 여부 결정 → 출시 게이트(배포 시 Supabase Site URL 변경 포함)
 이전 Next (기록용, 2026-12-14: Phase 22·23·29·출시 전 수정 master 병합 — 공개 범위 남은 것 25·30~32·Phase 6 재개분; Phase 22 경계 버그 수정 대기; 2026-12-13 출시 로드맵 갱신 `.planning/gaps/2026-11-05-launch-roadmap.md`): **Stage 1 진행 중** — 세션 `phase22-library`(22 plan→실행)·`phase23-ranking`(23 plan→실행)·`phase29-comments`(29 실행, 다른 기기 미푸시 작업 없음을 사용자가 확인)·`prelaunch-fixes`(토큰 환산값 10→7·5.14 덮어쓰기). 법무 자문·Toss 가맹 심사는 사용자가 나중으로 미룸. 다음: 25 본인 확인(0051 보류 해제 전제)·30~32 작가 허브, 공유 DB 0056~0060, 배포 환경·운영 안정성, 사람 검증 일괄. 이전 Next(2026-10-04 정정): 열린 일은 `.planning/gaps/2026-10-04-gap-analysis.md` §0 우선순위를 따른다.
 
   - **v1.1:** Phase 11 코드 완료(11-01~07), 11-08 Task 2 브라우저 UAT 6건 대기(`11-VERIFICATION.md`). Phase 8 BUG-04(사고·본문 몫 분리) 정책은 2026-10-08 결정 완료(후보 4, Gemini만·BYOK 제외, `T` 기본값은 관측 후)라 실행을 막지 않는다. Phase 12는 research-phase 필수. Phase 17은 `/gsd:plan-phase 17`.
