@@ -67,6 +67,8 @@ export async function loadWalletOrders(
         balance,
         now,
       );
+      // Nothing left to give back once the tokens are spent. An unreadable balance (null) keeps the button.
+      const refundable = quote && (balance === null || quote.suggestedKrw > 0) ? quote.kind : null;
       rows.push({
         orderId: r.order_id,
         amountKrw,
@@ -75,7 +77,7 @@ export async function loadWalletOrders(
         status: canceledKrw >= amountKrw ? 'canceled' : pending ? 'refund_requested' : canceledKrw > 0 ? 'partial_canceled' : 'done',
         canceledKrw,
         reclaimedTokens,
-        refund: pending ? null : (quote?.kind ?? null),
+        refund: pending ? null : refundable,
         rejectedNote: request?.status === 'rejected' ? request.response_note : null,
       });
     }
