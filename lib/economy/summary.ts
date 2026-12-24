@@ -19,6 +19,8 @@ export type EconomySummary = {
 
 export const CONTENT_SALE_REFERENCE_TYPE = 'CONTENT_SALE';
 export const CONTENT_ORDER_REFERENCE_TYPE = 'CONTENT_ORDER';
+/** Tokens returned to a buyer of a blinded chapter (0074). Not netted against spend. */
+export const CONTENT_REFUND_REFERENCE_TYPE = 'CONTENT_REFUND';
 /** Ledger reference types that count as spend (D-05). Add image generation here when it exists. */
 export const SPEND_REFERENCE_TYPES = [AI_GENERATION_REFERENCE_TYPE, CONTENT_ORDER_REFERENCE_TYPE] as const;
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;

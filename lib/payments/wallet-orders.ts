@@ -1,7 +1,8 @@
 import 'server-only';
 
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { WalletOrder } from '@/components/settings/wallet-summary';
+import type { WalletContentRefund, WalletOrder } from '@/components/settings/wallet-summary';
+import { chapterLabel } from './format';
 import { quoteRefund } from './refund-policy';
 
 type OrderRow = {
@@ -84,6 +85,27 @@ export async function loadWalletOrders(
       }
     }
     return rows.sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, LIMIT);
+  } catch {
+    return null;
+  }
+}
+
+/** Own refunded chapters, newest first (0074, RLS select_own). null = load failure. */
+export async function loadContentRefunds(supabase: SupabaseClient, userId: string): Promise<WalletContentRefund[] | null> {
+  try {
+    const { data, error } = await supabase
+      .from('content_refunds')
+      .select('id, work_title, chapter_title, chapter_number, tokens, created_at')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(LIMIT);
+    if (error) return null;
+    return (data ?? []).map((r) => ({
+      id: String(r.id),
+      title: `${r.work_title} · ${chapterLabel(Number(r.chapter_number), r.chapter_title)}`,
+      tokens: Number(r.tokens),
+      at: String(r.created_at),
+    }));
   } catch {
     return null;
   }

@@ -11,3 +11,7 @@ export function formatWalletDate(iso: string): string {
   const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
   return `${get('month')}/${get('day')} ${get('hour') === '24' ? '00' : get('hour')}:${get('minute')}`;
 }
+
+export function chapterLabel(number: number, title: string | null): string {
+  return title ? `${number}화 ${title}` : `${number}화`;
+}

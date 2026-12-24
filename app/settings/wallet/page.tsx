@@ -1,6 +1,6 @@
 import { WalletSummary } from '@/components/settings/wallet-summary';
 import { getEconomySummary } from '@/lib/economy/summary';
-import { loadWalletOrders } from '@/lib/payments/wallet-orders';
+import { loadContentRefunds, loadWalletOrders } from '@/lib/payments/wallet-orders';
 import { getSettingsViewer } from '@/lib/settings/viewer';
 
 export const metadata = { title: '지갑 · 설정' };
@@ -15,7 +15,10 @@ export default async function SettingsWalletPage() {
       ? getEconomySummary(supabase, { userId: user.id, period: 'all' }).catch(() => empty)
       : Promise.resolve(empty),
   ]);
-  const orders = await loadWalletOrders(supabase, user.id, month.balance);
+  const [orders, contentRefunds] = await Promise.all([
+    loadWalletOrders(supabase, user.id, month.balance),
+    loadContentRefunds(supabase, user.id),
+  ]);
 
   return (
     <WalletSummary
@@ -24,6 +27,7 @@ export default async function SettingsWalletPage() {
       spendThisMonth={month.spendThisPeriod}
       authorCreditTotal={all.authorCreditThisPeriod}
       orders={orders}
+      contentRefunds={contentRefunds}
     />
   );
 }

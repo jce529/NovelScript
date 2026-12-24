@@ -134,3 +134,17 @@ describe('recent payments', () => {
     expect(formatWalletDate('2026-12-10T15:00:00Z')).toBe('12/11 00:00');
   });
 });
+
+describe('refunded chapters', () => {
+  it('card is absent when empty and lists the returned tokens otherwise', () => {
+    expect(render()).not.toContain('회차 환불');
+    const html = render({ contentRefunds: [{ id: 'r1', title: '달빛 연대기 · 12화 폭풍 전야', tokens: 3, at: '2026-12-24T11:10:00Z' }] });
+    expect(html).toContain('달빛 연대기 · 12화 폭풍 전야');
+    expect(html).toContain('+3 토큰');
+    expect(html).toContain('12/24 20:10');
+  });
+
+  it('a load failure is shown, not hidden', () => {
+    expect(render({ contentRefunds: null })).toContain('환불 내역을 불러오지 못했어요.');
+  });
+});
