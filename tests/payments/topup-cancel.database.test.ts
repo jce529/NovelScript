@@ -1,5 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import type { AdminAuthDeps } from '../../lib/admin/auth';
+import { checkTossCancel, loadRefundQueue, rejectRefundRequest } from '../../lib/admin/refunds';
+import { loadWalletOrders } from '../../lib/payments/wallet-orders';
 import { adminClient, createTestUser, deleteTestUserStrict, pgPool, signedInClient } from '../helpers/db';
 
 // Real SQL proof of 0071 (BUG-02). Runs only where 0071 is applied: the disposable DB.
@@ -154,5 +157,66 @@ describe.skipIf(!process.env.SUPABASE_DB_URL || !process.env.SUPABASE_SERVICE_RO
     expect((await mine.from('payment_refund_requests').insert({ order_id: id, user_id: user.id })).error).not.toBeNull();
     expect((await mine.rpc('settle_topup_order', { p_order_id: id, p_canceled_amount_krw: 0 })).error).not.toBeNull();
     expect((await mine.rpc('request_topup_refund', { p_user_id: user.id, p_order_id: id, p_reason: '' })).error).not.toBeNull();
+  });
+
+  describe('operator commands and screens data', () => {
+    const realFetch = globalThis.fetch;
+    afterEach(() => vi.unstubAllGlobals());
+    /** Session and membership are faked: admin_users history is immutable, so a test must not add to it. */
+    const as = (id: string): AdminAuthDeps => ({
+      getSessionClient: async () =>
+        ({ auth: { getUser: async () => ({ data: { user: { id } }, error: null }) } }) as never,
+      getAdminClient: () => {
+        const admin = adminClient();
+        const from = admin.from.bind(admin);
+        const membership = { select: () => membership, eq: () => membership, is: () => membership,
+          maybeSingle: async () => ({ data: id === other.id ? { id: 'membership' } : null, error: null }) };
+        admin.from = ((table: string) => (table === 'admin_users' ? membership : from(table))) as typeof admin.from;
+        return admin;
+      },
+    });
+    async function requested() {
+      const id = await newOrder();
+      await settle(id, 0);
+      const { data, error } = await adminClient().rpc('request_topup_refund', { p_user_id: user.id, p_order_id: id, p_reason: '실수' });
+      expect(error).toBeNull();
+      return { id, requestId: data as string };
+    }
+    it('queue shows the request with a quote; rejecting needs an admin, happens once and reaches the wallet', async () => {
+      const { id, requestId } = await requested();
+      const item = (await loadRefundQueue(adminClient())).requests.find((r) => r.id === requestId);
+      expect(item).toMatchObject({ orderId: id, reason: '실수', balance: 550, quote: { kind: 'full', suggestedKrw: 5000 } });
+
+      const mine = await signedInClient(user);
+      const row = async () => (await loadWalletOrders(mine, user.id, 550))?.find((o) => o.orderId === id);
+      expect(await row()).toMatchObject({ status: 'refund_requested', refund: null });
+
+      const input = { requestId, note: ' 이미 사용했어요. ' };
+      expect(await rejectRefundRequest(input, as(user.id))).toEqual({ ok: false, error: 'not_found' });
+      expect(await rejectRefundRequest({ requestId, note: '  ' }, as(other.id))).toEqual({ ok: false, error: 'validation_failed' });
+      expect(await rejectRefundRequest(input, as(other.id))).toEqual({ ok: true, data: null });
+      expect(await rejectRefundRequest(input, as(other.id))).toEqual({ ok: false, error: 'conflict' });
+      expect(await row()).toMatchObject({ status: 'done', refund: 'full', rejectedNote: '이미 사용했어요.' });
+    });
+
+    it('checking Toss settles a cancel whose webhook never came; spent tokens show up as a shortfall', async () => {
+      const { id } = await requested();
+      await setBalance(100);
+      process.env.TOSS_SECRET_KEY = 'test_sk_unit_only';
+      const tossCalls: string[] = [];
+      vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+        if (!url.startsWith('https://api.tosspayments.com/')) return realFetch(input, init);
+        tossCalls.push(`${init?.method} ${url}`);
+        return new Response(JSON.stringify({ orderId: id, status: 'CANCELED', totalAmount: 5000, balanceAmount: 0 }));
+      });
+      expect(await checkTossCancel({ orderId: id }, as(user.id))).toEqual({ ok: false, error: 'not_found' });
+      expect(tossCalls).toEqual([]);
+      expect(await checkTossCancel({ orderId: id }, as(other.id))).toEqual({ ok: true, data: { canceledAmountKrw: 5000 } });
+      expect(tossCalls).toEqual([`GET https://api.tosspayments.com/v1/payments/orders/${id}`]); // read only
+      const queue = await loadRefundQueue(adminClient());
+      expect(queue.requests.some((r) => r.orderId === id)).toBe(false);
+      expect(queue.shortfalls.find((o) => o.orderId === id)).toMatchObject({ canceledAmountKrw: 5000, shortfallTokens: 450 });
+    });
   });
 });

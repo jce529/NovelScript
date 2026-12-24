@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/components/settings/refund-request-button', () => ({
-  RefundRequestButton: ({ kind }: { kind: string }) => `REFUND_${kind}`,
+  RefundRequestButton: ({ kind, tokenAmount, amountKrw }: { kind: string; tokenAmount: number; amountKrw: number }) =>
+    `REFUND_${kind}_${tokenAmount}_${amountKrw}`,
 }));
 vi.mock('@/components/settings/wallet-topup-button', () => ({
   WalletTopupButton: () => 'TOPUP_BUTTON',
@@ -121,7 +122,7 @@ describe('recent payments', () => {
     const partial = render({ orders: [{ ...row, orderId: 'a', status: 'partial_canceled', canceledKrw: 2000, reclaimedTokens: 220, refund: 'review' }] });
     expect(partial).toContain('2,000원 취소 · 220토큰 회수');
     expect(partial).toContain('부분 취소');
-    expect(partial).toContain('REFUND_review');
+    expect(partial).toContain('REFUND_review_330_3000');
     const pending = render({ orders: [{ ...row, orderId: 'b', status: 'refund_requested', refund: null }] });
     expect(pending).toContain('환불 검토 중');
     expect(pending).not.toContain('REFUND_');

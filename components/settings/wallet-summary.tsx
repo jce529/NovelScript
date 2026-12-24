@@ -69,7 +69,12 @@ function OrderRow({ order: o }: { order: WalletOrder }) {
         <span className="text-sm font-medium tabular-nums">{num(o.amountKrw)}원</span>
         <Badge variant={o.status === 'done' ? 'secondary' : 'outline'}>{STATUS_LABEL[o.status]}</Badge>
         {o.refund ? (
-          <RefundRequestButton orderId={o.orderId} tokenAmount={o.tokenAmount} amountKrw={o.amountKrw} kind={o.refund} />
+          <RefundRequestButton
+            orderId={o.orderId}
+            tokenAmount={o.tokenAmount - (o.reclaimedTokens ?? 0)}
+            amountKrw={o.amountKrw - (o.canceledKrw ?? 0)}
+            kind={o.refund}
+          />
         ) : null}
       </div>
     </li>
