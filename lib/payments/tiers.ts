@@ -13,6 +13,8 @@ export type TopupTier = {
 };
 
 export const TOPUP_REFERENCE_TYPE = 'toss_topup' as const;
+/** Negative rows written by settle_topup_order (0071) when a top-up is canceled in Toss. */
+export const TOPUP_REFUND_REFERENCE_TYPE = 'toss_refund' as const;
 
 export const TOPUP_TIER_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 

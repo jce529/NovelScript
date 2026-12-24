@@ -65,6 +65,7 @@ No other `createAdminClient()` write exists outside `lib/admin` / `app/admin`. R
 - Login, logout (`lib/auth/actions.ts` `signOutAction`) and email completion. These are auth schema operations, not app tables.
 - `acknowledge_warning(sanction_id)`: only the recipient can call it, it is idempotent, and it writes only `warning_acknowledgements` (D-09). D "lets a suspended recipient acknowledge a warning…"
 - Account self-deletion (see above).
+- Top-up refund request (`lib/payments/refund-actions.ts`): suspended users may still ask. It only inserts a `payment_refund_requests` row for the caller's own order; no tokens move.
 
 ## AI generation racing a suspension
 

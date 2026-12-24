@@ -26,7 +26,7 @@ describe('Toss webhook credits a verified DONE payment', () => {
     vi.restoreAllMocks();
   });
 
-  it('credits the stored order snapshot through apply_wallet_delta exactly once', async () => {
+  it('credits the stored order snapshot through settle_topup_order exactly once', async () => {
     const order = fakeWebhookDb.seedOrder();
     const fetchMock = installTossFetch({ body: tossPayment() });
 
@@ -38,14 +38,8 @@ describe('Toss webhook credits a verified DONE payment', () => {
     expect(init.method).toBe('GET');
     expect(fakeWebhookDb.state.rpcCalls).toEqual([
       {
-        fn: 'apply_wallet_delta',
-        args: {
-          p_wallet_id: order.user_id,
-          p_delta: 300,
-          p_reference_type: 'toss_topup',
-          p_reference_id: 'ns_order_123456',
-          p_reason: 'topup:t300',
-        },
+        fn: 'settle_topup_order',
+        args: { p_order_id: 'ns_order_123456', p_canceled_amount_krw: 0 },
       },
     ]);
     expect(fakeWebhookDb.state.ledger).toHaveLength(1);

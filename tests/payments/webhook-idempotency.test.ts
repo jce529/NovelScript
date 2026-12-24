@@ -60,21 +60,4 @@ describe('Toss webhook idempotency (mocked RPC boundary)', () => {
     expect(fakeWebhookDb.state.ledger).toHaveLength(0);
     expect(fakeWebhookDb.state.orders.get(order.order_id)?.credited_at).toBeNull();
   });
-
-  it('returns 500 when credited_at update fails; the Toss retry repairs it without extra credit', async () => {
-    const order = fakeWebhookDb.seedOrder();
-    installTossFetch({ body: tossPayment() });
-    fakeWebhookDb.state.failUpdate = 1;
-
-    const first = await POST(webhookRequest(webhookBody()));
-    expect(first.status).toBe(500);
-    expect(fakeWebhookDb.state.ledger).toHaveLength(1);
-    expect(fakeWebhookDb.state.orders.get(order.order_id)?.credited_at).toBeNull();
-
-    const retry = await POST(webhookRequest(webhookBody()));
-    expect(retry.status).toBe(200);
-    expect(fakeWebhookDb.state.ledger).toHaveLength(1);
-    expect(fakeWebhookDb.state.balances.get(order.user_id)).toBe(300);
-    expect(fakeWebhookDb.state.orders.get(order.order_id)?.credited_at).toEqual(expect.any(String));
-  });
 });

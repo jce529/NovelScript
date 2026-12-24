@@ -447,6 +447,7 @@ describe('/admin/search page loader and admin entry link', () => {
     expect(ADMIN_NAV_ITEMS).toEqual([
       { href: '/admin', label: '신고 관리' },
       { href: '/admin/search', label: '검색어 운영' },
+      { href: '/admin/refunds', label: '환불' },
     ]);
   });
 

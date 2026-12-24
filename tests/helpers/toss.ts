@@ -6,9 +6,9 @@ import { vi } from 'vitest';
  * - `tossPayment()` builds a Toss `GET /v1/payments/orders/{orderId}` response body.
  * - `installTossFetch()` stubs global fetch so lib/payments/toss.ts runs for real against it.
  * - `fakeWebhookDb` is an in-memory stand-in for the service-role Supabase client: the
- *   payment_orders table plus an `apply_wallet_delta` RPC that mirrors the real function's
- *   unique(wallet_id, reference_type, reference_id) idempotency. Real locking/uniqueness under
- *   independent sessions is proven only by the opt-in live-DB suite (05-07 Task 1).
+ *   payment_orders table plus a `settle_topup_order` RPC that mirrors 0071 (credit once, then
+ *   reclaim the canceled share down to a zero balance). Real locking/uniqueness under
+ *   independent sessions is proven only by the opt-in live-DB suite (topup-cancel.database.test.ts).
  */
 
 export type FakeOrder = {
@@ -18,6 +18,9 @@ export type FakeOrder = {
   amount_krw: number;
   token_amount: number;
   credited_at: string | null;
+  canceled_amount_krw: number;
+  reclaimed_tokens: number;
+  reclaim_shortfall_tokens: number;
 };
 
 export type FakeLedgerRow = {
@@ -84,7 +87,6 @@ function createFakeWebhookDb() {
     rpcCalls: [] as Array<{ fn: string; args: Record<string, unknown> }>,
     failSelect: false,
     failRpc: false,
-    failUpdate: 0,
   };
 
   function reset() {
@@ -94,7 +96,6 @@ function createFakeWebhookDb() {
     state.rpcCalls.length = 0;
     state.failSelect = false;
     state.failRpc = false;
-    state.failUpdate = 0;
   }
 
   function seedOrder(order: Partial<FakeOrder> = {}): FakeOrder {
@@ -105,6 +106,9 @@ function createFakeWebhookDb() {
       amount_krw: 2850,
       token_amount: 300,
       credited_at: null,
+      canceled_amount_krw: 0,
+      reclaimed_tokens: 0,
+      reclaim_shortfall_tokens: 0,
       ...order,
     };
     state.orders.set(row.order_id, row);
@@ -125,6 +129,27 @@ function createFakeWebhookDb() {
     state.ledger.push({ wallet_id: walletId, delta, reference_type: referenceType, reference_id: referenceId, reason: String(args.p_reason) });
     state.balances.set(walletId, current + delta);
     return current + delta;
+  }
+
+  function settleTopupOrder(args: Record<string, unknown>) {
+    const order = state.orders.get(String(args.p_order_id))!;
+    const canceled = Math.max(order.canceled_amount_krw, Number(args.p_canceled_amount_krw));
+    let credited = order.credited_at !== null;
+    if (!credited && canceled < order.amount_krw) {
+      applyWalletDelta({ p_wallet_id: order.user_id, p_delta: order.token_amount, p_reference_type: 'toss_topup', p_reference_id: order.order_id, p_reason: `topup:${order.tier_id}` });
+      order.credited_at = new Date().toISOString();
+      credited = true;
+    }
+    const target = credited ? Math.floor((order.token_amount * canceled) / order.amount_krw) : 0;
+    const due = Math.max(target - order.reclaimed_tokens - order.reclaim_shortfall_tokens, 0);
+    const take = Math.min(state.balances.get(order.user_id) ?? 0, due);
+    if (take > 0) {
+      applyWalletDelta({ p_wallet_id: order.user_id, p_delta: -take, p_reference_type: 'toss_refund', p_reference_id: `${order.order_id}:${canceled}`, p_reason: `topup_cancel:${order.tier_id}` });
+    }
+    order.canceled_amount_krw = canceled;
+    order.reclaimed_tokens += take;
+    order.reclaim_shortfall_tokens += due - take;
+    return { credited, canceledAmountKrw: canceled, reclaimedNow: take, shortfallNow: due - take };
   }
 
   type Filter = { column: string; value: unknown; op: 'eq' | 'is' };
@@ -149,32 +174,6 @@ function createFakeWebhookDb() {
         };
         return builder;
       },
-      update(values: Partial<FakeOrder>) {
-        const filters: Filter[] = [];
-        const run = async () => {
-          await Promise.resolve();
-          if (state.failUpdate > 0) {
-            state.failUpdate -= 1;
-            return { data: null, error: { message: 'update failed' } };
-          }
-          for (const row of state.orders.values()) if (matches(row, filters)) Object.assign(row, values);
-          return { data: null, error: null };
-        };
-        const builder = {
-          eq(column: string, value: unknown) {
-            filters.push({ column, value, op: 'eq' });
-            return builder;
-          },
-          is(column: string, value: unknown) {
-            filters.push({ column, value, op: 'is' });
-            return builder;
-          },
-          then<T>(onFulfilled: (value: { data: null; error: { message: string } | null }) => T, onRejected?: (reason: unknown) => T) {
-            return run().then(onFulfilled, onRejected);
-          },
-        };
-        return builder;
-      },
     };
   }
 
@@ -187,9 +186,9 @@ function createFakeWebhookDb() {
       async rpc(fn: string, args: Record<string, unknown>) {
         await Promise.resolve();
         state.rpcCalls.push({ fn, args });
-        if (fn !== 'apply_wallet_delta') throw new Error(`unexpected rpc ${fn}`);
+        if (fn !== 'settle_topup_order') throw new Error(`unexpected rpc ${fn}`);
         if (state.failRpc) return { data: null, error: { message: 'rpc failed' } };
-        return { data: applyWalletDelta(args), error: null };
+        return { data: settleTopupOrder(args), error: null };
       },
     };
   }

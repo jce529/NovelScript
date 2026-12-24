@@ -2,10 +2,14 @@ import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { DASHBOARD_ROUTES, resolveDashboardLink, type DashboardRouteEntry } from '@/lib/studio/dashboard-routes';
 import { cn } from '@/lib/utils';
+import { formatWalletDate } from '@/lib/payments/format';
+import { RefundRequestButton } from './refund-request-button';
 import { WalletTopupButton } from './wallet-topup-button';
 
+export { formatWalletDate };
+
 export type WalletRole = 'reader' | 'writer';
-export type WalletOrderStatus = 'done' | 'failed';
+export type WalletOrderStatus = 'done' | 'failed' | 'refund_requested' | 'partial_canceled' | 'canceled';
 
 export interface WalletOrder {
   orderId: string;
@@ -14,6 +18,12 @@ export interface WalletOrder {
   /** ISO timestamp of the credit or failure. */
   at: string;
   status: WalletOrderStatus;
+  /** Canceled in Toss so far, and the tokens taken back for it. */
+  canceledKrw?: number;
+  reclaimedTokens?: number;
+  /** Set when a refund can be requested now. */
+  refund?: 'full' | 'review' | null;
+  rejectedNote?: string | null;
 }
 
 export interface WalletSummaryProps {
@@ -31,20 +41,40 @@ export interface WalletSummaryProps {
 const num = (n: number) => n.toLocaleString('ko-KR');
 const linkClass = cn(buttonVariants({ variant: 'outline' }), 'h-11 min-w-11 px-4');
 
-export function formatWalletDate(iso: string): string {
-  const parts = new Intl.DateTimeFormat('ko-KR', {
-    timeZone: 'Asia/Seoul',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  }).formatToParts(new Date(iso));
-  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
-  return `${get('month')}/${get('day')} ${get('hour') === '24' ? '00' : get('hour')}:${get('minute')}`;
-}
+const RECENT_COUNT = 3;
+const STATUS_LABEL: Record<WalletOrderStatus, string> = {
+  done: '완료',
+  failed: '실패 · 청구 안 됨',
+  refund_requested: '환불 검토 중',
+  partial_canceled: '부분 취소',
+  canceled: '취소됨',
+};
 
-const STATUS_LABEL: Record<WalletOrderStatus, string> = { done: '완료', failed: '실패 · 청구 안 됨' };
+function OrderRow({ order: o }: { order: WalletOrder }) {
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-2 py-3">
+      <div className="min-w-0">
+        <p className="text-sm font-medium">토큰 충전 {num(o.tokenAmount)}개</p>
+        <p className="text-sm text-muted-foreground">{formatWalletDate(o.at)} · 토스페이먼츠</p>
+        {o.canceledKrw ? (
+          <p className="text-sm text-muted-foreground">
+            {num(o.canceledKrw)}원 취소 · {num(o.reclaimedTokens ?? 0)}토큰 회수
+          </p>
+        ) : null}
+        {o.rejectedNote ? (
+          <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">환불 거절: {o.rejectedNote}</p>
+        ) : null}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-sm font-medium tabular-nums">{num(o.amountKrw)}원</span>
+        <Badge variant={o.status === 'done' ? 'secondary' : 'outline'}>{STATUS_LABEL[o.status]}</Badge>
+        {o.refund ? (
+          <RefundRequestButton orderId={o.orderId} tokenAmount={o.tokenAmount} amountKrw={o.amountKrw} kind={o.refund} />
+        ) : null}
+      </div>
+    </li>
+  );
+}
 
 function Stat({ label, value, note, id }: { label: string; value: number | null; note?: string; id: string }) {
   return (
@@ -120,20 +150,23 @@ export function WalletSummary({ role, balance, spendThisMonth, authorCreditTotal
             <WalletTopupButton variant="outline" />
           </div>
         ) : (
-          <ul className="mt-4 divide-y">
-            {orders.slice(0, 3).map((o) => (
-              <li key={o.orderId} className="flex flex-wrap items-center justify-between gap-2 py-3">
-                <div className="min-w-0">
-                  <p className="text-sm font-medium">토큰 충전 {num(o.tokenAmount)}개</p>
-                  <p className="text-sm text-muted-foreground">{formatWalletDate(o.at)} · 토스페이먼츠</p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-medium tabular-nums">{num(o.amountKrw)}원</span>
-                  <Badge variant={o.status === 'done' ? 'secondary' : 'outline'}>{STATUS_LABEL[o.status]}</Badge>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="mt-4 divide-y">
+              {orders.slice(0, RECENT_COUNT).map((o) => (
+                <OrderRow key={o.orderId} order={o} />
+              ))}
+            </ul>
+            {orders.length > RECENT_COUNT ? (
+              <details className="border-t">
+                <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">이전 결제 보기</summary>
+                <ul className="divide-y">
+                  {orders.slice(RECENT_COUNT).map((o) => (
+                    <OrderRow key={o.orderId} order={o} />
+                  ))}
+                </ul>
+              </details>
+            ) : null}
+          </>
         )}
         <div className="mt-4 border-t pt-4">
           <div className="flex flex-wrap items-center gap-2">
@@ -142,7 +175,11 @@ export function WalletSummary({ role, balance, spendThisMonth, authorCreditTotal
             </button>
             <Badge variant="secondary">준비 중</Badge>
           </div>
-          <p className="mt-2 text-sm text-muted-foreground">영수증 확인과 환불 요청은 준비 중이에요.</p>
+          <h3 className="mt-4 text-sm font-medium">환불 안내</h3>
+          <p className="mt-1 text-sm text-muted-foreground">
+            결제 후 7일 안에 충전한 토큰을 쓰지 않았다면 전액 환불해 드려요. 7일이 지났거나 일부를 썼다면 요청을 확인한 뒤
+            알려 드려요. 환불하면 취소 금액만큼 토큰이 회수돼요.
+          </p>
         </div>
       </section>
     </>

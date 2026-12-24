@@ -11,6 +11,7 @@ import { usePathname } from 'next/navigation';
 export const ADMIN_NAV_ITEMS = [
   { href: '/admin', label: '신고 관리' },
   { href: '/admin/search', label: '검색어 운영' },
+  { href: '/admin/refunds', label: '환불' },
 ] as const;
 
 /** `/admin` is active only on the queue page itself; deeper routes match by prefix. */

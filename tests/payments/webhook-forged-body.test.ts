@@ -43,7 +43,8 @@ describe('Toss webhook ignores forged body fields', () => {
 
     expect(response.status).toBe(200);
     expect(fakeWebhookDb.state.rpcCalls).toHaveLength(1);
-    expect(fakeWebhookDb.state.rpcCalls[0].args).toMatchObject({ p_wallet_id: order.user_id, p_delta: 300, p_reason: 'topup:t300' });
+    expect(fakeWebhookDb.state.rpcCalls[0].args).toEqual({ p_order_id: order.order_id, p_canceled_amount_krw: 0 });
+    expect(fakeWebhookDb.state.ledger).toEqual([expect.objectContaining({ wallet_id: order.user_id, delta: 300, reason: 'topup:t300' })]);
   });
 
   it('refuses credit when the Toss totalAmount differs from the stored amount', async () => {

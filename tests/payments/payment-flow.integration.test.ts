@@ -25,7 +25,19 @@ vi.mock('@/lib/supabase/server', () => ({
 
 vi.mock('@/lib/supabase/admin', () => ({
   createAdminClient: () => ({
-    rpc: (name: string, args: Record<string, unknown>) => world.ledgerClient!.rpc(name, args),
+    // settle_topup_order (0071) reduced to its credit half; cancels are covered in topup-cancel tests.
+    rpc: async (name: string, args: Record<string, unknown>) => {
+      if (name !== 'settle_topup_order') return world.ledgerClient!.rpc(name, args);
+      const order = world.orders.get(args.p_order_id as string)!;
+      if (order.credited_at) return { data: { credited: true, canceledAmountKrw: 0, reclaimedNow: 0, shortfallNow: 0 }, error: null };
+      const credited = (await world.ledgerClient!.rpc('apply_wallet_delta', {
+        p_wallet_id: order.user_id, p_delta: order.token_amount, p_reference_type: 'toss_topup',
+        p_reference_id: order.order_id, p_reason: `topup:${order.tier_id}`,
+      })) as { error: unknown };
+      if (credited.error) return { data: null, error: credited.error };
+      order.credited_at ??= new Date().toISOString();
+      return { data: { credited: true, canceledAmountKrw: 0, reclaimedNow: 0, shortfallNow: 0 }, error: null };
+    },
     from: (table: string) => {
       if (table === 'payment_topup_tiers') return tierQuery();
       if (table === 'payment_orders') return orderQuery();
