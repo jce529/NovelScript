@@ -248,3 +248,29 @@ describe('setLibraryReadingHidden', () => {
     expect(JSON.stringify(res)).not.toContain('exploded');
   });
 });
+
+describe('공개가 중단된 소장 회차 (06 BUG-02)', () => {
+  const kept = (extra: Row = {}) => ({
+    work_id: 'a', work_title: 'A', cover_image_url: null, work_hidden: false, work_blinded: false, chapter_id: 'a2',
+    title: '둘째', order_index: 1, price_tier: 30, view_count: 0, blinded: false, blind_reason: null, ...extra,
+  });
+  const load = (retained: Row[]) => {
+    const progress = withWorks([rp('a', 'a2', '2026-01-01T00:00:00Z')], [work('a', 'A')]);
+    const chapters = [ch('a1', 'a', 0), ch('a3', 'a', 2)];
+    return listLibraryReading(
+      fakeSupabase({ reading_progress: progress, chapters }, (fn) => (fn === 'list_retained_chapters' ? retained : null)) as never,
+      { userId: U });
+  };
+
+  it('이어 읽을 수 있고 중간 회차를 완독으로 세지 않는다', async () => {
+    expect((await load([kept()])).items[0]).toMatchObject({
+      unavailable: false, chapterNumber: 2, totalChapters: 3, progressPercent: 67, completed: false,
+      readHref: '/works/a/chapters/a2',
+    });
+  });
+  it('소장하지 않았거나 블라인드면 볼 수 없음', async () => {
+    for (const retained of [[], [kept({ blinded: true })]]) {
+      expect((await load(retained)).items[0]).toMatchObject({ unavailable: true, readHref: null });
+    }
+  });
+});

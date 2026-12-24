@@ -90,11 +90,13 @@ export async function listLibraryReading(
   const readOrder = new Map<string, number>();
   for (const c of (readRes.data ?? []) as ChapterRow[]) readOrder.set(c.id, c.order_index);
 
-  // 06 BUG-02: 공개가 중단됐어도 소장한 회차는 이어 읽을 수 있다(총 회차 수에는 넣지 않는다).
+  // 06 BUG-02: 공개가 중단됐어도 소장한 회차는 이어 읽을 수 있다. 독자가 볼 수 있는 회차이므로
+  // 총 회차 수에도 넣는다(빼면 중간 회차가 완독으로 계산된다).
   const retainedIds = new Set<string>();
   for (const r of retained) {
-    if (r.blinded) continue;
+    if (r.blinded || publicIds.has(r.chapterId)) continue;
     retainedIds.add(r.chapterId);
+    publicCount.set(r.workId, (publicCount.get(r.workId) ?? 0) + 1);
     readOrder.set(r.chapterId, r.orderIndex);
   }
 
