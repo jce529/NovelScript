@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
+import { SUPPORT_PATH } from '@/lib/legal/routes';
 import { LINK_TOAST_COPY, readLinkResult, stripLinkResult } from '@/lib/auth/identity-link';
 
 /**
@@ -29,7 +30,7 @@ export function LinkResultToast({ verified }: { verified: boolean }) {
     handled.current = true;
     if (result.toast === 'linked') toast.success(LINK_TOAST_COPY.linked, { duration: 4000 });
     else if (result.toast === 'cancelled') toast(LINK_TOAST_COPY.cancelled);
-    else if (result.toast === 'failed') toast.error(LINK_TOAST_COPY.failed);
+    else if (result.toast === 'failed') toast.error(LINK_TOAST_COPY.failed, { action: { label: '고객센터', onClick: () => router.push(SUPPORT_PATH) } });
     const query = params.toString();
     const cleaned = stripLinkResult(`${pathname}${query ? `?${query}` : ''}${window.location.hash}`);
     router.replace(cleaned, { scroll: false });

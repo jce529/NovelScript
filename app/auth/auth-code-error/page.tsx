@@ -7,7 +7,7 @@ export default async function AuthCodeErrorPage({ searchParams }: { searchParams
   const { reason, flow } = await searchParams;
   const view = mailLinkErrorView(reason, flow);
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center">
+    <main className="flex flex-1 flex-col items-center justify-center gap-4 py-12 px-4 text-center">
       <h1 className="text-xl font-semibold">{view.title}</h1>
       <p className="max-w-sm text-sm break-keep text-muted-foreground">{view.body}</p>
       {view.links.map((link) => (

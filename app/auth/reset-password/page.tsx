@@ -9,7 +9,7 @@ export default async function ResetPasswordPage() {
   if (!data.user) redirect('/auth/forgot-password');
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4">
+    <main className="flex flex-1 flex-col items-center justify-center gap-4 py-12">
       <h1 className="text-xl font-semibold">새 비밀번호 설정</h1>
       <ResetPasswordForm />
     </main>

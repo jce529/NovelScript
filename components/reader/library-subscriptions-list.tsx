@@ -4,6 +4,7 @@ import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
+import { SupportText } from '@/components/legal/support-text';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { toggleLibraryAuthorNotifyAction, toggleLibraryWorkNotifyAction } from '@/app/library/actions';
@@ -149,7 +150,7 @@ function InlineAlert({ message }: { message: string | null }) {
       className="rounded-md border border-border px-2 py-1 text-xs leading-[1.5] font-normal text-foreground"
       data-slot="notify-alert"
     >
-      {message}
+      <SupportText>{message}</SupportText>
     </p>
   );
 }

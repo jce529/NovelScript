@@ -16,7 +16,7 @@ export default async function ConfirmMailLinkPage({ searchParams }: { searchPara
 
   const recovery = link.type === 'recovery';
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4">
+    <main className="flex flex-1 flex-col items-center justify-center gap-4 py-12">
       <h1 className="text-xl font-semibold">{recovery ? '비밀번호 재설정' : '이메일 인증'}</h1>
       <p className="text-sm text-muted-foreground">
         {recovery ? '버튼을 누르면 새 비밀번호를 정할 수 있어요.' : '버튼을 누르면 인증이 끝나고 로그인돼요.'}

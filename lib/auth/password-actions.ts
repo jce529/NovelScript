@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { isAccountActive, softDeleteAccount } from '@/lib/auth/account';
 import { safeReturnPath } from '@/lib/auth/redirect';
+import { pathAfterLogin } from '@/lib/legal/consent';
 import {
   isDuplicateSignup,
   mapAuthError,
@@ -46,7 +47,7 @@ export async function signInWithPasswordAction(_prev: AuthFormState, formData: F
     redirect('/login?error=account_deleted');
   }
 
-  redirect(next);
+  redirect(await pathAfterLogin(supabase, data.user.id, next));
 }
 
 export async function signUpWithPasswordAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
@@ -67,7 +68,7 @@ export async function signUpWithPasswordAction(_prev: AuthFormState, formData: F
   if (isDuplicateSignup(data.user)) return { error: mapAuthError({ code: 'user_already_exists' }) };
 
   // 프로젝트가 이메일 확인을 끈 경우 세션이 바로 온다.
-  if (data.session) redirect(next);
+  if (data.session) redirect(await pathAfterLogin(supabase, data.session.user.id, next));
   return { notice: `${email}로 인증 메일을 보냈어요. 메일의 링크를 누르면 가입이 끝나요.` };
 }
 

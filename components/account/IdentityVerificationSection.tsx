@@ -3,6 +3,7 @@ import { Check, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { DuplicateLinkAlert } from '@/components/account/DuplicateLinkAlert';
 import { IdentityLinkButtons } from '@/components/account/IdentityLinkButtons';
+import { SupportText } from '@/components/legal/support-text';
 import { LinkResultToast } from '@/components/account/LinkResultToast';
 import { IDENTITY_SECTION_ID } from '@/lib/auth/identity-link';
 import type { IdentityVerification, VerificationProvider } from '@/lib/auth/verification';
@@ -104,7 +105,7 @@ export function IdentityVerificationSection({
             {isWriter && <p className="text-xs text-muted-foreground">{IDENTITY_COPY.unverifiedWriter}</p>}
           </div>
           <IdentityLinkButtons returnTo={returnTo} />
-          <p className="text-xs leading-normal text-muted-foreground">{IDENTITY_COPY.help}</p>
+          <p className="text-xs leading-normal text-muted-foreground"><SupportText>{IDENTITY_COPY.help}</SupportText></p>
         </>
       )}
     </section>

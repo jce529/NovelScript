@@ -4,6 +4,7 @@ import { useRef, useTransition, type Dispatch, type SetStateAction } from 'react
 import Link from 'next/link';
 import { Check } from 'lucide-react';
 import { toast } from 'sonner';
+import { SupportText } from '@/components/legal/support-text';
 import { Button } from '@/components/ui/button';
 import { toggleAuthorSubscriptionAction } from '@/app/author/[authorId]/actions';
 import type { ToggleAuthorSubscriptionResult } from '@/lib/author/types';
@@ -86,7 +87,7 @@ export function AuthorSubscribeButton({ authorId, loggedIn, isSelf, state, setSt
       {state.loginRequired && <p className="text-xs" role="status">{AUTHOR_LOGIN_MESSAGE}{' '}
         <Link href={loginHref} className="inline-flex min-h-11 items-center underline focus-visible:outline-2 focus-visible:outline-ring">로그인</Link>
       </p>}
-      {state.error && <p role="alert" className="text-xs leading-normal">{state.error}</p>}
+      {state.error && <p role="alert" className="text-xs leading-normal"><SupportText>{state.error}</SupportText></p>}
     </div>
   );
 }

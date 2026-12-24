@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, AlertTriangle, ArrowLeft, Lock } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { SupportText } from '@/components/legal/support-text';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -761,9 +762,9 @@ function RefinePanel({ n, request, selection, chat, onChat, onUseCandidate, onRe
       {notice && (
         <div ref={noticeRef} tabIndex={-1} role="alert" className="flex flex-col gap-2 rounded-lg border border-destructive/40 p-3 outline-none">
           <p className="flex items-start gap-2 text-sm font-semibold text-destructive">
-            <AlertCircle aria-hidden className="mt-0.5 size-4 shrink-0" />{notice.title}
+            <AlertCircle aria-hidden className="mt-0.5 size-4 shrink-0" /><span><SupportText newTab>{notice.title}</SupportText></span>
           </p>
-          {notice.body && <p className="break-keep text-sm">{notice.body}</p>}
+          {notice.body && <p className="break-keep text-sm"><SupportText newTab>{notice.body}</SupportText></p>}
           {notice.reasonLine && <p className="text-xs text-muted-foreground">{notice.reasonLine}</p>}
           {notice.meta && <p className="text-xs text-muted-foreground tabular-nums">{notice.meta}</p>}
           <div className="flex flex-wrap gap-2">
