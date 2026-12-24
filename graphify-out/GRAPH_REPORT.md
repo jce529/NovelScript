@@ -1,16 +1,16 @@
 # Graph Report - NovelScript  (2026-12-24)
 
 ## Corpus Check
-- 2158 files · ~1,922,367 words
+- 2159 files · ~1,922,353 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 14909 nodes · 28812 edges · 1234 communities (879 shown, 187 thin omitted)
+- 14910 nodes · 28818 edges · 1232 communities (876 shown, 186 thin omitted)
 - Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 1890 edges (avg confidence: 0.63)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `8f524e87`
+- Built from commit: `332e68b2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -24,7 +24,7 @@
 - Phase 7 Plan 06: Writer Re-review, Warning Acknowledgement and Reader Locked States Summary
 - Home Discovery Data Dictionary
 - components.json
-- byok.ts
+- use-service-availability.ts
 - Social Sign-In Rules
 - Phase 8 — UI Design Contract
 - compilerOptions
@@ -40,12 +40,12 @@
 - Phase 9 검증 보고서
 - proposal-detail.tsx
 - Studio Foundation Plan
-- entrypoints.test.ts
+- fixtures.ts
 - Wallet Schema Plan
-- economy-page-error.tsx
+- viewer-shell.tsx
 - Authentication Callback Design
 - legal-pages.test.ts
-- chat-result.ts
+- admin/types.ts
 - Phase 16: 스튜디오 작업 흐름 확장 - 재개 보완(모바일 하단 탭) 리서치
 - studio/[workId]/page.tsx
 - Readable Chapter
@@ -58,7 +58,7 @@
 - Phase 02 Plan 05: KB Tree Sidebar + Document Editor + Template Picker Summary
 - Work Entity
 - Phase 19: 작가용 작품 홈 (`/studio/[workId]`) - Research
-- callback/route.ts
+- identity-link.ts
 - Chapter Planning Rules
 - Chapter Reading Rules
 - admin/queries.ts
@@ -188,7 +188,7 @@
 - Phase 7 Plan 02: Transactional Moderation and Grouped Queue Services Summary
 - Phase 8 — Validation Strategy
 - graph-link-requirements.py
-- jev-plan.test.ts
+- jev.ts
 - Phase 02 Plan 01: Studio Core Foundation Summary
 - 08-provider-adapter-idempotent-debit/deferred-items.md
 - Phase 11 Plan 06: BYOK Panel UX Summary
@@ -196,7 +196,7 @@
 - Admin moderation: deployment and verification record (07-07)
 - 02 — 오래된 대화를 요약으로 접기
 - Phase 8 Plan 04: Client Send Lifecycle and AiPanelNotice Summary
-- ai-providers/actions.ts
+- byok.ts
 - 5. 07-15 체크포인트 결과 (2026-12-22, 사용자 승인)
 - SEED-001: 안전 거절 검토·환불 루프 + 사전 필터 (자체 LLM 데이터셋 기반)
 - 07-07 Summary: real DB, concurrency and browser verification
@@ -204,26 +204,26 @@
 - Phase 15: Jev 선계획 기반 AI 문서 생성 · 저장 위치 선택 - Research
 - 부족한 부분 점검 (2026-10-04)
 - Phase 04 Plan 09: Wiring the freeform and work instructions into the real call paths Summary
-- inbox.tsx
+- MCP-07
 - Phase 7 검증 보고서
 - Phase 15 — 발견된 버그
 - 04-01: 하위 폴더 카테고리 문서 저장 실패 수정
 - 07-08: 정지 안내 문구 통일
 - phase별 목표와 구현 기능 (청사진 기준)
 - moderation-form.tsx
-- series-list-content.tsx
+- work-list.ts
 - author/subscriptions.ts
 - Phase 15: Jev AI Summary
 - 10-00-PLAN.md
 - Phase 11: BYOK 호출 경로 · 사용 기록 · 실패 UX - Context
-- chat-request.ts
+- AiPanel.tsx
 - Phase 8 Plan 01: Provider Contracts, Error Scrubbing, Token Estimator Summary
-- proposals/queries.test.ts
+- Query
 - refine.ts
 - search-entry.tsx
 - Phase 8 Plan 06: Real-DB Idempotent Debit Evidence Summary
 - comment-queries.ts
-- account.ts
+- MCP-01
 - Phase 10: BYOK 키 등록 · 검증 · 관리 + 모델 피커 배지 - Research
 - Phase 15 — UI Design Contract
 - Phase 8 Plan 05: chatAction Server Action Boundary Summary
@@ -244,29 +244,29 @@
 - shadow.ts
 - Phase 9: OpenAI · Anthropic 어댑터 + 제공자별 단가 - Discussion Log
 - 15-02 — 2단계 계획 오케스트레이션
-- spend-breakdown.ts
+- transactions.ts
 - Phase 9 — Validation Strategy
 - Phase 15: Jev 선계획 기반 AI 문서 생성 · 저장 위치 선택 - Discussion Log
 - Quick 260919-w1m 실행 중간 보고
 - lib/admin/comment-actions.ts
 - 04-03: 창 폭 약 958px에서 챕터 편집기 가로 스크롤 발생
-- branch-wizard.tsx
-- createClient
+- branch-flow.ts
+- entrypoints.test.ts
 - BUG-02: 다시 시도가 모델 변경을 반영하지 않음
-- writer-profile.test.ts
-- viewer-shell.tsx
+- series-list-content.tsx
+- viewer-settings-sheet.tsx
 - Phase 14: MCP 쓰기 도구 + 스튜디오 리뷰 큐 - Research
 - UI 설계 백로그 (독자 · 작가 · 스토어)
 - NovelScript v1 Requirements
 - comment-panel.tsx
 - 손익분기점(BEP) 모델 — 멘토링 준비 조사 02
-- admin/types.ts
+- report-queue.tsx
 - P1: 공개 전 권장
-- work-detail.ts
+- chapter-purchase-entry.tsx
 - plan.ts
 - library-content.tsx
 - 손익분기점(BEP) 모델 — 멘토링 준비 조사 02
-- lib/works/actions.ts
+- LIST-04
 - Phase 14 인수 문서 — MCP 쓰기 도구 + 스튜디오 리뷰 큐
 - Implementation Decisions
 - Phase 15 Plan 11 Summary
@@ -277,22 +277,22 @@
 - owner.ts
 - Phase 02 Plan 09: 템플릿 열기, 사본 이름 입력, 새 문서 연결 Summary
 - 0041_mcp_proposals.sql
-- [nodeId]/page.tsx
+- kb-node-menu.tsx
 - UI 설계 이어가기 (컨텍스트를 정리해도 여기서부터)
 - 세계수(World Tree) 시스템 안건 문서
 - SEED-002: 스트리밍 응답 + 실시간 토큰 소모량 표시 (Claude 스타일)
 - Phase 13: MCP 읽기 도구 + 집필 컨텍스트 번들 - Research
 - react
-- UploadFilesDialog
+- quick-add-folders.test.ts
 - What You Must Do When Invoked
 - 홍보 계획 보완안: 매일·격일 올리는 간편 콘텐츠 (멘토링 준비 조사 03)
-- earnings.ts
+- settlement.ts
 - presentation.ts
 - 청사진 대비 구현 현황 점검 (2026-10-12)
 - Phase 14 — UI Design Contract
 - postgres
 - Phase 15 Plan 06 Summary
-- viewer.ts
+- writer-profile.test.ts
 - comment-moderation-form.tsx
 - Phase 10: BYOK 키 등록 · 검증 · 관리 + 모델 피커 배지 - Context
 - kb/actions.ts
@@ -316,7 +316,7 @@
 - Phase 02 Plan 10: Template section, collapsible tree, context menu and long press Summary
 - pending-badges.tsx
 - 2. BUG-03 — 템플릿 카테고리 폴더 구조
-- @supabase/supabase-js
+- library-integration.database.test.ts
 - Phase 2 Plan 11: Shared panel collapse and save-status components Summary
 - 15-02: 저장 모달 셀렉트 UUID 표시 수정
 - 15-06: 거부된 재생성 무과금 수정
@@ -328,10 +328,10 @@
 - Q: 현재 문서 생성할 때 Gemini가 어떤 식으로 생성하는가
 - Q: BUG-01 해결 문서를 Jev 선결정 후 Gemini 템플릿 생성 방식으로 수정
 - Jev(TypeSafe AI) 키 발급 가이드
-- search-results.tsx
+- kb-tree.tsx
 - Phase 10 — UI Design Contract
 - proposals.ts
-- mobile-tabs.tsx
+- [workId]/layout.tsx
 - Goal Achievement
 - Phase 10 — Validation Strategy
 - 0058_reader_search.sql
@@ -348,13 +348,13 @@
 - dashboard-chart.tsx
 - 시장 규모·경쟁 서비스 조사 (멘토링 준비 1/4)
 - Phase 2 Plan 13: Decision wording alignment and final gates (COMPLETE)
-- route-auth.test.ts
+- tool-annotations.test.ts
 - 10-01-PLAN.md
 - timeline.database.test.ts
 - Phase 14 수동 인수 절차서 (14-09 Task 2)
 - Phase 14: MCP 쓰기 도구 + 스튜디오 리뷰 큐 - Context
 - Phase 14 Plan 01: 제안 전용 DB 경계와 저장 RPC Summary
-- lib/chapters/actions.ts
+- @supabase/supabase-js
 - Phase 18 — 세계수: 선행 결정 (2026-10-12)
 - 10-06 Summary
 - Phase 14 Plan 04: 작가 결정 RPC (수락·거절·되돌리기) Summary
@@ -366,13 +366,13 @@
 - Phase 10 — 발견된 버그
 - Phase 22: 독자용 내서재 (이어 읽기 · 선호작 · 알림 구독 · 소장함) - Context
 - Phase 22 — UI Design Contract
-- normalize.ts
+- createClient
 - Phase 5 Plan 1: Payment Contract and Order Schema Summary
 - phase29-integration.database.test.ts
-- Tests
+- STUDIO-04
 - admin/concurrency.database.test.ts
 - admin/auth.ts
-- IdentityLinkButtons.tsx
+- callback/route.ts
 - Phase 11 — Validation Strategy
 - 28-PLAN-INDEX.md
 - Phase 4 Plan 10: AI 패널 지시 편집 UX와 피커·상한 계약 소비 Summary
@@ -425,14 +425,14 @@
 - 14-13 패치 형식(사용자 호칭 "14-10") — CONTEXT
 - Phase 15 Plan 04: Jev plan → Gemini document generation wiring Summary
 - phase-session-dispatch
-- chapter-editor-state.test.ts
-- reading-progress.test.ts
+- [nodeId]/page.tsx
+- chapter-reading.ts
 - Phase 15 Plan 09: Off-path verification and activation status Summary
 - search/queries.ts
 - Phase 31 — UI Design Contract
 - 단계 A-1 수정 방향 — 잘림 원인별 안내 (2026-10-08, 지금 실행 / `/bug-plan` 결과)
 - Phase 3 재개 보완 리서치 (2026-10-12, Haiku 조사 → 오케스트레이터가 파일로 저장)
-- metric-adapter.ts
+- lib/works/actions.ts
 - Open Decisions
 - 18-01-PLAN.md
 - 18-02-PLAN.md
@@ -458,7 +458,7 @@
 - 18-14-PLAN.md
 - 14-10 요약 — 다중 초안·상한·정규화 (0043)
 - 14-12 요약 — 통합 검증과 문서 동기화
-- tool-runtime.ts
+- writing-context.test.ts
 - 8. 독자용 읽기 전용 월 구독 가격 검토 (2026-10-27, 추정)
 - Phase 14 실행 모델 배정 (jev-model-routing, 2026-11-04)
 - Phase 18 Plan 13: World-tree Branch Eligibility Summary
@@ -470,7 +470,7 @@
 - reading-state.database.test.ts
 - 8. 독자용 읽기 전용 월 구독 가격 검토 (2026-10-27, 추정)
 - Phase 22: 독자용 내서재 - Discussion Log
-- save-document-plan-modal.test.ts
+- library-row.tsx
 - Phase 3 Plan 11: chapter_reading_state (0024) Summary
 - Phase 3 Plan 14: Viewer settings Summary
 - eligibility.database.test.ts
@@ -486,7 +486,7 @@
 - eligibility.ts
 - Phase 10 Plan 10: 실DB·브라우저 체크포인트 Summary
 - Phase 02 Plan 08: 템플릿 사본·불변성·중복 이름 서버 계약 Summary
-- 0014_byok_keys.sql
+- ranking-list.ts
 - 10-03 Summary
 - NovelScript 이용약관 — 변호사 자문 필요사항
 - Phase 18 Plan 06: Chronological world-tree layout Summary
@@ -532,7 +532,7 @@
 - Phase 18 Plan 03: 분기 시점 연표 상속과 독립 배치 저장 Summary
 - Phase 14 Plan 05: Review queue reads + decision logic Summary
 - Phase 14 — Validation Strategy
-- view-count.database.test.ts
+- WTREE-07
 - Phase 18 Plan 02: Self-branch drafts, server diff, atomic confirm and immutability Summary
 - measure-thinking-ab.mjs
 - Phase 04 — 발견된 버그
@@ -600,7 +600,7 @@
 - Phase 11 — 발견된 버그
 - Phase 17 Plan 03: 출력 상한 4096과 잘림 사유 분리 Summary
 - Phase 17 기준선 재측정 (2026-10-23)
-- moderation.database.test.ts
+- works/[workId]/page.tsx
 - Phase 9 Plan 03 Summary
 - 01-02: 0022 마이그레이션 번호 중복 수정
 - 02-04: 미분류 템플릿 안내 표시 정리
@@ -615,7 +615,7 @@
 - Architecture Patterns
 - unblind-notifications.database.test.ts
 - 멘토링 발표 대본 — 무자본 홍보 채널 계획
-- jev-client.test.ts
+- jev-plan.test.ts
 - 미배정 청사진 영역의 범위·phase 배정 (2026-11-13)
 - 17-06 요약 — 수동 UAT 준비와 총괄 보고 초안
 - Phase 7 Plan 10: 현재 제재 조정 서버 경계와 1·7·30일 프리셋 Summary
@@ -628,7 +628,7 @@
 - Phase 11: BYOK 호출 경로 · 사용 기록 · 실패 UX 검증 보고서
 - Common Pitfalls
 - Open Questions for Planning
-- devDependencies
+- route-auth.test.ts
 - dashboard-data.test.ts
 - NovelScript
 - Security Domain
@@ -638,13 +638,13 @@
 - consent.test.ts
 - 05-real-payment-integration/bugs/README.md
 - mockups/README.md
-- settlement.ts
+- author-page-contract.test.ts
 - 18-world-tree/bugs/README.md
 - 04. 법무와 책임 구조
 - 관리자 부트스트랩 · 권한 부여/회수 런북
-- badge.tsx
+- app/page.tsx
 - 0001_init.sql
-- [workId]/layout.tsx
+- account-notices.tsx
 - Phase 11 Plan 08: 전체 자동·DB·브라우저 검증 Summary
 - Jev 분류 테스트용 설정 문서
 - 세계관 잡다 메모.md
@@ -658,13 +658,13 @@
 - kb_nodes
 - Phase 7 Plan 03: Suspension Enforcement Without Losing Purchased Reading Summary
 - Phase 11 Plan 10: ai_usage service completion marker and atomic settlement Summary
-- writing-context.ts
+- tool-runtime.ts
 - Phase 18 Plan 04: Reader projection, broken-branch stubs and author view exclusion Summary
 - 0006_admin_foundation.sql
 - works
 - Phase 18 Plan 11: Lore slot, standalone world tree and studio entry points Summary
 - 22-01: 소장함 24개 초과 시 서버가 client 모듈 함수를 호출해 500
-- transactions.ts
+- tree-move-ui.test.ts
 - Phase 13 Plan 01b: SECURITY DEFINER RPC 우회 봉쇄 Summary
 - 03. 수익 모델과 단가
 - Phase 13 Plan 05: 읽기 도구 등록과 두 사용자 격리 검증 Summary
@@ -681,8 +681,8 @@
 - 14-13 요약 — 패치 형식 (사용자 호칭 "14-10")
 - BUGFIX별 상세 (코드 확인)
 - Phase 19 — Validation Strategy
-- chapter-purchase-entry.tsx
-- search-tag-actions.ts
+- NodeMenuController
+- SEARCH-01
 - 05. 현재 상태와 로드맵
 - NovelScript 홍보 콘텐츠 기획 (논의 정리)
 - Phase 19: 작가용 작품 홈 디자인 - Discussion Log
@@ -746,7 +746,7 @@
 - docs/5-1.독자 공간 UI,UX 설계 및 운영 시스템.md
 - 출시까지의 순차 목표와 우선순위 (2026-11-05)
 - 차별점 4 — 에셋 스토어: 설정집이 상품이 되는 선순환
-- economy/csv/route.ts
+- 05-02: 토스 결제 취소 시 토큰 회수와 환불 요청
 - Phase 9 Plan 00 Summary
 - Phase 9 Plan 01 Summary
 - Phase 9 Plan 04 Summary
@@ -761,7 +761,7 @@
 - library-owned.ts
 - Phase 3 Reopen UAT — 03-19 결과 기록
 - 10-01: failed 키 하나가 다른 제공자의 BYOK 모델까지 숨기던 로더 수정
-- kb-tree.tsx
+- tree-dnd.tsx
 - Phase 9 Plan 02 Summary
 - Standard Stack
 - User Constraints (from CONTEXT.md)
@@ -819,7 +819,7 @@
 - 26-02-PLAN.md
 - 26-03-PLAN.md
 - public.ai_usage
-- regenerate-document.test.ts
+- work-reading-metrics.database.test.ts
 - ref_node_assert
 - 0066_settings_hub_defaults_pen_name_guard.sql
 - Phase 29 Plan 01: 댓글 DB 기반 Summary
@@ -828,7 +828,7 @@
 - Phase 32 - UI Design Contract
 - 16-08: 모바일 같은 문서 다시 누르기 수정
 - migration-oauth-boundary.test.ts
-- payments/actions.ts
+- createAdminClient
 - 1. 작가 스튜디오
 - client-bundle-fs-free.test.ts
 - 09-03: 서버에 서비스 키가 없는 제공자의 모델을 고를 수 있던 문제 수정
@@ -889,7 +889,7 @@
 - 2. 웹 에디터 (Web IDE) - 3단 분할 캔버스
 - 발표 PDF 수정사항 (최종 대본 기준)
 - createFakeWebhookDb
-- progress/route.ts
+- progress-route.test.ts
 - 기획서/3. 비즈니스 모델 및 사용자 정책.md
 - Phase 22 Plan 03: 선호작·소장함 조회 계약 Summary
 - 22-07 전체 검증 SUMMARY
@@ -910,8 +910,8 @@
 - publication-notices.test.ts
 - Phase 25: 본인 확인 수단 연결 - Discussion Log
 - ranking-refresh.database.test.ts
-- account-notices.tsx
-- chapter-open.test.ts
+- comment-notices.test.ts
+- fail-redirect.test.ts
 - Phase 32: 통합 설정 허브 - Discussion Log
 - Phase 29 Plan 06: 관리자 댓글 신고 UI Summary
 - Task 09-01 결과 (실DB 통합·회귀)
@@ -933,11 +933,11 @@
 - Q별 상세 답변
 - Phase 29 — 발견된 버그
 - Phase 25 Plan 03: 유료 발행 잠금 Summary
-- scroll-progress.ts
-- eligibility-source.test.ts
+- reading-progress.test.ts
+- catalog.test.ts
 - mockup/README.md
 - 31-DISCUSSION-LOG.md
-- summary.ts
+- comments.test.ts
 - Architecture Patterns
 - 5-4 통합 결제 시스템 및 글로벌 헤더 (UI,UX & BM).md
 - graphify reference: GitHub clone and cross-repo merge
@@ -984,7 +984,7 @@
 - Antigravity (AGY) 프로젝트 규칙
 - 02-06: 회차 목록·연표 드래그 손잡이의 hydration 경고 수정
 - 0069_chapters_published_at_fill.sql
-- AiPanel.tsx
+- chat-result.ts
 - ref_node_path
 - Phase 30 Plan 03: 대시보드 파생 순수 함수 Summary
 - Phase 31 Plan 04: 진입점 · 최종 검증 Summary
@@ -999,7 +999,7 @@
 - Phase 32 Plan 10: 최종 검증 Summary
 - 07-10: 390px 관리자 탭 이름이 단어 중간에서 꺾이던 문제 수정
 - 21-02: 발행 회차의 빈 발행 시각 보정
-- library-reading.test.ts
+- works/page.tsx
 - comments/foundation.database.test.ts
 - Phase 32 Plan 02: 설정 허브 셸·메뉴·작가 가드 Summary
 - Phase 32 Plan 03: 내 계정·탈퇴 확인 Summary
@@ -1013,17 +1013,17 @@
 - 15-11: 재생성 응답 잘림 안내 수정 (구 Phase 15 BUG-07)
 - branching.database.test.ts
 - 21-01-SUMMARY.md
-- csv.ts
+- admin/layout.tsx
 - 21-02-SUMMARY.md
 - 21-03-SUMMARY.md
 - package.json
 - BUG-04: 사고(thinking) 토큰이 maxOutputTokens 예산을 잠식해 본문이 잘림
 - Phase 4 Plan 12: 실DB·브라우저 체크포인트 Summary
-- cleanup-uat-accounts.mjs
+- cleanup-uat-accounts.database.test.ts
 - 해결 설계 (2026-09-22 결정)
-- AiInstructionControls.tsx
+- economy/loading.tsx
 - Phase 7 Plan 15: 실DB·브라우저 체크포인트 Summary
-- BUG-02: 토스에서 결제를 취소해도 충전 토큰이 회수되지 않는다
+- custom-folder-candidates.test.ts
 - comments.ts
 - 24-01: 메일 링크를 다른 브라우저에서 열어도 인증·재설정되게 수정
 - admin/foundation.database.test.ts
@@ -1034,29 +1034,26 @@
 - 정책 정리 (2026-10-04) — 결정 상태 한눈에 보기
 - Phase 24 요약: 이메일 가입·비밀번호 로그인 + 미인증 계정 제한
 - BUG-01: 하위 폴더가 있는 카테고리에서 AI 문서 제안 저장·빠른 추가 실패
-- search-suggestions.tsx
+- fakeClient
 - sanctions.database.test.ts
 - 0070_verified_paid_publish_gate.sql
 - 후보 5: 작가 조절형 사고·본문 한도 (2026-10-07 제안, 미확정)
 - 공유 DB 시험 데이터 정리 계획 (A-03, 2026-12-24)
-- eligibility.test.ts
 - settings-migration.database.test.ts
 - BUG-03: 블라인드된 소장 회차 환불
 - library-owned-list.tsx
 - vitest.config.ts
-- scripts
 - templates.ts
 - 18-12: 실DB·브라우저 검증
 - suspension-notice.tsx
 - owned-retention.database.test.ts
 - ListFilterBar
-- byok-key-cards-feedback.test.ts
+- BYOK-02
 - public.ai_usage
 - public.content_refunds
-- paid-publish-lock.test.ts
+- createHarness
 - public.terms_consents
 - ranking-migration.test.ts
-- server-client-boundary.test.ts
 - b
 - public.warning_acknowledgements
 - public.world_branch_docs
@@ -1070,7 +1067,6 @@
 - library-migration.test.ts
 - check-disposable-migrations.mjs
 - public.world_era_placements
-- commerce/settlement.test.ts
 - public.world_eras
 - 20-UAT.md
 - public.admin_actions
@@ -1083,11 +1079,11 @@
 - public.user_sanctions
 
 ## God Nodes (most connected - your core abstractions)
-1. `vitest` - 402 edges
+1. `vitest` - 403 edges
 2. `react` - 190 edges
 3. `createClient()` - 188 edges
 4. `cn()` - 167 edges
-5. `@supabase/supabase-js` - 160 edges
+5. `@supabase/supabase-js` - 161 edges
 6. `NovelScript v1 Requirements` - 130 edges
 7. `NovelScript Delivery Roadmap` - 130 edges
 8. `Planning Implementation SSOT` - 130 edges
@@ -1095,14 +1091,14 @@
 10. `lucide-react` - 95 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `SEARCH-01` --implemented_in--> `Loading()`  [INFERRED]
+  .planning/REQUIREMENTS.md → app/search/loading.tsx
 - `APAGE-01` --implemented_in--> `AuthorWorkStatus`  [INFERRED]
   .planning/REQUIREMENTS.md → lib/author/types.ts
 - `APAGE-02` --implemented_in--> `AuthorWorkStatus`  [INFERRED]
   .planning/REQUIREMENTS.md → lib/author/types.ts
 - `APAGE-03` --implemented_in--> `AuthorWorkStatus`  [INFERRED]
   .planning/REQUIREMENTS.md → lib/author/types.ts
-- `SEARCH-01` --implemented_in--> `Loading()`  [INFERRED]
-  .planning/REQUIREMENTS.md → app/search/loading.tsx
 - `SEARCH-03` --implemented_in--> `Loading()`  [INFERRED]
   .planning/REQUIREMENTS.md → app/search/loading.tsx
 
@@ -1136,27 +1132,27 @@
 - **Writer Studio Screens** — docs_ssot_specs_screen_28a1521fad1225bb_new_chapter_screen, docs_ssot_specs_screen_31e04d36ea04448b_new_work_screen, docs_ssot_specs_screen_5ed7abf91158a5ea_knowledge_base_editor_screen, docs_ssot_specs_screen_62d6b6c1b8099f81_studio_work_list_screen, docs_ssot_specs_screen_6b8128ed6b4fe6f7_chapter_list_screen, docs_ssot_specs_screen_a4992bce897aaf20_chapter_editor_screen, docs_ssot_specs_screen_cba5f8214d2acb18_studio_work_home_screen [INFERRED 0.85]
 - **Account Overview SSOT Bundle** — docs_ssot_epics_0of0hlk2djttwk5y_fqcj_br_document, docs_ssot_epics_0of0hlk2djttwk5y_fqcj_data_dictionary_document, docs_ssot_epics_0of0hlk2djttwk5y_fqcj_design_document, docs_ssot_epics_0of0hlk2djttwk5y_fqcj_overview_document, docs_ssot_epics_0of0hlk2djttwk5y_fqcj_persona_document, docs_ssot_epics_0of0hlk2djttwk5y_fqcj_usecases_ucl_document [INFERRED 0.95]
 
-## Communities (1234 total, 187 thin omitted)
+## Communities (1232 total, 186 thin omitted)
 
 ### Community 0 - "providers/types.ts"
 Cohesion: 0.04
-Nodes (88): chatAction(), resolveInstructions(), createAnthropicProvider(), mapAnthropicResponse(), ByokFailureReason, ByokValidationResult, DEFAULT_LISTERS, failureReason() (+80 more)
+Nodes (90): ANTHROPIC_PRICING_USD_PER_MILLION, createAnthropicProvider(), mapAnthropicResponse(), ByokFailureReason, ByokValidationResult, DEFAULT_LISTERS, ListModelIds, ANTHROPIC_BASE_URL (+82 more)
 
 ### Community 1 - "vitest"
-Cohesion: 0.04
-Nodes (67): AdminAuthDeps, getWorkKbNodes(), ChapterDropoffDto, vitest, args, execute, flag(), list() (+59 more)
+Cohesion: 0.05
+Nodes (49): AdminAuthDeps, createChapter(), vitest, Probe, Probe, owner(), grantedUser(), wallet() (+41 more)
 
 ### Community 2 - "reading-metrics.ts"
-Cohesion: 0.11
-Nodes (29): ChapterDropoff, DROPOFF_BUCKET_COUNT, DROPOFF_BUCKET_WIDTH, dropoffBucketIndex(), DropoffBuckets, isNonEmptyString(), isNonNegativeInteger(), isRateOrNull() (+21 more)
+Cohesion: 0.10
+Nodes (30): ChapterDropoff, ChapterDropoffDto, DROPOFF_BUCKET_COUNT, DROPOFF_BUCKET_WIDTH, dropoffBucketIndex(), DropoffBuckets, isNonEmptyString(), isNonNegativeInteger() (+22 more)
 
 ### Community 3 - "branches.ts"
-Cohesion: 0.08
-Nodes (45): WorldActionFailure, BranchFlowFailure, beginBranch(), BeginBranchResult, beginSchema, BranchDiffResult, BranchEligibilityResult, BranchErrorCode (+37 more)
+Cohesion: 0.07
+Nodes (47): beginBranch(), BeginBranchResult, beginSchema, BRANCH_COPY, BranchDiffResult, BranchEligibilityResult, BranchErrorCode, callRpc() (+39 more)
 
 ### Community 4 - "navigation.ts"
-Cohesion: 0.10
-Nodes (27): ReaderHeaderFrame(), ReaderHeaderFrameProps, ReaderHeaderSubRowNav(), buildRankingSubHref(), buildSubRowHref(), COMPACT_PREFIXES, getActiveMainTab(), getActiveSubKey() (+19 more)
+Cohesion: 0.08
+Nodes (31): ReaderHeaderFrame(), ReaderHeaderFrameProps, ReaderHeaderSubRowNav(), SearchEntry(), buildRankingSubHref(), buildSubRowHref(), COMPACT_PREFIXES, getActiveMainTab() (+23 more)
 
 ### Community 5 - "dependencies"
 Cohesion: 0.06
@@ -1174,9 +1170,9 @@ Nodes (23): Work Detail Engagement Use Cases, Home Discovery Rules, Discovery Pr
 Cohesion: 0.09
 Nodes (21): aliases, components, hooks, lib, ui, utils, iconLibrary, menuAccent (+13 more)
 
-### Community 9 - "byok.ts"
-Cohesion: 0.05
-Nodes (66): getServiceAvailabilityAction(), ServiceAvailabilityResult, regenerateDocumentWithTemplateAction(), AiPanelProps, DefaultFallbackNotice(), DefaultFallbackNoticeProps, ModelPicker(), ModelPickerProps (+58 more)
+### Community 9 - "use-service-availability.ts"
+Cohesion: 0.26
+Nodes (10): getServiceAvailabilityAction(), ServiceAvailabilityResult, ServiceAvailability, canUseSelectionWith(), parseServiceAvailability(), PROVIDER_IDS, ServiceAvailabilityStatus, useServiceAvailability() (+2 more)
 
 ### Community 10 - "Social Sign-In Rules"
 Cohesion: 0.13
@@ -1204,11 +1200,11 @@ Nodes (17): KB Folder Schema Plan, KB Folder Schema Result, KB Folder Actions Pl
 
 ### Community 16 - "cn"
 Cohesion: 0.06
-Nodes (74): PageNav(), EarningsBarDay, EarningsBars(), ChapterTable(), Credit(), CreditHistoryCard(), CsvButton(), EarningsView() (+66 more)
+Nodes (75): PageNav(), EarningsBarDay, EarningsBars(), ChapterTable(), Credit(), CreditHistoryCard(), CsvButton(), EarningsView() (+67 more)
 
 ### Community 17 - "chat.ts"
-Cohesion: 0.04
-Nodes (88): ChatActionInput, SendPayload, ChatAttachment, chat(), ChatInput, chatLedgerReason(), parseChatResponse(), ParsedChatResponse (+80 more)
+Cohesion: 0.05
+Nodes (76): chat(), chatLedgerReason(), parseChatResponse(), ParsedChatResponse, cappedCompletionFields(), classifyCappedReason(), ContractCheck, DOCUMENT_CONTRACT_COPY (+68 more)
 
 ### Community 18 - "Workspace Work Entity"
 Cohesion: 0.16
@@ -1219,8 +1215,8 @@ Cohesion: 0.22
 Nodes (9): Real Payment Integration Decisions, Real Payment Architecture Research, Payment UI Design Contract, Payment Validation Strategy, NovelScript Platform Architecture, MVP Feature Set, Critical Product and Architecture Pitfalls, Recommended Technology Stack (+1 more)
 
 ### Community 20 - "world-tree/queries.ts"
-Cohesion: 0.07
-Nodes (35): loadOwnerTree(), baselineSchema, brokenBranchStub, collectStrings(), count, eraKey, getWorldTree(), getWorldTreeMetricBaseline() (+27 more)
+Cohesion: 0.06
+Nodes (40): baselineSchema, brokenBranchStub, collectStrings(), count, eraKey, getWorldTree(), getWorldTreeMetricBaseline(), header (+32 more)
 
 ### Community 21 - "Graphify 후속 조사 질문"
 Cohesion: 0.09
@@ -1231,40 +1227,44 @@ Cohesion: 0.20
 Nodes (9): Phase 9 검증 보고서, Success Criteria, 갭, 경고 (비차단), 라이브 검증 (2026-09-29), 브라우저 UAT (2026-09-29, 로컬 dev + 테스트 프로젝트), 실행 후 발견·수정한 결함, 요구사항 (+1 more)
 
 ### Community 23 - "proposal-detail.tsx"
-Cohesion: 0.08
-Nodes (54): AcceptedOutcome, ChunkRow(), CreateBody(), Flash, Outcome, ProposalDetailView(), accept(), reject() (+46 more)
+Cohesion: 0.07
+Nodes (59): AcceptedOutcome, ChunkRow(), CreateBody(), Flash, Outcome, ProposalDetailView(), accept(), resetChoices() (+51 more)
 
 ### Community 24 - "Studio Foundation Plan"
 Cohesion: 0.20
 Nodes (11): Studio Foundation Plan, Work Creation and Writer Gate Plan, Knowledge Base Tree CRUD Plan, Chapter Business Logic Plan, Knowledge Base Editor UI Plan, Chapter Editor UI Plan, Studio Core Design Decisions, Studio Core Architecture Research (+3 more)
 
-### Community 25 - "entrypoints.test.ts"
-Cohesion: 0.04
-Nodes (75): WorldTimelinePage(), putCandidate(), createBranchFlow(), BRANCH_COPY, WORLD_TREE_QUERY_COPY, BranchDiff, isBrokenBranchStub(), READER_FORBIDDEN_FIELDS (+67 more)
+### Community 25 - "fixtures.ts"
+Cohesion: 0.07
+Nodes (35): WorldTimelinePage(), isBrokenBranchStub(), READER_FORBIDDEN_FIELDS, READER_WORK_NODE_FIELDS, totalDiffCount(), allFixtureUuids, allReaderTrees, branchDraft (+27 more)
 
 ### Community 26 - "Wallet Schema Plan"
 Cohesion: 0.22
 Nodes (10): Service Setup Plan, Service Setup Result, Wallet Schema Plan, Concurrency Safe Wallet Result, Session Infrastructure Plan, Persistent Sessions Result, OAuth Login Plan, Social Login Result (+2 more)
+
+### Community 27 - "viewer-shell.tsx"
+Cohesion: 0.08
+Nodes (39): toggleSubscriptionAction(), viewport, chapterVisitKey(), ViewTracker(), visitOpenEffect(), getServerSnapshot(), getSnapshot(), resolveViewerDark() (+31 more)
 
 ### Community 28 - "Authentication Callback Design"
 Cohesion: 0.33
 Nodes (10): Authentication Callback Rules, Authentication Callback Data Dictionary, Authentication Callback Input, Callback Exchanged User, Callback Redirect Outcome, Authentication Callback Design, Authentication Callback Rationale, Authentication Callback Overview (+2 more)
 
 ### Community 29 - "legal-pages.test.ts"
-Cohesion: 0.08
-Nodes (34): metadata, metadata, metadata, LegalDocumentPage(), LegalDocumentView(), PendingText(), SiteFooter(), SupportContent() (+26 more)
-
-### Community 30 - "chat-result.ts"
 Cohesion: 0.07
-Nodes (44): ChatMessage, RETRY_KEEPS_FROZEN_MESSAGE, AiPanelNotice(), AiPanelNoticeProps, ChatMessageBubble(), ChatMessageBubbleProps, ChatNotice, CAPPED_COPY (+36 more)
+Nodes (37): metadata, metadata, metadata, metadata, LegalDocumentPage(), LegalDocumentView(), PendingText(), SiteFooter() (+29 more)
+
+### Community 30 - "admin/types.ts"
+Cohesion: 0.07
+Nodes (31): SanctionChangeFormProps, groupSanctionTimeline(), ROLE_LABELS, SANCTION_KIND_LABELS, SanctionHistory(), SanctionHistoryProps, SanctionTimeline(), sanctionUserName() (+23 more)
 
 ### Community 31 - "Phase 16: 스튜디오 작업 흐름 확장 - 재개 보완(모바일 하단 탭) 리서치"
 Cohesion: 0.05
 Nodes (42): 1-1. 실제 구조 (코드 확인), 1-2. 재사용 판정, 1-3. 권장안, 1. 현재 모바일 구현: 파일·구조·재사용 가능 부분, 2-1. 상태 보존: 언마운트하지 않는다 (가장 중요한 권장), 2-2. 작성 중 텍스트 보존, 2-3. 탭 바 마크업: 버튼 vs Base UI Tabs, 2-4. 탭 상태 위치와 전환 규칙 (+34 more)
 
 ### Community 32 - "studio/[workId]/page.tsx"
-Cohesion: 0.11
-Nodes (34): WorkHomePage(), shortcutCopy, stepCopy, WorkHomeContent(), WorkHomeContentProps, isSettingDocument(), categoryRank(), collectFiles() (+26 more)
+Cohesion: 0.09
+Nodes (39): WorkHomePage(), shortcutCopy, stepCopy, WorkHomeContent(), WorkHomeContentProps, getWorkKbNodes(), isSettingDocument(), categoryRank() (+31 more)
 
 ### Community 33 - "Readable Chapter"
 Cohesion: 0.39
@@ -1280,7 +1280,7 @@ Nodes (8): AI Gateway Context, AI Gateway Discussion Log, AI Gateway Human UAT, 
 
 ### Community 36 - "refunds.ts"
 Cohesion: 0.09
-Nodes (30): checkTossCancelAction(), rejectRefundRequestAction(), AdminRefundsPage(), BlindedRefunds(), num(), RefundQueue(), RequestCard(), check() (+22 more)
+Nodes (30): checkTossCancelAction(), refundBlindedChapterAction(), rejectRefundRequestAction(), GroupRow(), refund(), num(), num(), RefundQueue() (+22 more)
 
 ### Community 37 - "KB UI Design Contract"
 Cohesion: 0.33
@@ -1306,9 +1306,9 @@ Nodes (7): Chapter Entity, Reading Progress Entity, Work Entity, Work Bookmark E
 Cohesion: 0.04
 Nodes (46): Alternatives Considered, Anti-Patterns to Avoid, Applicable ASVS Categories, Architectural Responsibility Map, Architecture Patterns, Assumptions Log, Claude's Discretion, Code Examples (+38 more)
 
-### Community 43 - "callback/route.ts"
-Cohesion: 0.10
-Nodes (29): GET(), linkCallback(), LinkResultToast(), softDeleteAccount(), needsEmailCompletion(), OAuthUserLike, finishLogin(), alreadyLinkedPath() (+21 more)
+### Community 43 - "identity-link.ts"
+Cohesion: 0.08
+Nodes (39): linkCallback(), DuplicateLinkAlert(), duplicateLinkCopy(), PROVIDER_NAME, IdentityLinkButtons(), LINK_BUTTON_BUSY, LINK_BUTTON_LABEL, LinkAuth (+31 more)
 
 ### Community 44 - "Chapter Planning Rules"
 Cohesion: 0.47
@@ -1320,15 +1320,15 @@ Nodes (6): Chapter Reading Rules, Chapter Reading Design, Chapter Reading Ration
 
 ### Community 46 - "admin/queries.ts"
 Cohesion: 0.10
-Nodes (37): AdminQueuePage(), withAdminAction(), ADMIN_PAGE_SIZE, effectiveSanction(), getReportDetail(), getReviewRequestDetail(), getUserSanctionHistory(), groupStatuses() (+29 more)
+Nodes (37): AdminQueuePage(), failLoad(), ADMIN_PAGE_SIZE, effectiveSanction(), getReportDetail(), getReviewRequestDetail(), getUserSanctionHistory(), groupStatuses() (+29 more)
 
 ### Community 47 - "Phase 8: 프로바이더 어댑터 기반 · 멱등 차감 수정 - Context"
 Cohesion: 0.11
 Nodes (17): Canonical References, Claude's Discretion, Deferred Ideas, Established Patterns, Existing Code Insights, Implementation Decisions, Integration Points, Phase 8: 프로바이더 어댑터 기반 · 멱등 차감 수정 - Context (+9 more)
 
 ### Community 48 - "studio/[workId]/chapters/[chapterId]/actions.ts"
-Cohesion: 0.06
-Nodes (29): chatActionSchema, classifySchema, ClassifyUploadResult, countChapterHoldersAction(), customInstructionSchema, droppedFixtureKeys, importClassifiedSchema, ImportFilesResult (+21 more)
+Cohesion: 0.03
+Nodes (90): chatAction(), chatActionSchema, classifySchema, ClassifyUploadResult, countChapterHoldersAction(), customInstructionSchema, droppedFixtureKeys, importClassifiedSchema (+82 more)
 
 ### Community 49 - "admin_actions"
 Cohesion: 0.19
@@ -1348,7 +1348,7 @@ Nodes (4): Account Closure Rules, Account Closure Data Dictionary, Account Profi
 
 ### Community 53 - "wallet-summary.tsx"
 Cohesion: 0.05
-Nodes (49): refundBlindedChapterAction(), metadata, SettingsWalletPage(), GroupRow(), refund(), num(), HeaderTokenBalance(), useTokenTopup() (+41 more)
+Nodes (57): metadata, SettingsWalletPage(), HeaderTokenBalance(), TierCard(), TokenTopupDialog(), won(), TokenTopupApi, TokenTopupContext (+49 more)
 
 ### Community 54 - "Next.js Agent Rules"
 Cohesion: 0.67
@@ -1399,12 +1399,12 @@ Cohesion: 0.17
 Nodes (11): Accomplishments, Decisions Made, Deviations from Plan, Files Created/Modified, Issues Encountered, Next Phase Readiness, Performance, Phase 03 Plan 01: Reader Schema Migration Summary (+3 more)
 
 ### Community 113 - "tree.ts"
-Cohesion: 0.09
-Nodes (20): DraggableFile(), fileDragId(), folderDropId(), FolderRow(), PlacementTree(), PlacementTreeProps, WorkLayout(), innermostRegion() (+12 more)
+Cohesion: 0.10
+Nodes (19): DraggableFile(), fileDragId(), folderDropId(), FolderRow(), PlacementTree(), PlacementTreeProps, innermostRegion(), buildTree() (+11 more)
 
 ### Community 114 - "proposals/queries.ts"
-Cohesion: 0.09
-Nodes (43): ReviewInboxPage(), ReviewQueuePage(), getPendingProposalsForTargetAction(), NONE, firstParam(), parseInboxKind(), ChunkRowProps, ProposalDetailViewProps (+35 more)
+Cohesion: 0.11
+Nodes (36): WorkLayout(), getPendingProposalsForTargetAction(), NONE, changeCount(), countPendingDraftsByChapter(), countPendingProposalsByWork(), countPendingProposalsForTarget(), countPendingProposalsTotal() (+28 more)
 
 ### Community 115 - "Phase 6: Paid Chapter Unlock - Research"
 Cohesion: 0.15
@@ -1423,8 +1423,8 @@ Cohesion: 0.22
 Nodes (8): Addendum (2026-09-08, same-day follow-up), Claude's Discretion, Deferred Ideas, Phase 6: Paid Chapter Unlock - Discussion Log, 소장 vs 대여(영구성), 언락 트리거 & 흐름, 작가 정산 원장 기록, 잔액 부족 처리
 
 ### Community 119 - "activation.ts"
-Cohesion: 0.10
-Nodes (27): ActivationStatus, AiDocPlanningMode, EVALUATOR_VERSION, failed(), getAiDocPlanningMode(), isWeakerThan(), keys, metricsPass() (+19 more)
+Cohesion: 0.11
+Nodes (26): ActivationStatus, AiDocPlanningMode, EVALUATOR_VERSION, failed(), getAiDocPlanningMode(), isWeakerThan(), keys, metricsPass() (+18 more)
 
 ### Community 120 - "Phase 2: Studio Core (Writer Loop, No AI) - Discussion Log"
 Cohesion: 0.25
@@ -1440,7 +1440,7 @@ Nodes (7): Claude's Discretion, Deferred Ideas, Phase 5: Real Payment Integratio
 
 ### Community 123 - "timeline.ts"
 Cohesion: 0.05
-Nodes (70): SaveWorldTimelineActionInput, SaveWorldTimelineActionResult, EraBoard(), EraBoardBranchTab, EraBoardInitialState, EraBoardProps, KIND_LABEL, newId() (+62 more)
+Nodes (71): SaveWorldTimelineActionInput, SaveWorldTimelineActionResult, EraBoard(), EraBoardBranchTab, EraBoardInitialState, EraBoardProps, EraBoardWorkInfo, KIND_LABEL (+63 more)
 
 ### Community 124 - "5-3 에셋 스토어 UI,UX 설계 및 정책.md"
 Cohesion: 0.29
@@ -1475,8 +1475,8 @@ Cohesion: 0.14
 Nodes (13): Accomplishments, Compatibility adjustment, Decisions Made, Deviations from Plan, Files Created/Modified, Issues Encountered, Next Phase Readiness, Performance (+5 more)
 
 ### Community 132 - "proposals/actions.ts"
-Cohesion: 0.12
-Nodes (36): acceptProposalAction(), failedResult(), forbidden(), rejectProposalAction(), revalidateWork(), revertProposalAction(), Session, workIdOf() (+28 more)
+Cohesion: 0.11
+Nodes (37): acceptProposalAction(), failedResult(), forbidden(), rejectProposalAction(), revalidateWork(), revertProposalAction(), Session, workIdOf() (+29 more)
 
 ### Community 133 - "Q: c:\Users\MSI\NovelScript\.planning\phases\06-paid-chapter-unlock\06-CONTEXT.md 해당 문서를 기준으로 필요한 자료를 리서치해줘. 리서치한 결과는 문서로 남겨줘"
 Cohesion: 0.40
@@ -1515,12 +1515,12 @@ Cohesion: 0.13
 Nodes (14): Atomic moderation and audit (D-04, D-18, D-19), Authorization and administrator bootstrap (D-01 to D-05), Blinding, purchasing and correction (D-11 to D-16), Existing Implementation Evidence, Open Details and Limits, Phase 7: Admin Moderation Surface - Research, Plan Decomposition Recommendation, Recommended Architecture (+6 more)
 
 ### Community 147 - "lib/admin/actions.ts"
-Cohesion: 0.10
-Nodes (24): adjustSanctionSchema, adjustUserSanction(), AdjustUserSanctionInput, callRpc(), expectedSeq, Failure, moderateReportGroup(), ModerateReportGroupInput (+16 more)
+Cohesion: 0.06
+Nodes (48): ActionResult, adjustUserSanctionAction(), AdjustUserSanctionFormInput, asObject(), moderateReportGroupAction(), ModerateReportGroupFormInput, resolveReviewRequestAction(), ResolveReviewRequestFormInput (+40 more)
 
 ### Community 148 - "use-topup-flow.ts"
-Cohesion: 0.10
-Nodes (29): TierCard(), TokenTopupDialog(), won(), TokenTopupApi, TokenTopupContext, TokenTopupProvider(), CANCEL_TOAST, canCheckout() (+21 more)
+Cohesion: 0.12
+Nodes (27): CANCEL_TOAST, canCheckout(), catalogStatus(), INITIAL_CATALOG, isSafeReturnPath(), nextTopupState(), OPEN_FAIL_TOAST, POLL_INTERVAL_MS (+19 more)
 
 ### Community 149 - "Phase 7 - UI Design Contract"
 Cohesion: 0.17
@@ -1535,8 +1535,8 @@ Cohesion: 0.15
 Nodes (12): DB Verification Update (2026-10-01), Final Verification (2026-12-22, 공유 DB, 승인 2026-12-23), Gaps Summary, Goal Achievement, Historical UX Differences, Human Verification Required, Key Link Verification, Observable Truths (+4 more)
 
 ### Community 152 - "author-page.tsx"
-Cohesion: 0.08
-Nodes (39): loadAuthorWorksAction(), toggleAuthorSubscriptionAction(), AuthorPage(), change(), AuthorWorkCard(), AuthorWorkGrid(), more(), buildAuthorPageHref() (+31 more)
+Cohesion: 0.13
+Nodes (23): loadAuthorWorksAction(), AuthorPage(), change(), AuthorWorkCard(), AuthorWorkGrid(), more(), buildAuthorPageHref(), ChoiceRow() (+15 more)
 
 ### Community 153 - "1차 목표: 멀티 AI 제공자 연결 + BYOK"
 Cohesion: 0.20
@@ -1567,8 +1567,8 @@ Cohesion: 0.22
 Nodes (8): Auto-fixed Issues, Deferred / Follow-ups, Deviations from Plan, Known Stubs, Phase 7 Plan 05: Admin Queue, Evidence Detail and Action UI Summary, Self-Check: PASSED, Verification (actual results), What was built
 
 ### Community 160 - "mail-link.test.ts"
-Cohesion: 0.11
-Nodes (29): AuthCodeErrorPage(), SearchParams, ConfirmMailLinkPage(), metadata, SearchParams, ConfirmMailLinkForm(), initial, confirmMailLinkAction() (+21 more)
+Cohesion: 0.10
+Nodes (30): AuthCodeErrorPage(), SearchParams, ConfirmMailLinkPage(), metadata, SearchParams, ConfirmMailLinkForm(), initial, AuthFormState (+22 more)
 
 ### Community 161 - "Phase 11 Plan 01: AI Usage Summary"
 Cohesion: 0.17
@@ -1584,7 +1584,7 @@ Nodes (8): Auto-fixed Issues, Deferred / Follow-ups, Deviations from Plan, Known
 
 ### Community 164 - "MCP-06"
 Cohesion: 0.12
-Nodes (29): ref_node_crypto, MCP-05, MCP-06, assertDisposableRef(), isSharedProjectRef(), SHARED_PROJECT_REF_PREFIX, insertChapter(), insertKbNode() (+21 more)
+Nodes (30): ref_node_crypto, MCP-05, MCP-06, assertDisposableRef(), isSharedProjectRef(), SHARED_PROJECT_REF_PREFIX, decodeClaims(), insertChapter() (+22 more)
 
 ### Community 173 - "Phase 18 — UI Design Contract"
 Cohesion: 0.10
@@ -1599,8 +1599,8 @@ Cohesion: 0.11
 Nodes (17): Anti-Patterns to Avoid, Architectural Responsibility Map, Assumptions Log, Don't Hand-Roll, Environment Availability, Metadata, Output Limit Verification, Package Legitimacy Audit (+9 more)
 
 ### Community 176 - "author-subscriptions.database.test.ts"
-Cohesion: 0.15
-Nodes (22): as(), author, bootstrap(), Connection, deletedAuthor, emptyAuthor, exec(), fails() (+14 more)
+Cohesion: 0.14
+Nodes (23): as(), author, bootstrap(), Connection, deletedAuthor, emptyAuthor, exec(), fails() (+15 more)
 
 ### Community 177 - "Phase 8: 프로바이더 어댑터 기반 · 멱등 차감 수정 — Research"
 Cohesion: 0.12
@@ -1616,7 +1616,7 @@ Nodes (3): AI panel, BYOK settings cards, UI Integration Guidance
 
 ### Community 180 - "search-operations.tsx"
 Cohesion: 0.12
-Nodes (45): addSearchFeaturedTermAction(), callRpc(), deleteSearchFeaturedTermAction(), done(), Failure, invalid(), moveSearchFeaturedTermAction(), RPC_ERRORS (+37 more)
+Nodes (46): addSearchFeaturedTermAction(), callRpc(), deleteSearchFeaturedTermAction(), done(), Failure, invalid(), moveSearchFeaturedTermAction(), RPC_ERRORS (+38 more)
 
 ### Community 181 - "Phase 7 Plan 02: Transactional Moderation and Grouped Queue Services Summary"
 Cohesion: 0.22
@@ -1630,9 +1630,9 @@ Nodes (9): Execution Evidence, Manual-Only Verifications, Per-Task Verification 
 Cohesion: 0.20
 Nodes (12): glob, json, os, re, expand_ids(), fm_list(), frontmatter(), main() (+4 more)
 
-### Community 184 - "jev-plan.test.ts"
-Cohesion: 0.09
-Nodes (23): JEV_DEFAULT_TIMEOUT_MS, DecisionCallError, logDecisionFailure(), readStatus(), STATUS_TO_KIND, toSanitizedDecisionError(), DECISION_FIXTURE_MODES, DecisionFixtureMode (+15 more)
+### Community 184 - "jev.ts"
+Cohesion: 0.11
+Nodes (20): JEV_ACTIVATION_THRESHOLDS, JEV_CONFIDENCE_THRESHOLDS, JEV_DEFAULT_TIMEOUT_MS, DecisionCallError, logDecisionFailure(), readStatus(), STATUS_TO_KIND, toSanitizedDecisionError() (+12 more)
 
 ### Community 186 - "Phase 02 Plan 01: Studio Core Foundation Summary"
 Cohesion: 0.17
@@ -1643,8 +1643,8 @@ Cohesion: 0.18
 Nodes (10): Accomplishments, Deviations from Plan, Files Created/Modified, Next Phase Readiness, Performance, Phase 11 Plan 06: BYOK Panel UX Summary, Scope-limited compatibility, Self-Check: PASSED (+2 more)
 
 ### Community 189 - "world-tree-detail.tsx"
-Cohesion: 0.06
-Nodes (60): getReaderPreviewWithMetricsAction(), EraBoardWorkInfo, fruitColor(), pathClass(), WorldTreeCanvas(), WorldTreeCanvasProps, EMPTY_READER_PROJECTION, EnsureWorldTreeButton() (+52 more)
+Cohesion: 0.07
+Nodes (50): fruitColor(), pathClass(), WorldTreeCanvas(), WorldTreeCanvasProps, BROKEN_BRANCH_LABEL, buildWorldTreeEntries(), columnLabels(), entryAriaLabel() (+42 more)
 
 ### Community 190 - "Admin moderation: deployment and verification record (07-07)"
 Cohesion: 0.29
@@ -1658,9 +1658,9 @@ Nodes (11): 02 — 오래된 대화를 요약으로 접기, Task 1 — 요약 �
 Cohesion: 0.29
 Nodes (6): Deferred Issues, Deviations from Plan, Known Stubs, Phase 8 Plan 04: Client Send Lifecycle and AiPanelNotice Summary, Self-Check: PASSED, Tasks
 
-### Community 193 - "ai-providers/actions.ts"
-Cohesion: 0.06
-Nodes (71): WriterAiSettingsPage(), ActionResult, authorizedClients(), deleteByokKeyAction(), providerFrom(), providerSchema, recheckByokKeyAction(), registerByokKeyAction() (+63 more)
+### Community 193 - "byok.ts"
+Cohesion: 0.05
+Nodes (91): WriterAiSettingsPage(), ActionResult, authorizedClients(), deleteByokKeyAction(), providerFrom(), providerSchema, recheckByokKeyAction(), registerByokKeyAction() (+83 more)
 
 ### Community 194 - "5. 07-15 체크포인트 결과 (2026-12-22, 사용자 승인)"
 Cohesion: 0.15
@@ -1690,9 +1690,9 @@ Nodes (9): 0. 다음 할 일 우선순위, 1. 코드 자체가 없는 것, 2. �
 Cohesion: 0.20
 Nodes (9): Deviations from Plan, Gaps / Deferred (gate 04-12), Known Stubs, Phase 04 Plan 09: Wiring the freeform and work instructions into the real call paths Summary, Prerequisite gate, Self-Check: PASSED, Tasks, Verification (+1 more)
 
-### Community 201 - "inbox.tsx"
-Cohesion: 0.15
-Nodes (26): HeaderReviewLink(), chapterBadgeAriaLabel(), chapterInboxHref(), countBadgeText(), headerLinkAriaLabel(), headerLinkShowsBadge, INBOX_KIND_LABEL, INBOX_KINDS (+18 more)
+### Community 201 - "MCP-07"
+Cohesion: 0.14
+Nodes (29): ReviewInboxPage(), HeaderReviewLink(), chapterInboxHref(), countBadgeText(), firstParam(), headerLinkAriaLabel(), headerLinkShowsBadge, INBOX_KIND_LABEL (+21 more)
 
 ### Community 202 - "Phase 7 검증 보고서"
 Cohesion: 0.22
@@ -1711,16 +1711,16 @@ Cohesion: 0.14
 Nodes (13): Phase 10 — BYOK 관리 (재개, 부분), Phase 16 — 스튜디오 확장 (재개, 검증 트랙+결정), Phase 2 — 스튜디오 코어 (재개), Phase 3 — 독자 코어 (재개), Phase 4 — AI 게이트웨이 (재개, 부분), Phase 6 — 유료 회차 해금 (재개), Phase 7 — 관리자 (재개), phase별 목표와 구현 기능 (청사진 기준) (+5 more)
 
 ### Community 207 - "moderation-form.tsx"
-Cohesion: 0.05
-Nodes (56): ActionResult, adjustUserSanctionAction(), AdjustUserSanctionFormInput, asObject(), moderateReportGroupAction(), ModerateReportGroupFormInput, resolveReviewRequestAction(), ResolveReviewRequestFormInput (+48 more)
+Cohesion: 0.09
+Nodes (26): ACTION_OPTIONS, describeFailure(), DurationPresetPicker(), Field, FIELD_MESSAGES, FieldErrors, mapFieldErrors(), NEEDS_CONFIRM (+18 more)
 
-### Community 208 - "series-list-content.tsx"
-Cohesion: 0.05
-Nodes (71): FreeSeriesPage(), FreeSeriesPageProps, SeriesLoading(), PaidSeriesPage(), PaidSeriesPageProps, buildSeriesHref(), FIRST_ROW_PRIORITY_COUNT, isValidGenre() (+63 more)
+### Community 208 - "work-list.ts"
+Cohesion: 0.09
+Nodes (36): averageNextChapterCtr(), buildWorkSeriesResult(), classifyWorkKind(), computeWorkListTrendingScores(), formatWorkPriceLabel(), getWorkBadge, getWorkListSortKey(), getWorkPriceLabel (+28 more)
 
 ### Community 209 - "author/subscriptions.ts"
-Cohesion: 0.13
-Nodes (13): AUTH_REQUIRED, getAuthorSubscriptionState(), listMyAuthorSubscriptions(), sessionUserId(), TOGGLE_UNAVAILABLE, toggleAuthorSubscription(), UNAVAILABLE, AuthorSubscriptionFailure (+5 more)
+Cohesion: 0.12
+Nodes (13): AUTH_REQUIRED, getAuthorSubscriptionState(), listMyAuthorSubscriptions(), sessionUserId(), TOGGLE_UNAVAILABLE, UNAVAILABLE, AuthorSubscriptionFailure, MyAuthorSubscription (+5 more)
 
 ### Community 211 - "Phase 15: Jev AI Summary"
 Cohesion: 0.15
@@ -1730,25 +1730,25 @@ Nodes (12): Accomplishments, Auto-fixed Issues (main-session verification pass),
 Cohesion: 0.10
 Nodes (19): Canonical References, Claude's Discretion, Deferred Ideas, Established Patterns, Existing Code Insights, Implementation Decisions, Integration Points, Phase 11: BYOK 호출 경로 · 사용 기록 · 실패 UX - Context (+11 more)
 
-### Community 214 - "chat-request.ts"
-Cohesion: 0.05
-Nodes (59): customInstructionForPayload(), AiPanel(), buildPayload(), handleFallbackConsent(), handleFallbackDismiss(), handleRegenerate(), handleRetry(), handleSend() (+51 more)
+### Community 214 - "AiPanel.tsx"
+Cohesion: 0.04
+Nodes (105): AiPanel(), buildPayload(), handleFallbackConsent(), handleFallbackDismiss(), handleRegenerate(), handleRetry(), handleSend(), handleUseServiceKey() (+97 more)
 
 ### Community 215 - "Phase 8 Plan 01: Provider Contracts, Error Scrubbing, Token Estimator Summary"
 Cohesion: 0.29
 Nodes (6): Deferred Issues, Deviations from Plan, Known Stubs, Phase 8 Plan 01: Provider Contracts, Error Scrubbing, Token Estimator Summary, Self-Check: PASSED, Tasks
 
-### Community 216 - "proposals/queries.test.ts"
+### Community 216 - "Query"
 Cohesion: 0.08
-Nodes (13): FakeSupabase, Filter, Query, Row, RpcCall, RpcHandler, time(), iso() (+5 more)
+Nodes (11): FakeSupabase, Filter, Query, Row, RpcCall, RpcHandler, time(), iso() (+3 more)
 
 ### Community 217 - "refine.ts"
 Cohesion: 0.08
-Nodes (46): refineChunkAction(), KEY_MANAGEMENT_HREF, RefinePanel(), run(), send(), AI_CONNECTORS_HREF, AI_PROVIDER_SETTINGS_HREF, appendRefineTurn() (+38 more)
+Nodes (48): refineChunkAction(), KEY_MANAGEMENT_HREF, RefinePanel(), run(), send(), RefinePanelProps, AI_CONNECTORS_HREF, AI_PROVIDER_SETTINGS_HREF (+40 more)
 
 ### Community 218 - "search-entry.tsx"
-Cohesion: 0.10
-Nodes (37): commitRecent(), getRecentServerSnapshot(), getRecentSnapshot(), getStorage(), RecentSearchesState, SearchEntry(), SearchEntryConnected(), SearchEntryProps (+29 more)
+Cohesion: 0.07
+Nodes (50): commitRecent(), getRecentServerSnapshot(), getRecentSnapshot(), getStorage(), RecentSearchesState, SearchEntryConnected(), SearchEntryProps, SearchInputProps (+42 more)
 
 ### Community 219 - "Phase 8 Plan 06: Real-DB Idempotent Debit Evidence Summary"
 Cohesion: 0.25
@@ -1758,9 +1758,9 @@ Nodes (7): Deviations from Plan, Full-suite failure investigation (out of scope,
 Cohesion: 0.10
 Nodes (39): accountState(), authorRole(), commentSanctionState(), commentState(), Failure, getCommentReportDetail(), groupStatuses(), idSchema (+31 more)
 
-### Community 221 - "account.ts"
-Cohesion: 0.15
-Nodes (18): approveConsent(), checkRequest(), ConsentActionResult, denyConsent(), ConsentForm(), submit(), FocusHeading(), ConsentDetails (+10 more)
+### Community 221 - "MCP-01"
+Cohesion: 0.13
+Nodes (17): approveConsent(), checkRequest(), ConsentActionResult, denyConsent(), ConsentForm(), submit(), FocusHeading(), ConsentDetails (+9 more)
 
 ### Community 222 - "Phase 10: BYOK 키 등록 · 검증 · 관리 + 모델 피커 배지 - Research"
 Cohesion: 0.05
@@ -1791,8 +1791,8 @@ Cohesion: 0.20
 Nodes (9): Accomplishments, Decisions Made, Deviations from Plan, Files Created/Modified, Issues and verification limits, Next Phase Readiness, Performance, Phase 15 Plan 03 Summary (+1 more)
 
 ### Community 229 - "run-eval.ts"
-Cohesion: 0.14
-Nodes (24): EvalMetrics, buildEvidence(), computeECE(), ConfidenceRecord, evaluateFolderAndTemplate(), evaluateTaskAndCategory(), EvaluationResult, FolderEvaluationResult (+16 more)
+Cohesion: 0.13
+Nodes (26): EvalMetrics, buildEvidence(), computeECE(), ConfidenceRecord, evaluateFolderAndTemplate(), evaluateTaskAndCategory(), EvaluationResult, FolderEvaluationResult (+18 more)
 
 ### Community 230 - "Phase 15 — Validation Strategy"
 Cohesion: 0.25
@@ -1831,8 +1831,8 @@ Cohesion: 0.17
 Nodes (11): Accomplishments, Auto-fixed Issues, Decisions Made, Deviations from Plan, Files Created/Modified, Issues Encountered, Next Phase Readiness, Performance (+3 more)
 
 ### Community 239 - "shadow.ts"
-Cohesion: 0.13
-Nodes (20): bucketFor(), ESTIMATED_COST_PER_CALL_USD, pickScenario(), recordDocumentSaveDecision(), runShadowPlan(), BUCKET_ORDER, casesFor(), CATS (+12 more)
+Cohesion: 0.12
+Nodes (21): DecisionCallRecord, bucketFor(), ESTIMATED_COST_PER_CALL_USD, pickScenario(), runShadowPlan(), BUCKET_ORDER, casesFor(), CATS (+13 more)
 
 ### Community 240 - "Phase 9: OpenAI · Anthropic 어댑터 + 제공자별 단가 - Discussion Log"
 Cohesion: 0.22
@@ -1842,9 +1842,9 @@ Nodes (8): Claude's Discretion, Deferred Ideas, Phase 9: OpenAI · Anthropic 어
 Cohesion: 0.33
 Nodes (6): 15-02 — 2단계 계획 오케스트레이션, Concerns, Risk Assessment, Strengths, Suggestions, Summary
 
-### Community 242 - "spend-breakdown.ts"
-Cohesion: 0.09
-Nodes (41): StudioEconomyPage(), ChapterInfo, chunks(), LedgerContextError, loadChapterNumbers(), loadOrderItems(), loadUsageByKeys(), loadWorkTitles() (+33 more)
+### Community 242 - "transactions.ts"
+Cohesion: 0.04
+Nodes (84): loadAiWalletStatusAction(), AI_GENERATION_REFERENCE_TYPE, AiWalletStatus, FAILED, getAiWalletStatus(), toTokenCount(), WALLET_STATUS_READ_FAILED, ChapterInfo (+76 more)
 
 ### Community 243 - "Phase 9 — Validation Strategy"
 Cohesion: 0.25
@@ -1860,31 +1860,31 @@ Nodes (7): Quick 260919-w1m 실행 중간 보고, 변경 파일, 이탈 및 차�
 
 ### Community 246 - "lib/admin/comment-actions.ts"
 Cohesion: 0.09
-Nodes (25): asObject(), moderateCommentReportsAction(), ModerateCommentReportsFormInput, REASON_REQUIRED_MESSAGE, charLength(), commandSchema, duration, DURATION_PRESETS (+17 more)
+Nodes (26): asObject(), moderateCommentReportsAction(), ModerateCommentReportsFormInput, REASON_REQUIRED_MESSAGE, charLength(), commandSchema, duration, DURATION_PRESETS (+18 more)
 
 ### Community 247 - "04-03: 창 폭 약 958px에서 챕터 편집기 가로 스크롤 발생"
 Cohesion: 0.29
 Nodes (6): 04-03: 창 폭 약 958px에서 챕터 편집기 가로 스크롤 발생, 검증, 수정, 원인, 증상, 커밋
 
-### Community 248 - "branch-wizard.tsx"
-Cohesion: 0.07
-Nodes (50): BeginBranchActionInput, BranchStepper(), ActionFailureLike, BranchWizard(), handleBegin(), BranchWizardProps, DiffSummary(), EligibilityPanel() (+42 more)
+### Community 248 - "branch-flow.ts"
+Cohesion: 0.09
+Nodes (38): WorldActionFailure, putCandidate(), BranchStepper(), BRANCH_FLOW_STEP_LABELS, BRANCH_FLOW_STEPS, BranchFlowEvent, BranchFlowFailure, branchFlowReducer() (+30 more)
 
-### Community 249 - "createClient"
+### Community 249 - "entrypoints.test.ts"
 Cohesion: 0.04
-Nodes (65): submitEmail(), LibraryHideResult, setReadingHiddenAction(), toggleLibraryAuthorNotifyAction(), toggleLibraryWorkNotifyAction(), Props, SearchPage(), ownerMetrics() (+57 more)
+Nodes (68): getReaderPreviewWithMetricsAction(), ownerMetrics(), resolveResumeDraft(), ResumeDraft, WorldSettingsPage(), metadata, WorkWorldTreePage(), EMPTY_READER_PROJECTION (+60 more)
 
 ### Community 250 - "BUG-02: 다시 시도가 모델 변경을 반영하지 않음"
 Cohesion: 0.20
 Nodes (8): BUG-02: 다시 시도가 모델 변경을 반영하지 않음, 검증, 사용자 결정 (2026-10-23), 수정, 원인, 증상, Phase 16 — 발견된 버그, 템플릿
 
-### Community 251 - "writer-profile.test.ts"
-Cohesion: 0.12
-Nodes (26): saveWriterProfileAction(), SaveWriterProfileInput, SaveWriterProfileResult, ProfileForm(), ProfileFormProps, BIO_MAX, DbErrorLike, lockUntil() (+18 more)
+### Community 251 - "series-list-content.tsx"
+Cohesion: 0.10
+Nodes (33): FreeSeriesPage(), FreeSeriesPageProps, SeriesLoading(), PaidSeriesPage(), PaidSeriesPageProps, buildSeriesHref(), FIRST_ROW_PRIORITY_COUNT, isValidGenre() (+25 more)
 
-### Community 252 - "viewer-shell.tsx"
-Cohesion: 0.03
-Nodes (79): toggleSubscriptionAction(), viewport, ReportDialog(), TocSheet(), chapterVisitKey(), ViewTracker(), visitOpenEffect(), getServerSnapshot() (+71 more)
+### Community 252 - "viewer-settings-sheet.tsx"
+Cohesion: 0.05
+Nodes (47): AccountPanel(), DashboardMenuItem(), ECONOMY_MENU, EconomyMenuItems(), isPanelNavigationClick(), ReportDialog(), TocSheet(), FONT_OPTIONS (+39 more)
 
 ### Community 253 - "Phase 14: MCP 쓰기 도구 + 스튜디오 리뷰 큐 - Research"
 Cohesion: 0.11
@@ -1895,32 +1895,32 @@ Cohesion: 0.22
 Nodes (8): UI 설계 백로그 (독자 · 작가 · 스토어), 독자 영역, 미결정·확인 대기, 상태 범례, 스토어 영역, 작가 영역, 진행 순서, 확정된 UI 결정 (목업 검토 중 합의)
 
 ### Community 255 - "NovelScript v1 Requirements"
-Cohesion: 0.05
-Nodes (88): Foundation Wallet Context, NovelScript Product Vision, NovelScript v1 Requirements, NovelScript Delivery Roadmap, Project Execution State, Loading(), API Catalog, Epic Catalog (+80 more)
+Cohesion: 0.06
+Nodes (67): Foundation Wallet Context, NovelScript Product Vision, NovelScript v1 Requirements, NovelScript Delivery Roadmap, Project Execution State, Loading(), API Catalog, Epic Catalog (+59 more)
 
 ### Community 256 - "comment-panel.tsx"
 Cohesion: 0.04
-Nodes (70): call(), COMMENT_REFRESH_FAILED, CommentController, commentEntryLabel(), commentGate(), CommentInputBase, CommentNotifier, CommentOutcome (+62 more)
+Nodes (66): call(), COMMENT_REFRESH_FAILED, CommentController, commentEntryLabel(), commentGate(), CommentInputBase, CommentNotifier, CommentOutcome (+58 more)
 
 ### Community 257 - "손익분기점(BEP) 모델 — 멘토링 준비 조사 02"
 Cohesion: 0.05
 Nodes (38): 0. 먼저 읽을 것 (결론), 10. 다른 세션 문서와의 연결 지점 (갱신), 11. 멘토에게 물을 질문 후보, 12. 후속 확인 목록 (이 세션에서 못 한 것), 1.1 저장소 근거 (사실), 1.2 외부 근거 (WebSearch·WebFetch, 2026-11-08 확인), 1. 이 문서가 쓴 근거, 2.1 환율 — 상수와 실제의 차이 (+30 more)
 
-### Community 258 - "admin/types.ts"
-Cohesion: 0.05
-Nodes (73): AdminCommentReportDetailPage(), STATE_LABELS, failLoad(), AdminReportDetailPage(), AdminReviewDetailPage(), commentDetailHref(), CommentQueue(), CommentStatusSelect() (+65 more)
+### Community 258 - "report-queue.tsx"
+Cohesion: 0.09
+Nodes (40): AdminCommentReportDetailPage(), STATE_LABELS, AdminReportDetailPage(), AdminReviewDetailPage(), commentDetailHref(), CommentQueue(), CommentStatusSelect(), Row() (+32 more)
 
 ### Community 259 - "P1: 공개 전 권장"
 Cohesion: 0.07
 Nodes (29): A-01 Next.js 취약점, A-02 법적 고지와 고객 창구, A-03 시험 데이터, A-04 환불과 결제 취소, A-05 소장 회차가 사라짐, A-06 보안 응답 헤더, A-07 조회수·추천 검색어 조작, A-08 좋아요 기록 공개 (+21 more)
 
-### Community 260 - "work-detail.ts"
-Cohesion: 0.18
-Nodes (16): ChapterPriceTag(), chapterPriceTagLabel(), WorkChapterList(), PublicChapterListItem, ChapterPage, CHAPTERS_PER_PAGE, getWorkReadingStats(), getWorkViewCount() (+8 more)
+### Community 260 - "chapter-purchase-entry.tsx"
+Cohesion: 0.10
+Nodes (29): ChapterPurchaseEntry(), onClick(), PurchaseControllerDeps, runChapterPurchase(), stablePurchaseKey(), ChapterPriceTag(), chapterPriceTagLabel(), WorkChapterList() (+21 more)
 
 ### Community 261 - "plan.ts"
-Cohesion: 0.16
-Nodes (23): QuickAddFoldersState, buildOpaqueKeyMap(), CATEGORY_CANDIDATES, OpaqueKeyMap, SCOPE_RANK, shuffleArray(), sortFolderCandidates(), sortTemplateOptions() (+15 more)
+Cohesion: 0.14
+Nodes (25): QuickAddFoldersState, buildOpaqueKeyMap(), CATEGORY_CANDIDATES, OpaqueKeyMap, SCOPE_RANK, shuffleArray(), sortFolderCandidates(), sortTemplateOptions() (+17 more)
 
 ### Community 262 - "library-content.tsx"
 Cohesion: 0.13
@@ -1930,9 +1930,9 @@ Nodes (22): LibraryFavoritesPage(), LibraryFavoritesPageProps, buildLibraryLoadM
 Cohesion: 0.06
 Nodes (31): 0. 먼저 읽을 것 (결론 6줄), 10. 다른 세션 문서와의 연결 지점 (갱신), 11. 멘토에게 물을 질문 후보, 12. 후속 확인 목록 (이 세션에서 못 한 것), 1.1 저장소 근거 (사실), 1.2 외부 근거 (WebSearch·WebFetch, 2026-11-08 확인), 1. 이 문서가 쓴 근거, 2.1 환율 — 상수와 실제의 차이 (+23 more)
 
-### Community 264 - "lib/works/actions.ts"
-Cohesion: 0.09
-Nodes (38): setWorkCommentsEnabledAction(), isValidSerialStatus(), revalidateSerialStatusPaths(), SerialStatus, UpdateSerialStatusErrorCode, UpdateSerialStatusResult, updateWorkSerialStatus(), updateWorkSerialStatusAction() (+30 more)
+### Community 264 - "LIST-04"
+Cohesion: 0.15
+Nodes (23): isValidSerialStatus(), revalidateSerialStatusPaths(), SerialStatus, UpdateSerialStatusErrorCode, UpdateSerialStatusResult, updateWorkSerialStatus(), updateWorkSerialStatusAction(), loadWorkTags() (+15 more)
 
 ### Community 265 - "Phase 14 인수 문서 — MCP 쓰기 도구 + 스튜디오 리뷰 큐"
 Cohesion: 0.07
@@ -1947,8 +1947,8 @@ Cohesion: 0.17
 Nodes (11): Accomplishments, Decisions Made, Deviations from Plan, Files Created/Modified, Issues Encountered, Next Phase Readiness, Performance, Phase 15 Plan 11 Summary (+3 more)
 
 ### Community 268 - "ranking-page.tsx"
-Cohesion: 0.04
-Nodes (85): RankingError(), RankingRoute(), RankingRouteProps, HALL_OF_FAME_COPY, HallOfFameShell(), ListFilterOption, RankBadge(), RankBadgeProps (+77 more)
+Cohesion: 0.06
+Nodes (62): RankingError(), RankingRoute(), RankingRouteProps, HALL_OF_FAME_COPY, HallOfFameShell(), RankBadge(), RankBadgeProps, RANKING_EMPTY_COPY (+54 more)
 
 ### Community 269 - "Phase 23 — UI Design Contract"
 Cohesion: 0.06
@@ -1964,19 +1964,19 @@ Nodes (7): Commits, Decisions, Deviations from Plan, Known Stubs / Gaps, Phase 3
 
 ### Community 273 - "owner.ts"
 Cohesion: 0.06
-Nodes (64): WorldSettingsProps, branchLookupSchema, DeleteBlockReason, fail(), getOwnedBranch(), getOwnedTimeline(), getWorldTreeOwnerState(), isIndex() (+56 more)
+Nodes (61): WorldSettingsProps, branchLookupSchema, DeleteBlockReason, fail(), getOwnedBranch(), getOwnedTimeline(), getWorldTreeOwnerState(), isIndex() (+53 more)
 
 ### Community 274 - "Phase 02 Plan 09: 템플릿 열기, 사본 이름 입력, 새 문서 연결 Summary"
 Cohesion: 0.20
 Nodes (9): actions.ts, Deviations from Plan, Known Stubs, Pending gates (02-13) / 이월, Phase 02 Plan 09: 템플릿 열기, 사본 이름 입력, 새 문서 연결 Summary, Self-Check: PASSED, UI, Verification (실제 실행) (+1 more)
 
 ### Community 275 - "0041_mcp_proposals.sql"
-Cohesion: 0.25
-Nodes (12): public.mcp_proposal_check_cap(), public.mcp_proposal_normalize(), public.mcp_proposals, public.mcp_propose_chapter_draft(), public.mcp_propose_kb_create(), public.mcp_propose_kb_edit(), auth.users, public (+4 more)
+Cohesion: 0.27
+Nodes (11): public.mcp_proposal_check_cap(), public.mcp_proposal_normalize(), public.mcp_proposals, public.mcp_propose_chapter_draft(), public.mcp_propose_kb_create(), public.mcp_propose_kb_edit(), auth.users, public (+3 more)
 
-### Community 276 - "[nodeId]/page.tsx"
-Cohesion: 0.10
-Nodes (22): unpublishChapterAction(), MentionedNode, ChapterEditorPage(), goVerify(), insertTextAtCursor(), onEdit(), reloadLatest(), AiContext (+14 more)
+### Community 276 - "kb-node-menu.tsx"
+Cohesion: 0.09
+Nodes (28): deleteNodeAction(), DeleteNodeDialog(), ACTION_LABEL, ChapterRowMenu(), KbNodeMenu(), RowBindings, RowMenuButton(), RowMenuContext (+20 more)
 
 ### Community 277 - "UI 설계 이어가기 (컨텍스트를 정리해도 여기서부터)"
 Cohesion: 0.29
@@ -1995,12 +1995,12 @@ Cohesion: 0.05
 Nodes (39): 1. mcp-handler / SDK 확인 결과 (HIGH, 설치된 패키지 소스 직접 확인), 2. 도구 결과 크기·페이지네이션 (MEDIUM), 3.1 이 코드베이스의 실제 격리 구조, 3.2 충돌: D-17 전 테이블 정책 vs OAuth bearer 읽기, 3.3 D-17 현황 표 (40개 테이블, 마이그레이션 0001~0038 기준), 3. 교차 사용자 접근 차단과 D-17 현황 (HIGH, 마이그레이션 파일 직접 확인), 4. 재사용 모듈 표 (시그니처 직접 확인), 5.1 앱이 실제로 조립하는 방식 (`lib/ai/chat.ts`) (+31 more)
 
 ### Community 281 - "react"
-Cohesion: 0.08
-Nodes (62): DeleteAccountButtonProps, Feedback, initial, Props, RegisteredKey, Result, Usage, UsageModel (+54 more)
+Cohesion: 0.06
+Nodes (82): DeleteAccountButtonProps, SaveWriterProfileInput, SaveWriterProfileResult, ProfileFormProps, Feedback, initial, Props, RegisteredKey (+74 more)
 
-### Community 282 - "UploadFilesDialog"
-Cohesion: 0.20
-Nodes (10): loadPlacementTreeAction(), UploadFilesDialog(), approvePlacement(), classify(), pickFiles(), reportImport(), resetReview(), submit() (+2 more)
+### Community 282 - "quick-add-folders.test.ts"
+Cohesion: 0.14
+Nodes (18): initialQuickAddFoldersState, QUICK_ADD_FOLDER_LOAD_FAILED, QuickAddFoldersAction, quickAddFoldersReducer(), UploadFilesDialog(), approvePlacement(), classify(), pickFiles() (+10 more)
 
 ### Community 283 - "What You Must Do When Invoked"
 Cohesion: 0.08
@@ -2010,13 +2010,13 @@ Nodes (24): For /graphify add and --watch, For /graphify query, For the commit h
 Cohesion: 0.07
 Nodes (26): 10. 출처, 1. 한눈에 보기, 2. 조사로 확인된 것과 확인하지 못한 것, 3. 후보 비교, 4-1. 채널별 역할, 4-2. 주간 캘린더 예시(안), 4-3. 주간 시간 예산(가정), 4. 주간 운영안 (+18 more)
 
-### Community 285 - "earnings.ts"
-Cohesion: 0.15
-Nodes (23): StudioEarningsPage(), EarningsViewProps, CsvCell, buildChapterRows(), buildCreditHistory(), chapterLabel(), chapterRowsTotal(), compareOrder() (+15 more)
+### Community 285 - "settlement.ts"
+Cohesion: 0.07
+Nodes (80): GET(), GET(), StudioEarningsPage(), GET(), toCells(), StudioEconomyPage(), GET(), EarningsViewProps (+72 more)
 
 ### Community 286 - "presentation.ts"
-Cohesion: 0.11
-Nodes (34): Highlight(), SearchAuthorRow(), SearchTagChip(), SearchWorkRow(), ALL_TAB_PREVIEW, authorHref(), authorInitial(), buildTagHref() (+26 more)
+Cohesion: 0.07
+Nodes (53): generateMetadata(), Props, SearchPage(), Highlight(), SearchAuthorRow(), SearchTagChip(), SearchWorkRow(), focusVisibleSearchInput() (+45 more)
 
 ### Community 287 - "청사진 대비 구현 현황 점검 (2026-10-12)"
 Cohesion: 0.22
@@ -2027,16 +2027,16 @@ Cohesion: 0.10
 Nodes (19): A. 리뷰 큐 `/studio/[workId]/review`, B. 회차 초안 검토 (상세 a), C. 설정집 수정안 검토 (상세 b), Checker Sign-Off, Color, Copywriting Contract, D. 설정집 신규 생성안 (상세 c), Design System (+11 more)
 
 ### Community 289 - "postgres"
-Cohesion: 0.06
-Nodes (57): postgres, disposableRef(), AsMetadata, assertDisposableSupabase(), authServerMetadata(), callTool(), callWhoami(), Claims (+49 more)
+Cohesion: 0.05
+Nodes (56): postgres, disposableRef(), AsMetadata, assertDisposableSupabase(), authServerMetadata(), callTool(), callWhoami(), Claims (+48 more)
 
 ### Community 290 - "Phase 15 Plan 06 Summary"
 Cohesion: 0.17
 Nodes (11): Accomplishments, Auto-fixed Issues, Decisions Made, Deviations from Plan, Files Created/Modified, Issues Encountered, Next Phase Readiness, Performance (+3 more)
 
-### Community 291 - "viewer.ts"
-Cohesion: 0.07
-Nodes (38): SettingsLayout(), SettingsIndexPage(), WriterSettingsLayout(), WriterProfilePage(), saveDefaultCommentsEnabledAction(), SaveWorkDefaultsResult, SERIAL_STATUS_LABEL, WorkRow (+30 more)
+### Community 291 - "writer-profile.test.ts"
+Cohesion: 0.05
+Nodes (55): SettingsLayout(), SettingsIndexPage(), saveWriterProfileAction(), WriterSettingsLayout(), WriterProfilePage(), ProfileForm(), saveDefaultCommentsEnabledAction(), SaveWorkDefaultsResult (+47 more)
 
 ### Community 292 - "comment-moderation-form.tsx"
 Cohesion: 0.15
@@ -2047,16 +2047,16 @@ Cohesion: 0.10
 Nodes (20): Canonical References, Claude's Discretion, Deferred Ideas, Established Patterns, Existing Code Insights, Implementation Decisions, Integration Points, Phase 10: BYOK 키 등록 · 검증 · 관리 + 모델 피커 배지 - Context (+12 more)
 
 ### Community 294 - "kb/actions.ts"
-Cohesion: 0.03
-Nodes (104): importClassifiedFilesAction(), importFilesAction(), listCategoryFoldersAction(), loadSavePlanAction(), quickAddMentionAction(), saveChapterContentAction(), saveDocumentProposalAction(), UploadClassification (+96 more)
+Cohesion: 0.04
+Nodes (89): importClassifiedFilesAction(), importFilesAction(), UploadClassification, QuickAddDialogProps, copyTemplateFileAction(), createDocumentFromTemplateAction(), createFolderAction(), EditorMode (+81 more)
 
 ### Community 295 - "03-01: 토글 DB 오류 무시 수정"
 Cohesion: 0.29
 Nodes (6): 03-01: 토글 DB 오류 무시 수정, 검증, 수정, 원인, 증상, 커밋
 
 ### Community 296 - "MentionAutocomplete.tsx"
-Cohesion: 0.08
-Nodes (31): searchMentionsAction(), CATEGORY_ICON, EMPTY_RESULTS, MentionAutocomplete(), handleKeyDown(), MentionAutocompleteProps, MentionCandidate, mentionTrailingText() (+23 more)
+Cohesion: 0.09
+Nodes (27): searchMentionsAction(), CATEGORY_ICON, EMPTY_RESULTS, MentionAutocomplete(), handleKeyDown(), MentionAutocompleteProps, MentionCandidate, mentionTrailingText() (+19 more)
 
 ### Community 297 - "Phase 15 Plan 01: Jev DecisionClient contract + validated adapter Summary"
 Cohesion: 0.15
@@ -2071,8 +2071,8 @@ Cohesion: 0.07
 Nodes (26): 10. 출처, 1. 한눈에 보기, 2. 조사로 확인된 것과 확인하지 못한 것, 3. 후보 비교, 4-1. 채널별 역할, 4-2. 주간 캘린더 예시(안), 4-3. 주간 시간 예산(가정), 4. 주간 운영안 (+18 more)
 
 ### Community 300 - "library-pages.test.ts"
-Cohesion: 0.07
-Nodes (42): buildFavoriteMeta(), buildFavoritesSortHref(), FAVORITE_SORT_OPTIONS, LibraryFavoritesList(), LibraryFavoritesListProps, LibrarySortChips(), onKeyDown(), select() (+34 more)
+Cohesion: 0.12
+Nodes (19): buildReadingMeta(), createReadingHideController(), hide(), run(), undo(), FocusRequest, LibraryReadingList(), hide() (+11 more)
 
 ### Community 301 - "4. 자사 LLM 학습을 위한 데이터 이용권 — "파운데이션 작가 프로그램""
 Cohesion: 0.11
@@ -2088,11 +2088,11 @@ Nodes (6): 15-01: 회차 편집기 Turbopack fs 패닉 수정, 검증, 수정, �
 
 ### Community 304 - "ref_node_fs"
 Cohesion: 0.05
-Nodes (14): ref_node_fs, migration, sql, source, dialog, moveDialogs, settings, sql (+6 more)
+Nodes (17): ref_node_fs, migration, sql, source, dialog, moveDialogs, settings, sql (+9 more)
 
 ### Community 305 - "world-tree/types.ts"
 Cohesion: 0.07
-Nodes (46): BeginWorldBranchResult, BRANCH_DOC_CHANGE_KINDS, BranchDiffCounts, BranchDocChangeKind, BranchNotice, BranchStatus, BrokenBranchStub, ConfirmWorldBranchResult (+38 more)
+Nodes (49): BeginWorldBranchResult, BRANCH_DOC_CHANGE_KINDS, BranchDiffCounts, BranchDocChangeKind, BranchNotice, BranchStatus, BrokenBranchStub, ConfirmWorldBranchResult (+41 more)
 
 ### Community 306 - "Phase 14 — UI Design Contract"
 Cohesion: 0.11
@@ -2100,7 +2100,7 @@ Nodes (18): A. 진입점 배지 (A / B / C), B. 인박스 `/studio/review`, C. �
 
 ### Community 307 - "completion.database.test.ts"
 Cohesion: 0.13
-Nodes (19): ACTIVE_TIME_SLACK_MS, COMPLETION_SCROLL_RATIO, completionEligible(), CompletionInput, END_SENTINEL_VISIBLE_MS, IDLE_TIMEOUT_MS, isNonNegativeFinite(), MIN_SAMPLE_READERS (+11 more)
+Nodes (21): ACTIVE_TIME_SLACK_MS, COMPLETION_SCROLL_RATIO, completionEligible(), CompletionInput, END_SENTINEL_VISIBLE_MS, IDLE_TIMEOUT_MS, isNonNegativeFinite(), MIN_SAMPLE_READERS (+13 more)
 
 ### Community 308 - "Jev 기반 GSD 모델 라우팅"
 Cohesion: 0.07
@@ -2116,23 +2116,23 @@ Nodes (12): Claude's Discretion, Deferred Ideas, Phase 10: BYOK 키 등록 · �
 
 ### Community 311 - "world/actions.ts"
 Cohesion: 0.09
-Nodes (47): ActionResult, beginBranchAction(), BeginBranchActionResult, BranchDiffActionResult, BranchEligibilityActionResult, confirmBranchAction(), ConfirmBranchActionInput, ConfirmBranchActionResult (+39 more)
+Nodes (50): ActionResult, beginBranchAction(), BeginBranchActionResult, BranchDiffActionResult, BranchEligibilityActionResult, confirmBranchAction(), ConfirmBranchActionInput, ConfirmBranchActionResult (+42 more)
 
 ### Community 312 - "Phase 02 Plan 10: Template section, collapsible tree, context menu and long press Summary"
 Cohesion: 0.25
 Nodes (7): Commits, Deviations from Plan, Known Stubs, Pending gates (02-13, not verified here), Phase 02 Plan 10: Template section, collapsible tree, context menu and long press Summary, Self-Check: PASSED, Verification (actually run)
 
 ### Community 313 - "pending-badges.tsx"
-Cohesion: 0.23
-Nodes (15): WorkListPage(), homeBadgeAriaLabel(), isShown(), pendingBadgeLabel(), PendingProposalBadge(), PendingTargetLine(), ReviewQueueNavLink(), sidebarAriaLabel() (+7 more)
+Cohesion: 0.25
+Nodes (14): WorkListPage(), homeBadgeAriaLabel(), isShown(), pendingBadgeLabel(), PendingProposalBadge(), PendingTargetLine(), ReviewQueueNavLink(), sidebarAriaLabel() (+6 more)
 
 ### Community 314 - "2. BUG-03 — 템플릿 카테고리 폴더 구조"
 Cohesion: 0.17
 Nodes (11): 0. 준비 (테스트 DB 전용 — 운영 DB 금지), 1. BUG-02 — 저장 모달 셀렉트가 UUID 대신 이름 표시, 2-1. KB 트리 구조 (작품/계정 각각), 2-2. 카테고리 지정 UI, 2-3. 저장 모달의 템플릿 목록 (핵심 회귀), 2-4. 문서 만들기 다이얼로그, 2-5. AI 추천, 2. BUG-03 — 템플릿 카테고리 폴더 구조 (+3 more)
 
-### Community 315 - "@supabase/supabase-js"
-Cohesion: 0.05
-Nodes (73): toggleBookmarkAction(), toggleLikeAction(), purchaseChapterAction(), trackChapterOpenAction(), canView(), assertCanWrite(), checkWriteAccess(), deny() (+65 more)
+### Community 315 - "library-integration.database.test.ts"
+Cohesion: 0.06
+Nodes (41): LibraryHideResult, setReadingHiddenAction(), toggleLibraryAuthorNotifyAction(), toggleLibraryWorkNotifyAction(), toggleBookmarkAction(), toggleLikeAction(), isWriteAccessDbError(), ToggleDenial (+33 more)
 
 ### Community 316 - "Phase 2 Plan 11: Shared panel collapse and save-status components Summary"
 Cohesion: 0.25
@@ -2178,21 +2178,21 @@ Nodes (4): Answer, Outcome, Q: BUG-01 해결 문서를 Jev 선결정 후 Gemini 
 Cohesion: 0.25
 Nodes (7): 1. 계정 발급, 2. 공식 문서에서 확인할 항목, 3. 환경변수 설정, 4. 스파이크 호출로 검증, 5. 실제 스키마가 코드 가정과 다르면, Jev(TypeSafe AI) 키 발급 가이드, 완료 후
 
-### Community 327 - "search-results.tsx"
+### Community 327 - "kb-tree.tsx"
 Cohesion: 0.13
-Nodes (15): focusVisibleSearchInput(), ResultsBody(), SearchErrorCard(), SearchResultsView(), ShortQuery(), TabNav(), WorksList(), buildSearchHref() (+7 more)
+Nodes (25): chapterBadgeAriaLabel(), MoveTemplateFileDialog(), ChapterLeafRow(), folderDropId(), INDENT_PX, kbDragItem(), KbTemplateSection(), KbTree() (+17 more)
 
 ### Community 328 - "Phase 10 — UI Design Contract"
 Cohesion: 0.17
 Nodes (11): Checker Recommendations (non-blocking, 실행 시 반영), Checker Sign-Off, Color, Copywriting Contract, Design System, Interaction Contract, Phase 10 — UI Design Contract, Registry Safety (+3 more)
 
 ### Community 329 - "proposals.ts"
-Cohesion: 0.09
-Nodes (27): mcpRpcError(), anchor(), boundedString(), codePoints(), editsSchema(), hintPara, kbContent, McpProposalDto (+19 more)
+Cohesion: 0.05
+Nodes (48): MCP_PATCH_ERROR_MESSAGES, MCP_WRITE_ERROR_MESSAGES, mcpRpcError(), anchor(), boundedString(), codePoints(), editsSchema(), hintPara (+40 more)
 
-### Community 330 - "mobile-tabs.tsx"
-Cohesion: 0.15
-Nodes (23): StudioPanelProvider(), ActivationInfo, createInitialPaneState(), DESKTOP_MEDIA_MAX_WIDTH, getPanePresentation(), MOBILE_MEDIA_QUERY, PanePresentation, StudioPaneEvent (+15 more)
+### Community 330 - "[workId]/layout.tsx"
+Cohesion: 0.10
+Nodes (36): CreateRootFolderButton(), StudioPanelProvider(), TemplateSidebarEntry(), ActivationInfo, createInitialPaneState(), DESKTOP_MEDIA_MAX_WIDTH, getPanePresentation(), isSameDocumentActivation() (+28 more)
 
 ### Community 331 - "Goal Achievement"
 Cohesion: 0.14
@@ -2212,7 +2212,7 @@ Nodes (17): Accomplishments, Auto-fixed Issues, DB verification (updated 2026-10
 
 ### Community 335 - "dashboard-data.ts"
 Cohesion: 0.09
-Nodes (35): StudioDashboardPage(), WorkChapterMetrics, AuthorDashboardData, CardMetricsResult, ChapterRow, DashboardBookmarksResult, DashboardChapterRow, DashboardDropoffResult (+27 more)
+Nodes (35): StudioDashboardPage(), WorkChapterMetrics, AuthorDashboardData, CardMetricsResult, ChapterRow, DashboardBookmarksResult, DashboardDropoffResult, DashboardStatsResult (+27 more)
 
 ### Community 336 - "payment-flow.integration.test.ts"
 Cohesion: 0.09
@@ -2247,8 +2247,8 @@ Cohesion: 0.15
 Nodes (12): 0022_template_readonly_backfill.sql, 0023_template_policy_guards.sql, Auto-fixed Issues, Deviations from Plan, Known Stubs, lib/kb/templates.ts, Notes for later plans (범위 밖, 수정하지 않음), Pending gates (02-13) (+4 more)
 
 ### Community 344 - "dashboard-chart.tsx"
-Cohesion: 0.12
-Nodes (22): AMBER_CHIP, areaAttr(), ChartFrame(), CHIP_BASE, completionChartLabel(), CompletionChartView(), DashboardChartEmpty(), DashboardChartError() (+14 more)
+Cohesion: 0.10
+Nodes (24): AMBER_CHIP, areaAttr(), ChartFrame(), CHIP_BASE, completionChartLabel(), CompletionChartView(), DashboardChartEmpty(), DashboardChartProps (+16 more)
 
 ### Community 345 - "시장 규모·경쟁 서비스 조사 (멘토링 준비 1/4)"
 Cohesion: 0.08
@@ -2258,9 +2258,9 @@ Nodes (24): 1. 한국 웹소설 시장, 2.1 시장 규모 (일반 AI 글쓰기 �
 Cohesion: 0.18
 Nodes (10): Approval, Closing steps (2026-10-19), Deviations from Plan, Issues found and fixed, Known Stubs, Phase 2 Plan 13: Decision wording alignment and final gates (COMPLETE), Residual unverified items (accepted, not failed), Task 1 (done) (+2 more)
 
-### Community 347 - "route-auth.test.ts"
-Cohesion: 0.06
-Nodes (26): MCP-03, MCP-04, request, supabase, FORBIDDEN, ROOT, SCANNED_DIRS, BASE_HASH (+18 more)
+### Community 347 - "tool-annotations.test.ts"
+Cohesion: 0.12
+Nodes (11): FORBIDDEN, ROOT, SCANNED_DIRS, EXPECTED_TOOLS, READ_ANNOTATIONS, recorded, Registration, registrations() (+3 more)
 
 ### Community 349 - "timeline.database.test.ts"
 Cohesion: 0.18
@@ -2278,9 +2278,9 @@ Nodes (18): Canonical References, Claude's Discretion (plan 단계에서 정함)
 Cohesion: 0.17
 Nodes (11): 0041_mcp_proposals.sql, Auto-fixed / added, Commits, Deferred Issues, Deviations from Plan, Known Stubs, Phase 14 Plan 01: 제안 전용 DB 경계와 저장 RPC Summary, Self-Check: PASSED (+3 more)
 
-### Community 353 - "lib/chapters/actions.ts"
-Cohesion: 0.04
-Nodes (68): moveChapterAction(), reorderChaptersAction(), ChaptersPage(), ChapterList(), ChapterListItem, BLINDED_CONTENT_MESSAGE, ChapterAccessState, getChapterAccessState() (+60 more)
+### Community 353 - "@supabase/supabase-js"
+Cohesion: 0.03
+Nodes (89): purchaseChapterAction(), submitReportAction(), trackChapterOpenAction(), ViewerPage(), BLINDED_CONTENT_MESSAGE, canView(), ChapterAccessState, getChapterAccessState() (+81 more)
 
 ### Community 354 - "Phase 18 — 세계수: 선행 결정 (2026-10-12)"
 Cohesion: 0.33
@@ -2299,8 +2299,8 @@ Cohesion: 0.10
 Nodes (20): Canonical References, Claude's Discretion, Deferred Ideas, Established Patterns, Existing Code Insights, Implementation Decisions, Integration Points, Phase 23: 독자용 랭킹 목록 - Context (+12 more)
 
 ### Community 358 - "use-reading-progress.ts"
-Cohesion: 0.12
-Nodes (28): ACTIVITY_EVENTS, ControllerOptions, createFetchTransport(), createReadingProgressController(), arm(), evaluate(), flush(), sendFresh() (+20 more)
+Cohesion: 0.15
+Nodes (23): ACTIVITY_EVENTS, ControllerOptions, createFetchTransport(), createReadingProgressController(), arm(), evaluate(), flush(), sendFresh() (+15 more)
 
 ### Community 359 - "Phase 12 Plan 03: MCP bearer 인증·PRM·whoami Summary"
 Cohesion: 0.18
@@ -2322,21 +2322,21 @@ Nodes (20): Canonical References, Claude's Discretion, Deferred Ideas, Establish
 Cohesion: 0.10
 Nodes (20): 1. 헤더·진입 (LIB-01), 2. 공통 페이지 구성 (위→아래), 3-1. 이어 읽기 (LIB-02, D-05·D-06), 3-2. 선호작 (LIB-03, D-03·D-04), 3-3. 알림 구독 (LIB-04, D-01·D-02), 3-4. 소장함 (LIB-05, D-07), 3. 탭별 행 구조 (공통 `LibraryRow`), 4. 상태 (+12 more)
 
-### Community 365 - "normalize.ts"
-Cohesion: 0.17
-Nodes (17): generateMetadata(), executeSearchAction(), ExecuteSearchResult, first(), isSearchableTerm(), normalizeSearchTerm(), normalizeTag(), ParsedSearchParams (+9 more)
+### Community 365 - "createClient"
+Cohesion: 0.08
+Nodes (24): submitEmail(), StudioLayout(), moveChapterAction(), reorderChaptersAction(), loadPlacementTreeAction(), submitCreateChapter(), NewChapterPage(), ChaptersPage() (+16 more)
 
 ### Community 366 - "Phase 5 Plan 1: Payment Contract and Order Schema Summary"
 Cohesion: 0.18
 Nodes (10): Accomplishments, Deviations from Plan, Files Created/Modified, Known Stubs, Next Phase Readiness, Performance, Phase 5 Plan 1: Payment Contract and Order Schema Summary, Self-Check: PASSED (+2 more)
 
 ### Community 367 - "phase29-integration.database.test.ts"
-Cohesion: 0.16
-Nodes (17): service(), as(), call(), Cmd, Detail, enter(), Group, Item (+9 more)
+Cohesion: 0.08
+Nodes (28): service(), as(), call(), CATEGORIES, Cmd, Detail, Group, moderate() (+20 more)
 
-### Community 368 - "Tests"
-Cohesion: 0.22
-Nodes (9): 1. 계정 페이지 BYOK 연결 상태 요약 (STUDIO-01), 2. 설정 문서 페이지에서 AI 대화 (STUDIO-02), 3. 설정 문서에서 초안 삽입·문서 제안 저장 (STUDIO-02), 4. 파일 업로드 — 저장 방식 (STUDIO-03), 5. 파일 업로드 — 대화 첨부 방식 (STUDIO-03), 6. 파일 업로드 — AI 자동 분류와 승인 저장 (STUDIO-03), 7. 배치 트리 드래그앤드롭 수정 (STUDIO-03), 8. 모바일 세로 화면 사용성 (STUDIO-04) (+1 more)
+### Community 368 - "STUDIO-04"
+Cohesion: 0.10
+Nodes (21): Phase 16 Summary (retrospective), 구현 내용, 알려진 제약, 1. 계정 페이지 BYOK 연결 상태 요약 (STUDIO-01), 2. 설정 문서 페이지에서 AI 대화 (STUDIO-02), 3. 설정 문서에서 초안 삽입·문서 제안 저장 (STUDIO-02), 4. 파일 업로드 — 저장 방식 (STUDIO-03), 5. 파일 업로드 — 대화 첨부 방식 (STUDIO-03) (+13 more)
 
 ### Community 369 - "admin/concurrency.database.test.ts"
 Cohesion: 0.31
@@ -2344,11 +2344,11 @@ Nodes (7): barrier(), one(), race(), report(), Session, settle(), Settled
 
 ### Community 370 - "admin/auth.ts"
 Cohesion: 0.11
-Nodes (22): AdminLayout(), getAdminMenuEligibilityAction(), ADMIN_NAV_ITEMS, AdminNav(), isAdminNavActive(), AdminMenuItem(), AdminMenuLink(), AdminAccessDenied (+14 more)
+Nodes (22): getAdminMenuEligibilityAction(), AdminRefundsPage(), BlindedRefunds(), AdminMenuItem(), AdminMenuLink(), AdminAccessDenied, AdminCheck, AdminContext (+14 more)
 
-### Community 371 - "IdentityLinkButtons.tsx"
-Cohesion: 0.33
-Nodes (7): IdentityLinkButtons(), LINK_BUTTON_BUSY, LINK_BUTTON_LABEL, LinkAuth, startIdentityLink(), VERIFICATION_PROVIDERS, SUPPORT_PATH
+### Community 371 - "callback/route.ts"
+Cohesion: 0.14
+Nodes (20): deleteAccountAction(), DeleteAccountResult, DeleteAccountButton(), deletionSummary(), formatCount(), GET(), isAccountActive(), ProfileActiveCheck (+12 more)
 
 ### Community 372 - "Phase 11 — Validation Strategy"
 Cohesion: 0.18
@@ -2375,28 +2375,28 @@ Cohesion: 0.50
 Nodes (3): 갱신 (2026-10-13) — 전 phase plan 작성·검증 완료, 다음 단계 (Codex 한도 해제 18:23 이후), 재개 phase 보완 plan 진행 현황 (2026-10-12)
 
 ### Community 378 - "kb-node-dialogs.tsx"
-Cohesion: 0.09
-Nodes (31): copyTemplateFileAction(), createNodeAction(), listTemplateOptionsAction(), renameNodeAction(), WorkHeaderActions(), onToggleBookmark(), onToggleSubscription(), requireLogin() (+23 more)
+Cohesion: 0.08
+Nodes (38): createNodeAction(), listTemplateOptionsAction(), FilterResetBridgeGlobal, ListFilterBarDefaults, ListFilterBarParamNames, selectTriggerClass, AREA_LABEL, CHAPTER_MOVE_HELPER (+30 more)
 
 ### Community 379 - "06-01: 마이그레이션 번호 중복 수정"
 Cohesion: 0.29
 Nodes (6): 06-01: 마이그레이션 번호 중복 수정, 검증, 수정, 원인, 증상, 커밋
 
 ### Community 380 - "HUB-07"
-Cohesion: 0.05
-Nodes (30): AiProvidersSettingsRedirect(), disconnectMcpConnectionAction(), DisconnectMcpConnectionResult, settingsPath, McpConnectionsSettingsRedirect(), AccountPanel(), DashboardMenuItem(), ECONOMY_MENU (+22 more)
+Cohesion: 0.12
+Nodes (19): AiProvidersSettingsRedirect(), disconnectMcpConnectionAction(), DisconnectMcpConnectionResult, settingsPath, ConnectionItem(), disconnect(), formatDate(), lastUsedLabel() (+11 more)
 
 ### Community 381 - "Phase 19 Plan 01 실행 요약"
 Cohesion: 0.29
 Nodes (6): Phase 19 Plan 01 실행 요약, Self-Check: PASSED, 검증 결과, 열린 항목, 오케스트레이터 재검증 (2026-11-01), 편차
 
 ### Community 382 - "proposal-queue.tsx"
-Cohesion: 0.15
-Nodes (18): StatusBadge(), ProposalCard(), ProposalQueue(), ProposalQueueProps, ProposalStatusBadge(), QueueFilterTabs(), QueueStatusNotice(), ReloadButton() (+10 more)
+Cohesion: 0.16
+Nodes (16): ReviewQueuePage(), ProposalCard(), ProposalQueue(), ProposalQueueProps, QueueFilterTabs(), QueueStatusNotice(), ReloadButton(), cardSummary() (+8 more)
 
 ### Community 383 - "paragraph-merge.ts"
-Cohesion: 0.24
-Nodes (12): anchorFor(), applySelectedHunks(), comparator(), computeHunks(), diffHunks(), HunkSelection, mapBaseToCurrent(), RawHunk (+4 more)
+Cohesion: 0.18
+Nodes (15): ChunkRowProps, anchorFor(), applySelectedHunks(), comparator(), computeHunks(), diffHunks(), Hunk, HunkSelection (+7 more)
 
 ### Community 384 - "library-subscriptions-list.tsx"
 Cohesion: 0.09
@@ -2408,7 +2408,7 @@ Nodes (26): DashboardBoard(), DashboardBoardProps, dashboardSelectionHref(), bui
 
 ### Community 386 - "dashboard-statistics.tsx"
 Cohesion: 0.08
-Nodes (32): COMPLETION_COLUMN_PX, CompletionChapterButtons(), DashboardChart(), GRAY_CHIP, DashboardStatistics(), DashboardStatisticsProps, DashboardStatisticsView(), DashboardStatisticsViewProps (+24 more)
+Nodes (30): COMPLETION_COLUMN_PX, CompletionChapterButtons(), DashboardChart(), DashboardChartError(), DashboardChartSkeleton(), DashboardStatistics(), DashboardStatisticsProps, DashboardStatisticsView() (+22 more)
 
 ### Community 387 - "Phase 14 Plan 07: Pending badges Summary"
 Cohesion: 0.22
@@ -2456,7 +2456,7 @@ Nodes (19): ref_node_child_process, ref_node_module, [cmd, ...args], end, res, s
 
 ### Community 416 - "password-actions.ts"
 Cohesion: 0.13
-Nodes (27): ResetPasswordPage(), LoginForm(), SignUpPage(), ForgotPasswordForm(), initial, PasswordLoginForm(), ResetPasswordForm(), SignUpForm() (+19 more)
+Nodes (26): ResetPasswordPage(), LoginForm(), SignUpPage(), ForgotPasswordForm(), initial, PasswordLoginForm(), ResetPasswordForm(), SignUpForm() (+18 more)
 
 ### Community 418 - "webhook/route.ts"
 Cohesion: 0.25
@@ -2467,8 +2467,8 @@ Cohesion: 0.29
 Nodes (6): 15-04: 재생성 문서 이름 유지와 provider 정렬 수정, 검증, 수정, 원인, 증상, 커밋
 
 ### Community 424 - "moderation/actions.ts"
-Cohesion: 0.16
-Nodes (20): WarningItem(), acknowledge(), ReviewRequestPanel(), submit(), acknowledgePublicationNotificationAction(), acknowledgeWarningAction(), getReviewPanelStateAction(), requestReviewAction() (+12 more)
+Cohesion: 0.18
+Nodes (17): WarningItem(), acknowledge(), ReviewRequestPanel(), submit(), acknowledgePublicationNotificationAction(), acknowledgeWarningAction(), getReviewPanelStateAction(), requestReviewAction() (+9 more)
 
 ### Community 425 - "Phase 11 Plan 03: Trusted BYOK Generation Routing Summary"
 Cohesion: 0.17
@@ -2494,13 +2494,13 @@ Nodes (11): Accomplishments, Decisions Made, Deviations from Plan, Files Created
 Cohesion: 0.09
 Nodes (19): 1단계: Phase 전용 Git Worktree 생성, 2단계: `ConversationService/CreateConversation`으로 독립 세션 자동 생성, phase-session-dispatch — Antigravity (AGY) 호스트 절차, 만들기 전 확인 (총괄), 보고 전달 및 세션 종료 (AGY), 보조 대안: 앱 UI 수동 포크 (사용자가 요청할 때만), 세션 만들기 (기본값: 자동 생성 = `git worktree` + `CreateConversation`), phase-session-dispatch — Claude Code 호스트 절차 (+11 more)
 
-### Community 431 - "chapter-editor-state.test.ts"
-Cohesion: 0.14
-Nodes (24): SaveStatusChip(), PerformSaveInput, SAVE_CONFLICT_COPY, SAVE_FAILURE_COPY, SaveOutcome, SaveResult, createEditorState(), EditorAction (+16 more)
+### Community 431 - "[nodeId]/page.tsx"
+Cohesion: 0.07
+Nodes (46): saveChapterContentAction(), unpublishChapterAction(), MentionedNode, ChapterEditorPage(), goVerify(), insertTextAtCursor(), onEdit(), reloadLatest() (+38 more)
 
-### Community 432 - "reading-progress.test.ts"
-Cohesion: 0.16
-Nodes (21): callSnapshotRpc(), CHAPTER_READING_ERROR_CODES, ChapterReadingError, completeChapterReading(), errorCode(), getChapterReadingState(), isNonNegativeSafeInt(), isPlainObject() (+13 more)
+### Community 432 - "chapter-reading.ts"
+Cohesion: 0.13
+Nodes (29): ErrorBody, fail(), isSameOrigin(), json(), NO_STORE, POST(), readLimitedText(), STATUS_BY_CODE (+21 more)
 
 ### Community 433 - "Phase 15 Plan 09: Off-path verification and activation status Summary"
 Cohesion: 0.17
@@ -2522,9 +2522,9 @@ Nodes (8): 검증, 단계 A-1 수정 방향 — 잘림 원인별 안내 (2026-10
 Cohesion: 0.14
 Nodes (13): 1. 결론 요약, (1) 스크롤 진도 모델, (2) 완독 판정, 2. 현재 코드 사실 (HIGH), (3) 연독률/완독률, 3. 항목별 권장안, (4) 뷰어 chrome · 설정 5항목 · 저장, 4. 위험 (+5 more)
 
-### Community 438 - "metric-adapter.ts"
-Cohesion: 0.15
-Nodes (15): chapterViewsToRaw(), clamp(), computeWorldTreePopularity(), finiteNonNeg(), METRIC_ADAPTER_KIND, METRIC_LIMITATIONS, nextChapterRatio(), PopularityNodeInput (+7 more)
+### Community 438 - "lib/works/actions.ts"
+Cohesion: 0.11
+Nodes (23): setWorkCommentsEnabledAction(), createWorkCommentController(), resolveConfirmFocus(), WORK_COMMENT_COPY, WorkCommentSaveFn, WorkCommentSetting(), WorkCommentSettingInner(), WorkCommentSettingProps (+15 more)
 
 ### Community 452 - "Phase 02 Plan 04: Chapter Business Logic (Draft/Publish/Edit/Unpublish/Reorder) Summary"
 Cohesion: 0.15
@@ -2542,9 +2542,9 @@ Nodes (4): 14-10 요약 — 다중 초안·상한·정규화 (0043), 미채택·
 Cohesion: 0.40
 Nodes (4): 14-12 요약 — 통합 검증과 문서 동기화, 가져오지 않은 데스크탑 항목, 검증 범위의 한계, 직접 재실행한 수치 (병합 세션, 일회용 DB `anzafn…`만)
 
-### Community 486 - "tool-runtime.ts"
-Cohesion: 0.04
-Nodes (51): anchorReason, candidate, codePoints(), contextText, editIndex, ERRORS, latestHash, MCP_PATCH_ERROR_MESSAGES (+43 more)
+### Community 486 - "writing-context.test.ts"
+Cohesion: 0.09
+Nodes (18): McpToolContext, McpToolResult, @modelcontextprotocol/server, Call, context(), fake, like(), node() (+10 more)
 
 ### Community 487 - "8. 독자용 읽기 전용 월 구독 가격 검토 (2026-10-27, 추정)"
 Cohesion: 0.09
@@ -2564,7 +2564,7 @@ Nodes (10): Phase 10 검증 보고서, Reopen 보완 (2026-10, BUG-03 / 10-07 ~ 
 
 ### Community 509 - "paid-generation.ts"
 Cohesion: 0.06
-Nodes (52): failRedirect(), GET(), OrderRow, VendorPricing, acquireByokLease(), acquireLease(), alreadyProcessed(), alreadyProcessedResult() (+44 more)
+Nodes (53): ChatFailureKind, VendorPricing, acquireByokLease(), acquireLease(), alreadyProcessed(), alreadyProcessedResult(), AnyPaidGenerationContext, byokLeaseReleaser() (+45 more)
 
 ### Community 510 - "Phase 15 Plan 05 Summary"
 Cohesion: 0.15
@@ -2582,9 +2582,9 @@ Nodes (22): 1. 기준, 2. 손익분기 판매가 공식, 3. 작가 1인 1일 1�
 Cohesion: 0.17
 Nodes (11): Claude's Discretion, Deferred Ideas, Phase 22: 독자용 내서재 - Discussion Log, 기록 삭제, 목록 형태, 비로그인, 새 회차 배지, 소장함 범위 (+3 more)
 
-### Community 514 - "save-document-plan-modal.test.ts"
-Cohesion: 0.09
-Nodes (21): RECOMMENDATION_FALLBACK_COPY, SaveDocumentPlanModal(), doSave(), handleConfirm(), handleRegenConfirm(), isSelectionChange(), El, generation (+13 more)
+### Community 514 - "library-row.tsx"
+Cohesion: 0.11
+Nodes (24): buildFavoriteMeta(), buildFavoritesSortHref(), FAVORITE_SORT_OPTIONS, LibraryFavoritesList(), LibraryFavoritesListProps, LibrarySortChips(), onKeyDown(), select() (+16 more)
 
 ### Community 515 - "Phase 3 Plan 11: chapter_reading_state (0024) Summary"
 Cohesion: 0.22
@@ -2599,8 +2599,8 @@ Cohesion: 0.32
 Nodes (9): addChapters(), addDocs(), as(), asOwner(), assertError(), blindWork(), eligibility(), fullFacts() (+1 more)
 
 ### Community 518 - "mcp/auth.ts"
-Cohesion: 0.09
-Nodes (29): handle(), WriterAiConnectorsPage(), ConnectionCards(), GET(), OPTIONS, RFC-9728, createMcpTokenVerifier(), createSupabaseUserClient() (+21 more)
+Cohesion: 0.08
+Nodes (32): handle(), WriterAiConnectorsPage(), ConnectionCards(), GET(), OPTIONS, RFC-9728, createMcpTokenVerifier(), createSupabaseUserClient() (+24 more)
 
 ### Community 519 - "0032_world_tree_schema.sql"
 Cohesion: 0.12
@@ -2635,8 +2635,8 @@ Cohesion: 0.15
 Nodes (16): BROKEN_BRANCH_STUB_FIELDS, OwnerWorldTreeProjection, as(), asOwner(), chapterOf(), fails(), MIGRATIONS, publish() (+8 more)
 
 ### Community 527 - "eligibility.ts"
-Cohesion: 0.20
-Nodes (16): EligibilityRow, CATEGORY_REASON, countQualifyingDocuments(), eligibilityBodyLength(), eligibilityThresholds(), evaluateBranchEligibility(), isKbCategory(), isQualifyingDocument() (+8 more)
+Cohesion: 0.07
+Nodes (38): EligibilityRow, CATEGORY_REASON, countQualifyingDocuments(), ELIGIBILITY_POLICY_SQL_BEGIN, ELIGIBILITY_POLICY_SQL_END, ELIGIBILITY_TRIM_CODE_POINTS, eligibilityBodyLength(), EligibilityKbDocumentFact (+30 more)
 
 ### Community 528 - "Phase 10 Plan 10: 실DB·브라우저 체크포인트 Summary"
 Cohesion: 0.40
@@ -2645,6 +2645,10 @@ Nodes (4): Phase 10 Plan 10: 실DB·브라우저 체크포인트 Summary, 결과
 ### Community 529 - "Phase 02 Plan 08: 템플릿 사본·불변성·중복 이름 서버 계약 Summary"
 Cohesion: 0.17
 Nodes (11): Auto-fixed Issues, Deviations from Plan, Known Stubs, lib/kb/actions.ts, Notes for later plans, Pending gates (02-13), Phase 02 Plan 08: 템플릿 사본·불변성·중복 이름 서버 계약 Summary, Self-Check: PASSED (+3 more)
+
+### Community 530 - "ranking-list.ts"
+Cohesion: 0.10
+Nodes (23): emptyResult(), firstOf(), listRankingSnapshot(), RankingEmptyKind, RankingListParams, RankingRunInfo, RawEntryRow, RawPenNameRow (+15 more)
 
 ### Community 531 - "10-03 Summary"
 Cohesion: 0.40
@@ -2822,9 +2826,9 @@ Nodes (10): Commits, Deviations from Plan, Known Stubs, `lib/proposals/actions.t
 Cohesion: 0.09
 Nodes (21): Manual-Only Verifications, Per-Task Verification Map, Phase 14 — Validation Strategy, Sampling Rate, Test Infrastructure, Validation Sign-Off, Wave 0 Requirements, 수동 인수 기록 — 14-09 Task 2 (2026-11-13, 에이전트가 브라우저로 직접 관찰한 부분) (+13 more)
 
-### Community 576 - "view-count.database.test.ts"
-Cohesion: 0.27
-Nodes (9): as(), asOwner(), BEFORE, chapter(), open(), Role, scalar(), suspend() (+1 more)
+### Community 576 - "WTREE-07"
+Cohesion: 0.24
+Nodes (10): WTREE-07, as(), asOwner(), BEFORE, chapter(), open(), Role, scalar() (+2 more)
 
 ### Community 577 - "Phase 18 Plan 02: Self-branch drafts, server diff, atomic confirm and immutability Summary"
 Cohesion: 0.22
@@ -2987,8 +2991,8 @@ Cohesion: 0.13
 Nodes (14): 0. 한눈에 보기, 10. 멘토·변호사에게 물을 질문, 11. 확인 필요 목록, 1. 채널 구조와 개설 전 결정, 2. 첫 4주 운영 달력과 시간 검산, 3. 서비스 가이드 쇼츠 12편, 4. 무료 설정집 템플릿과 대기 명단, 5. 지표와 출처 표시 링크 규칙 (+6 more)
 
 ### Community 619 - "dashboard-derive.ts"
-Cohesion: 0.15
-Nodes (24): formatCount(), formatPercent(), StatisticsBody(), ChipTone, compareChapters(), CompletionChart, CompletionPoint, deriveCardRates() (+16 more)
+Cohesion: 0.21
+Nodes (19): StatisticsBody(), ChipTone, compareChapters(), DashboardChapter, deriveCardRates(), deriveCompletionChart(), deriveDropoffChart(), deriveOwnerKpis() (+11 more)
 
 ### Community 620 - "04-06: 답변 속 표식이 초안에 섞이는 문제 (BUG-06)"
 Cohesion: 0.29
@@ -3078,9 +3082,9 @@ Nodes (7): Deviations from Plan, Known Stubs, Pending (사람 확인 필요, 수
 Cohesion: 0.25
 Nodes (7): 17-05 일회용 DB 전체 suite (2026-10-23), Phase 17 기준선 재측정 (2026-10-23), 결정과 수정, 남은 실패 1건 (목표 0 미달), 명령과 결과, 실패 분류, 재측정 명령
 
-### Community 644 - "moderation.database.test.ts"
+### Community 644 - "works/[workId]/page.tsx"
 Cohesion: 0.15
-Nodes (11): as(), call(), CATEGORIES, Cmd, Detail, Group, moderate(), Notice (+3 more)
+Nodes (17): submitReportAction(), WorkDetailPage(), LikeButton(), onClick(), Tabs(), TabsContent(), TabsList(), tabsListVariants (+9 more)
 
 ### Community 645 - "Phase 9 Plan 03 Summary"
 Cohesion: 0.40
@@ -3138,9 +3142,9 @@ Nodes (7): as(), MIGRATION_SQL, MIGRATIONS, resolve(), reviewRequest(), scalar()
 Cohesion: 0.14
 Nodes (13): 멘토링 발표 대본 — 무자본 홍보 채널 계획, 발표가 5분으로 줄어들 때, 슬라이드 10. 먼저 작게 열고, 기록하겠습니다, 슬라이드 1. 광고비 없이, 채널부터 만들겠습니다, 슬라이드 2. 시장은 크지만 경쟁도 있습니다, 슬라이드 3. 수익 구조와 비용의 현실, 슬라이드 4. 인스타그램과 유튜브의 역할, 슬라이드 5. 본편 집필에서 홍보 소재를 꺼냅니다 (+5 more)
 
-### Community 659 - "jev-client.test.ts"
-Cohesion: 0.21
-Nodes (8): classifyUploadFilesAction(), resolveChatPlanning(), main(), createFixtureDecisionClient(), readDecisionFixture(), createJevClient(), env, request
+### Community 659 - "jev-plan.test.ts"
+Cohesion: 0.14
+Nodes (12): classifyUploadFilesAction(), resolveChatPlanning(), documentNameFromFile(), createFixtureDecisionClient(), DECISION_FIXTURE_MODES, DecisionFixtureMode, readDecisionFixture(), DecisionRequest (+4 more)
 
 ### Community 660 - "미배정 청사진 영역의 범위·phase 배정 (2026-11-13)"
 Cohesion: 0.29
@@ -3190,9 +3194,9 @@ Nodes (10): Common Pitfalls, Pitfall 1: `checkWriteAccess`를 MCP 경로에서 �
 Cohesion: 0.50
 Nodes (4): 1. Anthropic user-defined spend limit 400, 2. Post-provider write denial도 usage로 남길지, 3. Regeneration의 `chapter_id`, Open Questions for Planning
 
-### Community 672 - "devDependencies"
-Cohesion: 0.15
-Nodes (13): devDependencies, eslint, eslint-config-next, tailwindcss, @tailwindcss/postcss, tsx, @types/node, @types/react (+5 more)
+### Community 672 - "route-auth.test.ts"
+Cohesion: 0.13
+Nodes (15): config, proxy(), @supabase/ssr, getClaimsMock, BASE_HASH, expectChallenge(), fake, get() (+7 more)
 
 ### Community 673 - "dashboard-data.test.ts"
 Cohesion: 0.14
@@ -3222,9 +3226,9 @@ Nodes (6): 21-01: 연재 목록 작가 필명 조회 실패 수정, 검증, 수�
 Cohesion: 0.17
 Nodes (19): ConsentPage(), metadata, ConsentForm(), initial, ITEMS, ConsentGate(), acceptConsentAction(), ConsentFormState (+11 more)
 
-### Community 682 - "settlement.ts"
-Cohesion: 0.17
-Nodes (19): day(), dayRow(), int(), InvalidResponse, list(), nonNegative(), optionalInt(), optionalText() (+11 more)
+### Community 682 - "author-page-contract.test.ts"
+Cohesion: 0.16
+Nodes (16): toggleAuthorSubscriptionAction(), AUTHOR_LOGIN_MESSAGE, AuthorSubscribeButton(), requireLogin(), toggle(), beginAuthorSubscription(), settleAuthorSubscription(), Snapshot (+8 more)
 
 ### Community 686 - "04. 법무와 책임 구조"
 Cohesion: 0.17
@@ -3234,17 +3238,17 @@ Nodes (12): 04. 법무와 책임 구조, 1. 왜 책임 구조가 핵심인가, 2
 Cohesion: 0.22
 Nodes (8): 1. 대상 계정 확인 (명시적 UUID), 2. 권한 부여, 3. 권한 회수, 4. (선택) 마이그레이션 시점 시드, 5. 점검 쿼리, 관리자 부트스트랩 · 권한 부여/회수 런북, 앱 쪽 경계 요약, 원칙
 
-### Community 692 - "badge.tsx"
+### Community 692 - "app/page.tsx"
 Cohesion: 0.08
-Nodes (31): HomePage(), VALID_BASES, DuplicateLinkAlert(), duplicateLinkCopy(), PROVIDER_NAME, IDENTITY_COPY, IdentityVerificationSection(), PROVIDER_LABEL (+23 more)
+Nodes (30): HomePage(), VALID_BASES, FeedCard(), FeedFilters(), RANKING_BASIS_LABEL, HorizontalSlider(), RecentlyReadSection(), WorkHeaderActions() (+22 more)
 
 ### Community 693 - "0001_init.sql"
 Cohesion: 0.16
 Nodes (12): payment_orders, apply_wallet_delta(), handle_new_user(), ledger_entries, on_auth_user_created, wallets, ai_generation_locks, public.payment_refund_requests (+4 more)
 
-### Community 696 - "[workId]/layout.tsx"
-Cohesion: 0.22
-Nodes (13): CreateRootFolderButton(), TemplateSidebarEntry(), isSameDocumentActivation(), StudioMobileNavigation(), studioNavDomId(), studioPaneDomId(), useStudioWorkspace(), StudioPane() (+5 more)
+### Community 696 - "account-notices.tsx"
+Cohesion: 0.16
+Nodes (13): AccountNotices(), LoadState, PUBLICATION_NOTICE_TITLE, publicationNoticeHref(), PublicationNoticeItem(), acknowledge(), publicationNoticeText(), Window (+5 more)
 
 ### Community 697 - "Phase 11 Plan 08: 전체 자동·DB·브라우저 검증 Summary"
 Cohesion: 0.50
@@ -3286,9 +3290,9 @@ Nodes (8): Auto-fixed Issues, Deferred / Follow-ups, Deviations from Plan, Known
 Cohesion: 0.22
 Nodes (8): Deviations from Plan, Existing data compatibility, Gaps / pending (gate 11-12), Known Stubs, Phase 11 Plan 10: ai_usage service completion marker and atomic settlement Summary, Self-Check: PASSED, Tasks, TDD evidence
 
-### Community 713 - "writing-context.ts"
-Cohesion: 0.05
-Nodes (62): handler, readPenName(), whoamiRowSchema, searchMentionNodes(), readMcpAuthExtra(), createMcpDbClient(), timedFetch(), requireOwnedWork() (+54 more)
+### Community 713 - "tool-runtime.ts"
+Cohesion: 0.04
+Nodes (84): handler, readPenName(), whoamiRowSchema, getMentionedNodesContent(), searchMentionNodes(), readMcpAuthExtra(), createMcpDbClient(), timedFetch() (+76 more)
 
 ### Community 714 - "Phase 18 Plan 04: Reader projection, broken-branch stubs and author view exclusion Summary"
 Cohesion: 0.22
@@ -3310,9 +3314,9 @@ Nodes (8): Deviations from Plan, Gaps (gate 18-12), Hand-offs resolved, Known St
 Cohesion: 0.29
 Nodes (6): 22-01: 소장함 24개 초과 시 서버가 client 모듈 함수를 호출해 500, 검증, 수정, 원인, 증상, 커밋
 
-### Community 719 - "transactions.ts"
-Cohesion: 0.13
-Nodes (25): DEFAULT_VIEW_PERIOD, kstDayStartUtc(), chapterText(), compareItemsDesc(), creditBucketItems(), encodeCursor(), isAfterCursor(), ledgerKey() (+17 more)
+### Community 719 - "tree-move-ui.test.ts"
+Cohesion: 0.15
+Nodes (11): chapterRoot, chapters, doc, main, part1, part2, person, place (+3 more)
 
 ### Community 720 - "Phase 13 Plan 01b: SECURITY DEFINER RPC 우회 봉쇄 Summary"
 Cohesion: 0.14
@@ -3378,13 +3382,9 @@ Nodes (8): 1. 범위 재정리: CONTEXT vs 현재, 2. BUGFIX-01 (A-2) 상세, 3.
 Cohesion: 0.25
 Nodes (7): Manual-Only Verifications, Per-Task Verification Map, Phase 19 — Validation Strategy, Sampling Rate, Test Infrastructure, Validation Sign-Off, Wave 0 Requirements
 
-### Community 736 - "chapter-purchase-entry.tsx"
-Cohesion: 0.22
-Nodes (13): ChapterPurchaseEntry(), onClick(), PurchaseControllerDeps, runChapterPurchase(), stablePurchaseKey(), PurchaseResult, INSUFFICIENT_BALANCE_MESSAGE, isLocalWorksPath() (+5 more)
-
-### Community 737 - "search-tag-actions.ts"
-Cohesion: 0.15
-Nodes (19): prepareWorkTags(), replaceWorkTags(), ReplaceWorkTagsErrorCode, ReplaceWorkTagsResult, revalidateTagPaths(), updateWorkTagsAction(), AddTagResult, addTagToList() (+11 more)
+### Community 737 - "SEARCH-01"
+Cohesion: 0.11
+Nodes (28): prepareWorkTags(), replaceWorkTags(), ReplaceWorkTagsErrorCode, ReplaceWorkTagsResult, revalidateTagPaths(), updateWorkTagsAction(), AddTagResult, addTagToList() (+20 more)
 
 ### Community 738 - "05. 현재 상태와 로드맵"
 Cohesion: 0.18
@@ -3483,8 +3483,8 @@ Cohesion: 0.18
 Nodes (10): 1. 한 줄 소개, 2. 문제 — 누구의 어떤 문제인가?, 3. 기존 대안과 한계, 4. 해결책 — 우리가 만드는 것, 5. 차별점, 6. 수익모델 — 어떻게 돈을 버는가?, 7. 지금 있는 것 (현재 상태), 8. 앞으로 6개월~1년 계획 (+2 more)
 
 ### Community 762 - "user-flows.test.ts"
-Cohesion: 0.09
-Nodes (22): TocBadge(), BLINDED_ENTITLED_NOTE, BLINDED_VIEWER_TITLE, REVIEW_ERRORS, tocRowBadge, CHAPTER, fakeClient(), canWrite() (+14 more)
+Cohesion: 0.11
+Nodes (15): TocBadge(), BLINDED_ENTITLED_NOTE, BLINDED_VIEWER_TITLE, tocRowBadge, CHAPTER, FakeDb, h, OTHER_CHAPTER (+7 more)
 
 ### Community 767 - "18-12 브라우저 점검 (2026-12-22, 총괄 세션)"
 Cohesion: 0.25
@@ -3587,8 +3587,8 @@ Cohesion: 0.22
 Nodes (9): 01. 사업 한눈에, 검증이 부족한 부분 (솔직하게), 경쟁·대안 (기획 문서의 인식), 고객, 무엇을 만드는가 (제품 4개 축), 우리가 풀려는 문제, 차별점, 출처 (+1 more)
 
 ### Community 799 - "series-list-components.test.ts"
-Cohesion: 0.09
-Nodes (25): FilterResetBridgeGlobal, ListFilterBarDefaults, ListFilterBarParamNames, ListFilterBarProps, selectTriggerClass, SeriesCard(), SeriesCardProps, SeriesCardWork (+17 more)
+Cohesion: 0.10
+Nodes (20): ListFilterBarProps, SeriesCard(), SeriesCardProps, SeriesCardWork, ALL_GENRE_CHIP_SELECTOR, FILTER_RESET_FOCUS_EVENT, FilterResetBridgeGlobal, isEmptyStateObject() (+12 more)
 
 ### Community 800 - "docs/3. 비즈니스 모델 및 사용자 정책.md"
 Cohesion: 0.40
@@ -3610,9 +3610,9 @@ Nodes (8): 1. 지금 출시를 막는 것 (사실), 2. 우선순위, 3. 출시 �
 Cohesion: 0.22
 Nodes (8): 1. 한 줄, 2. 왜 차별점인가, 3. 작동 방식, 4. 토큰 경제와의 연결 (수수료), 5. 발표용 문구 (낭독용, 약 30초), 6. 예상 질문과 답변, 7. 발표 전에 정리할 점 (문서 간 불일치·미정), 차별점 4 — 에셋 스토어: 설정집이 상품이 되는 선순환
 
-### Community 805 - "economy/csv/route.ts"
-Cohesion: 0.31
-Nodes (19): GET(), GET(), GET(), toCells(), GET(), chapterCsvCells(), decodeCreditCursor(), loadOwnWorks() (+11 more)
+### Community 805 - "05-02: 토스 결제 취소 시 토큰 회수와 환불 요청"
+Cohesion: 0.22
+Nodes (8): 05-02: 토스 결제 취소 시 토큰 회수와 환불 요청, 검증, 배포 후 확인할 것, 수정, 원인, 정책 (2026-12-24 사용자 결정, 환불 조건은 법률 검토 전 임시 기준), 증상, 커밋
 
 ### Community 806 - "Phase 9 Plan 00 Summary"
 Cohesion: 0.40
@@ -3670,9 +3670,9 @@ Nodes (5): Phase 3 Reopen UAT — 03-19 결과 기록, Task 1 — 실DB 경계 (
 Cohesion: 0.29
 Nodes (6): 10-01: failed 키 하나가 다른 제공자의 BYOK 모델까지 숨기던 로더 수정, 검증, 수정, 원인, 증상, 커밋
 
-### Community 820 - "kb-tree.tsx"
-Cohesion: 0.02
-Nodes (122): createFolderAction(), deleteNodeAction(), CreateFolderDialog(), DeleteNodeDialog(), MoveChapterDialog(), MoveKbNodeDialog(), MoveTargetDialog(), MoveTemplateFileDialog() (+114 more)
+### Community 820 - "tree-dnd.tsx"
+Cohesion: 0.07
+Nodes (46): MoveChapterDialog(), MoveKbNodeDialog(), MoveTargetDialog(), DragState, DragStateContext, isTouch(), itemOf(), MousePenSensor (+38 more)
 
 ### Community 821 - "Phase 9 Plan 02 Summary"
 Cohesion: 0.50
@@ -3814,9 +3814,9 @@ Nodes (5): DB 테스트 실행 결과 (2026-11-17, 일회용 DB에 0053~0056 적
 Cohesion: 0.40
 Nodes (4): Phase 28 — 작가 페이지 · 작가 알림 구독: 선행 결정 (2026-11-13), 기본값으로 정한 사항 (사용자 확인 불필요한 관례), 사용자 확정 결정, 연동
 
-### Community 945 - "regenerate-document.test.ts"
-Cohesion: 0.12
-Nodes (13): REGENERATION_FAILED, REGENERATION_TRUNCATED, REGENERATION_TRUNCATED_BY_BALANCE, GenerationRejectedError, ctx, db, debits, input (+5 more)
+### Community 945 - "work-reading-metrics.database.test.ts"
+Cohesion: 0.22
+Nodes (3): TestUser, WorkChapterMetricDto, WorkReadingMetricsDto
 
 ### Community 949 - "Phase 29 Plan 01: 댓글 DB 기반 Summary"
 Cohesion: 0.11
@@ -3842,9 +3842,9 @@ Nodes (6): 16-08: 모바일 같은 문서 다시 누르기 수정, 검증, 수�
 Cohesion: 0.18
 Nodes (8): DEFINER_EXCEPTIONS, Exception, FunctionDef, loadMigrations(), MCP_READ_TABLES, Migration, MIGRATIONS_DIR, stripNoise()
 
-### Community 955 - "payments/actions.ts"
-Cohesion: 0.11
-Nodes (31): authenticatedSession(), authenticatedUserId(), createTopupOrderAction(), getTopupOrderStatusAction(), listTopupTiersAction(), orderIdSchema, safeReturnPath(), tierIdSchema (+23 more)
+### Community 955 - "createAdminClient"
+Cohesion: 0.18
+Nodes (20): orderIdSchema, tierIdSchema, getTopupTier(), isOnSale(), listTopupTiers(), positiveSafeInteger(), TierRow, toDto() (+12 more)
 
 ### Community 956 - "1. 작가 스튜디오"
 Cohesion: 0.33
@@ -4062,9 +4062,9 @@ Nodes (5): 대본 ↔ 슬라이드 대응표, 발표 PDF 수정사항 (최종 �
 Cohesion: 0.33
 Nodes (3): createFakeWebhookDb(), applyWalletDelta(), settleTopupOrder()
 
-### Community 1018 - "progress/route.ts"
-Cohesion: 0.17
-Nodes (12): ErrorBody, fail(), isSameOrigin(), json(), NO_STORE, POST(), readLimitedText(), STATUS_BY_CODE (+4 more)
+### Community 1018 - "progress-route.test.ts"
+Cohesion: 0.33
+Nodes (3): body, mocks, snapshot
 
 ### Community 1019 - "기획서/3. 비즈니스 모델 및 사용자 정책.md"
 Cohesion: 0.40
@@ -4134,9 +4134,13 @@ Nodes (9): Claude's Discretion, Deferred Ideas, Phase 25: 본인 확인 수단 �
 Cohesion: 0.21
 Nodes (9): inRollback(), makeChapters(), makeWork(), read(), Rollback, seedWeeklyReaders(), seedWorkA(), sqlState() (+1 more)
 
-### Community 1045 - "account-notices.tsx"
-Cohesion: 0.10
-Nodes (24): AccountNotices(), commentNoticeHeadline(), CommentNoticeItem(), acknowledge(), LoadState, PUBLICATION_NOTICE_TITLE, publicationNoticeHref(), PublicationNoticeItem() (+16 more)
+### Community 1045 - "comment-notices.test.ts"
+Cohesion: 0.15
+Nodes (13): commentNoticeHeadline(), CommentNoticeItem(), acknowledge(), acknowledgeCommentNoticeAction(), acknowledgeCommentNotice(), CommentNotice, NOTICE_ACK_LABEL, NOTICE_TITLE (+5 more)
+
+### Community 1046 - "fail-redirect.test.ts"
+Cohesion: 0.32
+Nodes (6): failRedirect(), GET(), OrderRow, Filter, state, UpdateCall
 
 ### Community 1047 - "Phase 32: 통합 설정 허브 - Discussion Log"
 Cohesion: 0.25
@@ -4195,8 +4199,8 @@ Cohesion: 0.29
 Nodes (6): BUG-01 (UAT에서 발견, 수정 완료), Phase 29 UAT — 댓글 · 댓글 신고 처리, 결과 요약, 관찰 (결함으로 분류하지 않음) — O1~O3는 개선 완료, 남은 데이터, 미검증
 
 ### Community 1061 - "settings/account/page.tsx"
-Cohesion: 0.09
-Nodes (31): deleteAccountAction(), DeleteAccountResult, DeleteAccountButton(), deletionSummary(), formatCount(), AccountPage(), AccountSettingsPage(), SearchParams (+23 more)
+Cohesion: 0.18
+Nodes (18): AccountPage(), AccountSettingsPage(), SearchParams, publishChapterAction(), readAlreadyLinked(), getIdentityVerification(), ACCOUNT_COPY, ACCOUNT_REDIRECT_KEYS (+10 more)
 
 ### Community 1062 - "graphify reference: incremental update and cluster-only"
 Cohesion: 0.50
@@ -4207,8 +4211,8 @@ Cohesion: 0.33
 Nodes (5): 1. 논의 영역 선택, 2. 확인 질문, Claude 재량으로 정한 것, Deferred, Phase 30 Discussion Log
 
 ### Community 1064 - "author/queries.ts"
-Cohesion: 0.14
-Nodes (28): FAILURE, loadAuthorPageData(), PageData, QueryInput, generateMetadata(), Page(), Props, publicProfile (+20 more)
+Cohesion: 0.12
+Nodes (29): FAILURE, loadAuthorPageData(), PageData, QueryInput, generateMetadata(), Page(), Props, publicProfile (+21 more)
 
 ### Community 1065 - "Q별 상세 답변"
 Cohesion: 0.25
@@ -4218,17 +4222,13 @@ Nodes (8): Q1. D-11 — soft delete와 identity (확정), Q2. `linkIdentity` 동
 Cohesion: 0.40
 Nodes (4): Deviations from Plan, Phase 25 Plan 03: 유료 발행 잠금 Summary, 검증, 구현
 
-### Community 1068 - "scroll-progress.ts"
-Cohesion: 0.27
-Nodes (13): clamp01(), computeScrollRatio(), IDLE_LIMIT_MS, isShortBody(), MIN_RATIO_DELTA, restoreScrollTop(), SampleDecisionInput, SAVE_INTERVAL_MS (+5 more)
+### Community 1068 - "reading-progress.test.ts"
+Cohesion: 0.21
+Nodes (16): clamp01(), computeScrollRatio(), IDLE_LIMIT_MS, isShortBody(), MIN_RATIO_DELTA, restoreScrollTop(), SampleDecisionInput, SAVE_INTERVAL_MS (+8 more)
 
-### Community 1069 - "eligibility-source.test.ts"
-Cohesion: 0.16
-Nodes (8): ELIGIBILITY_POLICY_SQL_BEGIN, ELIGIBILITY_POLICY_SQL_END, ELIGIBILITY_TRIM_CODE_POINTS, renderEligibilityPolicySql(), sqlInteger(), sqlLiteral(), WORLD_TREE_ELIGIBILITY, sql
-
-### Community 1072 - "summary.ts"
-Cohesion: 0.08
-Nodes (25): loadAiWalletStatusAction(), AI_GENERATION_REFERENCE_TYPE, AiWalletStatus, FAILED, getAiWalletStatus(), toTokenCount(), WALLET_STATUS_READ_FAILED, CONTENT_ORDER_REFERENCE_TYPE (+17 more)
+### Community 1069 - "catalog.test.ts"
+Cohesion: 0.29
+Nodes (6): Insert, NOW, row(), seed(), state, TierRow
 
 ### Community 1073 - "Architecture Patterns"
 Cohesion: 0.29
@@ -4244,7 +4244,7 @@ Nodes (6): Phase Requirements → Test Map, Sampling Rate, Test Framework, Valid
 
 ### Community 1081 - "user-actions.ts"
 Cohesion: 0.12
-Nodes (18): Window, BLINDED_WORK_NOTE, COMMENT_NOTICE_KINDS, CommentNoticeKind, getAccountNotices(), loadCommentNotices(), loadPublicationNotices(), loadSuspensionDetail() (+10 more)
+Nodes (20): BLINDED_WORK_NOTE, COMMENT_NOTICE_KINDS, CommentNoticeKind, getAccountNotices(), getReviewTargetState(), loadCommentNotices(), loadOwnedTarget(), loadPublicationNotices() (+12 more)
 
 ### Community 1082 - "Standard Stack"
 Cohesion: 0.50
@@ -4335,8 +4335,8 @@ Cohesion: 0.22
 Nodes (8): 0065 `author_settlement_breakdown(p_start_at, p_end_at, p_work_id default null)`, Deviations from Plan, Phase 31 Plan 01: 정산 RPC · 경제 요약 확장 · CSV Summary, settlement.ts / csv.ts, summary.ts 확장 (Phase 30 계약 유지), Verification, 검증자 (Gemini 4 Neon high, agy `--mode plan`), 남은 이슈
 
 ### Community 1133 - "integration.database.test.ts"
-Cohesion: 0.16
-Nodes (16): as(), author, bootstrap(), client(), Connection, exec(), jsonRows(), MIGRATIONS (+8 more)
+Cohesion: 0.17
+Nodes (15): as(), author, bootstrap(), client(), Connection, exec(), jsonRows(), MIGRATIONS (+7 more)
 
 ### Community 1134 - "Antigravity (AGY) 프로젝트 규칙"
 Cohesion: 0.50
@@ -4346,13 +4346,13 @@ Nodes (3): Antigravity (AGY) 프로젝트 규칙, GSD 워크플로 · 세션 분
 Cohesion: 0.29
 Nodes (6): 02-06: 회차 목록·연표 드래그 손잡이의 hydration 경고 수정, 검증, 수정, 원인, 증상, 커밋
 
-### Community 1137 - "AiPanel.tsx"
+### Community 1137 - "chat-result.ts"
 Cohesion: 0.04
-Nodes (77): PROVIDER_LABELS, SELECTION_UNAVAILABLE_MESSAGE, STYLE_IDS, BYOK_MAX_OUTPUT_TOKENS, computeDebitAmount(), ComputeDebitInput, computeMaxOutputTokens(), ComputeMaxOutputTokensInput (+69 more)
+Nodes (94): CAPPED_COPY, CHAT_COPY, ChatRefusalInfo, ChatStatus, BYOK_MAX_OUTPUT_TOKENS, computeDebitAmount(), ComputeDebitInput, computeMaxOutputTokens() (+86 more)
 
 ### Community 1138 - "ref_node_path"
 Cohesion: 0.07
-Nodes (14): EconomyMenuItems(), ref_node_path, backfill, CATEGORIES, guards, ROOT, Filter, state (+6 more)
+Nodes (16): ref_node_path, isClientModule(), isComponentName(), resolveAlias(), ROOT, SCAN_DIRS, serverImportsOfClientValues(), backfill (+8 more)
 
 ### Community 1139 - "Phase 30 Plan 03: 대시보드 파생 순수 함수 Summary"
 Cohesion: 0.29
@@ -4406,9 +4406,9 @@ Nodes (9): 07-10: 390px 관리자 탭 이름이 단어 중간에서 꺾이던 �
 Cohesion: 0.29
 Nodes (6): 21-02: 발행 회차의 빈 발행 시각 보정, 검증, 수정, 원인, 증상, 커밋
 
-### Community 1152 - "library-reading.test.ts"
-Cohesion: 0.28
-Nodes (4): build(), fakeSupabase(), Row, withWorks()
+### Community 1152 - "works/page.tsx"
+Cohesion: 0.38
+Nodes (5): SERIAL_STATUS_LABEL, WorkRow, WriterWorksSettingsPage(), Calls, render()
 
 ### Community 1153 - "comments/foundation.database.test.ts"
 Cohesion: 0.25
@@ -4455,16 +4455,16 @@ Cohesion: 0.25
 Nodes (7): 15-11: 재생성 응답 잘림 안내 수정 (구 Phase 15 BUG-07), 검증, 남은 관찰 (별도, 미확인), 수정, 원인, 증상, 커밋
 
 ### Community 1164 - "branching.database.test.ts"
-Cohesion: 0.25
-Nodes (11): addDoc(), as(), asOwner(), begin(), confirm(), diff(), Exec, fails() (+3 more)
+Cohesion: 0.23
+Nodes (12): addDoc(), as(), asOwner(), begin(), confirm(), diff(), Exec, fails() (+4 more)
 
-### Community 1166 - "csv.ts"
-Cohesion: 0.29
-Nodes (12): RFC-4180, RFC-5987, CSV_BOM, csvContentDisposition(), csvResponseHeaders(), EARNINGS_CSV_HEADER, ECONOMY_CSV_HEADER, escapeCsvCell() (+4 more)
+### Community 1166 - "admin/layout.tsx"
+Cohesion: 0.47
+Nodes (4): AdminLayout(), ADMIN_NAV_ITEMS, AdminNav(), isAdminNavActive()
 
 ### Community 1169 - "package.json"
-Cohesion: 0.09
-Nodes (22): name, private, version, @base-ui/react, clsx, cmdk, drizzle-orm, eslint (+14 more)
+Cohesion: 0.05
+Nodes (41): devDependencies, eslint, eslint-config-next, tailwindcss, @tailwindcss/postcss, tsx, @types/node, @types/react (+33 more)
 
 ### Community 1170 - "BUG-04: 사고(thinking) 토큰이 maxOutputTokens 예산을 잠식해 본문이 잘림"
 Cohesion: 0.25
@@ -4474,29 +4474,25 @@ Nodes (8): 2026-10-03 정적 검사 · 리서치 기록 (gpt-6-luna, 읽기 전�
 Cohesion: 0.33
 Nodes (5): Phase 4 Plan 12: 실DB·브라우저 체크포인트 Summary, 결과, 문서 정정, 발견해 고친 버그, 승인 때 남아 있던 것 (사용자에게 알린 뒤 승인받음)
 
-### Community 1172 - "cleanup-uat-accounts.mjs"
-Cohesion: 0.25
-Nodes (11): argv, parsed, sql, deleteUatAccounts(), hostMatches(), OWNED_CHILDREN, parseCleanupArgs(), planUatCleanup() (+3 more)
+### Community 1172 - "cleanup-uat-accounts.database.test.ts"
+Cohesion: 0.11
+Nodes (28): reportSchema, submitReport(), args, execute, flag(), list(), sql, argv (+20 more)
 
 ### Community 1173 - "해결 설계 (2026-09-22 결정)"
 Cohesion: 0.25
 Nodes (8): Gemini 생성 계약, Jev 입력 계약, 기존 템플릿 시스템 재사용, 단계적 도입, @멘션 빠른 추가, 역할 경계, 해결 설계 (2026-09-22 결정), 후보 및 예외 처리 규칙
 
-### Community 1174 - "AiInstructionControls.tsx"
-Cohesion: 0.24
-Nodes (10): AiInstructionControls(), AiInstructionControlsProps, CUSTOM_INSTRUCTION_LABEL, CUSTOM_INSTRUCTION_PLACEHOLDER, isPresetLevel(), PRESET_LEVEL_META, PRESET_LEVELS, SYSTEM_INSTRUCTION_BEGINNER_HINT (+2 more)
-
 ### Community 1175 - "Phase 7 Plan 15: 실DB·브라우저 체크포인트 Summary"
 Cohesion: 0.25
 Nodes (7): 15-01 실DB, 15-02 브라우저, 15-02 자동 검사, Deviations from Plan, Phase 7 Plan 15: 실DB·브라우저 체크포인트 Summary, 발견한 버그, 승인 때 남아 있던 것
 
-### Community 1176 - "BUG-02: 토스에서 결제를 취소해도 충전 토큰이 회수되지 않는다"
-Cohesion: 0.15
-Nodes (12): BUG-02: 토스에서 결제를 취소해도 충전 토큰이 회수되지 않는다, 검증, 기대 / 실제, 남은 것, 사용자 결정 (2026-12-24, 네 항목 모두 A. 환불 조건은 법률 검토 전 임시 기준), 수정 방향, 원인, 재현 (+4 more)
+### Community 1176 - "custom-folder-candidates.test.ts"
+Cohesion: 0.33
+Nodes (4): CUSTOM_FOLDER_PATH_PREFIX, args, fakeSupabase(), chain
 
 ### Community 1177 - "comments.ts"
 Cohesion: 0.08
-Nodes (53): chapterPath(), createCommentAction(), deleteCommentAction(), editCommentAction(), isRecord(), loadChapterCommentsAction(), loadCommentRepliesAction(), reportCommentAction() (+45 more)
+Nodes (56): chapterPath(), createCommentAction(), deleteCommentAction(), editCommentAction(), isRecord(), loadChapterCommentsAction(), loadCommentRepliesAction(), reportCommentAction() (+48 more)
 
 ### Community 1178 - "24-01: 메일 링크를 다른 브라우저에서 열어도 인증·재설정되게 수정"
 Cohesion: 0.25
@@ -4534,9 +4530,9 @@ Nodes (7): Phase 24 요약: 이메일 가입·비밀번호 로그인 + 미인증
 Cohesion: 0.29
 Nodes (7): BUG-01: 하위 폴더가 있는 카테고리에서 AI 문서 제안 저장·빠른 추가 실패, 검증, 기대 / 실제, 비고, 원인, 재현, 증상
 
-### Community 1187 - "search-suggestions.tsx"
-Cohesion: 0.20
-Nodes (7): SearchSuggestionsPanel(), handleRemove(), SearchSuggestionsPanelProps, SOURCE_LABEL, focusIndexAfterRemoval(), Suggestion, renderPanel()
+### Community 1187 - "fakeClient"
+Cohesion: 0.53
+Nodes (6): fakeClient(), canWrite(), doInsert(), from(), visible(), useSession()
 
 ### Community 1188 - "sanctions.database.test.ts"
 Cohesion: 0.39
@@ -4550,29 +4546,21 @@ Nodes (5): 구조, 사고 토큰을 슬라이더로 하지 않는 이유, 주의
 Cohesion: 0.20
 Nodes (9): 1. 결정 (2026-12-24 사용자), 2. 지워지는 것과 남는 것, 3. 도구, 4. 연습 결과 (2026-12-24, 공유 DB, ROLLBACK), 5. 계정 파일, 6. 실제 삭제 순서 (공개 직전), 7. 나중에 새 DB를 만들 때, 공유 DB 시험 데이터 정리 계획 (A-03, 2026-12-24) (+1 more)
 
-### Community 1192 - "eligibility.test.ts"
-Cohesion: 0.28
-Nodes (8): EligibilityKbDocumentFact, EligibilityServerFacts, BODY_199, BODY_200, doc(), docs(), facts(), FULL
-
 ### Community 1194 - "BUG-03: 블라인드된 소장 회차 환불"
 Cohesion: 0.25
 Nodes (7): BUG-03: 블라인드된 소장 회차 환불, 검증, 결과 (2026-12-24), 사용자 결정 (2026-12-24, 환불 조건은 법률 검토 대상), 수정 방향, 원인, 증상
 
 ### Community 1195 - "library-owned-list.tsx"
-Cohesion: 0.24
-Nodes (12): buildOwnedMeta(), LibraryOwnedFilterChips(), onKeyDown(), select(), LibraryOwnedList(), LibraryOwnedListProps, LibraryMoreButton(), buildOwnedFilterHref() (+4 more)
+Cohesion: 0.27
+Nodes (11): buildOwnedMeta(), LibraryOwnedFilterChips(), onKeyDown(), select(), LibraryOwnedList(), LibraryOwnedListProps, buildOwnedFilterHref(), buildOwnedLoadMoreHref() (+3 more)
 
 ### Community 1196 - "vitest.config.ts"
 Cohesion: 0.32
 Nodes (5): ref_vite, Project, resolved, isDatabaseTestFile(), listTestFiles()
 
-### Community 1197 - "scripts"
-Cohesion: 0.29
-Nodes (7): scripts, build, dev, eval:jev, lint, start, test
-
 ### Community 1198 - "templates.ts"
-Cohesion: 0.08
-Nodes (26): StudioLayout(), buildSeedContent(), CANONICAL_TEMPLATE_FILES, ExistingFile, KbNodeInsert, readCanonicalSeed(), SeedParams, seedTemplateFiles() (+18 more)
+Cohesion: 0.07
+Nodes (24): buildSeedContent(), CANONICAL_TEMPLATE_FILES, ExistingFile, readCanonicalSeed(), SeedParams, substituteTitle(), optInRef, projectRef (+16 more)
 
 ### Community 1199 - "18-12: 실DB·브라우저 검증"
 Cohesion: 0.40
@@ -4590,9 +4578,9 @@ Nodes (7): as(), ID, look(), Rollback, scenario(), Tx, Who
 Cohesion: 0.48
 Nodes (6): ListFilterBar(), handleGenreSelect(), handlePeriodChange(), handleSortChange(), handleStatusChange(), pushParams()
 
-### Community 1203 - "byok-key-cards-feedback.test.ts"
-Cohesion: 0.28
-Nodes (7): ByokCardData, card(), El, hook, render(), server, walk()
+### Community 1203 - "BYOK-02"
+Cohesion: 0.07
+Nodes (25): ByokCardData, ByokKeyCards(), BYOK-01, BYOK-02, BYOK-03, BYOK-04, classifyProbeError(), main() (+17 more)
 
 ### Community 1204 - "public.ai_usage"
 Cohesion: 0.29
@@ -4602,9 +4590,9 @@ Nodes (5): public.ai_usage, public, public.chapters, public.profiles, public.wor
 Cohesion: 0.33
 Nodes (6): public.entitlements, public.order_items, public.content_refunds, public.chapters, public.profiles, public.works
 
-### Community 1206 - "paid-publish-lock.test.ts"
-Cohesion: 0.39
-Nodes (6): PAID_LOCK_NOTICE_ID, PaidLockNotice(), derivePublishToolbar(), PAID_LOCK_COPY, PublishToolbarInput, PublishToolbarState
+### Community 1206 - "createHarness"
+Cohesion: 1.00
+Nodes (3): createHarness(), advanceAndTick(), flushMicrotasks()
 
 ### Community 1207 - "public.terms_consents"
 Cohesion: 0.40
@@ -4614,9 +4602,9 @@ Nodes (3): public.terms_consents, public, public.profiles
 Cohesion: 0.22
 Nodes (6): FUNCTIONS, LOWER, MIGRATIONS_DIR, RAW, SQL, TABLES
 
-### Community 1209 - "server-client-boundary.test.ts"
-Cohesion: 0.36
-Nodes (6): isClientModule(), isComponentName(), resolveAlias(), ROOT, SCAN_DIRS, serverImportsOfClientValues()
+### Community 1210 - "b"
+Cohesion: 0.25
+Nodes (3): n(), worksBuilder(), b
 
 ### Community 1213 - "16-01: 업로드 창 파일 입력 문구와 Select 경고 수정"
 Cohesion: 0.29
@@ -4650,14 +4638,10 @@ Nodes (5): code(), FILE, fn(), MIGRATIONS_DIR, source()
 Cohesion: 0.33
 Nodes (5): argv, checks, i, pg, sql
 
-### Community 1223 - "commerce/settlement.test.ts"
-Cohesion: 0.50
-Nodes (3): asUser(), balance(), migration
-
 ## Knowledge Gaps
-- **6955 isolated node(s):** `bug03_before`, `sql`, `OPTIONS`, `RFC-9728`, `DeleteAccountButtonProps` (+6950 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 8647 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **187 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **6954 isolated node(s):** `bug03_before`, `sql`, `OPTIONS`, `RFC-9728`, `DeleteAccountButtonProps` (+6949 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 8646 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **186 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Work-memory lessons
 
@@ -4670,17 +4654,17 @@ Nodes (3): asUser(), balance(), migration
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `vitest` connect `vitest` to `providers/types.ts`, `save-document-plan-modal.test.ts`, `reading-metrics.ts`, `navigation.ts`, `eligibility.database.test.ts`, `mcp/auth.ts`, `byok.ts`, `visibility.database.test.ts`, `chat.ts`, `publication-notices.test.ts`, `ranking-refresh.database.test.ts`, `account-notices.tsx`, `chapter-open.test.ts`, `proposal-detail.tsx`, `entrypoints.test.ts`, `legal-pages.test.ts`, `chat-result.ts`, `mobile-workspace-wiring.test.ts`, `studio/[workId]/page.tsx`, `work-reading-metrics-migration.test.ts`, `sanction-adjustment.database.test.ts`, `settings/account/page.tsx`, `callback/route.ts`, `library-subscriptions.ts`, `scroll-progress.ts`, `admin/queries.ts`, `eligibility-source.test.ts`, `studio/[workId]/chapters/[chapterId]/actions.ts`, `summary.ts`, `wallet-summary.tsx`, `view-count.database.test.ts`, `app/layout.tsx`, `search.database.test.ts`, `dashboard-derive.ts`, `integration.database.test.ts`, `AiPanel.tsx`, `tree.ts`, `ref_node_path`, `activation.ts`, `settle.ts`, `work-instructions.ts`, `timeline.ts`, `library-reading.test.ts`, `comments/foundation.database.test.ts`, `moderation.database.test.ts`, `proposals/actions.ts`, `branching.database.test.ts`, `csv.ts`, `package.json`, `unblind-notifications.database.test.ts`, `jev-client.test.ts`, `use-topup-flow.ts`, `cleanup-uat-accounts.mjs`, `AiInstructionControls.tsx`, `author-page.tsx`, `comments.ts`, `admin/foundation.database.test.ts`, `blueprint-queries.database.test.ts`, `public-read-cost.database.test.ts`, `mail-link.test.ts`, `dashboard-data.test.ts`, `sanctions.database.test.ts`, `MCP-06`, `consent.test.ts`, `eligibility.test.ts`, `settings-migration.database.test.ts`, `settlement.ts`, `vitest.config.ts`, `templates.ts`, `author-subscriptions.database.test.ts`, `owned-retention.database.test.ts`, `suspension-notice.tsx`, `byok-key-cards-feedback.test.ts`, `search-operations.tsx`, `badge.tsx`, `paid-publish-lock.test.ts`, `jev-plan.test.ts`, `server-client-boundary.test.ts`, `ranking-migration.test.ts`, `[workId]/layout.tsx`, `world-tree-detail.tsx`, `ai-providers/actions.ts`, `library-migration.test.ts`, `commerce/settlement.test.ts`, `writing-context.ts`, `inbox.tsx`, `moderation-form.tsx`, `series-list-content.tsx`, `author/subscriptions.ts`, `transactions.ts`, `chat-request.ts`, `proposals/queries.test.ts`, `refine.ts`, `search-entry.tsx`, `account.ts`, `chapter-purchase-entry.tsx`, `search-tag-actions.ts`, `run-eval.ts`, `preview-test-data-cleanup.mjs`, `shadow.ts`, `spend-breakdown.ts`, `lib/admin/comment-actions.ts`, `createClient`, `user-flows.test.ts`, `writer-profile.test.ts`, `viewer-shell.tsx`, `NovelScript v1 Requirements`, `comment-panel.tsx`, `admin/types.ts`, `work-detail.ts`, `plan.ts`, `lib/works/actions.ts`, `ranking-page.tsx`, `owner.ts`, `react`, `UploadFilesDialog`, `earnings.ts`, `presentation.ts`, `series-list-components.test.ts`, `postgres`, `viewer.ts`, `comment-moderation-form.tsx`, `kb/actions.ts`, `MentionAutocomplete.tsx`, `library-pages.test.ts`, `ref_node_fs`, `library-owned.ts`, `completion.database.test.ts`, `kb-tree.tsx`, `world/actions.ts`, `pending-badges.tsx`, `@supabase/supabase-js`, `library.database.test.ts`, `mobile-tabs.tsx`, `dashboard-data.ts`, `payment-flow.integration.test.ts`, `route-auth.test.ts`, `timeline.database.test.ts`, `lib/chapters/actions.ts`, `use-reading-progress.ts`, `layout.ts`, `normalize.ts`, `phase29-integration.database.test.ts`, `admin/concurrency.database.test.ts`, `admin/auth.ts`, `IdentityLinkButtons.tsx`, `kb-node-dialogs.tsx`, `HUB-07`, `paragraph-merge.ts`, `dashboard-work-grid.tsx`, `dashboard-statistics.tsx`, `password-actions.ts`, `webhook/route.ts`, `chapter-editor-state.test.ts`, `reading-progress.test.ts`, `regenerate-document.test.ts`, `search/queries.ts`, `metric-adapter.ts`, `migration-oauth-boundary.test.ts`, `payments/actions.ts`, `client-bundle-fs-free.test.ts`, `library-favorites.ts`, `operations.database.test.ts`, `blinding.database.test.ts`, `tool-runtime.ts`, `progress/route.ts`, `paid-generation.ts`, `reading-state.database.test.ts`?**
-  _High betweenness centrality (0.114) - this node is a cross-community bridge._
-- **Why does `react` connect `react` to `save-document-plan-modal.test.ts`, `navigation.ts`, `byok.ts`, `cn`, `account-notices.tsx`, `proposal-detail.tsx`, `entrypoints.test.ts`, `legal-pages.test.ts`, `chat-result.ts`, `studio/[workId]/page.tsx`, `settings/account/page.tsx`, `author/queries.ts`, `callback/route.ts`, `wallet-summary.tsx`, `studio-panel-shell.tsx`, `app/layout.tsx`, `AiPanel.tsx`, `tree.ts`, `ref_node_path`, `timeline.ts`, `package.json`, `use-topup-flow.ts`, `AiInstructionControls.tsx`, `author-page.tsx`, `mail-link.test.ts`, `search-suggestions.tsx`, `consent.test.ts`, `library-owned-list.tsx`, `suspension-notice.tsx`, `byok-key-cards-feedback.test.ts`, `badge.tsx`, `search-operations.tsx`, `paid-publish-lock.test.ts`, `[workId]/layout.tsx`, `world-tree-detail.tsx`, `ai-providers/actions.ts`, `inbox.tsx`, `moderation-form.tsx`, `series-list-content.tsx`, `chat-request.ts`, `search-entry.tsx`, `account.ts`, `chapter-purchase-entry.tsx`, `search-tag-actions.ts`, `branch-wizard.tsx`, `createClient`, `writer-profile.test.ts`, `viewer-shell.tsx`, `comment-panel.tsx`, `admin/types.ts`, `work-detail.ts`, `library-content.tsx`, `lib/works/actions.ts`, `ranking-page.tsx`, `[nodeId]/page.tsx`, `UploadFilesDialog`, `series-list-components.test.ts`, `viewer.ts`, `comment-moderation-form.tsx`, `MentionAutocomplete.tsx`, `library-pages.test.ts`, `kb-tree.tsx`, `pending-badges.tsx`, `search-results.tsx`, `mobile-tabs.tsx`, `dashboard-chart.tsx`, `lib/chapters/actions.ts`, `use-reading-progress.ts`, `admin/auth.ts`, `IdentityLinkButtons.tsx`, `kb-node-dialogs.tsx`, `HUB-07`, `proposal-queue.tsx`, `library-subscriptions-list.tsx`, `dashboard-work-grid.tsx`, `dashboard-statistics.tsx`, `password-actions.ts`?**
-  _High betweenness centrality (0.036) - this node is a cross-community bridge._
-- **Why does `@supabase/supabase-js` connect `@supabase/supabase-js` to `vitest`, `branches.ts`, `mcp/auth.ts`, `byok.ts`, `chat.ts`, `publication-notices.test.ts`, `world-tree/queries.ts`, `account-notices.tsx`, `entrypoints.test.ts`, `chat-result.ts`, `refunds.ts`, `settings/account/page.tsx`, `author/queries.ts`, `callback/route.ts`, `library-subscriptions.ts`, `admin/queries.ts`, `summary.ts`, `wallet-summary.tsx`, `user-actions.ts`, `integration.database.test.ts`, `AiPanel.tsx`, `proposals/queries.ts`, `settle.ts`, `activation.ts`, `work-instructions.ts`, `timeline.ts`, `proposals/actions.ts`, `package.json`, `lib/admin/actions.ts`, `cleanup-uat-accounts.mjs`, `author-page.tsx`, `comments.ts`, `dashboard-data.test.ts`, `consent.test.ts`, `settlement.ts`, `templates.ts`, `search-operations.tsx`, `badge.tsx`, `jev-plan.test.ts`, `ai-providers/actions.ts`, `writing-context.ts`, `transactions.ts`, `series-list-content.tsx`, `author/subscriptions.ts`, `refine.ts`, `account.ts`, `search-tag-actions.ts`, `run-eval.ts`, `shadow.ts`, `spend-breakdown.ts`, `lib/admin/comment-actions.ts`, `createClient`, `user-flows.test.ts`, `work-detail.ts`, `plan.ts`, `library-content.tsx`, `lib/works/actions.ts`, `ranking-page.tsx`, `owner.ts`, `earnings.ts`, `presentation.ts`, `postgres`, `viewer.ts`, `economy/csv/route.ts`, `kb/actions.ts`, `library-owned.ts`, `completion.database.test.ts`, `world/actions.ts`, `proposals.ts`, `dashboard-data.ts`, `lib/chapters/actions.ts`, `admin/auth.ts`, `HUB-07`, `reading-progress.test.ts`, `regenerate-document.test.ts`, `search/queries.ts`, `metric-adapter.ts`, `library-favorites.ts`, `tool-runtime.ts`, `paid-generation.ts`, `reading-state.database.test.ts`?**
-  _High betweenness centrality (0.030) - this node is a cross-community bridge._
+- **Why does `vitest` connect `vitest` to `providers/types.ts`, `reading-metrics.ts`, `branches.ts`, `navigation.ts`, `eligibility.database.test.ts`, `mcp/auth.ts`, `use-service-availability.ts`, `visibility.database.test.ts`, `eligibility.ts`, `chat.ts`, `publication-notices.test.ts`, `ranking-list.ts`, `ranking-refresh.database.test.ts`, `comment-notices.test.ts`, `fail-redirect.test.ts`, `proposal-detail.tsx`, `world-tree/queries.ts`, `fixtures.ts`, `viewer-shell.tsx`, `legal-pages.test.ts`, `admin/types.ts`, `mobile-workspace-wiring.test.ts`, `studio/[workId]/page.tsx`, `work-reading-metrics-migration.test.ts`, `sanction-adjustment.database.test.ts`, `settings/account/page.tsx`, `author/queries.ts`, `identity-link.ts`, `library-subscriptions.ts`, `catalog.test.ts`, `admin/queries.ts`, `reading-progress.test.ts`, `studio/[workId]/chapters/[chapterId]/actions.ts`, `comments.test.ts`, `wallet-summary.tsx`, `WTREE-07`, `app/layout.tsx`, `search.database.test.ts`, `dashboard-derive.ts`, `integration.database.test.ts`, `tree.ts`, `ref_node_path`, `chat-result.ts`, `proposals/queries.ts`, `activation.ts`, `settle.ts`, `work-instructions.ts`, `timeline.ts`, `works/page.tsx`, `comments/foundation.database.test.ts`, `proposals/actions.ts`, `works/[workId]/page.tsx`, `branching.database.test.ts`, `package.json`, `unblind-notifications.database.test.ts`, `lib/admin/actions.ts`, `jev-plan.test.ts`, `use-topup-flow.ts`, `cleanup-uat-accounts.database.test.ts`, `author-page.tsx`, `custom-folder-candidates.test.ts`, `admin/foundation.database.test.ts`, `blueprint-queries.database.test.ts`, `public-read-cost.database.test.ts`, `mail-link.test.ts`, `route-auth.test.ts`, `dashboard-data.test.ts`, `sanctions.database.test.ts`, `MCP-06`, `consent.test.ts`, `settings-migration.database.test.ts`, `author-page-contract.test.ts`, `vitest.config.ts`, `templates.ts`, `author-subscriptions.database.test.ts`, `owned-retention.database.test.ts`, `suspension-notice.tsx`, `BYOK-02`, `search-operations.tsx`, `app/page.tsx`, `jev.ts`, `ranking-migration.test.ts`, `world-tree-detail.tsx`, `byok.ts`, `library-migration.test.ts`, `tool-runtime.ts`, `MCP-07`, `moderation-form.tsx`, `work-list.ts`, `author/subscriptions.ts`, `tree-move-ui.test.ts`, `AiPanel.tsx`, `Query`, `refine.ts`, `search-entry.tsx`, `MCP-01`, `SEARCH-01`, `run-eval.ts`, `preview-test-data-cleanup.mjs`, `shadow.ts`, `transactions.ts`, `lib/admin/comment-actions.ts`, `branch-flow.ts`, `entrypoints.test.ts`, `user-flows.test.ts`, `series-list-content.tsx`, `viewer-settings-sheet.tsx`, `NovelScript v1 Requirements`, `comment-panel.tsx`, `chapter-purchase-entry.tsx`, `plan.ts`, `LIST-04`, `ranking-page.tsx`, `owner.ts`, `kb-node-menu.tsx`, `react`, `quick-add-folders.test.ts`, `settlement.ts`, `presentation.ts`, `series-list-components.test.ts`, `postgres`, `writer-profile.test.ts`, `comment-moderation-form.tsx`, `kb/actions.ts`, `MentionAutocomplete.tsx`, `library-pages.test.ts`, `ref_node_fs`, `library-owned.ts`, `completion.database.test.ts`, `tree-dnd.tsx`, `world/actions.ts`, `pending-badges.tsx`, `library-integration.database.test.ts`, `library.database.test.ts`, `kb-tree.tsx`, `proposals.ts`, `[workId]/layout.tsx`, `dashboard-data.ts`, `payment-flow.integration.test.ts`, `tool-annotations.test.ts`, `timeline.database.test.ts`, `@supabase/supabase-js`, `use-reading-progress.ts`, `layout.ts`, `createClient`, `phase29-integration.database.test.ts`, `admin/concurrency.database.test.ts`, `admin/auth.ts`, `callback/route.ts`, `kb-node-dialogs.tsx`, `HUB-07`, `paragraph-merge.ts`, `dashboard-work-grid.tsx`, `dashboard-statistics.tsx`, `password-actions.ts`, `webhook/route.ts`, `[nodeId]/page.tsx`, `chapter-reading.ts`, `work-reading-metrics.database.test.ts`, `search/queries.ts`, `lib/works/actions.ts`, `migration-oauth-boundary.test.ts`, `createAdminClient`, `client-bundle-fs-free.test.ts`, `library-favorites.ts`, `operations.database.test.ts`, `blinding.database.test.ts`, `writing-context.test.ts`, `progress-route.test.ts`, `paid-generation.ts`, `reading-state.database.test.ts`?**
+  _High betweenness centrality (0.113) - this node is a cross-community bridge._
+- **Why does `@supabase/supabase-js` connect `@supabase/supabase-js` to `vitest`, `branches.ts`, `mcp/auth.ts`, `chat.ts`, `ranking-list.ts`, `publication-notices.test.ts`, `world-tree/queries.ts`, `comment-notices.test.ts`, `refunds.ts`, `settings/account/page.tsx`, `author/queries.ts`, `identity-link.ts`, `library-subscriptions.ts`, `reading-progress.test.ts`, `admin/queries.ts`, `studio/[workId]/chapters/[chapterId]/actions.ts`, `wallet-summary.tsx`, `user-actions.ts`, `integration.database.test.ts`, `chat-result.ts`, `proposals/queries.ts`, `settle.ts`, `activation.ts`, `work-instructions.ts`, `timeline.ts`, `proposals/actions.ts`, `package.json`, `lib/admin/actions.ts`, `cleanup-uat-accounts.database.test.ts`, `jev-plan.test.ts`, `author-page.tsx`, `comments.ts`, `dashboard-data.test.ts`, `consent.test.ts`, `author-page-contract.test.ts`, `templates.ts`, `search-operations.tsx`, `app/page.tsx`, `byok.ts`, `tool-runtime.ts`, `work-list.ts`, `author/subscriptions.ts`, `refine.ts`, `SEARCH-01`, `run-eval.ts`, `shadow.ts`, `transactions.ts`, `lib/admin/comment-actions.ts`, `entrypoints.test.ts`, `user-flows.test.ts`, `series-list-content.tsx`, `chapter-purchase-entry.tsx`, `plan.ts`, `library-content.tsx`, `LIST-04`, `owner.ts`, `settlement.ts`, `presentation.ts`, `postgres`, `writer-profile.test.ts`, `kb/actions.ts`, `library-owned.ts`, `completion.database.test.ts`, `world/actions.ts`, `library-integration.database.test.ts`, `proposals.ts`, `dashboard-data.ts`, `admin/auth.ts`, `callback/route.ts`, `HUB-07`, `chapter-reading.ts`, `work-reading-metrics.database.test.ts`, `search/queries.ts`, `lib/works/actions.ts`, `createAdminClient`, `library-favorites.ts`, `paid-generation.ts`, `reading-state.database.test.ts`?**
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
+- **Why does `react` connect `react` to `library-row.tsx`, `navigation.ts`, `use-service-availability.ts`, `cn`, `comment-notices.test.ts`, `proposal-detail.tsx`, `fixtures.ts`, `viewer-shell.tsx`, `legal-pages.test.ts`, `admin/types.ts`, `studio/[workId]/page.tsx`, `settings/account/page.tsx`, `author/queries.ts`, `identity-link.ts`, `studio/[workId]/chapters/[chapterId]/actions.ts`, `wallet-summary.tsx`, `studio-panel-shell.tsx`, `app/layout.tsx`, `tree.ts`, `chat-result.ts`, `ref_node_path`, `timeline.ts`, `works/[workId]/page.tsx`, `package.json`, `use-topup-flow.ts`, `author-page.tsx`, `mail-link.test.ts`, `consent.test.ts`, `author-page-contract.test.ts`, `library-owned-list.tsx`, `suspension-notice.tsx`, `BYOK-02`, `search-operations.tsx`, `app/page.tsx`, `account-notices.tsx`, `world-tree-detail.tsx`, `byok.ts`, `MCP-07`, `moderation-form.tsx`, `tree-move-ui.test.ts`, `AiPanel.tsx`, `search-entry.tsx`, `MCP-01`, `SEARCH-01`, `entrypoints.test.ts`, `series-list-content.tsx`, `viewer-settings-sheet.tsx`, `comment-panel.tsx`, `chapter-purchase-entry.tsx`, `library-content.tsx`, `LIST-04`, `ranking-page.tsx`, `kb-node-menu.tsx`, `quick-add-folders.test.ts`, `presentation.ts`, `series-list-components.test.ts`, `writer-profile.test.ts`, `comment-moderation-form.tsx`, `MentionAutocomplete.tsx`, `library-pages.test.ts`, `tree-dnd.tsx`, `pending-badges.tsx`, `kb-tree.tsx`, `[workId]/layout.tsx`, `dashboard-chart.tsx`, `use-reading-progress.ts`, `createClient`, `admin/auth.ts`, `callback/route.ts`, `kb-node-dialogs.tsx`, `proposal-queue.tsx`, `library-subscriptions-list.tsx`, `dashboard-work-grid.tsx`, `dashboard-statistics.tsx`, `password-actions.ts`, `[nodeId]/page.tsx`, `lib/works/actions.ts`?**
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
 - **What connects `bug03_before`, `sql`, `OPTIONS` to the rest of the system?**
-  _6955 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _6954 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `providers/types.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.040912667191188044 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.036825396825396824 - nodes in this community are weakly interconnected._
 - **Should `vitest` be split into smaller, more focused modules?**
-  _Cohesion score 0.036228287841191066 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.048367429887549114 - nodes in this community are weakly interconnected._
 - **Should `reading-metrics.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.1066066066066066 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.10241820768136557 - nodes in this community are weakly interconnected._
