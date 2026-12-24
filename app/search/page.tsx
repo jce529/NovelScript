@@ -8,8 +8,8 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const parsed = parseSearchParams(await searchParams);
-  if (parsed.mode === 'tag') return { title: parsed.tag ? `#${parsed.tag} 태그 작품 - NovelScript` : '검색 - NovelScript' };
-  return { title: parsed.status === 'ok' ? `“${parsed.q}” 검색 결과 - NovelScript` : '검색 - NovelScript' };
+  if (parsed.mode === 'tag') return { title: parsed.tag ? `#${parsed.tag} 태그 작품` : '검색' };
+  return { title: parsed.status === 'ok' ? `“${parsed.q}” 검색 결과` : '검색' };
 }
 
 /**

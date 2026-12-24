@@ -35,11 +35,12 @@ export const REPLACEMENT_COPY = {
 export function fallbackCopy({ reason, original, requiresConsent }: DefaultFallback): { title: string; reason: string } {
   const provider = original ? PROVIDER_LABEL[original.providerId] : '';
   const model = original ? modelName(original) : '';
-  const title = !requiresConsent ? FALLBACK_COPY.bannerTitle
+  const title = reason === 'not_set' ? FALLBACK_COPY.notSetTitle
+    : !requiresConsent ? FALLBACK_COPY.bannerTitle
     : reason === 'byok_key_missing' ? REPLACEMENT_COPY.title(provider)
     : FALLBACK_COPY.consentTitle;
   const text: Record<DefaultFallbackReason, string> = {
-    not_set: '계정 기본 모델이 설정돼 있지 않아서 시스템 기본 모델을 쓰고 있어요.',
+    not_set: '지금은 시스템 기본 모델을 쓰고 있어요. 자주 쓰는 모델이 있으면 설정에서 기본 모델로 정할 수 있어요.',
     model_retired: requiresConsent
       ? '설정해 둔 기본 모델이 더 이상 제공되지 않아요.'
       : '설정해 둔 기본 모델을 더 이상 쓸 수 없어서 시스템 기본 모델로 바꿨어요.',
@@ -52,6 +53,8 @@ export function fallbackCopy({ reason, original, requiresConsent }: DefaultFallb
 export const FALLBACK_COPY = {
   consentTitle: '계정 기본 모델을 사용할 수 없어요',
   bannerTitle: '기본 모델이 바뀌어 있어요',
+  /** 아직 정한 적이 없는 계정(새 계정)에는 '바뀌었다'고 하지 않는다. */
+  notSetTitle: '기본 모델을 아직 정하지 않았어요',
   pickOther: '다른 모델 고르기',
   fixLink: '설정에서 확인',
   dismiss: '닫기',

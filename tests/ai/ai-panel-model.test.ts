@@ -500,6 +500,13 @@ describe('AI panel model picker', () => {
       expect(sendDisabled(html)).toBe(false);
     });
 
+    it('tells a new account that no default is set, not that it changed', () => {
+      const html = render({ ...serviceDefault, byokModels: {}, defaultFallback: { reason: 'not_set', original: null, suggested: { providerId: 'gemini', model: 'gemini-3.5-flash', keySource: 'service' }, requiresConsent: false } });
+      expect(html).toContain('기본 모델을 아직 정하지 않았어요');
+      expect(html).not.toContain('기본 모델이 바뀌어 있어요');
+      expect(sendDisabled(html)).toBe(false);
+    });
+
     const fallbackCard = (panel: ReturnType<typeof mountPanel>) => panel.find((el) => el.type === DefaultFallbackNotice)[0];
 
     it('sends nothing before consent, then sends the consented service selection', async () => {
