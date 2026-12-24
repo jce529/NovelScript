@@ -98,16 +98,15 @@ describe.skipIf(!optInRef)('template policy migration on a disposable DB (0022 â
       await sql`insert into kb_nodes (owner_id, work_id, scope, parent_id, node_type, category, is_locked, name)
         values (${owner.id}::uuid, ${work.id}::uuid, 'work', null, 'folder', ${category}, true, ${category})`;
     }
-    await applyMigration(await migration('0004_kb_custom_folders.sql'));
-    await applyMigration(await migration('0012_template_category_folders.sql'));
-    // 0004 replay regresses soft_delete_kb_node to its pre-0008 body; restore the latest (0008) definition.
-    const sanction = await migration('0008_sanction_enforcement.sql');
-    const start = sanction.indexOf('create or replace function soft_delete_kb_node');
-    const grant = 'grant execute on function soft_delete_kb_node(uuid, uuid) to authenticated, service_role;';
-    const end = sanction.indexOf(grant, start);
-    expect(start).toBeGreaterThan(-1);
-    expect(end).toBeGreaterThan(start);
-    await applyMigration(`begin;\n${sanction.slice(start, end + grant.length)}\ncommit;`);
+    // 0004 replay regresses soft_delete_kb_node to its pre-0008 body. Put back the exact live definition:
+    // re-running 0008's text would drop the OAuth guard that 0039 injected and break tests/mcp/read-boundary.
+    const [{ def }] = await sql`select pg_get_functiondef('public.soft_delete_kb_node(uuid,uuid)'::regprocedure) as def`;
+    try {
+      await applyMigration(await migration('0004_kb_custom_folders.sql'));
+      await applyMigration(await migration('0012_template_category_folders.sql'));
+    } finally {
+      await applyMigration(def as string);
+    }
     const after = await sql`select is_locked from kb_nodes where work_id = ${work.id} and category = 'íšŒì°¨' and parent_id is null`;
     expect(after).toEqual([{ is_locked: true }]);
   });
@@ -238,7 +237,8 @@ describe.skipIf(!optInRef)('template policy migration on a disposable DB (0022 â
       exists (select 1 from pg_trigger where tgname = 'kb_nodes_guard_template_policy' and not tgisinternal) as trigger_on,
       exists (select 1 from pg_indexes where indexname = 'kb_nodes_template_area_name_unique') as index_on,
       position('NEW.is_locked is not true' in pg_get_functiondef('guard_locked_kb_node'::regproc)) > 0 as unlock_guard,
-      position('write_access_denied' in pg_get_functiondef('soft_delete_kb_node'::regproc)) > 0 as soft_delete_latest`;
+      position('write_access_denied' in pg_get_functiondef('soft_delete_kb_node'::regproc)) > 0
+        and position('mcp_reject_oauth_caller' in pg_get_functiondef('soft_delete_kb_node'::regproc)) > 0 as soft_delete_latest`;
     expect(state).toEqual({ trigger_on: true, index_on: true, unlock_guard: true, soft_delete_latest: true });
   });
 });
