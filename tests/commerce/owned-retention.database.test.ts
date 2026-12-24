@@ -158,6 +158,26 @@ describe.skipIf(!disposableRef() || !process.env.SUPABASE_DB_URL)('owned chapter
     });
   });
 
+  // A-04 refunds a blinded chapter by filling revoked_at: no later state change may reopen it.
+  it.each<[string, (tx: Tx) => Promise<unknown>, string]>([
+    ['blind lifted, still published', async () => {}, 'purchase_required'],
+    ...HIDDEN.map(([name, change]) => [`blind lifted, then ${name}`, change, 'unavailable'] as [string, typeof change, string]),
+  ])('a refunded entitlement stays closed: %s', async (_name, change, state) => {
+    await scenario(async (tx) => {
+      await tx`update chapters set admin_blinded = true, admin_blind_reason = '검토', admin_blinded_at = now() where id = ${ID.sold}`;
+      await tx`update entitlements set revoked_at = now() where id = ${ID.ent}`;
+      await tx`update chapters set admin_blinded = false, admin_blind_reason = null, admin_blinded_at = null where id = ${ID.sold}`;
+      await change(tx);
+    }, async (tx) => {
+      const closed = { body: null, view: false, state, entitled: false, kept: [] };
+      expect(await look(tx, 'buyer')).toEqual(closed);
+      // Replaying the settled order is idempotent and must not grant again.
+      await as(tx, 'buyer', () => tx`select pay_purchase_order(${ID.order})`);
+      expect(await look(tx, 'buyer')).toEqual(closed);
+      expect(await tx`select 1 from entitlements where user_id = ${ID.buyer} and revoked_at is null`).toHaveLength(0);
+    });
+  });
+
   it('nothing is due while the chapter is not blinded, and browsers cannot call the refund list', async () => {
     await scenario(HIDDEN[0][1], async (tx) => {
       expect(await tx`select * from list_blinded_chapter_purchases(${ID.work}, null)`).toHaveLength(0);
