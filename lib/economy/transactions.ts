@@ -1,9 +1,10 @@
 import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { AI_GENERATION_REFERENCE_TYPE } from '@/lib/ai/paid-generation';
-import { TOPUP_REFERENCE_TYPE } from '@/lib/payments/tiers';
+import { TOPUP_REFERENCE_TYPE, TOPUP_REFUND_REFERENCE_TYPE } from '@/lib/payments/tiers';
 import {
   CONTENT_ORDER_REFERENCE_TYPE,
+  CONTENT_REFUND_REFERENCE_TYPE,
   CONTENT_SALE_REFERENCE_TYPE,
   SPEND_REFERENCE_TYPES,
 } from '@/lib/economy/summary';
@@ -290,6 +291,10 @@ async function describeLedgerRows(supabase: SupabaseClient, userId: string, rows
       };
     } else if (r.referenceType === TOPUP_REFERENCE_TYPE) {
       row = { ...base, kind: 'topup', category: '충전', label: '토큰 충전', work: null, model: null };
+    } else if (r.referenceType === CONTENT_REFUND_REFERENCE_TYPE) {
+      row = { ...base, kind: 'other', category: '기타', label: '회차 환불', work: null, model: null };
+    } else if (r.referenceType === TOPUP_REFUND_REFERENCE_TYPE) {
+      row = { ...base, kind: 'other', category: '기타', label: '충전 취소 · 토큰 회수', work: null, model: null };
     } else {
       row = { ...base, kind: 'other', category: '기타', label: '기타', work: null, model: null };
     }

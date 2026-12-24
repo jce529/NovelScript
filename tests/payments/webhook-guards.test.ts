@@ -83,7 +83,7 @@ describe('Toss webhook guards', () => {
     expect(fakeWebhookDb.state.rpcCalls).toHaveLength(0);
   });
 
-  it.each(['READY', 'IN_PROGRESS', 'WAITING_FOR_DEPOSIT', 'CANCELED', 'PARTIAL_CANCELED', 'ABORTED', 'EXPIRED'])(
+  it.each(['READY', 'IN_PROGRESS', 'WAITING_FOR_DEPOSIT', 'ABORTED', 'EXPIRED'])(
     'does not credit a %s payment',
     async (status) => {
       fakeWebhookDb.seedOrder();

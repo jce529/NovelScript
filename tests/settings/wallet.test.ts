@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
+vi.mock('@/components/settings/refund-request-button', () => ({
+  RefundRequestButton: ({ kind, tokenAmount, amountKrw }: { kind: string; tokenAmount: number; amountKrw: number }) =>
+    `REFUND_${kind}_${tokenAmount}_${amountKrw}`,
+}));
 vi.mock('@/components/settings/wallet-topup-button', () => ({
   WalletTopupButton: () => 'TOPUP_BUTTON',
 }));
@@ -81,7 +85,7 @@ describe('recent payments', () => {
     expect(html).toContain('아직 결제 내역이 없어요.');
   });
 
-  it('max 3 rows with status badges, amount and date', () => {
+  it('3 recent rows, older ones folded, with status badges, amount and date', () => {
     const orders = [1, 2, 3, 4].map((i) => ({
       orderId: `o${i}`,
       tokenAmount: 100 * i,
@@ -90,12 +94,13 @@ describe('recent payments', () => {
       status: i === 2 ? ('failed' as const) : ('done' as const),
     }));
     const html = render({ orders });
-    expect(html.match(/토큰 충전 \d+개/g)).toHaveLength(3);
+    const [recent, older] = html.split('<details');
+    expect(recent.match(/토큰 충전 \d+개/g)).toHaveLength(3);
+    expect(older).toContain('토큰 충전 400개');
     expect(html).toContain('실패 · 청구 안 됨');
     expect(html).toContain('완료');
     expect(html).toContain('1,000원');
     expect(html).toContain('12/10 14:07 · 토스페이먼츠');
-    expect(html).not.toContain('토큰 충전 400개');
   });
 
   it('load error shows a retry', () => {
@@ -108,10 +113,38 @@ describe('recent payments', () => {
     const html = render({ routes: OFF });
     expect(html).toMatch(/<button[^>]*disabled[^>]*>구독 · 결제 내역 보기/);
     expect(html).toContain('준비 중');
-    expect(html).toContain('영수증 확인과 환불 요청은 준비 중이에요.');
+    expect(html).toContain('환불 안내');
+    expect(html).not.toContain('환불 요청은 준비 중');
+  });
+
+  it('shows the cancel, the pending request, the rejection note and the request button per order', () => {
+    const row = { tokenAmount: 550, amountKrw: 5000, at: '2026-12-10T05:07:00Z' };
+    const partial = render({ orders: [{ ...row, orderId: 'a', status: 'partial_canceled', canceledKrw: 2000, reclaimedTokens: 220, refund: 'review' }] });
+    expect(partial).toContain('2,000원 취소 · 220토큰 회수');
+    expect(partial).toContain('부분 취소');
+    expect(partial).toContain('REFUND_review_330_3000');
+    const pending = render({ orders: [{ ...row, orderId: 'b', status: 'refund_requested', refund: null }] });
+    expect(pending).toContain('환불 검토 중');
+    expect(pending).not.toContain('REFUND_');
+    const rejected = render({ orders: [{ ...row, orderId: 'c', status: 'done', refund: 'review', rejectedNote: '모두 사용했어요.' }] });
+    expect(rejected).toContain('환불 거절: 모두 사용했어요.');
   });
 
   it('formats KST MM/DD HH:mm', () => {
     expect(formatWalletDate('2026-12-10T15:00:00Z')).toBe('12/11 00:00');
+  });
+});
+
+describe('refunded chapters', () => {
+  it('card is absent when empty and lists the returned tokens otherwise', () => {
+    expect(render()).not.toContain('회차 환불');
+    const html = render({ contentRefunds: [{ id: 'r1', title: '달빛 연대기 · 12화 폭풍 전야', tokens: 3, at: '2026-12-24T11:10:00Z' }] });
+    expect(html).toContain('달빛 연대기 · 12화 폭풍 전야');
+    expect(html).toContain('+3 토큰');
+    expect(html).toContain('12/24 20:10');
+  });
+
+  it('a load failure is shown, not hidden', () => {
+    expect(render({ contentRefunds: null })).toContain('환불 내역을 불러오지 못했어요.');
   });
 });
