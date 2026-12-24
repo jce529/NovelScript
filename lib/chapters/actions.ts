@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getChapterAccessState, readChapterContent, type ReaderAccessState } from '../access/actions';
 import { checkWriteAccess, writeDenial, type WriteDenialCode } from '../auth/write-access';
+import { listRetainedChapters } from '../reader/retained-chapters';
 import { MOVE_COPY, normalizeChapterFolder } from '../kb/move-rules';
 import type { SaveBase } from '../studio/editor-session';
 import { matchesBase, saveConflict } from '../studio/save-conflict';
@@ -253,6 +254,12 @@ export async function listChapters(supabase: SupabaseClient, { ownerId, workId }
   return data ?? [];
 }
 
+/** 06 BUG-02: 발행 취소 창에 보여 줄 소장 독자 수. 확인하지 못하면 null(0명으로 단정하지 않는다). */
+export async function countChapterHolders(supabase: SupabaseClient, { chapterId }: { chapterId: string }): Promise<number | null> {
+  const { data, error } = await supabase.rpc('count_chapter_holders', { p_chapter_id: chapterId });
+  return error || typeof data !== 'number' ? null : data;
+}
+
 /** D-17: full-list resequence in one transaction. reorder_chapters (Plan 02-01) does
  * NOT check ownership itself — it trusts p_work_id — so ownership MUST be verified
  * here, before the RPC call, exactly mirroring the reasoning in 02-01's migration note. */
@@ -288,6 +295,8 @@ export interface PublicChapter {
   blindScope: 'work' | 'chapter' | null;
   /** Public blind reason only (no internal notes). */
   blindReason: string | null;
+  /** 06 BUG-02: no longer public; only the reader who owns it still sees it. */
+  hidden?: boolean;
 }
 
 /** Metadata stays public; the DB authorizes every content read. The body RPC is only called
@@ -305,7 +314,7 @@ export async function getPublicChapter(
     .is('deleted_at', null)
     .maybeSingle();
   if (error) throw new Error(error.message);
-  if (!data) return null;
+  if (!data) return getRetainedChapter(supabase, chapterId);
   const access = await getChapterAccessState(supabase, { workId: data.work_id, chapterId });
   const content = access.state === 'readable' ? await readChapterContent(supabase, chapterId) : null;
   const locked = content === null;
@@ -321,6 +330,22 @@ export async function getPublicChapter(
   };
 }
 
+/** 06 BUG-02: an unpublished or deleted chapter the signed-in reader still owns, else null. */
+async function getRetainedChapter(supabase: SupabaseClient, chapterId: string): Promise<PublicChapter | null> {
+  const [row] = await listRetainedChapters(supabase, { chapterId });
+  if (!row) return null;
+  const access = await getChapterAccessState(supabase, { workId: row.workId, chapterId });
+  const content = access.state === 'readable' ? await readChapterContent(supabase, chapterId) : null;
+  return {
+    id: row.chapterId, workId: row.workId, title: row.title, orderIndex: row.orderIndex,
+    priceTier: row.priceTier, viewCount: row.viewCount,
+    content, locked: content === null,
+    accessState: content === null && access.state === 'readable' ? 'unavailable' : access.state,
+    entitled: access.entitled, blindScope: access.blindScope, blindReason: access.blindReason,
+    hidden: true,
+  };
+}
+
 export interface PublicChapterListItem {
   id: string;
   title: string;
@@ -332,6 +357,8 @@ export interface PublicChapterListItem {
   blinded: boolean;
   entitled: boolean;
   blindReason: string | null;
+  /** 06 BUG-02: no longer public; listed only for the reader who owns it. */
+  hidden?: boolean;
 }
 
 interface ChapterAccessRow {
@@ -355,10 +382,13 @@ export async function listPublicChapters(
     .is('deleted_at', null)
     .order('order_index', { ascending: true });
   if (error) throw new Error(error.message);
-  const { data: access, error: accessError } = await supabase.rpc('list_chapter_access', { p_work_id: workId });
+  const [{ data: access, error: accessError }, retained] = await Promise.all([
+    supabase.rpc('list_chapter_access', { p_work_id: workId }),
+    listRetainedChapters(supabase, { workId }),
+  ]);
   if (accessError) throw new Error(accessError.message);
   const byId = new Map(((access as ChapterAccessRow[] | null) ?? []).map(row => [row.chapter_id, row]));
-  return (data ?? []).map((row): PublicChapterListItem => {
+  const publicItems = (data ?? []).map((row): PublicChapterListItem => {
     const entry = byId.get(row.id);
     const blinded = entry?.blinded === true;
     const allowed = !blinded && entry?.allowed === true;
@@ -371,4 +401,12 @@ export async function listPublicChapters(
       blindReason: blinded ? entry?.blind_reason ?? null : null,
     };
   });
+  if (retained.length === 0) return publicItems;
+  const publicIds = new Set(publicItems.map((item) => item.id));
+  const hiddenItems = retained.filter((row) => !publicIds.has(row.chapterId)).map((row): PublicChapterListItem => ({
+    id: row.chapterId, title: row.title, orderIndex: row.orderIndex, priceTier: row.priceTier,
+    locked: row.blinded, state: row.blinded ? 'blinded' : 'readable', blinded: row.blinded,
+    entitled: true, blindReason: row.blindReason, hidden: true,
+  }));
+  return [...publicItems, ...hiddenItems].sort((a, b) => a.orderIndex - b.orderIndex);
 }

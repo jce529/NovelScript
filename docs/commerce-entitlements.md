@@ -75,6 +75,7 @@ auth.users ─ profiles ─┬─ orders ─< order_items
 - 구매 발급은 결제 RPC 내부에서만 수행한다. source_type은 ORDER_ITEM, source_id와 order_item_id는 구매 항목 ID다.
 - 읽기 정책은 Order나 OrderItem을 검색하지 않는다.
 - `can_view(work_id, chapter_id?)`: 작품/회차 존재·공개 상태 → 기본 무료 여부 → 활성 사용자 → 범위가 맞는 권한 → revoked_at 없음 → starts_at <= now() → expires_at NULL 또는 > now().
+- 0072부터 유효한 소장권이 있으면 발행 취소·삭제된 회차도 계속 열람한다. 관리자 블라인드는 소장권보다 우선한다(06 BUG-02).
 - `canView`의 사용자 인수는 인증된 SupabaseClient 세션으로 대체한다. 다른 사용자 ID를 주입할 수 없다.
 - 회차 없는 Work 검사에서는 작품 전체 권한만 확인한다. 기존 무료 정책은 회차별이므로 무료 회차 열람은 chapterId와 함께 검사한다.
 - 기간 만료 경계는 DB 시각으로 판정하며 만료 시각과 같으면 거부한다.

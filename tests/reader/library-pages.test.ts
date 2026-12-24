@@ -564,7 +564,7 @@ describe('notify server actions', () => {
 function ownedItem(over: Partial<LibraryOwnedItem> = {}): LibraryOwnedItem {
   return {
     workId: 'o1', title: '소장작', coverImageUrl: null, state: 'owned', ownedChapterCount: 3,
-    publicChapterCount: 10, lastOwnedAt: '2026-12-10T00:00:00Z', readHref: '/works/o1/chapters/oc2', ...over,
+    publicChapterCount: 10, hiddenChapterCount: 0, workHidden: false, lastOwnedAt: '2026-12-10T00:00:00Z', readHref: '/works/o1/chapters/oc2', ...over,
   };
 }
 

@@ -11,8 +11,9 @@ import {
 } from '@/components/ui/select';
 import { toast } from 'sonner';
 import { PRICE_TIERS } from '@/lib/chapters/price-tiers';
+import { unpublishNotice } from '@/lib/chapters/unpublish-notice';
 import {
-  getChapterAction, saveChapterContentAction, publishChapterAction, unpublishChapterAction,
+  getChapterAction, saveChapterContentAction, publishChapterAction, unpublishChapterAction, countChapterHoldersAction,
 } from './actions';
 import { ReviewRequestPanel } from '@/components/moderation/review-request';
 import { PendingTargetLine } from '@/components/proposals/pending-badges';
@@ -66,6 +67,8 @@ export default function ChapterEditorPage({
   const [loadState, setLoadState] = useState<LoadState | null>(null);
   const [pendingProposals, setPendingProposals] = useState<({ key: string } & PendingForTarget) | null>(null);
   const [confirmUnpublish, setConfirmUnpublish] = useState(false);
+  // 06 BUG-02: readers who own this chapter; null = not known yet or the lookup failed.
+  const [holderCount, setHolderCount] = useState<number | null>(null);
   // Publish/unpublish pending only; save pending lives in the editor reducer (separate states).
   const [isPublishPending, startPublishTransition] = useTransition();
   const [mentionedNodes, setMentionedNodes] = useState<MentionedNode[]>([]);
@@ -201,6 +204,15 @@ export default function ChapterEditorPage({
     router.push(verifyHref);
   }
 
+  const openUnpublishDialog = () => {
+    const key = resourceKey;
+    setHolderCount(null);
+    setConfirmUnpublish(true);
+    void countChapterHoldersAction(chapterId)
+      .then((count) => { if (activeKeyRef.current === key) setHolderCount(count); })
+      .catch(() => { /* stays unknown: the dialog keeps the general wording */ });
+  };
+
   const unpublish = () => {
     const key = resourceKey;
     startPublishTransition(async () => {
@@ -304,7 +316,7 @@ export default function ChapterEditorPage({
       {!isPublished ? (
         <Button size="sm" disabled={isPublishPending || !loaded || publishToolbar.publishDisabled} onClick={publish} className="ml-auto">발행하기</Button>
       ) : (
-        <Button size="sm" variant="outline" disabled={isPublishPending} onClick={() => setConfirmUnpublish(true)} className="ml-auto">
+        <Button size="sm" variant="outline" disabled={isPublishPending} onClick={openUnpublishDialog} className="ml-auto">
           발행 취소
         </Button>
       )}
@@ -313,7 +325,7 @@ export default function ChapterEditorPage({
         <DialogContent>
           <DialogHeader><DialogTitle>발행을 취소할까요?</DialogTitle></DialogHeader>
           <p className="text-sm text-muted-foreground">
-            발행을 취소하면 독자에게 더 이상 보이지 않아요. 언제든 다시 발행할 수 있어요.
+            {unpublishNotice(holderCount)}
           </p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirmUnpublish(false)}>취소</Button>

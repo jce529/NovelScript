@@ -27,7 +27,10 @@ export default async function ViewerPage({
     listPublicChapters(supabase, { workId }),
     supabase.auth.getUser(),
   ]);
-  if (!work || !chapter || chapter.workId !== workId) notFound();
+  if (!chapter || chapter.workId !== workId) notFound();
+  // 06 BUG-02: a chapter the reader owns stays open after its work stops being public.
+  const workHidden = !work;
+  if (workHidden && !chapter.hidden) notFound();
 
   const index = toc.findIndex((c) => c.id === chapterId);
   const prev = index > 0 ? toc[index - 1] : null;
@@ -56,9 +59,12 @@ export default async function ViewerPage({
 
   // 29-04: first comment page (latest, 20) for the bottom-bar count and the panel. Works for guests;
   // a closed work still lists its comments (D-14). Failure never blocks the chapter itself.
+  // A retained (no longer public) chapter has no comments: the DB refuses them and the shell hides the panel.
   let initialComments: CommentResult<{ page: ChapterCommentsPage }>;
   try {
-    initialComments = await getChapterComments(supabase, { workId, chapterId });
+    initialComments = chapter.hidden
+      ? commentFailure('chapter_unavailable')
+      : await getChapterComments(supabase, { workId, chapterId });
   } catch {
     initialComments = commentFailure('load_failed');
   }
@@ -74,6 +80,7 @@ export default async function ViewerPage({
       initialReadingState={initialReadingState}
       initialSubscribed={initialSubscribed}
       initialComments={initialComments}
+      workHidden={workHidden}
     />
   );
 }

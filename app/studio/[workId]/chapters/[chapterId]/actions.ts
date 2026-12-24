@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { readChapterContent } from '@/lib/access/actions';
 import { createClient } from '@/lib/supabase/server';
 import { INVALID_SAVE_BASE, parseSaveBase } from '@/lib/studio/save-conflict';
-import { saveChapterContent, publishChapter, unpublishChapter, VERIFICATION_REQUIRED_PAID_MESSAGE, type ChapterMutationResult } from '@/lib/chapters/actions';
+import { countChapterHolders, saveChapterContent, publishChapter, unpublishChapter, VERIFICATION_REQUIRED_PAID_MESSAGE, type ChapterMutationResult } from '@/lib/chapters/actions';
 import { getIdentityVerification } from '@/lib/auth/verification';
 import { searchMentionNodes, quickAddMentionNode } from '@/lib/ai/mentions';
 import { listCategoryFolderCandidates, getWorkKbNodes, listTemplateOptions, validateTargetFolder, validateTargetTemplate, createNode, formatFolderPath, CUSTOM_FOLDER_PATH_PREFIX, TEMPLATE_REVALIDATION_FAILED, type FolderCandidate, type FolderCandidatesResult, type TemplateOption } from '@/lib/kb/actions';
@@ -89,6 +89,15 @@ export async function unpublishChapterAction(workId: string, chapterId: string) 
   const result = await unpublishChapter(supabase, { ownerId: user.id, chapterId });
   if (result.ok) revalidatePath(`/studio/${workId}/chapters`);
   return result;
+}
+
+/** 06 BUG-02: 발행 취소 창에 보여 줄 소장 독자 수(본인 회차만). 확인하지 못하면 null. */
+export async function countChapterHoldersAction(chapterId: string): Promise<number | null> {
+  try {
+    return await countChapterHolders(await createClient(), { chapterId });
+  } catch {
+    return null;
+  }
 }
 
 export async function searchMentionsAction(workId: string, query: string) {

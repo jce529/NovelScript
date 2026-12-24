@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, BookOpen, EyeOff, Search } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import { getPublicWork, getPublicWorkAuthor } from '@/lib/works/actions';
-import { listPublicChapters } from '@/lib/chapters/actions';
+import { listPublicChapters, type PublicChapterListItem } from '@/lib/chapters/actions';
 import { getSubscriptionState } from '@/lib/reader/subscriptions';
 import { getBookmarkState } from '@/lib/reader/bookmarks';
 import { getReadingProgress } from '@/lib/reader/progress';
@@ -18,7 +18,30 @@ import { SiteHeader } from '@/components/layout/site-header';
 import { WorkChapterList } from '@/components/reader/work-chapter-list';
 import { getWorkReadingStats, getWorkViewCount, resolveResumeChapter } from '@/lib/reader/work-detail';
 import { BLINDED_VIEWER_TITLE, BLINDED_WORK_NOTE } from '@/lib/moderation/user-actions';
+import { listRetainedChapters, RETAINED_WORK_NOTE, RETAINED_WORK_TITLE } from '@/lib/reader/retained-chapters';
 import { WorldTreeTab } from '@/components/world-tree/world-tree-tab';
+
+/** Title and owned chapters only: synopsis, stats and reader actions went private with the work. */
+function RetainedWorkView({ workId, title, chapters }: { workId: string; title: string; chapters: PublicChapterListItem[] }) {
+  return (
+    <>
+      <SiteHeader />
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-6" data-slot="retained-work">
+        <div className="flex h-11 items-center">
+          <Link href="/library/owned" aria-label="소장함으로 가기" className="inline-flex size-8 items-center justify-center rounded-lg hover:bg-muted">
+            <ArrowLeft className="size-4" />
+          </Link>
+        </div>
+        <h1 className="text-xl font-semibold">{title}</h1>
+        <div role="status" className="flex flex-col gap-1 rounded-xl border border-border bg-card p-4">
+          <p className="text-sm font-semibold">{RETAINED_WORK_TITLE}</p>
+          <p className="text-sm text-muted-foreground">{RETAINED_WORK_NOTE}</p>
+        </div>
+        <WorkChapterList workId={workId} chapters={chapters} />
+      </main>
+    </>
+  );
+}
 
 export default async function WorkDetailPage({ params }: { params: Promise<{ workId: string }> }) {
   const { workId } = await params;
@@ -27,7 +50,13 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ wor
     supabase.auth.getUser(),
     getPublicWork(supabase, { workId }),
   ]);
-  if (!work) notFound();
+  if (!work) {
+    // 06 BUG-02: the work is no longer public, but this reader still owns chapters of it.
+    const owned = user ? await listPublicChapters(supabase, { workId }) : [];
+    const [first] = owned.length > 0 ? await listRetainedChapters(supabase, { workId }) : [];
+    if (!first) notFound();
+    return <RetainedWorkView workId={workId} title={first.workTitle} chapters={owned} />;
+  }
 
   // D-12/D-13: a work-wide blind shows a direct-entry notice with no synopsis, TOC or reader actions.
   if (work.blinded) {

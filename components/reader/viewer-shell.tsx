@@ -19,6 +19,7 @@ import { trackChapterOpenAction } from '@/app/works/[workId]/chapters/[chapterId
 import { toggleSubscriptionAction } from '@/app/works/[workId]/actions';
 import { UNAVAILABLE_CONTENT_MESSAGE } from '@/lib/access/actions';
 import { viewerLockModel } from '@/lib/moderation/user-actions';
+import { RETAINED_CHAPTER_NOTICE, RETAINED_WORK_NOTE, RETAINED_WORK_TITLE } from '@/lib/reader/retained-chapters';
 import type { ChapterReadingState } from '@/lib/reader/chapter-reading';
 import type { ChapterCommentsPage, CommentResult } from '@/lib/reader/comments';
 import type { ViewerPreferences } from '@/lib/reader/viewer-preferences';
@@ -39,7 +40,7 @@ const BAR_TRANSITION = 'transition-transform duration-200 motion-reduce:transiti
 
 export function ViewerShell({
   workId, chapter, prev, next, toc, loggedIn, onSubmitReport,
-  initialPreferences, initialReadingState: serverReadingState, initialSubscribed, initialComments,
+  initialPreferences, initialReadingState: serverReadingState, initialSubscribed, initialComments, workHidden = false,
 }: {
   workId: string;
   chapter: PublicChapter;
@@ -53,6 +54,8 @@ export function ViewerShell({
   initialSubscribed: boolean;
   /** 29-04: first comment page from the server; read once by the panel. */
   initialComments?: CommentResult<{ page: ChapterCommentsPage }>;
+  /** 06 BUG-02: the whole work is no longer public; only owned chapters remain, so no alerts to offer. */
+  workHidden?: boolean;
 }) {
   // A comment create/edit/delete revalidates this route and re-renders the page with fresh props
   // under the same key. Freeze the saved position so that re-render cannot re-run the restore.
@@ -242,6 +245,11 @@ export function ViewerShell({
       </header>
 
       <main className="flex-1 pt-8 pb-24" onPointerDown={onBodyPointerDown} onClick={onBodyClick}>
+        {chapter.hidden && (
+          <p role="note" data-slot="retained-notice" className="mx-auto mb-6 max-w-[720px] px-4 text-center text-xs text-muted-foreground">
+            {RETAINED_CHAPTER_NOTICE}
+          </p>
+        )}
         <div
           ref={bodyRef}
           data-viewer-body=""
@@ -296,14 +304,18 @@ export function ViewerShell({
               이전화
             </Link>
           )}
-          <CommentPanel
-            workId={workId}
-            chapterId={chapter.id}
-            initial={initialComments}
-            dark={dark}
-            open={chrome.overlay === 'comments'}
-            onOpenChange={onOverlay('comments')}
-          />
+          {chapter.hidden ? (
+            <span aria-disabled="true" className="inline-flex h-11 items-center rounded-lg px-4 text-sm font-medium opacity-40">댓글</span>
+          ) : (
+            <CommentPanel
+              workId={workId}
+              chapterId={chapter.id}
+              initial={initialComments}
+              dark={dark}
+              open={chrome.overlay === 'comments'}
+              onOpenChange={onOverlay('comments')}
+            />
+          )}
           {nextState.kind === 'navigate' ? (
             <Link
               href={`/works/${workId}/chapters/${next!.id}`}
@@ -337,12 +349,12 @@ export function ViewerShell({
       <Dialog open={chrome.endDialogOpen} onOpenChange={(open) => { if (!open) dispatch({ type: 'close-end' }); }}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{END_DIALOG_COPY.title}</DialogTitle>
+            <DialogTitle>{workHidden ? RETAINED_WORK_TITLE : END_DIALOG_COPY.title}</DialogTitle>
             <DialogDescription>
-              {subscribed ? '새 회차 알림을 받고 있어요.' : '새 회차가 올라오면 알려드릴게요.'}
+              {workHidden ? RETAINED_WORK_NOTE : subscribed ? '새 회차 알림을 받고 있어요.' : '새 회차가 올라오면 알려드릴게요.'}
             </DialogDescription>
           </DialogHeader>
-          {!subscribed && (
+          {!subscribed && !workHidden && (
             loggedIn ? (
               <Button disabled={subscribing} onClick={enableSubscription}>{END_DIALOG_COPY.action}</Button>
             ) : (

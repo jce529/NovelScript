@@ -16,9 +16,14 @@ import {
 
 /** 내서재 소장함(22-06, UI-SPEC 3-4). 필터는 전체·소장중만 노출한다(대여 필터·팝업은 Phase 33). */
 
-/** `{M}화 · 소장중 회차 {K}개` */
-export function buildOwnedMeta(item: Pick<LibraryOwnedItem, 'publicChapterCount' | 'ownedChapterCount'>): string {
-  return `${item.publicChapterCount}화 · 소장중 회차 ${item.ownedChapterCount}개`;
+/** `{M}화 · 소장중 회차 {K}개`. 공개가 중단된 소장 회차가 있으면 ` · 비공개 {H}개`, 작품째 중단됐으면 화수 대신 `비공개 작품`. */
+export function buildOwnedMeta(
+  item: Pick<LibraryOwnedItem, 'publicChapterCount' | 'ownedChapterCount'>
+    & Partial<Pick<LibraryOwnedItem, 'hiddenChapterCount' | 'workHidden'>>,
+): string {
+  if (item.workHidden) return `비공개 작품 · 소장중 회차 ${item.ownedChapterCount}개`;
+  const hidden = item.hiddenChapterCount ? ` · 비공개 ${item.hiddenChapterCount}개` : '';
+  return `${item.publicChapterCount}화 · 소장중 회차 ${item.ownedChapterCount}개${hidden}`;
 }
 
 export function LibraryOwnedFilterChips({ own }: { own: OwnedFilter }) {

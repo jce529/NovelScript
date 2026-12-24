@@ -76,6 +76,9 @@ const EXPOSED_DEFINER_RPCS: Record<string, RpcClass> = {
   'can_view(uuid,uuid)': 'block',
   'complete_chapter(uuid,uuid,uuid)': 'block',
   'confirm_world_branch(uuid,text,uuid)': 'block',
+  // 06 BUG-02 (0072): holder count for the author, own retained chapters for the reader; browser session only.
+  'count_chapter_holders(uuid)': 'block',
+  'list_retained_chapters(uuid,uuid)': 'block',
   'create_chapter_atomic(uuid,uuid,text,uuid)': 'block',
   'create_purchase_order(uuid[],uuid)': 'block',
   'current_user_can_write()': 'block',
