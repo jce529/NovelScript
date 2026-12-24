@@ -1,9 +1,11 @@
 import { describe, it, expect, afterAll } from 'vitest';
-import { adminClient, createTestUser, deleteTestUser } from '../helpers/db';
+import { adminClient, anonClient, createTestUser, deleteTestUser } from '../helpers/db';
 import { getPublicChapter, listPublicChapters } from '../../lib/chapters/actions';
 
 describe('paid-chapter content-leak guard (Pitfall 3 regression)', () => {
   const admin = adminClient();
+  // Read as a signed-out reader, like the app: 0072 reader RPCs are not granted to service_role.
+  const reader = anonClient();
   const users: string[] = [];
 
   afterAll(async () => {
@@ -60,7 +62,7 @@ describe('paid-chapter content-leak guard (Pitfall 3 regression)', () => {
       priceTier: 30,
     });
 
-    const result = await getPublicChapter(admin, { chapterId });
+    const result = await getPublicChapter(reader, { chapterId });
 
     expect(result).not.toBeNull();
     expect(result!.content).toBeNull();
@@ -84,7 +86,7 @@ describe('paid-chapter content-leak guard (Pitfall 3 regression)', () => {
       priceTier: 30,
     });
 
-    const result = await listPublicChapters(admin, { workId });
+    const result = await listPublicChapters(reader, { workId });
 
     expect(result.length).toBe(2);
     const paidRow = result.find((r) => r.locked === true);

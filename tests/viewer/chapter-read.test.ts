@@ -1,10 +1,12 @@
 import { describe, it, expect, afterAll } from 'vitest';
-import { adminClient, createTestUser, deleteTestUser } from '../helpers/db';
+import { adminClient, anonClient, createTestUser, deleteTestUser } from '../helpers/db';
 import { getPublicChapter, listPublicChapters } from '../../lib/chapters/actions';
 import { getPublicWork } from '../../lib/works/actions';
 
 describe('getPublicChapter / listPublicChapters / getPublicWork (READ-02)', () => {
   const admin = adminClient();
+  // Read as a signed-out reader, like the app: 0072 reader RPCs are not granted to service_role.
+  const reader = anonClient();
   const users: string[] = [];
 
   afterAll(async () => {
@@ -61,7 +63,7 @@ describe('getPublicChapter / listPublicChapters / getPublicWork (READ-02)', () =
       priceTier: null,
     });
 
-    const result = await getPublicChapter(admin, { chapterId });
+    const result = await getPublicChapter(reader, { chapterId });
 
     expect(result).not.toBeNull();
     expect(result!.content).toBe('실제 본문 내용입니다.');
@@ -72,7 +74,7 @@ describe('getPublicChapter / listPublicChapters / getPublicWork (READ-02)', () =
     const { workId } = await createOwnerWithWork();
     const chapterId = await insertChapter(workId, { title: '초안', orderIndex: 0, published: false });
 
-    const result = await getPublicChapter(admin, { chapterId });
+    const result = await getPublicChapter(reader, { chapterId });
 
     expect(result).toBeNull();
   });
@@ -82,7 +84,7 @@ describe('getPublicChapter / listPublicChapters / getPublicWork (READ-02)', () =
     const chapterId = await insertChapter(workId, { title: '삭제됨', orderIndex: 0, published: true });
     await admin.from('chapters').update({ deleted_at: new Date().toISOString() }).eq('id', chapterId);
 
-    const result = await getPublicChapter(admin, { chapterId });
+    const result = await getPublicChapter(reader, { chapterId });
 
     expect(result).toBeNull();
   });
@@ -94,7 +96,7 @@ describe('getPublicChapter / listPublicChapters / getPublicWork (READ-02)', () =
     const ch2 = await insertChapter(workId, { title: '3화', orderIndex: 2, published: true });
     await insertChapter(workId, { title: '미발행 4화', orderIndex: 3, published: false });
 
-    const result = await listPublicChapters(admin, { workId });
+    const result = await listPublicChapters(reader, { workId });
 
     expect(result.map((c) => c.id)).toEqual([ch0, ch1, ch2]);
     expect(result.map((c) => c.orderIndex)).toEqual([0, 1, 2]);
@@ -102,8 +104,9 @@ describe('getPublicChapter / listPublicChapters / getPublicWork (READ-02)', () =
 
   it('getPublicWork returns a non-deleted work owned by a different user (no ownership gate)', async () => {
     const { workId } = await createOwnerWithWork();
+    await insertChapter(workId, { title: '1화', orderIndex: 0, published: true });
 
-    const result = await getPublicWork(admin, { workId });
+    const result = await getPublicWork(reader, { workId });
 
     expect(result).not.toBeNull();
     expect(result!.id).toBe(workId);
@@ -111,9 +114,10 @@ describe('getPublicChapter / listPublicChapters / getPublicWork (READ-02)', () =
 
   it('getPublicWork returns null for a soft-deleted work', async () => {
     const { workId } = await createOwnerWithWork();
+    await insertChapter(workId, { title: '1화', orderIndex: 0, published: true });
     await admin.from('works').update({ deleted_at: new Date().toISOString() }).eq('id', workId);
 
-    const result = await getPublicWork(admin, { workId });
+    const result = await getPublicWork(reader, { workId });
 
     expect(result).toBeNull();
   });
