@@ -104,9 +104,18 @@ describe.skipIf(!ready)('Phase 29 comments end to end (0059 + 0060, disposable D
     call<{ items: Item[] }>(who, 'select public.get_comment_replies($1::uuid, 50) as r', [parent]);
   const detail = (actor: string, anchor: string) =>
     call<Detail | null>(service, 'select public.get_comment_report_detail($1::uuid, $2::uuid) as r', [actor, anchor]);
-  const groups = (actor: string, status: string) =>
-    as(service, (tx) => tx.unsafe('select * from public.list_comment_report_groups($1::uuid, $2::text, 101, 0)',
-      [actor, status])) as unknown as Promise<{ comment_id: string; comment_state: string; statuses: string[] }[]>;
+  // Oldest first, 101 per page: read every page so leftovers in the shared disposable DB cannot push new rows out.
+  type Group = { comment_id: string; comment_state: string; statuses: string[] };
+  const groups = async (actor: string, status: string): Promise<Group[]> => {
+    const all: Group[] = [];
+    for (;;) {
+      const page = await as(service, (tx) => tx.unsafe(
+        'select * from public.list_comment_report_groups($1::uuid, $2::text, 101, $3::integer)',
+        [actor, status, all.length])) as unknown as Group[];
+      all.push(...page);
+      if (page.length < 101) return all;
+    }
+  };
   type Cmd = {
     actor?: string; key?: string; comment: string; ids: string[]; version?: string; action: string;
     reason?: string | null; pub?: string | null; days?: number | null;
