@@ -8,6 +8,8 @@ vi.mock('react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react')>();
   return { ...actual, useEffect: () => {} };
 });
+const touchUi = vi.hoisted(() => ({ value: false }));
+vi.mock('@/components/studio/use-touch-ui', () => ({ useTouchUi: () => touchUi.value }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }), useParams: () => ({}) }));
 vi.mock('next/link', () => ({
   default: ({ href, className, children }: { href: string; className?: string; children: ReactNode }) => createElement('a', { href, className }, children),
@@ -120,6 +122,29 @@ describe('tree rows inside the move provider', () => {
   });
 });
 
+describe('folder rows on touch screens', () => {
+  const render = (value: boolean) => {
+    touchUi.value = value;
+    try { return inTree(createElement(KbTree, { nodes: [person, place], chaptersByFolderId: {}, workId: 'w' })); } finally { touchUi.value = false; }
+  };
+  const LOCK = 'aria-label="기본 폴더는 이름을 바꾸거나 삭제할 수 없어요"';
+
+  it('shows an always-visible "…" on locked folders instead of the lock and the hover-only buttons', () => {
+    const html = render(true);
+    expect(html).toContain('aria-label="인물 메뉴"');
+    expect(html).toContain('aria-label="장소 메뉴"');
+    expect(html).not.toContain(LOCK);
+    expect(html).not.toContain('aria-label="하위 문서 추가"');
+  });
+
+  it('keeps the lock and hover buttons on desktop', () => {
+    const html = render(false);
+    expect(html).toContain(LOCK);
+    expect(html).toContain('aria-label="하위 문서 추가"');
+    expect(html).not.toContain('aria-label="인물 메뉴"');
+  });
+});
+
 describe('drag status pill', () => {
   const item = { kind: 'chapter' as const, chapterId: 'c1', name: '1화', folderId: 'p1' };
   it('reads "{이름} → {대상} · 놓으면 이동해요" over a valid target and the rule message over an invalid one', () => {
@@ -133,11 +158,11 @@ describe('drag status pill', () => {
 
 describe('drag wiring (source)', () => {
   const src = readFileSync('components/studio/tree-dnd.tsx', 'utf8');
-  it('drags with mouse/pen only after 8px, supports the keyboard, and refreshes or toasts after the server action', () => {
+  it('drags with mouse/pen after 8px and touch after a long press, supports the keyboard, and refreshes or toasts after the server action', () => {
     expect(src).toContain("event.pointerType === 'touch'");
     expect(src).toContain('activationConstraint: { distance: 8 }');
     expect(src).toContain('useSensor(KeyboardSensor)');
-    expect(src).not.toContain('TouchSensor');
+    expect(src).toContain('useSensor(TouchSensor, { activationConstraint: { delay: LONG_PRESS_MS, tolerance: MOVE_TOLERANCE_PX } })');
     expect(src).toContain('toast.error');
     expect(src).toContain('router.refresh()');
     expect(src).toContain('moveKbNodeAction');

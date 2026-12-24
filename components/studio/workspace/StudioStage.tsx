@@ -17,9 +17,12 @@ export function StudioStage({ children }: { children: ReactNode }) {
   const stateClass = hidden
     ? 'max-lg:invisible max-lg:absolute max-lg:inset-0 max-lg:pointer-events-none'
     : 'max-lg:relative max-lg:h-full max-lg:overflow-y-auto';
+  // On the tree tab the tree pane already fills the area. A full-height stage left in flow would start right
+  // below it, i.e. transparently on top of the bottom tabs, and swallow every tap on them.
+  const placement = activePane === 'tree' ? 'max-lg:absolute max-lg:inset-0 max-lg:invisible max-lg:pointer-events-none' : 'relative max-lg:h-full';
 
   return (
-    <div className="relative min-h-0 min-w-0 flex-1 max-lg:h-full">
+    <div className={`min-h-0 min-w-0 flex-1 lg:relative ${placement}`}>
       <main
         aria-hidden={isMobile && hidden ? true : undefined}
         inert={(isMobile && hidden) || undefined}

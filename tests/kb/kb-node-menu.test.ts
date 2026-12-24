@@ -34,6 +34,26 @@ describe('menuActionsFor with the 17-07 tree move', () => {
   });
 });
 
+describe('menuActionsFor folders on touch screens', () => {
+  const ids = (node: { category: string; is_locked: boolean }, touchUi = true) =>
+    menuActionsFor({ node_type: 'folder', ...node }, { treeMove: true, touchUi }).map((a) => a.id);
+
+  it('a locked default folder offers adding a document or folder, but no move / rename / delete', () => {
+    expect(ids({ category: '인물', is_locked: true })).toEqual(['create-doc', 'create-folder']);
+  });
+
+  it('own folders also get move, rename and delete; 회차 folders create a chapter and never move', () => {
+    expect(ids({ category: '인물', is_locked: false })).toEqual(['create-doc', 'create-folder', 'tree-move', 'rename', 'delete']);
+    expect(ids({ category: '회차', is_locked: false })).toEqual(['create-chapter', 'create-folder', 'rename', 'delete']);
+  });
+
+  it('leaves template folders and the desktop menu unchanged', () => {
+    expect(ids({ category: 'template', is_locked: false })).toEqual([]);
+    expect(ids({ category: '인물', is_locked: true }, false)).toEqual([]);
+    expect(ids({ category: '인물', is_locked: false }, false)).toEqual(['tree-move']);
+  });
+});
+
 type Controller = ReturnType<typeof createNodeMenuController>;
 
 describe('createNodeMenuController', () => {
@@ -115,6 +135,42 @@ describe('createNodeMenuController', () => {
     expect(controller.isOpen()).toBe(false);
     expect(controller.keyDown({ key: 'ContextMenu' }, { x: 7, y: 8 })).toBe('open');
     expect(opened).toHaveLength(2);
+  });
+
+  it('holdToDrag: a long press waits, and opens only when released without moving', () => {
+    const { opened, controller } = setup();
+    controller.pointerDown({ ...touch(5, 6), holdToDrag: true });
+    vi.advanceTimersByTime(500);
+    // the browser's own long-press contextmenu is swallowed, not opened
+    expect(controller.contextMenu({ x: 5, y: 6 })).toBe(true);
+    controller.pointerMove({ x: 8, y: 8 });
+    expect(opened).toHaveLength(0);
+    controller.pointerUp();
+    expect(opened).toEqual([{ x: 5, y: 6 }]);
+    expect(controller.consumeClickBlock()).toBe(true);
+  });
+
+  it.each([
+    ['dragging away', (c: Controller) => { c.pointerMove({ x: 60, y: 60 }); c.pointerMove({ x: 10, y: 10 }); c.pointerUp(); }],
+    ['pointercancel', (c: Controller) => { c.pointerCancel(); c.pointerUp(); }],
+  ])('holdToDrag: %s after the lift opens no menu, and the next right-click still works', (_name, act) => {
+    const { opened, controller } = setup();
+    controller.pointerDown({ ...touch(), holdToDrag: true });
+    vi.advanceTimersByTime(500);
+    act(controller);
+    expect(opened).toHaveLength(0);
+    controller.contextMenu({ x: 1, y: 1 });
+    expect(opened).toHaveLength(1);
+  });
+
+  it('holdToDrag: a short tap neither opens the menu nor blocks the click', () => {
+    const { opened, controller } = setup();
+    controller.pointerDown({ ...touch(), holdToDrag: true });
+    vi.advanceTimersByTime(200);
+    controller.pointerUp();
+    vi.advanceTimersByTime(1000);
+    expect(opened).toHaveLength(0);
+    expect(controller.consumeClickBlock()).toBe(false);
   });
 
   it('a disposed controller ignores later events', () => {

@@ -5,7 +5,7 @@ import { createContext, useContext, useId, useMemo, useState, useTransition } fr
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import {
-  DndContext, DragOverlay, KeyboardSensor, PointerSensor,
+  DndContext, DragOverlay, KeyboardSensor, PointerSensor, TouchSensor,
   useDraggable, useDroppable, useSensor, useSensors,
   type Announcements, type DragEndEvent, type DragOverEvent,
   type DragStartEvent, type PointerSensorOptions,
@@ -16,6 +16,7 @@ import type { ChapterLeaf, TreeNode } from '@/lib/kb/tree';
 import {
   DROP, MOVE_COPY, flattenTree, nodeMapOf, resolveDrop, type DragItem, type DropDecision, type MoveNode,
 } from '@/lib/kb/move-rules';
+import { LONG_PRESS_MS, MOVE_TOLERANCE_PX } from '@/lib/kb/kb-node-menu-controller';
 import { moveKbNodeAction } from '@/app/studio/[workId]/kb/[nodeId]/actions';
 import { moveChapterAction } from '@/app/studio/[workId]/chapters/actions';
 
@@ -58,7 +59,7 @@ export async function performTreeMove(
 
 export const movedMessage = (name: string, targetName: string) => `‘${name}’${josa(name, 'eul')} ‘${targetName}’${josa(targetName, 'euro')} 옮겼어요.`;
 
-/** Mouse / pen only: touch keeps long-press for the row menu, so it never starts a drag. */
+/** Mouse / pen only: touch lifts a row with TouchSensor after a long press, so a plain swipe still scrolls. */
 class MousePenSensor extends PointerSensor {
   static activators = [{
     eventName: 'onPointerDown' as const,
@@ -70,9 +71,11 @@ class MousePenSensor extends PointerSensor {
   }];
 }
 
+const isTouch = (event: Event) => event.type === 'touchstart';
+
 const itemOf = (data: unknown) => (data && typeof data === 'object' && 'kind' in data ? (data as DragItem) : null);
 
-/** Sidebar-tree move provider: dnd-kit context (mouse/pen 8px, keyboard), drag-over feedback, the ghost
+/** Sidebar-tree move provider: dnd-kit context (mouse/pen 8px, touch long press, keyboard), drag-over feedback, the ghost
  * chip, the bottom status pill and the shared move data for the dialogs. Failures toast and leave the
  * tree as it was (nothing moves until the server confirms and the route refreshes). */
 export function TreeDndProvider({
@@ -82,10 +85,12 @@ export function TreeDndProvider({
   const [, startTransition] = useTransition();
   const [item, setItem] = useState<DragItem | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
+  const [byTouch, setByTouch] = useState(false);
   // Stable SSR/hydration id for dnd-kit's aria-describedby (its own counter differs between server and client).
   const dndId = useId();
   const sensors = useSensors(
     useSensor(MousePenSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: LONG_PRESS_MS, tolerance: MOVE_TOLERANCE_PX } }),
     useSensor(KeyboardSensor),
   );
 
@@ -104,12 +109,17 @@ export function TreeDndProvider({
   }), [item, overId, data]);
 
   const reset = () => { setItem(null); setOverId(null); };
-  const onDragStart = (event: DragStartEvent) => setItem(itemOf(event.active.data.current));
+  const onDragStart = (event: DragStartEvent) => {
+    setByTouch(isTouch(event.activatorEvent));
+    setItem(itemOf(event.active.data.current));
+  };
   const onDragOver = (event: DragOverEvent) => setOverId(event.over ? String(event.over.id) : null);
   const onDragEnd = (event: DragEndEvent) => {
     const dragItem = itemOf(event.active.data.current);
     reset();
     if (!dragItem || !event.over) return;
+    // Long press released in place: the row opens its menu instead (see RowMenuShell).
+    if (isTouch(event.activatorEvent) && Math.hypot(event.delta.x, event.delta.y) <= MOVE_TOLERANCE_PX) return;
     const decision = decideFor(dragItem, String(event.over.id));
     if (!decision) return;
     if (!decision.ok) { toast.error(decision.message ?? MOVE_COPY.failed); return; }
@@ -150,7 +160,7 @@ export function TreeDndProvider({
           <DragOverlay dropAnimation={null}>
             {item ? <GhostChip item={item} /> : null}
           </DragOverlay>
-          {item && <StatusPill item={item} decision={decision} />}
+          {item && <StatusPill item={item} decision={decision} byTouch={byTouch} />}
         </DndContext>
       </DragStateContext.Provider>
     </TreeMoveContext.Provider>
@@ -175,18 +185,18 @@ export function pillText(item: DragItem, decision: DropDecision | null): { main:
   return { main: `${item.name} → ${decision.targetName} · 놓으면 이동해요`, tone: 'valid' };
 }
 
-function StatusPill({ item, decision }: { item: DragItem; decision: DropDecision | null }) {
+function StatusPill({ item, decision, byTouch }: { item: DragItem; decision: DropDecision | null; byTouch: boolean }) {
   const text = pillText(item, decision);
   return (
     <div
       aria-hidden
       data-tree-move-pill
-      className={`pointer-events-none fixed bottom-6 left-1/2 z-50 flex max-w-[90vw] -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-full px-4 py-2 text-sm shadow-lg ${
+      className={`pointer-events-none fixed bottom-6 max-lg:bottom-20 left-1/2 z-50 flex max-w-[90vw] -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-full px-4 py-2 text-sm shadow-lg ${
         text.tone === 'invalid' ? 'bg-destructive text-white' : 'bg-foreground text-background'
       }`}
     >
       <span className="truncate">{text.main}</span>
-      <span className="shrink-0 opacity-70">Esc로 취소</span>
+      {!byTouch && <span className="shrink-0 opacity-70">Esc로 취소</span>}
     </div>
   );
 }

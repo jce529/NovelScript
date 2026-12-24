@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { KbTreeActions } from '@/components/studio/kb-node-dialogs';
 import { ChapterRowMenu, KbNodeMenu, RowMenuButton, type RowBindings } from '@/components/studio/kb-node-menu';
+import { useTouchUi } from '@/components/studio/use-touch-ui';
 import { useDragDim, useTreeDrag, useTreeDrop } from '@/components/studio/tree-dnd';
 import { DROP, isMoveExcludedCategory, type DragItem } from '@/lib/kb/move-rules';
 import type { TreeNode, ChapterLeaf } from '@/lib/kb/tree';
@@ -20,7 +21,7 @@ import { chapterBadgeAriaLabel, chapterInboxHref, countBadgeText } from '@/compo
 /** 17-07 tree metrics: 32px rows (40px below lg), 20px indent per level, mockup active colours. */
 export const INDENT_PX = 20;
 export const rowPadding = (depth: number) => 8 + depth * INDENT_PX;
-const ROW_BASE = 'group/row relative flex items-center gap-1 h-8 max-lg:h-10 px-2 text-sm';
+const ROW_BASE = 'group/row relative flex items-center gap-1 h-8 max-lg:h-10 px-2 text-sm max-lg:select-none max-lg:[-webkit-touch-callout:none]';
 const ACTIVE_ROW = 'bg-[#ede9fe] text-[#3f2fd0] font-medium';
 export const rowClass = (active: boolean) => `${ROW_BASE}${active ? ` ${ACTIVE_ROW}` : ''}`;
 
@@ -93,6 +94,9 @@ function TreeRow({
     ? (categoryFolders.find((folder) => folder.id === node.parent_id)?.name ?? null)
     : null;
   const dnd = useRowDnd(kbDragItem(node), folderDropId(node));
+  // Touch: a folder is never the active row, so its hover buttons cannot appear; an always-visible "…" menu
+  // carries them instead (and takes the lock's place, which only marks rename / move / delete as fixed).
+  const folderMenu = useTouchUi() && node.node_type === 'folder' && node.category !== 'template';
 
   return (
     <li {...dnd.region}>
@@ -130,7 +134,7 @@ function TreeRow({
           <FileText size={16} className="shrink-0" />
         )}
         {node.node_type === 'file' ? (
-          <Link href={`/studio/${workId}/kb/${node.id}`} className="min-w-0 flex-1 truncate" aria-current={isActive ? 'page' : undefined}>
+          <Link href={`/studio/${workId}/kb/${node.id}`} draggable={false} className="min-w-0 flex-1 truncate" aria-current={isActive ? 'page' : undefined}>
             {node.name}
           </Link>
         ) : isChapterRootFolder ? (
@@ -138,7 +142,7 @@ function TreeRow({
         ) : (
           <span className="min-w-0 flex-1 truncate">{node.name}</span>
         )}
-        {node.is_locked && (
+        {node.is_locked && !folderMenu && (
           <Tooltip>
             <TooltipTrigger
               render={<Lock size={12} className="shrink-0 text-muted-foreground" aria-label="기본 폴더는 이름을 바꾸거나 삭제할 수 없어요" />}
@@ -152,10 +156,14 @@ function TreeRow({
         {isRootTemplateFolder && node.scope === 'work' && (
           <Badge variant="secondary" className="shrink-0 whitespace-nowrap text-xs">이 작품 전용</Badge>
         )}
-        <RowActions active={isActive}>
-          <KbTreeActions workId={workId} node={node} isTemplateCategoryFolder={isTemplateCategoryFolder} categoryFolders={categoryFolders} />
-          <RowMenuButton />
-        </RowActions>
+        {folderMenu ? (
+          <span className="shrink-0"><RowMenuButton /></span>
+        ) : (
+          <RowActions active={isActive}>
+            <KbTreeActions workId={workId} node={node} isTemplateCategoryFolder={isTemplateCategoryFolder} categoryFolders={categoryFolders} />
+            <RowMenuButton />
+          </RowActions>
+        )}
       </KbNodeMenu>
       {hasContent && (
         <ul hidden={!presentation.visible}>
@@ -197,6 +205,7 @@ function ChapterLeafRow({ chapter, depth, workId, folderId }: { chapter: Chapter
         <BookOpen size={16} className="shrink-0" />
         <Link
           href={`/studio/${workId}/chapters/${chapter.id}`}
+          draggable={false}
           aria-current={isActive ? 'page' : undefined}
           className={`min-w-0 flex-1 truncate ${isActive || chapter.isPublished ? '' : 'text-muted-foreground'}`}
         >

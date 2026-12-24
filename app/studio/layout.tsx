@@ -40,7 +40,9 @@ export default async function StudioLayout({ children }: { children: React.React
   const pendingTotal = await countPendingProposalsTotal(supabase, user.id);
 
   return (
-    <div className="min-h-screen bg-background">
+    // dvh, not 100vh: on phones 100vh ignores the visible browser bars, so the page would scroll past
+    // the fixed-height studio shell and leave a blank strip under its bottom tabs (16 BUG-04).
+    <div className="min-h-dvh bg-background">
       <SiteHeader reviewEntry={<HeaderReviewLink count={pendingTotal} />} />
       {children}
     </div>

@@ -4,16 +4,20 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { useRouter } from 'next/navigation';
 import { MoreHorizontal } from 'lucide-react';
 import {
-  CopyTemplateDialog, CreateNodeDialog, DeleteNodeDialog, MoveChapterDialog, MoveKbNodeDialog, MoveTemplateFileDialog,
+  CopyTemplateDialog, CreateFolderDialog, CreateNodeDialog, DeleteNodeDialog, MoveChapterDialog, MoveKbNodeDialog, MoveTemplateFileDialog,
   RenameNodeDialog,
 } from '@/components/studio/kb-node-dialogs';
 import { useTreeMove } from '@/components/studio/tree-dnd';
+import { useTouchUi } from '@/components/studio/use-touch-ui';
 import type { TreeNode } from '@/lib/kb/tree';
 import {
   createNodeMenuController, menuActionsFor, type MenuActionId, type NodeMenuController, type Point,
 } from '@/lib/kb/kb-node-menu-controller';
 
 const ACTION_LABEL: Record<MenuActionId, string> = {
+  'create-doc': '문서 추가',
+  'create-chapter': '새 회차 만들기',
+  'create-folder': '폴더 추가',
   copy: '사본 만들기',
   'create-from-template': '이 템플릿으로 새 문서',
   move: '카테고리 폴더로 이동',
@@ -28,7 +32,7 @@ type RowProps = Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> & { [data
  * never replacing — the row menu's own pointer and keyboard handlers. */
 export interface RowBindings {
   ref?: (el: HTMLDivElement | null) => void;
-  listeners?: { onPointerDown?: (e: React.PointerEvent) => void; onKeyDown?: (e: React.KeyboardEvent) => void };
+  listeners?: { onPointerDown?: (e: React.PointerEvent) => void; onTouchStart?: (e: React.TouchEvent) => void; onKeyDown?: (e: React.KeyboardEvent) => void };
   attributes?: Record<string, unknown>;
   overlay?: React.ReactNode;
 }
@@ -53,7 +57,8 @@ export function RowMenuButton() {
 }
 
 /** Generic row with a context menu. Right-click, touch long-press (500ms), Shift+F10 / ContextMenu and the
- * "…" button all open the same menu. */
+ * "…" button all open the same menu. On a draggable row a touch long-press lifts the row instead: moving
+ * then drags it, letting go without moving opens the menu. */
 function RowMenuShell({
   label, items, onSelect, rowProps, bindings, children,
 }: {
@@ -132,9 +137,12 @@ function RowMenuShell({
           if (controllerRef.current?.contextMenu({ x: e.clientX, y: e.clientY })) e.preventDefault();
         }}
         onPointerDown={(e) => {
-          controllerRef.current?.pointerDown({ pointerType: e.pointerType, x: e.clientX, y: e.clientY });
+          controllerRef.current?.pointerDown({
+            pointerType: e.pointerType, x: e.clientX, y: e.clientY, holdToDrag: Boolean(bindings?.listeners?.onTouchStart),
+          });
           bindings?.listeners?.onPointerDown?.(e);
         }}
+        onTouchStart={bindings?.listeners?.onTouchStart}
         onPointerMove={(e) => controllerRef.current?.pointerMove({ x: e.clientX, y: e.clientY })}
         onPointerUp={() => controllerRef.current?.pointerUp()}
         onPointerCancel={() => controllerRef.current?.pointerCancel()}
@@ -197,15 +205,32 @@ export function KbNodeMenu({
 }) {
   const router = useRouter();
   const treeMove = useTreeMove() !== null;
+  const touchUi = useTouchUi();
   const [dialog, setDialog] = useState<MenuActionId | null>(null);
-  const actions = menuActionsFor(node, { hasCategoryFolders: categoryFolders.length > 0, templateCategory, treeMove });
+  const actions = menuActionsFor(node, { hasCategoryFolders: categoryFolders.length > 0, templateCategory, treeMove, touchUi });
   const closeDialog = () => setDialog(null);
+  const onSelect = (id: MenuActionId) => {
+    if (id === 'create-chapter') router.push(`/studio/${workId}/chapters/new?folderId=${node.id}`);
+    else setDialog(id);
+  };
 
   return (
     <>
-      <RowMenuShell label={node.name} items={actions} onSelect={setDialog} rowProps={rowProps} bindings={bindings}>
+      <RowMenuShell label={node.name} items={actions} onSelect={onSelect} rowProps={rowProps} bindings={bindings}>
         {children}
       </RowMenuShell>
+      {dialog === 'create-doc' && (
+        <CreateNodeDialog
+          open onOpenChange={(v) => !v && closeDialog()} workId={workId} parentId={node.id} category={node.category}
+          onCreated={() => router.refresh()}
+        />
+      )}
+      {dialog === 'create-folder' && (
+        <CreateFolderDialog
+          open onOpenChange={(v) => !v && closeDialog()} workId={workId} scope={node.scope} parentId={node.id}
+          onCreated={() => router.refresh()}
+        />
+      )}
       {dialog === 'copy' && (
         <CopyTemplateDialog open onOpenChange={(v) => !v && closeDialog()} workId={workId} nodeId={node.id} currentName={node.name} />
       )}

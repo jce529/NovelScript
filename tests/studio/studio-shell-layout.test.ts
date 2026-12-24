@@ -14,8 +14,19 @@ describe('studio mobile shell layout (BUG-04)', () => {
     expect(layout).not.toMatch(/flex h-dvh min-h-0 flex-col/);
   });
 
+  it('keeps the outer studio wrapper no taller than the visible viewport', () => {
+    const outer = readFileSync('app/studio/layout.tsx', 'utf8');
+    expect(outer).toContain('min-h-dvh');
+    expect(outer).not.toMatch(/className="[^"]*(min-h-screen|100vh)/);
+  });
+
   it('gives the stage wrapper a definite height below lg so <main> can scroll itself', () => {
-    expect(stage).toContain('relative min-h-0 min-w-0 flex-1 max-lg:h-full');
+    expect(stage).toContain("'relative max-lg:h-full'");
     expect(stage).toContain('max-lg:h-full max-lg:overflow-y-auto');
+  });
+
+  it('takes the stage out of flow on the tree tab so it cannot cover the bottom tabs', () => {
+    expect(stage).toMatch(/activePane === 'tree' \? 'max-lg:absolute max-lg:inset-0 max-lg:invisible max-lg:pointer-events-none'/);
+    expect(stage).toContain('className={`min-h-0 min-w-0 flex-1 lg:relative ${placement}`}');
   });
 });

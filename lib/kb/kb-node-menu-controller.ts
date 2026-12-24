@@ -4,18 +4,28 @@
 export const LONG_PRESS_MS = 500;
 export const MOVE_TOLERANCE_PX = 8;
 
-export type MenuActionId = 'copy' | 'create-from-template' | 'move' | 'tree-move' | 'rename' | 'delete';
+export type MenuActionId = 'create-doc' | 'create-chapter' | 'create-folder' | 'copy' | 'create-from-template' | 'move' | 'tree-move' | 'rename' | 'delete';
 export interface MenuAction { id: MenuActionId; enabled: boolean }
 
 interface MenuNode { node_type: string; category: string; is_locked: boolean }
 
 /** Actions a row offers. Locked defaults get 사본 만들기 only. With `treeMove` (17-07 sidebar tree) movable
- * settings documents and folders get 이동… first; template / 회차 / locked nodes never do. */
+ * settings documents and folders get 이동… first; template / 회차 / locked nodes never do. With `touchUi` a
+ * folder's menu also carries what its hover buttons do, since those cannot be reached by touch. */
 export function menuActionsFor(
-  node: MenuNode, opts: { hasCategoryFolders?: boolean; templateCategory?: string | null; treeMove?: boolean } = {},
+  node: MenuNode, opts: { hasCategoryFolders?: boolean; templateCategory?: string | null; treeMove?: boolean; touchUi?: boolean } = {},
 ): MenuAction[] {
   const treeMovable = Boolean(opts.treeMove) && !node.is_locked && node.category !== 'template' && node.category !== '회차';
-  if (node.node_type !== 'file') return treeMovable ? [{ id: 'tree-move', enabled: true }] : [];
+  if (node.node_type !== 'file') {
+    const move: MenuAction[] = treeMovable ? [{ id: 'tree-move', enabled: true }] : [];
+    if (!opts.touchUi || node.category === 'template') return move;
+    return [
+      { id: node.category === '회차' ? 'create-chapter' : 'create-doc', enabled: true },
+      { id: 'create-folder', enabled: true },
+      ...move,
+      ...(node.is_locked ? [] : [{ id: 'rename' as const, enabled: true }, { id: 'delete' as const, enabled: true }]),
+    ];
+  }
   if (node.category === 'template') {
     if (node.is_locked) return [{ id: 'copy', enabled: true }];
     const actions: MenuAction[] = [{ id: 'copy', enabled: true }];
@@ -39,7 +49,9 @@ const defaultScheduler: Scheduler = {
 };
 
 export interface NodeMenuController {
-  pointerDown(e: { pointerType: string; x: number; y: number }): void;
+  /** `holdToDrag` (touch on a draggable row): a long press lifts the row, so the menu waits for a release
+   * without movement; moving after the lift is a drag and opens nothing. */
+  pointerDown(e: { pointerType: string; x: number; y: number; holdToDrag?: boolean }): void;
   pointerMove(e: Point): void;
   pointerUp(): void;
   pointerCancel(): void;
@@ -65,11 +77,14 @@ export function createNodeMenuController(
   let open = false;
   let blockClick = false;
   let disposed = false;
+  let holding = false; // a holdToDrag touch is down
+  let lifted: Point | null = null; // ...and has been long-pressed without moving since
 
   const cancelTimer = () => {
     if (handle !== null) scheduler.clear(handle);
     handle = null;
     start = null;
+    lifted = null;
   };
   const openAt = (point: Point) => {
     if (disposed || open) return;
@@ -82,13 +97,15 @@ export function createNodeMenuController(
       if (disposed || e.pointerType === 'mouse') return;
       cancelTimer();
       blockClick = false;
+      holding = Boolean(e.holdToDrag) && e.pointerType === 'touch';
       start = { x: e.x, y: e.y };
       const point = start;
       handle = scheduler.set(() => {
         handle = null;
-        start = null;
-        if (open) return;
+        if (open) { start = null; return; }
         blockClick = true;
+        if (holding) { lifted = point; return; }
+        start = null;
         openAt(point);
       }, LONG_PRESS_MS);
     },
@@ -96,12 +113,18 @@ export function createNodeMenuController(
       if (!start) return;
       if (Math.hypot(e.x - start.x, e.y - start.y) > MOVE_TOLERANCE_PX) cancelTimer();
     },
-    pointerUp() { cancelTimer(); },
-    pointerCancel() { cancelTimer(); },
+    pointerUp() {
+      const point = lifted;
+      cancelTimer();
+      holding = false;
+      if (point) openAt(point);
+    },
+    pointerCancel() { cancelTimer(); holding = false; },
     scroll() { cancelTimer(); },
     contextMenu(point) {
       if (disposed) return false;
-      openAt(point);
+      // The browser's own long-press contextmenu must not open the menu under a row that is being lifted.
+      if (!holding) openAt(point);
       return true;
     },
     keyDown(e, anchor) {
