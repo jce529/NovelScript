@@ -44,7 +44,7 @@ const EXPECTED_PUBLIC_TABLES = [
   'payment_topup_tiers', 'profiles', 'publication_notifications',
   'ranking_snapshot_entries', 'ranking_snapshot_runs', 'reading_progress', 'reports',
   'search_featured_terms', 'search_hidden_terms', 'search_queries', 'search_settings',
-  'user_sanctions', 'wallets', 'warning_acknowledgements', 'work_ai_instructions',
+  'terms_consents', 'user_sanctions', 'wallets', 'warning_acknowledgements', 'work_ai_instructions',
   'work_bookmarks', 'work_likes', 'work_subscriptions', 'work_tags', 'works', 'world_branch_docs',
   'world_branch_notices', 'world_branches', 'world_era_placements', 'world_eras',
 ].sort();
@@ -70,6 +70,8 @@ const EXPOSED_DEFINER_RPCS: Record<string, RpcClass> = {
   'accept_mcp_chapter_draft(uuid,text,text,jsonb)': 'block',
   'accept_mcp_kb_create(uuid,uuid,text)': 'block',
   'accept_mcp_kb_edit(uuid,text,text,jsonb)': 'block',
+  // 0073 (A-02): 가입 동의 기록, browser session only.
+  'accept_terms(text,text,boolean)': 'block',
   'acknowledge_publication_notification(uuid)': 'block',
   'acknowledge_warning(uuid)': 'block',
   'begin_world_branch(uuid,text,uuid,uuid)': 'block',
@@ -316,11 +318,11 @@ describe.skipIf(!ready)('MCP D-17 read boundary on disposable Supabase (0039)', 
   }, 180_000);
 
   describe('catalog', () => {
-    it('classifies every permanent public table (50) into blocked or owner-read', async () => {
+    it('classifies every permanent public table (51) into blocked or owner-read', async () => {
       const tables = await query(`select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
         where n.nspname = 'public' and c.relkind in ('r', 'p') and c.relpersistence = 'p' order by 1`);
       expect(tables.map((row) => row.relname as string).sort()).toEqual(EXPECTED_PUBLIC_TABLES);
-      expect(BLOCKED_TABLES).toHaveLength(50);
+      expect(BLOCKED_TABLES).toHaveLength(51);
       expect(BLOCKED_TABLES).toContain('mcp_proposals');
       for (const table of SENSITIVE_0038) expect(BLOCKED_TABLES).toContain(table);
 

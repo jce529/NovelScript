@@ -39,7 +39,8 @@ describe('IdentityVerificationSection (AUTH-09)', () => {
     const html = render();
     expect(html).toContain(IDENTITY_COPY.unverifiedBadge);
     expect(html).toContain(IDENTITY_COPY.unverified);
-    expect(html).toContain(IDENTITY_COPY.help);
+    expect(html.replace(/<[^>]+>/g, '')).toContain(IDENTITY_COPY.help);
+    expect(html).toContain('href="/support"');
     expect(html).not.toContain(IDENTITY_COPY.unverifiedWriter);
     expect(html.indexOf('카카오 계정 연결하기')).toBeLessThan(html.indexOf('구글 계정 연결하기'));
     expect(html).toContain('data-provider="kakao"');
@@ -106,7 +107,7 @@ describe('IdentityLinkButtons contract', () => {
     expect(src).toContain('createClient().auth');
     expect(src).toContain('window.location.origin, returnTo');
     expect(src).toMatch(/aria-busy/);
-    expect(src).toContain('toast.error(LINK_TOAST_COPY.failed)');
+    expect(src).toContain('toast.error(LINK_TOAST_COPY.failed, {');
     expect(src).not.toContain('signInWithOAuth');
   });
 });

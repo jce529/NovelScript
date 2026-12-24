@@ -20,7 +20,7 @@ function LoginForm() {
   };
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4">
+    <main className="flex flex-1 flex-col items-center justify-center gap-4 py-12">
       <h1 className="text-xl font-semibold">NovelScript 로그인</h1>
       {accountDeleted && (
         <p role="alert" className="text-sm text-destructive">

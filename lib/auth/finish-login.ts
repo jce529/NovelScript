@@ -1,6 +1,7 @@
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { isAccountActive, softDeleteAccount } from '@/lib/auth/account';
 import { needsEmailCompletion } from '@/lib/auth/email-guard';
+import { pathAfterLogin } from '@/lib/legal/consent';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 /** 새 세션이 생긴 직후의 공통 정책. 이동할 경로를 돌려준다. `next`는 이미 검증된 값이어야 한다. */
@@ -13,5 +14,6 @@ export async function finishLogin(supabase: SupabaseClient, user: User, next: st
     await supabase.auth.signOut();
     return '/login?error=account_deleted';
   }
-  return needsEmailCompletion(user) ? '/auth/complete-email' : next;
+  if (needsEmailCompletion(user)) return '/auth/complete-email';
+  return pathAfterLogin(supabase, user.id, next);
 }

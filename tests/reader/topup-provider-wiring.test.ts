@@ -14,6 +14,10 @@ vi.mock('@/components/ui/sonner', () => ({
 vi.mock('@/components/moderation/account-notices', () => ({
   AccountNotices: () => React.createElement('i', { 'data-notices': '1' }),
 }));
+vi.mock('@/components/legal/consent-gate', () => ({ ConsentGate: () => null }));
+vi.mock('@/components/legal/site-footer', () => ({
+  SiteFooter: () => React.createElement('i', { 'data-footer': '1' }),
+}));
 vi.mock('@/components/payment/token-topup-provider', () => ({
   TokenTopupProvider: ({ children }: { children: React.ReactNode }) => {
     m.providerCalls += 1;
@@ -43,6 +47,7 @@ describe('root layout TokenTopupProvider wiring', () => {
     const html = render();
     const n = html.indexOf('data-notices');
     const p = html.indexOf('data-topup-provider');
+    expect(html.indexOf('data-footer')).toBeGreaterThan(html.indexOf('viewer-without-header'));
     const t = html.indexOf('data-toaster');
     expect(n).toBeGreaterThan(-1);
     expect(n).toBeLessThan(p);

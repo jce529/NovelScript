@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { createClient } from '@/lib/supabase/client';
+import { SUPPORT_PATH } from '@/lib/legal/routes';
 import { buildLinkRedirectTo, LINK_TOAST_COPY } from '@/lib/auth/identity-link';
 import { VERIFICATION_PROVIDERS, type VerificationProvider } from '@/lib/auth/verification';
 
@@ -60,7 +61,7 @@ export function IdentityLinkButtons({ returnTo }: { returnTo: string }) {
     const leaving = await startIdentityLink(createClient().auth as unknown as LinkAuth, provider, window.location.origin, returnTo);
     if (!leaving) {
       setPending(null);
-      toast.error(LINK_TOAST_COPY.failed);
+      toast.error(LINK_TOAST_COPY.failed, { action: { label: '고객센터', onClick: () => window.location.assign(SUPPORT_PATH) } });
     }
   };
 

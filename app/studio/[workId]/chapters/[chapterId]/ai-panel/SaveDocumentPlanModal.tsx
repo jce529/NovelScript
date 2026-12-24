@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { AlertCircle } from 'lucide-react';
+import { SupportText } from '@/components/legal/support-text';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -244,7 +245,7 @@ export function SaveDocumentPlanModal({ workId, open, onOpenChange, proposal, ge
           ) : loadState === 'ready' && recommended ? (
             <div className="flex flex-col gap-4">
               {regenerating && <p className="text-sm text-muted-foreground">템플릿에 맞춰 문서를 다시 생성하는 중...</p>}
-              {banner && <div role="alert" className="flex gap-2 rounded-md border border-destructive/30 bg-muted p-3 text-sm"><AlertCircle className="size-4 shrink-0" />{banner}</div>}
+              {banner && <div role="alert" className="flex gap-2 rounded-md border border-destructive/30 bg-muted p-3 text-sm"><AlertCircle className="size-4 shrink-0" /><span><SupportText newTab>{banner}</SupportText></span></div>}
               {replacement && <div role="alert" aria-live="assertive"><AiPanelNotice
                 id="document-regeneration-replacement"
                 notice={replacement.notice}

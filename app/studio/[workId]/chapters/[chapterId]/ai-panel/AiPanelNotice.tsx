@@ -3,6 +3,7 @@
 import { useState, type Ref } from 'react';
 import Link from 'next/link';
 import { AlertCircle, ChevronDown, Info, RotateCw, ShieldAlert, X } from 'lucide-react';
+import { SupportText } from '@/components/legal/support-text';
 import { Button } from '@/components/ui/button';
 import type { ChatNotice } from '@/lib/ai/chat-request';
 import { REPLACEMENT_COPY } from '@/lib/ai/providers/byok-copy';
@@ -62,9 +63,9 @@ export function AiPanelNotice({
         />
         <div className="flex flex-1 flex-col gap-1">
           <p className={cn('text-sm font-medium break-keep', isError ? 'text-destructive' : 'text-foreground')}>
-            {notice.title}
+            <SupportText newTab>{notice.title}</SupportText>
           </p>
-          {notice.body !== null && <p className="text-sm break-keep">{notice.body}</p>}
+          {notice.body !== null && <p className="text-sm break-keep"><SupportText newTab>{notice.body}</SupportText></p>}
           {notice.meta !== null && <p className="text-xs text-muted-foreground tabular-nums">{notice.meta}</p>}
         </div>
         {onDismiss && (

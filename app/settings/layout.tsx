@@ -11,7 +11,7 @@ export default async function SettingsLayout({ children }: { children: React.Rea
   const { role } = await getSettingsViewer();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="flex-1 bg-background">
       <SiteHeader />
       <div className="mx-auto max-w-5xl px-4 pb-12 pt-4 md:px-6 md:pt-6">
         <h1 className="text-2xl font-semibold leading-tight">설정</h1>
