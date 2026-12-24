@@ -54,6 +54,8 @@ export function TocBadge({ chapter }: { chapter: PublicChapterListItem }) {
       </span>
     );
   }
+  // 06 BUG-02: owned chapter that is no longer public; only this reader sees the row.
+  if (chapter.hidden) return <span className="shrink-0 text-xs text-muted-foreground" data-part="hidden-chapter">비공개</span>;
   if (badge === 'paid') return <Lock className="size-3 text-muted-foreground" aria-label="유료 회차" />;
   return null;
 }

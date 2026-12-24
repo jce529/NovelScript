@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { checkWriteAccess, isWriteAccessDbError, WRITE_FORBIDDEN_MESSAGE, type ToggleDenial } from '../auth/write-access';
 import { LIBRARY_PAGE_SIZE, normalizeLibraryPage } from './library-favorites';
+import { listRetainedChapters } from './retained-chapters';
 
 /** D-05·D-06·D-08: 내서재 이어 읽기 탭 조회. 숨김(hidden_at)은 페이지 제한 전에 제외한다. */
 export interface LibraryReadingItem {
@@ -65,7 +66,7 @@ export async function listLibraryReading(
   const workIds = [...new Set(rows.map((r) => r.work_id))];
   const chapterIds = [...new Set(rows.map((r) => r.chapter_id))];
 
-  const [publicRes, readRes] = await Promise.all([
+  const [publicRes, readRes, retained] = await Promise.all([
     supabase
       .from('chapters')
       .select('id, work_id, order_index')
@@ -75,6 +76,7 @@ export async function listLibraryReading(
       .is('deleted_at', null),
     // 마지막 읽은 회차는 비공개·블라인드일 수 있어 순번만 따로 조회한다.
     supabase.from('chapters').select('id, work_id, order_index').in('id', chapterIds),
+    listRetainedChapters(supabase),
   ]);
   if (publicRes.error) throw new Error(publicRes.error.message);
   if (readRes.error) throw new Error(readRes.error.message);
@@ -88,10 +90,20 @@ export async function listLibraryReading(
   const readOrder = new Map<string, number>();
   for (const c of (readRes.data ?? []) as ChapterRow[]) readOrder.set(c.id, c.order_index);
 
+  // 06 BUG-02: 공개가 중단됐어도 소장한 회차는 이어 읽을 수 있다. 독자가 볼 수 있는 회차이므로
+  // 총 회차 수에도 넣는다(빼면 중간 회차가 완독으로 계산된다).
+  const retainedIds = new Set<string>();
+  for (const r of retained) {
+    if (r.blinded || publicIds.has(r.chapterId)) continue;
+    retainedIds.add(r.chapterId);
+    publicCount.set(r.workId, (publicCount.get(r.workId) ?? 0) + 1);
+    readOrder.set(r.chapterId, r.orderIndex);
+  }
+
   const items: LibraryReadingItem[] = rows.map((row) => {
     const order = readOrder.get(row.chapter_id);
     const chapterNumber = order === undefined ? null : order + 1;
-    const readable = publicIds.has(row.chapter_id) && chapterNumber !== null;
+    const readable = (publicIds.has(row.chapter_id) || retainedIds.has(row.chapter_id)) && chapterNumber !== null;
     const totalChapters = publicCount.get(row.work_id) ?? 0;
     const percent = readable && chapterNumber !== null && totalChapters > 0
       ? Math.max(0, Math.min(100, Math.round((chapterNumber / totalChapters) * 100)))

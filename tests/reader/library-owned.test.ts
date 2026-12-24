@@ -2,8 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { classifyEntitlement, listLibraryOwned, normalizeOwnedFilter } from '../../lib/reader/library-owned';
 
 type Row = Record<string, unknown>;
-function fakeSupabase(tables: Record<string, Row[]>) {
+function fakeSupabase(tables: Record<string, Row[]>, retained: Row[] = []) {
   return {
+    rpc: async () => ({ data: retained, error: null }),
     from(name: string) {
       let rows = [...(tables[name] ?? [])];
       const q: Record<string, unknown> = {
@@ -175,5 +176,32 @@ describe('listLibraryOwned 리뷰 수정', () => {
     expect(r.items[0].ownedChapterCount).toBe(0);
     // 04-30T20:00Z 가 05-01T00:00+09(=04-30T15:00Z) 보다 늦다. 문자열 정렬이면 반대.
     expect(r.items[0].lastOwnedAt).toBe('2026-04-30T20:00:00Z');
+  });
+});
+
+describe('공개가 중단된 소장 회차 (06 BUG-02)', () => {
+  const kept = (work_id: string, chapter_id: string, order_index: number, extra: Row = {}) => ({
+    work_id, work_title: `${work_id} 제목`, cover_image_url: null, work_hidden: false, work_blinded: false,
+    chapter_id, title: chapter_id, order_index, price_tier: 30, view_count: 0, blinded: false, blind_reason: null, ...extra,
+  });
+
+  it('발행 취소된 회차를 소장 수와 읽기 대상에 넣고, 공개 화수에는 넣지 않는다', async () => {
+    const t = tables({ chapters: [ch('a2', 'a', 1), ch('a3', 'a', 2)] });
+    const r = await listLibraryOwned(fakeSupabase(t, [kept('a', 'a1', 0)]), { userId: U, own: 'owned', now: NOW });
+    expect(r.items[0]).toMatchObject({
+      workId: 'a', ownedChapterCount: 2, publicChapterCount: 2, hiddenChapterCount: 1, workHidden: false,
+      readHref: '/works/a/chapters/a1',
+    });
+  });
+  it('작품째 비공개여도 소장함에 남는다', async () => {
+    const t = tables({ entitlements: [ent('z', 'z1', '2026-02-01T00:00:00Z')], works: [], chapters: [] });
+    const r = await listLibraryOwned(fakeSupabase(t, [kept('z', 'z1', 0, { work_hidden: true })]), { userId: U, now: NOW });
+    expect(r.items).toHaveLength(1);
+    expect(r.items[0]).toMatchObject({ title: 'z 제목', workHidden: true, ownedChapterCount: 1, publicChapterCount: 0 });
+  });
+  it('블라인드된 비공개 회차는 넣지 않는다', async () => {
+    const t = tables({ entitlements: [ent('z', 'z1', '2026-02-01T00:00:00Z')], works: [], chapters: [] });
+    const r = await listLibraryOwned(fakeSupabase(t, [kept('z', 'z1', 0, { work_hidden: true, blinded: true })]), { userId: U, now: NOW });
+    expect(r.items).toEqual([]);
   });
 });
