@@ -28507,7 +28507,7 @@
       "file_type": "code",
       "norm_label": "deleteimpactcopy()",
       "source_file": "lib/ai/providers/byok-copy.ts",
-      "source_location": "L60"
+      "source_location": "L63"
     },
     {
       "id": "lib_ai_providers_byok_copy_fallbackcopy",
@@ -74057,7 +74057,7 @@
       "file_type": "document",
       "frontmatter": {
         "phase": "20",
-        "status": "partial",
+        "status": "complete",
         "updated": "2026-12-24"
       },
       "node_kind": "page",
@@ -84578,7 +84578,7 @@
       "file_type": "code",
       "norm_label": "byok_copy",
       "source_file": "lib/ai/providers/byok-copy.ts",
-      "source_location": "L63"
+      "source_location": "L66"
     },
     {
       "id": "lib_ai_providers_byok_copy_fallback_copy",
@@ -84589,7 +84589,7 @@
       "file_type": "code",
       "norm_label": "fallback_copy",
       "source_file": "lib/ai/providers/byok-copy.ts",
-      "source_location": "L52"
+      "source_location": "L53"
     },
     {
       "id": "lib_ai_providers_byok_copy_provider_label",
@@ -201776,7 +201776,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "lib/ai/providers/byok-copy.ts",
-      "source_location": "L61",
+      "source_location": "L64",
       "weight": 1.0
     },
     {
@@ -362014,7 +362014,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lib/ai/providers/byok-copy.ts",
-      "source_location": "L52",
+      "source_location": "L53",
       "weight": 1.0
     },
     {
@@ -362036,7 +362036,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lib/ai/providers/byok-copy.ts",
-      "source_location": "L60",
+      "source_location": "L63",
       "weight": 1.0
     },
     {
@@ -362047,7 +362047,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lib/ai/providers/byok-copy.ts",
-      "source_location": "L63",
+      "source_location": "L66",
       "weight": 1.0
     },
     {
@@ -501067,5 +501067,5 @@
       "source_file": "docs/ssot/epics/0oF0HLK2dJTtWk5Y-fQCJ/overview.md"
     }
   ],
-  "built_at_commit": "e30ba6429821ee16bfbe4975b5b8a611162e6547"
+  "built_at_commit": "2f97f1ccda4d8d1c99f90f6b38105860384b5859"
 }

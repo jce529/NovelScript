@@ -1,7 +1,7 @@
 # Graph Report - NovelScript  (2026-12-24)
 
 ## Corpus Check
-- 2105 files · ~1,893,401 words
+- 2105 files · ~1,893,463 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e30ba642`
+- Built from commit: `2f97f1cc`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
