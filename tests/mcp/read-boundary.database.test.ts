@@ -32,16 +32,17 @@ const READ_TABLES = ['works', 'chapters', 'kb_nodes', 'work_ai_instructions'] as
  * and 0058 work_tags / search_* (5) = 47, + 0059 comments / comment_likes = 49, + 0060 comment_reports /
  * comment_moderation_notices = 51, + 0062 (Phase 23) ranking_snapshot_entries / ranking_snapshot_runs = 53
  * (Phase 22's 0061 adds no table), + 0067 byok_generation_locks (Phase 11 BUG-02, service_role only; 0068 adds
- * oauth_browser_only) = 54, confirmed against the disposable DB.
+ * oauth_browser_only) = 54, + 0073 terms_consents = 55, + 0071 payment_refund_requests / 0074 content_refunds = 57,
+ * confirmed against the disposable DB.
  */
 const EXPECTED_PUBLIC_TABLES = [
   'admin_actions', 'admin_users', 'ai_doc_activation_approvals', 'ai_doc_activation_evidence',
   'ai_doc_plan_decision_log', 'ai_doc_plan_shadow_log', 'ai_generation_locks', 'ai_usage', 'author_subscriptions',
   'byok_generation_locks', 'byok_keys', 'byok_validation_log', 'chapter_reading_state', 'chapters', 'comment_likes',
-  'comment_moderation_notices', 'comment_reports', 'comments', 'entitlements',
+  'comment_moderation_notices', 'comment_reports', 'comments', 'content_refunds', 'entitlements',
   'kb_nodes', 'kb_template_backfill_copies', 'kb_template_seed_catalog', 'ledger_entries',
   'mcp_connections', 'mcp_proposals', 'moderation_review_requests', 'order_items', 'orders', 'payment_orders',
-  'payment_topup_tiers', 'profiles', 'publication_notifications',
+  'payment_refund_requests', 'payment_topup_tiers', 'profiles', 'publication_notifications',
   'ranking_snapshot_entries', 'ranking_snapshot_runs', 'reading_progress', 'reports',
   'search_featured_terms', 'search_hidden_terms', 'search_queries', 'search_settings',
   'terms_consents', 'user_sanctions', 'wallets', 'warning_acknowledgements', 'work_ai_instructions',
@@ -321,11 +322,11 @@ describe.skipIf(!ready)('MCP D-17 read boundary on disposable Supabase (0039)', 
   }, 180_000);
 
   describe('catalog', () => {
-    it('classifies every permanent public table (51) into blocked or owner-read', async () => {
+    it('classifies every permanent public table (53) into blocked or owner-read', async () => {
       const tables = await query(`select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
         where n.nspname = 'public' and c.relkind in ('r', 'p') and c.relpersistence = 'p' order by 1`);
       expect(tables.map((row) => row.relname as string).sort()).toEqual(EXPECTED_PUBLIC_TABLES);
-      expect(BLOCKED_TABLES).toHaveLength(51);
+      expect(BLOCKED_TABLES).toHaveLength(53);
       expect(BLOCKED_TABLES).toContain('mcp_proposals');
       for (const table of SENSITIVE_0038) expect(BLOCKED_TABLES).toContain(table);
 
