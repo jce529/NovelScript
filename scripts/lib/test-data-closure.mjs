@@ -8,10 +8,10 @@ const keyOf = (row, cols) => {
 
 // tables: 테이블 이름 → 행 배열(행은 컬럼 → 문자열|null)
 // fks: child, cols, parent, refCols, action 목록. action a|r|c = 함께 삭제, n|d = 참조만 비움
-// roots: 시작 테이블과 행 번호 집합
+// roots: 시작점 목록(테이블과 행 번호 집합)
 // 반환: deleted(테이블 → 행 번호 집합), cleared("테이블.컬럼" → 행 번호 집합)
 export function computeClosure(tables, fks, roots) {
-  const deleted = new Map([[roots.table, new Set(roots.rows)]]);
+  const deleted = new Map(roots.map((r) => [r.table, new Set(r.rows)]));
   const cleared = new Map();
   const byParent = new Map();
   for (const fk of fks) {
@@ -26,7 +26,7 @@ export function computeClosure(tables, fks, roots) {
     if (!byParent.has(fk.parent)) byParent.set(fk.parent, []);
     byParent.get(fk.parent).push({ ...fk, index });
   }
-  const queue = [...roots.rows].map((i) => [roots.table, i]);
+  const queue = roots.flatMap((r) => [...r.rows].map((i) => [r.table, i]));
   while (queue.length) {
     const [table, i] = queue.pop();
     const row = tables.get(table)[i];

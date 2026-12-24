@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { compareDraft, draftCountQuery, parseCleanupSql } from '../../scripts/lib/cleanup-sql-check.mjs';
+import { compareDraft, draftCountQuery, parseCleanupSql, rehearsalProblems } from '../../scripts/lib/cleanup-sql-check.mjs';
 import { computeClosure, deleteOrder, keptAccountImpact } from '../../scripts/lib/test-data-closure.mjs';
 
 const SCRIPT = path.join(process.cwd(), 'scripts', 'preview-test-data-cleanup.mjs');
@@ -21,7 +21,7 @@ const fks = [
 ];
 
 describe('A-03 시험 데이터 미리보기', () => {
-  const { deleted, cleared } = computeClosure(tables, fks, { table: 'users', rows: new Set([0]) });
+  const { deleted, cleared } = computeClosure(tables, fks, [{ table: 'users', rows: new Set([0]) }]);
 
   it('외래 키를 따라 함께 지워질 행만 모은다', () => {
     expect([...deleted].map(([t, r]) => [t, [...r].sort()])).toEqual(expect.arrayContaining([
@@ -40,7 +40,7 @@ describe('A-03 시험 데이터 미리보기', () => {
 
   it('일부만 null인 복합 키는 참조로 보지 않는다', () => {
     const t = new Map([['p', [{ id: '1', w: 'a' }]], ['c', [{ p: '1', w: null }, { p: '1', w: 'a' }]]]);
-    const r = computeClosure(t, [{ child: 'c', cols: ['p', 'w'], parent: 'p', refCols: ['id', 'w'], action: 'a' }], { table: 'p', rows: new Set([0]) });
+    const r = computeClosure(t, [{ child: 'c', cols: ['p', 'w'], parent: 'p', refCols: ['id', 'w'], action: 'a' }], [{ table: 'p', rows: new Set([0]) }]);
     expect([...(r.deleted.get('c') ?? [])]).toEqual([1]);
   });
 
@@ -62,13 +62,13 @@ describe('A-03 시험 데이터 미리보기', () => {
     expect(run('--execute').status).toBe(2);
   });
 
-  it('삭제 초안은 되돌리기가 기본이고, 백업 확인 전에는 멈추며, 끈 트리거를 모두 다시 켠다', () => {
+  it('삭제 초안은 되돌리기가 기본이고, 계정 파일 확인 전에는 멈추며, 끈 트리거를 모두 다시 켠다', () => {
     const sql = readFileSync(path.join(process.cwd(), 'scripts', 'cleanup-test-data.draft.sql'), 'utf8').replace(/\r\n/g, '\n');
     const code = sql.replace(/--[^\n]*/g, '').trim();
     expect(code.startsWith('begin isolation level repeatable read;')).toBe(true);
     expect(code.endsWith('rollback;')).toBe(true);
     expect(code).not.toMatch(/\bcommit\s*;/);
-    expect(code.indexOf('cleanup.backup_confirmed')).toBeLessThan(code.indexOf('create temp table'));
+    expect(code.indexOf('cleanup.export_confirmed')).toBeLessThan(code.indexOf('create temp table'));
     const names = (verb: string) => [...code.matchAll(new RegExp(`alter table (\\S+) ${verb} trigger (\\w+);`, 'g'))].map((m) => `${m[1]}.${m[2]}`);
     expect(names('disable').length).toBeGreaterThan(0);
     expect(names('enable')).toEqual(names('disable'));
@@ -80,6 +80,23 @@ describe('A-03 시험 데이터 미리보기', () => {
     const uuids = (t: string) => [...new Set(t.match(/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/g))].sort();
     expect(uuids(draft.targets[0].select.split('not in')[0])).toEqual(uuids(extra));
     expect(uuids(extra)).toHaveLength(7);
+  });
+
+  it('연습 실행기는 commit이 있거나 rollback으로 끝나지 않는 초안을 거부한다', () => {
+    const sql = readFileSync(path.join(process.cwd(), 'scripts', 'cleanup-test-data.draft.sql'), 'utf8');
+    expect(rehearsalProblems(sql)).toEqual([]);
+    expect(rehearsalProblems(sql.replace(/rollback;\s*$/, 'commit;'))).toEqual(expect.arrayContaining(['commit이 있음', 'rollback으로 끝나지 않음']));
+    expect(rehearsalProblems(sql.replace('-- 6.', 'commit;\n-- 6.'))).toContain('commit이 있음');
+    expect(rehearsalProblems(sql.replace('-- 6.', "select net.http_post('x');\n-- 6."))).toContain('트랜잭션 밖에 효과가 남을 수 있는 호출이 있음');
+  });
+
+  it('계정 저장 스크립트는 저장소 안에 쓰지 않고 읽기 전용 트랜잭션만 쓴다', () => {
+    const file = path.join(process.cwd(), 'scripts', 'export-kept-accounts.mjs');
+    const r = spawnSync(process.execPath, [file, '--expect-ref', 'refrefref', '--out', path.join(process.cwd(), 'tmp-export')], {
+      encoding: 'utf8', env: { ...process.env, SUPABASE_DB_URL: 'postgres://u:p@127.0.0.1:1/refrefref' },
+    });
+    expect(r.status).toBe(3);
+    expect(readFileSync(file, 'utf8')).toContain("sql.begin('isolation level repeatable read read only'");
   });
 
   it('초안 대조 쿼리는 SELECT뿐이고, 개수가 어긋나면 알려 준다', () => {

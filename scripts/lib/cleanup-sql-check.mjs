@@ -34,3 +34,19 @@ export function compareDraft({ deletes, expected }, counts, tables) {
   }
   return problems;
 }
+
+/** 되돌리기로 끝나는 초안인지 접속 전에 본다. 트랜잭션을 끝내거나 밖으로 나가는 문장이 있으면 거부한다. */
+export function rehearsalProblems(text) {
+  const code = text.replace(/\r\n/g, '\n').replace(/--[^\n]*/g, '').trim();
+  // $$ 블록과 테이블 정의의 on commit drop은 트랜잭션을 끝내지 않는다.
+  const plain = code.replaceAll('on commit drop', '');
+  const problems = [];
+  if (!/^begin isolation level repeatable read;/.test(code)) problems.push('begin으로 시작하지 않음');
+  if (!/\nrollback;$/.test(code)) problems.push('rollback으로 끝나지 않음');
+  if (/\bcommit\b|\bend\s*(transaction|work)\b|\bprepare\s+transaction\b/i.test(plain)) problems.push('commit이 있음');
+  if ((plain.match(/^\s*(begin|start transaction)\b[^\n]*;/gim) ?? []).length !== 1) problems.push('트랜잭션 시작이 하나가 아님');
+  if ((plain.match(/\brollback\b/gi) ?? []).length !== 1) problems.push('rollback이 하나가 아님');
+  if (!/set local lock_timeout/.test(code) || !/set local statement_timeout/.test(code)) problems.push('시간 제한이 없음');
+  if (/\b(dblink|http_post|http_get|pg_notify|notify|cron\.|net\.|copy|vault\.|setval)\b/i.test(plain)) problems.push('트랜잭션 밖에 효과가 남을 수 있는 호출이 있음');
+  return problems;
+}

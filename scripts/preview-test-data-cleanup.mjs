@@ -1,4 +1,4 @@
-// A-03: 시험 계정을 지우면 무엇이 얼마나 지워지는지 "세기만" 한다. 삭제 기능은 없다.
+// A-03: 시험 계정과 모든 작품을 지우면 무엇이 얼마나 지워지는지 "세기만" 한다. 삭제 기능은 없다.
 //   node --env-file=<.env 경로> scripts/preview-test-data-cleanup.mjs --expect-ref <프로젝트 ref>
 //     [--also-delete <uuid,..>]  시험 도메인이 아닌 계정을 지울 대상에 추가해서 세기
 //     [--keep <uuid,..>]         시험 계정이지만 남길 계정 추가
@@ -103,7 +103,10 @@ function analyse(d) {
   const targetIds = new Set([...targetIdx].map((i) => users[i].id));
   const kept = users.filter((u) => !targetIds.has(u.id));
 
-  const { deleted, cleared } = computeClosure(d.tables, d.fks, { table: 'auth.users', rows: targetIdx });
+  const { deleted, cleared } = computeClosure(d.tables, d.fks, [
+    { table: 'auth.users', rows: targetIdx },
+    { table: 'public.works', rows: new Set(d.tables.get('public.works').keys()) }, // 2026-12-24 결정: 작품은 남길 계정 것도 모두 지운다
+  ]);
   const accountTables = ['auth.users', 'public.profiles', 'public.wallets'];
   // 안전 확인: 남길 계정의 계정·프로필·지갑 행은 하나도 지워지면 안 된다.
   const keptIds = kept.map((u) => u.id);
@@ -166,7 +169,7 @@ function print(r) {
   console.table(r.keptAccounts);
   console.log('테이블별 행 수');
   console.table(r.tables.map((t) => ({ ...t, left: t.total - t.delete })));
-  console.log('남길 계정의 기록 중 함께 지워지는 것(시험 작품·계정을 가리키는 기록)');
+  console.log('남길 계정의 기록 중 함께 지워지는 것(작품이나 지울 계정을 가리키는 기록)');
   if (r.keptAccountImpact.length) for (const h of r.keptAccountImpact) console.log(`  ${h.column}: ${h.accounts.map((a) => `${a.id} ${a.rows}건`).join(', ')}`);
   else console.log('  없음');
   console.log('참조만 비워지는 곳(행은 남음)');

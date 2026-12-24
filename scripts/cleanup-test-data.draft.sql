@@ -1,21 +1,23 @@
--- A-03 시험 데이터 삭제 초안. 아직 어떤 DB에서도 실행한 적이 없다.
+-- A-03 시험 데이터 삭제 초안: 계정 3개만 남기고 나머지 계정과 모든 작품을 지운다.
 -- 절차: .planning/gaps/2026-12-24-shared-db-cleanup-plan.md 4절. 마이그레이션이 아니므로 supabase/migrations에 넣지 않는다.
 --
--- * 마지막 줄이 rollback이라 그대로 실행하면 아무것도 남지 않는다. 다만 도는 동안 테이블이 잠기므로 운영 DB에서 연습하지 않는다.
--- * 백업을 확보하고 복원본에서 연습한 뒤에만, 같은 세션에서 먼저 아래를 실행해야 진행된다.
---     set cleanup.backup_confirmed = 'yes';
+-- * 마지막 줄이 rollback이라 그대로 실행하면 데이터는 바뀌지 않는다. 도는 동안 쓰기가 막히고, 끝에서 잠깐 읽기도 막힌다.
+-- * 전체 백업이 없다. commit으로 바꿔 실행하면 되돌릴 수 없다.
+-- * 남길 계정을 파일로 저장하고 확인한 뒤에만, 같은 접속에서 먼저 아래를 실행해야 진행된다.
+--     set cleanup.export_confirmed = 'yes';
 -- * 실행 전 대조(SELECT만):
 --     node --env-file=<파일> scripts/preview-test-data-cleanup.mjs --expect-ref <ref> --check-sql scripts/cleanup-test-data.draft.sql
 -- * delete 문은 한 줄에 하나씩 쓴다. 대조 도구가 줄 단위로 읽는다.
 
 begin isolation level repeatable read;
-set local lock_timeout = '10s';
-set local statement_timeout = '15min';
+set local lock_timeout = '3s';
+set local statement_timeout = '45s';
+set local transaction_timeout = '120s';
 
 do $$
 begin
-  if current_setting('cleanup.backup_confirmed', true) is distinct from 'yes' then
-    raise exception '백업 확인 전입니다. 중단합니다.';
+  if current_setting('cleanup.export_confirmed', true) is distinct from 'yes' then
+    raise exception '남길 계정의 파일 저장을 확인하기 전입니다. 중단합니다.';
   end if;
 end $$;
 
@@ -30,7 +32,7 @@ select u.id from auth.users u
    and u.id not in ('ded56b8a-c145-437d-89f7-7470d40b13e8', '70830afd-f85b-4810-a568-3abb6327ac4a');
 
 create temp table t_works on commit drop as
-select w.id from public.works w where w.owner_id in (select id from t_users);
+select w.id from public.works w;
 
 -- 하위 노드도 소유자·작품이 같아 재귀가 필요 없다(미리보기와 개수 일치). 다른 계정이 물려 있으면 외래 키 오류로 취소된다.
 create temp table t_nodes on commit drop as
@@ -90,18 +92,19 @@ select id from e;
 create temp table cleanup_expected (tbl text primary key, n bigint not null) on commit drop;
 insert into cleanup_expected (tbl, n) values
   ('auth.users', 3635),
-  ('public.admin_actions', 21),
+  ('public.admin_actions', 23),
   ('public.admin_users', 1),
-  ('public.ai_doc_plan_shadow_log', 1),
+  ('public.ai_doc_plan_shadow_log', 5),
   ('public.ai_usage', 356),
   ('public.author_subscriptions', 1),
   ('public.chapter_reading_state', 9),
-  ('public.chapters', 1698),
+  ('public.chapters', 1701),
   ('public.comments', 1),
   ('public.entitlements', 5),
-  ('public.kb_nodes', 40423),
+  ('public.kb_nodes', 40483),
   ('public.kb_template_backfill_copies', 72),
   ('public.ledger_entries', 3633),
+  ('public.moderation_review_requests', 1),
   ('public.order_items', 5),
   ('public.orders', 1),
   ('public.profiles', 3635),
@@ -111,10 +114,11 @@ insert into cleanup_expected (tbl, n) values
   ('public.user_sanctions', 12),
   ('public.wallets', 3635),
   ('public.warning_acknowledgements', 1),
+  ('public.work_ai_instructions', 1),
   ('public.work_bookmarks', 117),
   ('public.work_likes', 347),
   ('public.work_subscriptions', 125),
-  ('public.works', 2327),
+  ('public.works', 2330),
   ('public.world_branch_docs', 21),
   ('public.world_branches', 2),
   ('public.world_era_placements', 3),
@@ -195,6 +199,7 @@ delete from public.chapter_reading_state where user_id in (select id from t_user
 delete from public.entitlements where user_id in (select id from t_users) or work_id in (select id from t_works) or chapter_id in (select id from t_chapters) or order_item_id in (select id from t_order_items);
 delete from public.order_items where id in (select id from t_order_items);
 delete from public.orders where id in (select id from t_orders);
+delete from public.terms_consents where user_id in (select id from t_users);
 delete from public.payment_orders where user_id in (select id from t_users);
 delete from public.ai_usage where owner_id in (select id from t_users);
 delete from public.ai_doc_plan_shadow_log where owner_id in (select id from t_users) or work_id in (select id from t_works);
@@ -210,7 +215,7 @@ delete from public.wallets where id in (select id from t_users);
 delete from public.profiles where id in (select id from t_users);
 delete from auth.users where id in (select id from t_users);
 
--- 5. 트리거와 인덱스 원상 복구 --------------------------------------------------
+-- 5. 트리거 다시 켜기 --------------------------------------------------
 
 alter table public.admin_actions enable trigger admin_actions_append_only;
 alter table public.admin_users enable trigger admin_users_history_guard;
@@ -225,13 +230,6 @@ alter table public.world_branch_docs enable trigger world_branch_docs_guard_immu
 alter table public.world_era_placements enable trigger world_era_placements_guard_timeline;
 alter table public.world_eras enable trigger world_eras_guard_timeline;
 
-drop index public.tmp_cleanup_kb_owner;
-drop index public.tmp_cleanup_kb_work;
-drop index public.tmp_cleanup_kb_parent;
-drop index public.tmp_cleanup_kb_inherited;
-drop index public.tmp_cleanup_works_owner;
-drop index public.tmp_cleanup_chapters_folder;
-
 -- 6. 개수 확인. 모든 public 테이블에서 줄어든 수가 예상과 다르면 전체를 취소한다 -----
 
 do $$
@@ -242,10 +240,16 @@ begin
   for r in select b.tbl, b.n as before_n, coalesce(e.n, 0) as expected_n
              from cleanup_before b left join cleanup_expected e on e.tbl = b.tbl loop
     execute 'select count(*) from ' || r.tbl into v_n;
+    if r.before_n <> v_n then
+      raise notice '% : % -> % (삭제 %)', r.tbl, r.before_n, v_n, r.before_n - v_n;
+    end if;
     if r.before_n - v_n <> r.expected_n then
       raise exception '%: 삭제 % 건, 예상 % 건. 전체를 취소합니다.', r.tbl, r.before_n - v_n, r.expected_n;
     end if;
   end loop;
+  if exists (select 1 from public.works) then
+    raise exception '작품이 남았습니다. 전체를 취소합니다.';
+  end if;
   if exists (select 1 from pg_trigger t join pg_class c on c.oid = t.tgrelid
               where c.relnamespace = 'public'::regnamespace and t.tgenabled = 'D') then
     raise exception '꺼진 트리거가 남아 있습니다. 전체를 취소합니다.';
@@ -270,5 +274,14 @@ begin
   raise notice '모든 확인을 통과했습니다. 남은 계정 %개', (select count(*) from auth.users);
 end $$;
 
--- 기본은 되돌리기. 복원본 연습과 사용자의 최종 확인이 끝난 뒤에만 commit으로 바꾼다.
+-- 8. 임시 인덱스 삭제. 읽기까지 막는 잠금이라 맨 끝에 둔다 ------------------------
+
+drop index public.tmp_cleanup_kb_owner;
+drop index public.tmp_cleanup_kb_work;
+drop index public.tmp_cleanup_kb_parent;
+drop index public.tmp_cleanup_kb_inherited;
+drop index public.tmp_cleanup_works_owner;
+drop index public.tmp_cleanup_chapters_folder;
+
+-- 기본은 되돌리기. 연습 결과를 본 사용자의 최종 확인이 끝난 뒤에만 commit으로 바꾼다.
 rollback;
