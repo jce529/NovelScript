@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { compareDraft, draftCountQuery, parseCleanupSql } from '../../scripts/lib/cleanup-sql-check.mjs';
 import { computeClosure, deleteOrder, keptAccountImpact } from '../../scripts/lib/test-data-closure.mjs';
 
 const SCRIPT = path.join(process.cwd(), 'scripts', 'preview-test-data-cleanup.mjs');
@@ -59,6 +60,34 @@ describe('A-03 시험 데이터 미리보기', () => {
     }
     expect(run('--expect-ref', 'otherrefx').status).toBe(3);
     expect(run('--execute').status).toBe(2);
+  });
+
+  it('삭제 초안은 되돌리기가 기본이고, 백업 확인 전에는 멈추며, 끈 트리거를 모두 다시 켠다', () => {
+    const sql = readFileSync(path.join(process.cwd(), 'scripts', 'cleanup-test-data.draft.sql'), 'utf8').replace(/\r\n/g, '\n');
+    const code = sql.replace(/--[^\n]*/g, '').trim();
+    expect(code.startsWith('begin isolation level repeatable read;')).toBe(true);
+    expect(code.endsWith('rollback;')).toBe(true);
+    expect(code).not.toMatch(/\bcommit\s*;/);
+    expect(code.indexOf('cleanup.backup_confirmed')).toBeLessThan(code.indexOf('create temp table'));
+    const names = (verb: string) => [...code.matchAll(new RegExp(`alter table (\\S+) ${verb} trigger (\\w+);`, 'g'))].map((m) => `${m[1]}.${m[2]}`);
+    expect(names('disable').length).toBeGreaterThan(0);
+    expect(names('enable')).toEqual(names('disable'));
+    expect(code).not.toMatch(/session_replication_role|disable trigger (all|user);|truncate|cascade/i);
+    const draft = parseCleanupSql(sql);
+    expect(draft.targets[0].select).toMatch(/not in \('ded56b8a-[^']+', '70830afd-[^']+'\)/);
+    // 스크립트의 추가 대상과 초안의 추가 대상이 같다.
+    const extra = readFileSync(SCRIPT, 'utf8').match(/const WITHDRAWN[\s\S]*?const TEST_DOMAIN/)?.[0] ?? '';
+    const uuids = (t: string) => [...new Set(t.match(/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/g))].sort();
+    expect(uuids(draft.targets[0].select.split('not in')[0])).toEqual(uuids(extra));
+    expect(uuids(extra)).toHaveLength(7);
+  });
+
+  it('초안 대조 쿼리는 SELECT뿐이고, 개수가 어긋나면 알려 준다', () => {
+    const draft = parseCleanupSql("create temp table t_users on commit drop as\nselect id from auth.users;\ninsert into cleanup_expected (tbl, n) values\n  ('public.works', 2);\ndelete from public.works where owner_id in (select id from t_users);\n");
+    expect(draftCountQuery(draft)).toMatch(/^with t_users as[\s\S]*select json_build_object/);
+    expect(draftCountQuery(draft)).not.toMatch(/delete/);
+    expect(compareDraft(draft, { 'public.works': 2 }, [{ table: 'public.works', delete: 2 }])).toEqual([]);
+    expect(compareDraft(draft, { 'public.works': 3 }, [{ table: 'public.works', delete: 2 }, { table: 'public.chapters', delete: 1 }])).toHaveLength(3);
   });
 
   it('읽기 전용 트랜잭션만 쓰고 쓰기 문장과 이메일 출력이 없다', () => {

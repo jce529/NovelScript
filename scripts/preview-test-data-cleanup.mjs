@@ -2,13 +2,22 @@
 //   node --env-file=<.env 경로> scripts/preview-test-data-cleanup.mjs --expect-ref <프로젝트 ref>
 //     [--also-delete <uuid,..>]  시험 도메인이 아닌 계정을 지울 대상에 추가해서 세기
 //     [--keep <uuid,..>]         시험 계정이지만 남길 계정 추가
+//     [--check-sql <파일>]      삭제 SQL 초안의 조건을 SELECT로만 세어 이 미리보기와 대조(초안은 실행하지 않음)
 //     [--json]                   사람이 읽는 표 대신 JSON 출력
 // 모든 조회는 READ ONLY 트랜잭션 하나에서 실행한다. 이메일은 DB 밖으로 가져오지 않는다.
 import postgres from 'postgres';
+import { readFileSync } from 'node:fs';
+import { compareDraft, draftCountQuery, parseCleanupSql } from './lib/cleanup-sql-check.mjs';
 import { computeClosure, deleteOrder, keptAccountImpact } from './lib/test-data-closure.mjs';
 
 // 어떤 옵션으로도 지울 대상이 될 수 없는 계정. ded56b8a는 시험 도메인 계정이므로 ID로 제외해야 한다.
 const PROTECTED = ['ded56b8a-c145-437d-89f7-7470d40b13e8', '70830afd-f85b-4810-a568-3abb6327ac4a'];
+// 2026-12-24 사용자 결정으로 함께 지우는 계정. 앞의 6개는 탈퇴 상태일 때만 지운다.
+const WITHDRAWN = [
+  '67e73c87-1fe4-4d52-a087-935182e83e24', '01ec300e-d865-4623-a634-40815e520ccd', '6cd131cf-d76e-4740-91a0-d1da9859fbbd',
+  '604cf70e-c3a3-4de5-982e-f20ca435c46c', '96ca4087-842a-4979-8630-b7b18aad839a', 'e279a272-c341-46cb-b588-5ec90f9eb71a',
+];
+const EXTRA = [...WITHDRAWN, '244d2e80-8fe2-4ed1-a4af-3d3b549d6bed'];
 const TEST_DOMAIN = 'novelscript.test';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -17,13 +26,15 @@ const value = (name) => { const i = argv.indexOf(name); return i >= 0 ? argv[i +
 const ids = (name) => (value(name) ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
 const fail = (code, message) => { console.error(message); process.exit(code); };
 
-const known = new Set(['--expect-ref', '--also-delete', '--keep', '--json']);
+const known = new Set(['--expect-ref', '--also-delete', '--keep', '--json', '--check-sql']);
 for (const a of argv) if (a.startsWith('--') && !known.has(a)) fail(2, `알 수 없는 인자: ${a}`);
 const expectRef = value('--expect-ref');
-const alsoDelete = ids('--also-delete');
+const requested = ids('--also-delete');
 const keep = [...new Set([...PROTECTED, ...ids('--keep')])];
+const alsoDelete = [...new Set([...EXTRA.filter((id) => !keep.includes(id)), ...requested])];
 if ([...alsoDelete, ...keep].some((id) => !UUID.test(id))) fail(2, 'UUID 형식이 아닌 ID가 있습니다.');
-if (alsoDelete.some((id) => keep.includes(id))) fail(3, '남길 계정이 --also-delete에 들어 있습니다. 중단합니다.');
+if (requested.some((id) => keep.includes(id))) fail(3, '남길 계정이 --also-delete에 들어 있습니다. 중단합니다.');
+const draft = argv.includes('--check-sql') ? parseCleanupSql(readFileSync(value('--check-sql'), 'utf8')) : null;
 const url = process.env.SUPABASE_DB_URL;
 if (!url || !expectRef) fail(2, 'SUPABASE_DB_URL(--env-file)과 --expect-ref가 필요합니다.');
 if (expectRef.length < 8 || !url.includes(expectRef)) fail(3, '접속 대상이 --expect-ref와 다릅니다. 중단합니다.');
@@ -35,6 +46,7 @@ const short = (id) => id.slice(0, 8);
 async function load(sql) {
   const [{ ro }] = await sql`select current_setting('transaction_read_only') as ro`;
   if (ro !== 'on') throw new Error('읽기 전용 트랜잭션이 아닙니다. 중단합니다.');
+  await sql`select set_config('statement_timeout', '30s', true)`; // 공유 DB를 오래 붙잡지 않는다
 
   const fks = (await sql`
     select cn.nspname || '.' || cc.relname as child, pn.nspname || '.' || pc.relname as parent, c.confdeltype::text as action,
@@ -76,13 +88,16 @@ async function load(sql) {
   const publicWorks = new Map((await sql`
     select w.id::text as id, w.owner_id::text as owner from public.works w where w.deleted_at is null
       and exists (select 1 from public.chapters c where c.work_id = w.id and c.is_published and c.deleted_at is null)`).map((r) => [r.id, r.owner]));
-  return { fks, tables, uuidCols, triggers, profiles, balances, ledgerSums, admins, publicWorks };
+  const draftCounts = draft ? (await sql.unsafe(draftCountQuery(draft)))[0].counts : null;
+  return { draftCounts, fks, tables, uuidCols, triggers, profiles, balances, ledgerSums, admins, publicWorks };
 }
 
 function analyse(d) {
   const users = d.tables.get('auth.users');
   const keepSet = new Set(keep);
   const missing = [...PROTECTED, ...alsoDelete].filter((id) => !users.some((u) => u.id === id));
+  const reactivated = WITHDRAWN.filter((id) => alsoDelete.includes(id) && d.profiles.get(id)?.withdrawn === false);
+  if (reactivated.length) throw new Error(`탈퇴 상태가 아닌 계정이 있습니다: ${reactivated.map(short).join(', ')}`);
   const targetIdx = new Set();
   users.forEach((u, i) => { if (!keepSet.has(u.id) && (u.is_test === true || alsoDelete.includes(u.id))) targetIdx.add(i); });
   const targetIds = new Set([...targetIdx].map((i) => users[i].id));
@@ -169,7 +184,11 @@ const sql = postgres(url, { max: 1, prepare: false, connect_timeout: 15, idle_ti
 try {
   const data = await sql.begin('isolation level repeatable read read only', load);
   const report = analyse(data);
-  if (argv.includes('--json')) console.log(JSON.stringify(report, null, 2)); else print(report);
+  if (draft) {
+    const problems = compareDraft(draft, data.draftCounts, report.tables);
+    console.log(problems.length ? `초안과 미리보기가 다릅니다:\n  ${problems.join('\n  ')}` : `초안 대조 통과: 삭제 문 ${draft.deletes.length}개의 조건과 예상 개수가 미리보기와 모두 같습니다(SELECT로만 확인).`);
+    if (problems.length) process.exitCode = 1;
+  } else if (argv.includes('--json')) console.log(JSON.stringify(report, null, 2)); else print(report);
   if (report.accounts.missing.length) process.exitCode = 1;
 } catch (e) {
   console.error(`실패: ${e.code ?? ''} ${e.message}`);
