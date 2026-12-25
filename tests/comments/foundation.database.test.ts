@@ -351,6 +351,8 @@ describe.skipIf(!ready)('comments foundation (0059, disposable DB)', () => {
       await sql.begin(async (tx) => {
         await tx.unsafe('select setseed(0.4242)');
         const [{ c }] = await tx.unsafe("select '독자' || lpad((floor(random() * (10 ^ 4)))::bigint::text, 4, '0') as c");
+        // 고정 seed라 후보가 늘 같다. 쌓인 시험 계정이 이미 쓰고 있으면 비켜 둔다(끝에서 롤백).
+        await tx.unsafe("update public.profiles set reader_nickname = '시험' || left(replace(id::text, '-', ''), 10) where reader_nickname = $1 and id <> $2", [c, users.burst]);
         await tx.unsafe('update public.profiles set reader_nickname = $2 where id = $1', [users.burst, c]);
         await tx.unsafe('select setseed(0.4242)');
         const [{ next }] = await tx.unsafe('select public.next_reader_nickname() as next');
