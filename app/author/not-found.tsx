@@ -1,7 +1,10 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BookOpen } from 'lucide-react';
 import { SiteHeader } from '@/components/layout/site-header';
 import { Button } from '@/components/ui/button';
+
+export const metadata: Metadata = { title: '작가 페이지를 찾을 수 없어요' };
 
 export default function NotFound() {
   return (
