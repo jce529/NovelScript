@@ -7,10 +7,12 @@ export interface UpgradeToWriterInput {
   bio?: string;
 }
 
+export type UpgradeErrorCode = WriteDenialCode | 'pen_name_length' | 'pen_name_taken' | 'already_writer' | 'failed';
+
 export interface UpgradeResult {
   ok: boolean;
   error?: string;
-  code?: WriteDenialCode;
+  code?: UpgradeErrorCode;
 }
 
 /** D-04/D-05: first-time writer conversion. `pen_name_set_at` is not sent: since 0066 the
@@ -27,7 +29,7 @@ export async function upgradeToWriter(
 
   const trimmed = penName.trim();
   if (trimmed.length < 2 || trimmed.length > 20) {
-    return { ok: false, error: '필명은 2자 이상 20자 이하로 입력해주세요.' };
+    return { ok: false, code: 'pen_name_length', error: '필명은 2자 이상 20자 이하로 입력해주세요.' };
   }
 
   const { error, data } = await supabase
@@ -44,13 +46,13 @@ export async function upgradeToWriter(
 
   if (error) {
     if (error.code === '23505') {
-      return { ok: false, error: '이미 사용 중인 필명입니다.' };
+      return { ok: false, code: 'pen_name_taken', error: '이미 사용 중인 필명입니다.' };
     }
-    return { ok: false, error: error.message };
+    return { ok: false, code: 'failed', error: error.message };
   }
 
   if (!data) {
-    return { ok: false, error: '이미 작가로 전환된 계정입니다.' };
+    return { ok: false, code: 'already_writer', error: '이미 작가로 전환된 계정입니다.' };
   }
 
   return { ok: true };
