@@ -1,14 +1,17 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const m = vi.hoisted(() => ({ user: vi.fn(), ranking: vi.fn(), recent: vi.fn() }));
+const m = vi.hoisted(() => ({ user: vi.fn(), ranking: vi.fn(), recent: vi.fn(), popular: vi.fn() }));
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({ auth: { getUser: async () => ({ data: { user: m.user() } }) } }),
 }));
 vi.mock('@/lib/discovery/ranking-list', () => ({ listRankingSnapshot: m.ranking }));
+vi.mock('@/lib/discovery/work-list', async (original) => ({
+  ...(await original<typeof import('@/lib/discovery/work-list')>()), listWorkSeries: m.popular,
+}));
 vi.mock('@/lib/reader/progress', () => ({ listRecentlyRead: m.recent }));
 vi.mock('@/components/layout/site-header', () => ({ SiteHeader: () => React.createElement('header') }));
 
@@ -26,7 +29,17 @@ const result = (count: number) => ({
 const render = async () => renderToStaticMarkup(await HomePage());
 const recentItem = { workId: 'w1', workTitle: '작품1', coverImageUrl: null, chapterId: 'c9', chapterTitle: '제9', chapterOrderIndex: 8, chapterBlinded: false, updatedAt: 'x' };
 
+const popularWork = (i: number) => ({
+  id: `p${i}`, title: `인기작${i}`, coverImageUrl: null, authorName: '작가', genre: '판타지', publishedChapterCount: 3,
+  publishedPriceTiers: [null], firstPaidEpisodeOrder: null, minPaidPriceTier: null,
+});
+
 describe('home structure', () => {
+  beforeEach(() => {
+    m.popular.mockReset();
+    m.popular.mockResolvedValue({ items: [] });
+  });
+
   it('logged-in order: 이어 읽기 / 주간 랭킹 / 루키 쿼터존 / 명예의 전당', async () => {
     m.user.mockReturnValue({ id: 'u1' });
     m.ranking.mockResolvedValue(result(2));
@@ -98,5 +111,41 @@ describe('home structure', () => {
     m.recent.mockResolvedValue([]);
     m.ranking.mockResolvedValue(result(0));
     expect(await render()).toMatch(/href="\/series\/free"[^>]*>작품 둘러보기/);
+  });
+
+  it('순위가 비면 인기 작품을 제 이름과 같은 기준의 더보기로 대신 보여 준다 (A-13)', async () => {
+    m.user.mockReturnValue(null);
+    m.ranking.mockResolvedValue(result(0));
+    m.popular.mockResolvedValue({ items: [popularWork(1), popularWork(2)] });
+    const html = await render();
+    expect(m.popular).toHaveBeenCalledWith(expect.anything(), { kind: 'all', sub: 'popular' });
+    expect(html).toContain('>인기 작품</h2>');
+    expect(html).toContain('aria-label="인기 작품 목록"');
+    expect(html).toContain('조회수·좋아요·다음화 이동률을 종합한 순서예요.');
+    expect(html).toContain('href="/works/p1"');
+    expect(html).toContain('href="/series/free?sub=popular"');
+    expect(html).toContain('href="/series/paid?sub=popular"');
+    expect(html).not.toContain('주간 랭킹');
+    expect(html).not.toContain('href="/ranking"');
+    expect(html).not.toContain('data-slot="rank-badge"');
+    expect(html).not.toContain('아직 집계된 순위가 없어요');
+  });
+
+  it('순위가 있거나 못 읽었으면 인기 작품을 조회하지 않는다', async () => {
+    m.user.mockReturnValue(null);
+    m.ranking.mockResolvedValue(result(1));
+    await render();
+    m.ranking.mockRejectedValue(new Error('db down'));
+    await render();
+    expect(m.popular).not.toHaveBeenCalled();
+  });
+
+  it('인기 작품도 못 읽으면 순위 없음 안내를 보여 준다', async () => {
+    m.user.mockReturnValue(null);
+    m.ranking.mockResolvedValue(result(0));
+    m.popular.mockRejectedValue(new Error('db down'));
+    const html = await render();
+    expect(html).toContain('>주간 랭킹</h2>');
+    expect(html).toContain('아직 집계된 순위가 없어요');
   });
 });
