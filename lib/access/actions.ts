@@ -36,7 +36,7 @@ export interface ChapterAccessState {
   blindReason: string | null;
 }
 
-export const BLINDED_CONTENT_MESSAGE = '검토 중인 콘텐츠입니다';
+export const BLINDED_CONTENT_MESSAGE = '검토 중인 콘텐츠예요';
 export const UNAVAILABLE_CONTENT_MESSAGE = '지금은 볼 수 없는 회차예요.';
 
 const UNAVAILABLE: ChapterAccessState = { state: 'unavailable', entitled: false, blindScope: null, blindReason: null };

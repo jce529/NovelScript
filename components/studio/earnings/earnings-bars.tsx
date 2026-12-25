@@ -48,7 +48,7 @@ export function EarningsBars({ days }: { days: readonly EarningsBarDay[] }) {
       </p>
       <div
         role="group"
-        aria-label="일별 크레딧, 막대를 선택하면 그날의 상세가 아래에 표시됩니다"
+        aria-label="일별 크레딧, 막대를 선택하면 그날의 상세가 아래에 표시돼요"
         className="flex h-40 items-end gap-1 md:h-[200px]"
       >
         {days.map((d, i) => {

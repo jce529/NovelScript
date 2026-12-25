@@ -12,7 +12,7 @@ export default async function CompleteEmailPage({
     <main className="flex flex-1 flex-col items-center justify-center gap-4 py-12">
       <h1 className="text-xl font-semibold">이메일을 입력해주세요</h1>
       <p className="text-gray-500 max-w-sm text-center">
-        카카오 계정에서 이메일 정보를 받아오지 못했습니다. 서비스 이용을 위해 이메일을 등록해주세요.
+        카카오 계정에서 이메일 정보를 받아오지 못했어요. 서비스를 이용하려면 이메일을 등록해 주세요.
       </p>
       {errorCopy && <p role="alert" className="text-red-600">{errorCopy}</p>}
       <form action={submitEmail} className="flex flex-col gap-2">

@@ -197,7 +197,7 @@ export function UploadFilesDialog({ workId, open, onOpenChange, attachedCount = 
           </div>
           <p className="text-xs text-muted-foreground">
             {mode === 'auto'
-              ? 'AI(Jev)가 문서를 어느 폴더에 둘지 트리로 제안해요. 마음에 안 들면 끌어서 옮기고, 승인하면 그대로 저장돼요. 승인 전에는 아무것도 저장되지 않아요.'
+              ? 'AI가 문서를 어느 폴더에 둘지 트리로 제안해요. 마음에 안 들면 끌어서 옮기고, 승인하면 그대로 저장돼요. 승인 전에는 아무것도 저장되지 않아요.'
               : mode === 'import'
                 ? `로컬에서 작업한 .md/.txt 파일을 한 번에 최대 ${MAX_IMPORT_FILES}개까지 설정 문서로 옮겨요. 파일 이름이 문서 이름이 돼요.`
                 : `파일 내용을 이번 대화의 참고 자료로만 AI에게 전달해요. 저장되지 않고, 최대 ${MAX_ATTACHMENTS}개까지 첨부할 수 있어요.`}

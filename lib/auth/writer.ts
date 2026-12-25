@@ -47,7 +47,7 @@ export async function upgradeToWriter(
 
   if (error) {
     if (error.code === '23505') {
-      return { ok: false, code: 'pen_name_taken', error: '이미 사용 중인 필명입니다.' };
+      return { ok: false, code: 'pen_name_taken', error: '이미 사용 중인 필명이에요.' };
     }
     if (error.message.includes('pen_name_invalid_length')) {
       return { ok: false, code: 'pen_name_length', error: '필명은 2자 이상 20자 이하로 입력해주세요.' };
@@ -56,7 +56,7 @@ export async function upgradeToWriter(
   }
 
   if (!data) {
-    return { ok: false, code: 'already_writer', error: '이미 작가로 전환된 계정입니다.' };
+    return { ok: false, code: 'already_writer', error: '이미 작가로 전환된 계정이에요.' };
   }
 
   return { ok: true };

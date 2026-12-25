@@ -13,7 +13,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export const PROFILE_COPY = {
   penNameHelp: '2~20자예요. 작가 페이지와 작품 상세에 표시돼요. 독자 닉네임과는 따로 쓰여요.',
   penNameLength: '2~20자로 입력해 주세요.',
-  penNameDuplicate: '이미 사용 중인 필명입니다.',
+  penNameDuplicate: '이미 사용 중인 필명이에요.',
   bioTooLong: `소개는 ${BIO_MAX}자까지 쓸 수 있어요.`,
   saveSuccess: '프로필을 저장했어요.',
   saveFailure: '저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.',
