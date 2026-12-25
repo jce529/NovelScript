@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { FlatKbNode } from './tree';
 import { buildSeedContent, readCanonicalSeed, type KbCategory } from './templates';
 import { checkWriteAccess, writeDenial, type WriteDenialCode } from '../auth/write-access';
+import { dbFailure } from '../errors/db-failure';
 import { FOLDER_COPY } from './folder-copy';
 import type { SaveBase } from '../studio/editor-session';
 import { matchesBase, saveConflict } from '../studio/save-conflict';
@@ -60,10 +61,26 @@ export const FRIENDLY_TEMPLATE_NAME_RESERVED = '기본 템플릿 이름은 사�
 const FRIENDLY_NOT_FOUND = '문서를 찾을 수 없어요.';
 const FRIENDLY_UNAVAILABLE = '지금은 이 작업을 처리할 수 없어요. 잠시 후 다시 시도해주세요.';
 
+const CREATE_FAILED = '만들지 못했어요. 잠시 후 다시 시도해 주세요.';
+const RENAME_FAILED = '이름을 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.';
+const DELETE_FAILED = '삭제하지 못했어요. 잠시 후 다시 시도해 주세요.';
+const SAVE_FAILED = '저장하지 못했어요. 잠시 후 다시 시도해 주세요.';
+const CHAPTER_FOLDER_NO_FILES = '회차 폴더 안에는 설정 문서를 넣을 수 없어요.';
+const BRANCH_CONFIRMED = '확정한 가지의 설정은 바꿀 수 없어요.';
+const BRANCH_INHERITED = '이어받은 설정은 고치거나 지울 수 없어요. 새 설정만 더해 주세요.';
+
 type DbError = { code?: string; message?: string } | null;
 const dbMessageIncludes = (error: DbError, marker: string) => Boolean(error?.message?.includes(marker));
 const isLockedGuardError = (error: DbError) =>
   dbMessageIncludes(error, 'locked_template_immutable') || dbMessageIncludes(error, 'locked_node_immutable');
+
+/** A-15: failures no caller handled itself. DB guard names get their own copy; the raw text is only logged. */
+function kbFailure(scope: string, error: DbError, fallback: string): NodeMutationResult {
+  if (dbMessageIncludes(error, 'chapter_folder_no_kb_files')) return { ok: false, error: CHAPTER_FOLDER_NO_FILES };
+  if (dbMessageIncludes(error, 'world_branch_confirmed_immutable')) return { ok: false, error: BRANCH_CONFIRMED };
+  if (dbMessageIncludes(error, 'world_branch_inherited_immutable')) return { ok: false, error: BRANCH_INHERITED };
+  return dbFailure(scope, error, fallback);
+}
 
 type MutationSource = { id: string; category: string; node_type: string; is_locked: boolean };
 const isTemplateFile = (node: { category: string; node_type: string }) =>
@@ -405,7 +422,7 @@ export async function createNode(
       if (friendly) return { ok: false, error: friendly };
     }
     if (error.code === '23505') return { ok: false, error: FRIENDLY_NAME_COLLISION };
-    return { ok: false, error: error.message };
+    return kbFailure('kb/create', error, CREATE_FAILED);
   }
   return { ok: true, nodeId: data.id };
 }
@@ -467,7 +484,7 @@ export async function createFolder(
 
   if (error) {
     if (error.code === '23505') return { ok: false, error: FRIENDLY_NAME_COLLISION };
-    return { ok: false, error: error.message };
+    return kbFailure('kb/create-folder', error, CREATE_FAILED);
   }
   return { ok: true, nodeId: data.id };
 }
@@ -513,7 +530,7 @@ export async function moveTemplateFile(
   if (error) {
     if (isLockedGuardError(error)) return { ok: false, error: FRIENDLY_LOCKED_TEMPLATE };
     if (error.code === '23505') return { ok: false, error: FRIENDLY_TEMPLATE_NAME_COLLISION };
-    return { ok: false, error: error.message };
+    return kbFailure('kb/move-template', error, MOVE_COPY.failed);
   }
   if (!data) return { ok: false, error: '이동할 템플릿 파일을 찾을 수 없어요.' };
   return { ok: true, nodeId: data.id };
@@ -575,7 +592,7 @@ export async function moveKbNode(
     if (isLockedGuardError(error)) return { ok: false, error: MOVE_COPY.locked };
     if (dbMessageIncludes(error, 'world_branch_confirmed_immutable')) return { ok: false, error: MOVE_COPY.branch_confirmed };
     if (dbMessageIncludes(error, 'world_branch_inherited_immutable')) return { ok: false, error: MOVE_COPY.branch_inherited };
-    return { ok: false, error: MOVE_COPY.failed };
+    return kbFailure('kb/move', error, MOVE_COPY.failed);
   }
   if (!data) return { ok: false, error: FRIENDLY_NOT_FOUND };
   return { ok: true, nodeId: data.id };
@@ -637,7 +654,9 @@ export async function copyTemplateFile(
     .select('id')
     .single();
   if (error) {
-    return { ok: false, error: templateNameError(error) ?? '템플릿 사본을 만들지 못했어요. 잠시 후 다시 시도해주세요.' };
+    const friendly = templateNameError(error);
+    if (friendly) return { ok: false, error: friendly };
+    return kbFailure('kb/copy-template', error, '템플릿 사본을 만들지 못했어요. 잠시 후 다시 시도해주세요.');
   }
   return { ok: true, nodeId: data.id };
 }
@@ -667,7 +686,7 @@ export async function renameNode(
       if (friendly) return { ok: false, error: friendly };
     }
     if (error.code === '23505') return { ok: false, error: FRIENDLY_NAME_COLLISION };
-    return { ok: false, error: error.message };
+    return kbFailure('kb/rename', error, RENAME_FAILED);
   }
   if (!data) return { ok: false, error: FRIENDLY_NOT_FOUND };
   return { ok: true, nodeId: data.id };
@@ -697,7 +716,7 @@ export async function deleteNode(
     if (isLockedGuardError(error)) {
       return { ok: false, error: isTemplateFile(read.source) ? FRIENDLY_LOCKED_TEMPLATE : FRIENDLY_LOCKED };
     }
-    return { ok: false, error: error.message };
+    return kbFailure('kb/delete', error, DELETE_FAILED);
   }
   if (!data) return { ok: false, error: FRIENDLY_NOT_FOUND };
   return { ok: true, nodeId: data };
@@ -740,7 +759,8 @@ export async function saveNodeContent(
   const { error, data } = await update.select('id').maybeSingle();
 
   // A concurrent lock (or a stale client) still hits the DB guard; same copy guidance.
-  if (error) return { ok: false, error: isLockedGuardError(error) ? FRIENDLY_LOCKED_TEMPLATE : error.message };
+  if (isLockedGuardError(error)) return { ok: false, error: FRIENDLY_LOCKED_TEMPLATE };
+  if (error) return kbFailure('kb/save', error, SAVE_FAILED);
   if (!data) {
     if (base === undefined) return { ok: false, error: FRIENDLY_NOT_FOUND };
     // Changed (or removed) between the check and the write.

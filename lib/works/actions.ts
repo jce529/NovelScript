@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { seedTemplateFiles } from '@/lib/kb/templates';
 import { GENRES } from '@/lib/works/genres';
+import { dbFailure } from '@/lib/errors/db-failure';
 import { checkWriteAccess, writeDenial, type WriteDenialCode } from '@/lib/auth/write-access';
 
 export { GENRES };
@@ -44,7 +45,7 @@ export async function createWork(
     p_genre: genre ?? null,
   });
   if (error || !workId) {
-    return { ok: false, error: error?.message ?? '작품을 만들지 못했어요.' };
+    return dbFailure('works/create', error, '작품을 만들지 못했어요. 잠시 후 다시 시도해 주세요.');
   }
 
   const { data: templateFolder } = await supabase

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { dbFailure } from '../errors/db-failure';
 import { checkWriteAccess, writeDenial, type WriteDenialCode } from '../auth/write-access';
 
 /** D-16: fixed set, must match the reports.reason_category check constraint in
@@ -50,6 +51,8 @@ export async function submitReport(
     })
     .select('id')
     .single();
-  if (error) return { ok: false, error: error.message };
+  // 23503: the work or chapter row is gone.
+  if (error?.code === '23503') return { ok: false, error: '신고할 작품이나 회차를 찾을 수 없어요.' };
+  if (error) return dbFailure('reports/create', error, '신고를 접수하지 못했어요. 잠시 후 다시 시도해 주세요.');
   return { ok: true, reportId: data.id };
 }
