@@ -167,6 +167,7 @@ function WorkNotifyRow({ item, nowMs }: { item: LibraryWorkSubscriptionItem; now
       title={item.title}
       href={`/works/${item.workId}`}
       coverImageUrl={item.coverImageUrl}
+      genre={item.genre}
       badges={
         item.completed ? (
           <Badge variant="outline" className="text-[11px]">

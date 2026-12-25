@@ -29,6 +29,7 @@ export interface LibraryOwnedItem {
   workId: string;
   title: string;
   coverImageUrl: string | null;
+  genre?: string | null;
   /** 작품 단위 대표 상태(owned > rented > expired). */
   state: EntitlementState;
   /** 현재 소장(owned) 회차 수. 대여·만료·취소는 섞지 않는다. */
@@ -58,7 +59,7 @@ interface EntRow {
   revoked_at: string | null;
   created_at: string;
 }
-interface WorkRow { id: string; title: string; cover_image_url: string | null }
+interface WorkRow { id: string; title: string; cover_image_url: string | null; genre?: string | null }
 interface ChapterRow { id: string; work_id: string; order_index: number }
 
 const RANK: Record<EntitlementState, number> = { none: 0, expired: 1, rented: 2, owned: 3 };
@@ -81,7 +82,7 @@ export async function listLibraryOwned(
   const workIds = [...new Set(ents.map((e) => e.work_id))];
 
   const [worksRes, chaptersRes, progressRes, retained] = await Promise.all([
-    supabase.from('works').select('id, title, cover_image_url')
+    supabase.from('works').select('id, title, cover_image_url, genre')
       .in('id', workIds).eq('admin_blinded', false).is('deleted_at', null),
     supabase.from('chapters').select('id, work_id, order_index')
       .in('work_id', workIds).eq('is_published', true).eq('admin_blinded', false).is('deleted_at', null),
@@ -149,6 +150,7 @@ export async function listLibraryOwned(
       workId,
       title: work.title,
       coverImageUrl: work.cover_image_url ?? null,
+      genre: work.genre ?? null,
       state,
       ownedChapterCount: ownedIds.size,
       publicChapterCount: chapters.filter((c) => !hiddenIds.has(c.id)).length,

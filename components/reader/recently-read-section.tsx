@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { RecentlyReadItem } from '@/lib/reader/progress';
+import { WorkCover } from '@/components/works/work-cover';
 import { HorizontalSlider } from '@/components/reader/horizontal-slider';
 
 /** D-15(b). Renders null entirely when logged out — no guest reading history exists
@@ -26,12 +27,7 @@ export function RecentlyReadSection({ loggedIn, items }: { loggedIn: boolean; it
               href={item.chapterBlinded ? `/works/${item.workId}` : `/works/${item.workId}/chapters/${item.chapterId}`}
               className="flex w-32 shrink-0 snap-start flex-col gap-1"
             >
-              <div className="aspect-[3/4] w-full overflow-hidden rounded-md bg-muted">
-                {item.coverImageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={item.coverImageUrl} alt={item.workTitle} loading="lazy" className="h-full w-full object-cover" />
-                ) : null}
-              </div>
+              <WorkCover title={item.workTitle} coverImageUrl={item.coverImageUrl} genre={item.genre} alt={item.workTitle} />
               <span className="line-clamp-1 text-sm">{item.workTitle}</span>
               <span className="text-xs text-muted-foreground">
                 {item.chapterBlinded ? '이용할 수 없는 회차예요' : `${item.chapterOrderIndex + 1}화 읽는 중`}

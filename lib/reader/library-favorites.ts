@@ -19,6 +19,7 @@ export interface LibraryFavoriteItem {
   workId: string;
   title: string;
   coverImageUrl: string | null;
+  genre?: string | null;
   addedAt: string;
   /** 독자에게 보이는(공개·블라인드 아님) 회차 수. */
   publicChapterCount: number;
@@ -39,7 +40,7 @@ export interface LibraryFavoritesPage {
 }
 
 interface BookmarkRow { work_id: string; created_at: string }
-interface WorkRow { id: string; title: string; cover_image_url: string | null }
+interface WorkRow { id: string; title: string; cover_image_url: string | null; genre?: string | null }
 interface ChapterRow { id: string; work_id: string; order_index: number; published_at: string | null }
 interface ProgressRow { work_id: string; chapter_id: string }
 
@@ -62,7 +63,7 @@ export async function listLibraryFavorites(
   const workIds = bookmarks.map((b) => b.work_id);
 
   const [worksRes, chaptersRes, progressRes] = await Promise.all([
-    supabase.from('works').select('id, title, cover_image_url')
+    supabase.from('works').select('id, title, cover_image_url, genre')
       .in('id', workIds).eq('admin_blinded', false).is('deleted_at', null),
     supabase.from('chapters').select('id, work_id, order_index, published_at')
       .in('work_id', workIds).eq('is_published', true).eq('admin_blinded', false).is('deleted_at', null),
@@ -112,6 +113,7 @@ export async function listLibraryFavorites(
       workId: work.id,
       title: work.title,
       coverImageUrl: work.cover_image_url ?? null,
+      genre: work.genre ?? null,
       addedAt: b.created_at,
       publicChapterCount: chapters.length,
       lastPublishedAt,

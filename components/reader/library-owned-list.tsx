@@ -138,6 +138,7 @@ export function LibraryOwnedList({ items, total, own, loadMoreHref }: LibraryOwn
                 title={item.title}
                 href={`/works/${item.workId}`}
                 coverImageUrl={item.coverImageUrl}
+                genre={item.genre}
                 badges={
                   item.ownedChapterCount > 0 ? (
                     <Badge variant="outline" className="text-[11px]" data-slot="owned-badge">

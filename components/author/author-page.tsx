@@ -4,10 +4,12 @@ import { useEffect, useOptimistic, useRef, useState, useTransition, type Keyboar
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
+import { WorkCover } from '@/components/works/work-cover';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AuthorSubscribeButton, authorSubscriptionState } from './author-subscribe-button';
+import { ageRatingShortLabel } from '@/lib/works/age-rating';
 import { authorStatusLabel, normalizeAuthorWorksQuery } from '@/lib/author/queries';
 import { loadAuthorWorksAction } from '@/app/author/[authorId]/actions';
 import type { AuthorProfile, AuthorStats, AuthorWork, AuthorWorkPage } from '@/lib/author/types';
@@ -72,11 +74,11 @@ function workDate(value: string): string {
     .format(new Date(value)).replace(/\. /g, '.').replace(/\.$/, '');
 }
 
-// SeriesCard cannot supply this page's link name, cover alt or title-derived fallback.
+// SeriesCard cannot supply this page's link name and status chips.
 // Keep the author card here rather than changing the shared Phase 21 card contract.
-function AuthorWorkCard({ work, linkRef }: { work: AuthorWork; linkRef: (node: HTMLAnchorElement | null) => void }) {
+function AuthorWorkCard({ work, authorName, linkRef }: { work: AuthorWork; authorName: string; linkRef: (node: HTMLAnchorElement | null) => void }) {
   const status = authorStatusLabel(work.serialStatus);
-  const hue = Array.from(work.title).reduce((sum, letter) => sum + letter.codePointAt(0)!, 0) % 360;
+  const ageRating = ageRatingShortLabel(work.ageRating);
   const continuation = work.chapterCount > 1 && work.totalViews > 0 ? Math.round(work.ctr * 100) : null;
   // No completion-rate field exists in the public DTO: omit that chip until it is measured.
   return (
@@ -84,15 +86,7 @@ function AuthorWorkCard({ work, linkRef }: { work: AuthorWork; linkRef: (node: H
       <Link ref={linkRef} href={`/works/${work.id}`} aria-label={`${work.title}, ${status}, ${number(work.chapterCount)}화`}
         className={`flex min-h-11 h-full min-w-0 flex-col gap-2 rounded-lg border bg-card p-2 ${FOCUS}`}>
         <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-muted">
-          {work.coverImageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={work.coverImageUrl} alt={`${work.title} 표지`} loading="lazy" className="h-full w-full object-cover" />
-          ) : (
-            <div aria-hidden className="flex h-full items-center justify-center p-4 text-center text-sm font-semibold text-white"
-              style={{ background: `linear-gradient(145deg, hsl(${hue} 24% 34%), hsl(${(hue + 40) % 360} 24% 20%))` }}>
-              <span className="line-clamp-4">{work.title}</span>
-            </div>
-          )}
+          <WorkCover title={work.title} coverImageUrl={work.coverImageUrl} genre={work.genre} authorName={authorName} topBadge className="rounded-lg" />
           <div className="absolute inset-x-2 top-2 flex flex-wrap justify-between gap-2">
             <span className="rounded-full bg-black/80 px-2 py-1 text-xs text-white">{status}</span>
             {continuation !== null && <span className="rounded-full bg-black/80 px-2 py-1 text-xs text-white">연독률 {continuation}%</span>}
@@ -102,6 +96,7 @@ function AuthorWorkCard({ work, linkRef }: { work: AuthorWork; linkRef: (node: H
         <div className="flex flex-wrap gap-2 text-xs">
           {work.genre && <Badge variant="secondary" className="max-w-full whitespace-normal text-xs font-normal">{work.genre}</Badge>}
           <Badge variant="secondary" className="text-xs font-normal">{number(work.chapterCount)}화</Badge>
+          {ageRating && <Badge variant="secondary" className="text-xs font-normal">{ageRating}</Badge>}
         </div>
         <p className="text-xs leading-normal text-muted-foreground">
           {workDate(work.createdAt)} 연재 시작 · {work.serialStatus === 'completed' ? '완결'
@@ -112,8 +107,8 @@ function AuthorWorkCard({ work, linkRef }: { work: AuthorWork; linkRef: (node: H
   );
 }
 
-function AuthorWorkGrid({ authorId, initialPage, status, sort, reset, navigating }: {
-  authorId: string; initialPage: AuthorWorkPage; status: string; sort: string; reset: () => void; navigating: boolean;
+function AuthorWorkGrid({ authorId, authorName, initialPage, status, sort, reset, navigating }: {
+  authorId: string; authorName: string; initialPage: AuthorWorkPage; status: string; sort: string; reset: () => void; navigating: boolean;
 }) {
   const [page, setPage] = useState(initialPage);
   const [error, setError] = useState(false);
@@ -154,7 +149,7 @@ function AuthorWorkGrid({ authorId, initialPage, status, sort, reset, navigating
       </p>
       {page.items.length ? (
         <ul className="grid grid-cols-2 gap-4 sm:grid-cols-[repeat(auto-fill,minmax(200px,1fr))]">
-          {page.items.map((work) => <AuthorWorkCard key={work.id} work={work} linkRef={(node) => {
+          {page.items.map((work) => <AuthorWorkCard key={work.id} work={work} authorName={authorName} linkRef={(node) => {
             if (node) links.current.set(work.id, node); else links.current.delete(work.id);
           }} />)}
         </ul>
@@ -243,7 +238,7 @@ export function AuthorPage({ profile, stats, page, loggedIn, isSelf, notify, que
         </div>
       </div>
       <div aria-busy={navigating}>
-        <AuthorWorkGrid key={`${profile.authorId}:${query.status}:${query.sort}`} authorId={profile.authorId}
+        <AuthorWorkGrid key={`${profile.authorId}:${query.status}:${query.sort}`} authorId={profile.authorId} authorName={profile.penName}
           status={query.status} sort={query.sort} initialPage={page} navigating={navigating} reset={() => change({ status: 'all' })} />
       </div>
       <p className="text-xs text-muted-foreground">공개된 작품만 보여드려요. 숨김 처리되거나 아직 회차가 공개되지 않은 작품은 나타나지 않아요.</p>

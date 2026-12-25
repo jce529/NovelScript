@@ -166,6 +166,7 @@ export function RankingPage({ params, result, loadError = false, now }: RankingP
                   coverImageUrl: item.coverImageUrl,
                   authorName: item.authorName,
                   genre: item.genre,
+                  ageRating: item.ageRating,
                   publishedChapterCount: item.publishedChapterCount,
                 }}
                 overlay={<RankBadge rank={index + 1} />}

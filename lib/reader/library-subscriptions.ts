@@ -9,6 +9,7 @@ export interface LibraryWorkSubscriptionItem {
   workId: string;
   title: string;
   coverImageUrl: string | null;
+  genre?: string | null;
   /** work_subscriptions.notify. 작품 상세 버튼과 같은 값. */
   notify: boolean;
   completed: boolean;
@@ -43,7 +44,7 @@ export interface LibrarySubscriptions {
 }
 
 interface SubRow { work_id: string; notify: boolean; created_at: string }
-interface WorkRow { id: string; title: string; cover_image_url: string | null; serial_status: string | null }
+interface WorkRow { id: string; title: string; cover_image_url: string | null; genre?: string | null; serial_status: string | null }
 interface ChapterRow { work_id: string; published_at: string | null }
 
 function ts(value: string | null): number {
@@ -113,7 +114,7 @@ async function listWorkSubscriptions(supabase: SupabaseClient, userId: string): 
   const workIds = subs.map((s) => s.work_id);
 
   const [worksRes, chaptersRes] = await Promise.all([
-    supabase.from('works').select('id, title, cover_image_url, serial_status')
+    supabase.from('works').select('id, title, cover_image_url, genre, serial_status')
       .in('id', workIds).eq('admin_blinded', false).is('deleted_at', null),
     supabase.from('chapters').select('work_id, published_at')
       .in('work_id', workIds).eq('is_published', true).eq('admin_blinded', false).is('deleted_at', null),
@@ -138,6 +139,7 @@ async function listWorkSubscriptions(supabase: SupabaseClient, userId: string): 
       workId: work.id,
       title: work.title,
       coverImageUrl: work.cover_image_url ?? null,
+      genre: work.genre ?? null,
       notify: s.notify === true,
       completed: work.serial_status === 'completed',
       publicChapterCount: st?.count ?? 0,

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { BookOpen, Bell, Heart, Lock, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { WorkCover } from '@/components/works/work-cover';
 import { cn } from '@/lib/utils';
 import { BUTTON_ROW } from '@/components/ui/button-row';
 
@@ -54,6 +55,7 @@ export interface LibraryRowProps {
   /** 제목·표지가 가는 작품 상세 경로. 제목 Link 하나가 행 전체 히트 영역을 대표해 탭 정지가 1개다. */
   href: string;
   coverImageUrl: string | null;
+  genre?: string | null;
   /** 제목 오른쪽 인라인 배지. */
   badges?: ReactNode;
   meta?: ReactNode;
@@ -71,6 +73,7 @@ export function LibraryRow({
   title,
   href,
   coverImageUrl,
+  genre,
   badges,
   meta,
   note,
@@ -89,16 +92,7 @@ export function LibraryRow({
       )}
     >
       <div className="order-1 flex min-w-0 flex-1 gap-4">
-        <div className="aspect-[3/4] w-16 shrink-0 overflow-hidden rounded-lg bg-muted">
-          {coverImageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={coverImageUrl} alt={`${title} 표지`} loading="lazy" className="h-full w-full object-cover" />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center text-[11px] leading-[1.5] font-normal text-muted-foreground">
-              표지 없음
-            </div>
-          )}
-        </div>
+        <WorkCover title={title} coverImageUrl={coverImageUrl} genre={genre} className="w-16 shrink-0 rounded-lg" />
         <div className="flex min-w-0 flex-1 flex-col justify-center gap-1">
           <div className="flex min-w-0 items-center gap-2">
             <h3 className="min-w-0 text-sm leading-[1.2] font-semibold text-foreground">

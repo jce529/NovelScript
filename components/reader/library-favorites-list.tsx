@@ -127,6 +127,7 @@ export function LibraryFavoritesList({ items, total, loadMoreHref, nowMs }: Libr
                 title={item.title}
                 href={`/works/${item.workId}`}
                 coverImageUrl={item.coverImageUrl}
+                genre={item.genre}
                 badges={
                   item.newChapter ? (
                     <Badge className="text-[11px]" data-slot="new-chapter-badge">

@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { withAgeRatings } from '@/lib/works/age-rating-lookup';
 
 /** Recommended chips shown in the search panel (UI-SPEC 2). Single source of truth. */
 export const SUGGEST_SLOTS = 5;
@@ -11,6 +12,7 @@ export const WORK_POPULARITY_WEIGHTS = { views: 0.4, likes: 0.3, ctr: 0.3 } as c
 
 export interface SearchWork {
   id: string; title: string; synopsis: string | null; coverImageUrl: string | null; genre: string | null;
+  ageRating?: string | null;
   serialStatus: string; authorId: string; penName: string; tags: string[];
   createdAt: string; latestPublishedAt: string | null; chapterCount: number;
   totalViews: number; likeCount: number; ctr: number; popularityScore: number;
@@ -80,7 +82,7 @@ export async function searchWorks(
     p_query: query, p_offset: opts.offset ?? 0, p_limit: opts.limit ?? WORKS_PAGE_SIZE,
   });
   const works = mapAll(data, mapWork);
-  return works ? { ok: true, works } : FAIL;
+  return works ? { ok: true, works: await withAgeRatings(supabase, works) } : FAIL;
 }
 
 export async function listWorksByTag(
@@ -90,7 +92,7 @@ export async function listWorksByTag(
     p_tag: tag, p_offset: opts.offset ?? 0, p_limit: opts.limit ?? WORKS_PAGE_SIZE,
   });
   const works = mapAll(data, mapWork);
-  return works ? { ok: true, works } : FAIL;
+  return works ? { ok: true, works: await withAgeRatings(supabase, works) } : FAIL;
 }
 
 export async function searchTags(

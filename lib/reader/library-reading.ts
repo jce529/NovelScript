@@ -8,6 +8,7 @@ export interface LibraryReadingItem {
   workId: string;
   title: string;
   coverImageUrl: string | null;
+  genre?: string | null;
   chapterId: string;
   /** 마지막으로 읽은 회차 순번(order_index + 1). 재번호화하지 않는다.
    * RLS로 순번을 알 수 없으면 null(unavailable=true) — UI는 번호를 표시하지 않는다. */
@@ -36,7 +37,7 @@ interface ProgressRow {
   work_id: string;
   chapter_id: string;
   updated_at: string;
-  works: { title: string; cover_image_url: string | null } | null;
+  works: { title: string; cover_image_url: string | null; genre?: string | null } | null;
 }
 interface ChapterRow { id: string; work_id: string; order_index: number }
 
@@ -49,7 +50,7 @@ export async function listLibraryReading(
 
   const { data, error, count } = await supabase
     .from('reading_progress')
-    .select('work_id, chapter_id, updated_at, works!inner(title, cover_image_url, admin_blinded, deleted_at)', { count: 'exact' })
+    .select('work_id, chapter_id, updated_at, works!inner(title, cover_image_url, genre, admin_blinded, deleted_at)', { count: 'exact' })
     .eq('user_id', userId)
     .is('hidden_at', null)
     .eq('works.admin_blinded', false)
@@ -112,6 +113,7 @@ export async function listLibraryReading(
       workId: row.work_id,
       title: row.works?.title ?? '',
       coverImageUrl: row.works?.cover_image_url ?? null,
+      genre: row.works?.genre ?? null,
       chapterId: row.chapter_id,
       chapterNumber,
       totalChapters: readable ? totalChapters : null,
