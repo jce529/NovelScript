@@ -109,12 +109,11 @@ describe('recent payments', () => {
     expect(html).toContain('다시 시도');
   });
 
-  it('34 button is truly disabled with 준비 중, even when 31 links are off', () => {
+  it('누를 수 없는 구독 버튼 없이 환불 안내만 보여 준다 (A-19)', () => {
     const html = render({ routes: OFF });
-    expect(html).toMatch(/<button[^>]*disabled[^>]*>구독 · 결제 내역 보기/);
-    expect(html).toContain('준비 중');
+    expect(html).not.toContain('구독 · 결제 내역 보기');
+    expect(html).not.toContain('준비 중');
     expect(html).toContain('환불 안내');
-    expect(html).not.toContain('환불 요청은 준비 중');
   });
 
   it('shows the cancel, the pending request, the rejection note and the request button per order', () => {

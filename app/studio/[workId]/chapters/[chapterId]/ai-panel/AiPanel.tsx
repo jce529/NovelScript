@@ -555,7 +555,7 @@ export function AiPanel({ workId, chapterId, nodeId, content, defaultGenre, defa
       <div className="flex flex-col gap-2">
         <span className="text-xs text-muted-foreground">멘션된 문서</span>
         {mentionedNodes.length === 0 ? (
-          <p className="text-xs text-muted-foreground">@ 를 입력해 KB 문서를 멘션해보세요.</p>
+          <p className="text-xs text-muted-foreground">@를 입력해 설정집 문서를 멘션해 보세요.</p>
         ) : (
           <div className="flex flex-wrap gap-1">
             {mentionedNodes.map((node) => (

@@ -164,7 +164,7 @@ export function ReaderHeaderFrame({
                   <button
                     type="button"
                     disabled
-                    title="충전은 준비 중입니다"
+                    title="충전은 준비 중이에요"
                     className="min-h-11 rounded-md px-2 text-xs text-muted-foreground disabled:opacity-60"
                   >
                     충전 (준비 중)

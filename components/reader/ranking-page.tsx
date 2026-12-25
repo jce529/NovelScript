@@ -52,7 +52,7 @@ export const RANKING_PAGE_COPY: Readonly<
 > = {
   weekly: { title: '주간 랭킹', description: RANKING_UPDATE_NOTICE },
   rookie: {
-    title: '루키 쿼터존',
+    title: '신작 랭킹',
     description: `${ROOKIE_MIN_CHAPTERS}화 또는 ${rookieChars} 이상 연재하고 시작한 지 ${ROOKIE_MAX_AGE_DAYS}일 이내인 신작만 모았어요. 같은 기준으로 매주 월요일 갱신돼요.`,
   },
   hall: { title: HALL_OF_FAME_COPY.title, description: HALL_OF_FAME_COPY.description },

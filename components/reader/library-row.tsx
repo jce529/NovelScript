@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { BookOpen, Bell, Heart, Lock, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { BUTTON_ROW } from '@/components/ui/button-row';
 
 /** 내서재 공통 행·빈 상태·오류·더보기 조각(22-05, UI-SPEC 3·4·5절). */
 
@@ -157,7 +158,7 @@ export function LibraryEmptyState({ icon, title, description, primary, secondary
         <p className="text-lg leading-[1.2] font-semibold text-foreground">{title}</p>
         <p className="text-sm leading-[1.5] font-normal text-muted-foreground">{description}</p>
       </div>
-      <div className="flex flex-wrap items-center justify-center gap-2">
+      <div className={BUTTON_ROW}>
         <Button
           className="min-h-11 px-4 text-sm font-semibold"
           nativeButton={false}

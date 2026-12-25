@@ -132,6 +132,32 @@
   html {
     @apply font-sans;
   }
+  /*
+   * 한국어는 단어 단위로 줄을 바꾼다. anywhere: 띄어쓰기 없는 긴 제목·주소는 칸을 밀어내지 않고 중간에서 끊는다.
+   * 숫자와 표는 칸이 좁아져도 숫자 중간이 끊기지 않게 최소 너비를 지킨다.
+   */
+  body {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  :where(table, .tabular-nums) {
+    overflow-wrap: break-word;
+  }
+  :where(h1, h2, h3, h4, h5, h6, p) {
+    text-wrap: pretty;
+  }
+  /* 작가가 쓴 글(읽기 화면 본문, 집필 입력창)은 줄 모양이 달라지지 않게 기본 줄바꿈을 유지한다. */
+  textarea,
+  /* 멘션 목록 위치를 재는 textarea-caret의 숨은 상자. 입력창과 줄 모양이 같아야 한다. */
+  #input-textarea-caret-position-mirror-div,
+  [data-viewer-body] {
+    word-break: normal;
+    overflow-wrap: break-word;
+  }
+  /* 본문은 글자만 바로 들어가므로, 이 안의 제목·문장은 잠김·검토 중 같은 안내다. */
+  [data-viewer-body] :where(h1, h2, h3, h4, h5, h6, p) {
+    word-break: keep-all;
+  }
   /* Pinned pager (components/layout/pinned-pager.ts): keep focused rows above the bar. */
   html:has([data-pinned-pager]) {
     scroll-padding-bottom: 7rem;

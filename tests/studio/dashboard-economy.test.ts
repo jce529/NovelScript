@@ -106,10 +106,10 @@ describe('DashboardEconomy', () => {
     expect(html).toContain('외부 API 키(BYOK) 등록·관리');
   });
 
-  it('keeps cash exchange disabled with the guidance copy', () => {
+  it('has no cash exchange button, only the guidance copy (A-19)', () => {
     const html = render({ balance: 1, authorCreditThisPeriod: 1 });
-    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>현금 환전 \(준비 중\)/);
-    expect(html).toContain('현금 환전은 현재 범위 밖이에요. 유료 회차 수익은 아래 크레딧으로 쌓여요.');
+    expect(html).not.toMatch(/<button[^>]*>현금 환전/);
+    expect(html).toContain('현금 환전은 아직 지원하지 않아요. 유료 회차 수익은 아래 크레딧으로 쌓여요.');
   });
 });
 

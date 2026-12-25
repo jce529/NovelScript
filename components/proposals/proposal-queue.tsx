@@ -47,7 +47,7 @@ export function ProposalCard({ workId, workTitle, proposal, now }: {
           <ProposalStatusBadge status={proposal.status} />
         </div>
         <h3 id={titleId} className="break-keep text-lg font-semibold leading-tight">{title}</h3>
-        {workTitle && <p className="break-all text-xs text-muted-foreground"><span className="sr-only">작품 </span>{workTitle}</p>}
+        {workTitle && <p className="text-xs text-muted-foreground"><span className="sr-only">작품 </span>{workTitle}</p>}
         <dl className="flex flex-col gap-1 text-xs text-muted-foreground sm:flex-row sm:flex-wrap sm:gap-x-6">
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
             <dt className="sr-only">보낸 AI</dt>

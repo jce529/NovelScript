@@ -70,7 +70,7 @@ export default async function AccountSettingsPage({ searchParams }: { searchPara
             <div className={ROW}>
               <dt className={DT}>독자 닉네임</dt>
               <dd className="flex min-w-0 flex-col gap-1">
-                <span className="break-all text-base">{nickname}</span>
+                <span className="text-base">{nickname}</span>
                 <span className="text-sm text-muted-foreground">{ACCOUNT_COPY.nicknameNotice}</span>
               </dd>
             </div>

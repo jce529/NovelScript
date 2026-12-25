@@ -23,7 +23,7 @@ const UUID = z.string().uuid();
 // Copy (07-UI-SPEC contract)
 // ---------------------------------------------------------------------------
 export const NOTICE_TITLE = '운영 알림';
-export const NOTICE_ACK_LABEL = '확인했습니다';
+export const NOTICE_ACK_LABEL = '확인했어요';
 export const NOTICE_LOAD_ERROR = '운영 알림을 불러오지 못했어요. 다시 시도해주세요.';
 export const NOTICE_ACK_ERROR = '확인 처리를 하지 못했어요. 다시 시도해주세요.';
 export const REVIEW_BADGE = '검토 중';
@@ -36,7 +36,7 @@ export const REVIEW_ERRORS = {
   validation_failed: '요청 내용을 확인해주세요. (2000자 이하)',
   unavailable: '재검토 요청을 보내지 못했어요. 잠시 후 다시 시도해주세요.',
 } as const;
-export const BLINDED_VIEWER_TITLE = '검토 중인 콘텐츠입니다';
+export const BLINDED_VIEWER_TITLE = '검토 중인 콘텐츠예요';
 export const BLINDED_ENTITLED_NOTE = '이미 소장한 회차예요. 검토가 끝나면 다시 결제하지 않고 바로 볼 수 있어요.';
 export const BLINDED_WORK_NOTE = '운영 정책에 따라 이 작품은 지금 볼 수 없어요.';
 

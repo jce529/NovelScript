@@ -205,6 +205,6 @@ describe('/auth/auth-code-error page', () => {
   it('never prints query text', async () => {
     const html = await errorPage({ reason: 'INJECTED', flow: 'INJECTED', error_description: 'INJECTED' });
     expect(html).not.toContain('INJECTED');
-    expect(html).toContain('로그인에 실패했습니다');
+    expect(html).toContain('로그인하지 못했어요');
   });
 });

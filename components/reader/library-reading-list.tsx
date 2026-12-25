@@ -243,14 +243,14 @@ export function LibraryReadingList({ items, total, loadMoreHref, nowMs }: Librar
                           focusableWhenDisabled
                           aria-disabled="true"
                           aria-describedby={item.unavailable ? reasonId : undefined}
-                          className="min-h-11 flex-1 px-4 text-sm font-semibold sm:flex-none"
+                          className="min-h-11 flex-1 px-4 text-sm font-semibold sm:w-28 sm:flex-none"
                         >
                           이어 읽기
                         </Button>
                       ) : (
                         <Button
                           variant={item.completed ? 'outline' : 'default'}
-                          className="min-h-11 flex-1 px-4 text-sm font-semibold sm:flex-none"
+                          className="min-h-11 flex-1 px-4 text-sm font-semibold sm:w-28 sm:flex-none"
                           nativeButton={false}
                           render={<Link href={item.readHref} />}
                         >
@@ -259,7 +259,7 @@ export function LibraryReadingList({ items, total, loadMoreHref, nowMs }: Librar
                       )}
                       <Button
                         variant="outline"
-                        className="min-h-11 px-4 text-sm"
+                        className="min-h-11 flex-1 px-4 text-sm sm:w-28 sm:flex-none"
                         nativeButton={false}
                         render={<Link href={`/works/${item.workId}`} />}
                       >

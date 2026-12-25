@@ -145,13 +145,13 @@ beforeEach(() => {
 });
 
 describe('work detail lore slot (03-08 shell)', () => {
-  it('renders WorldTreeTab inside the lore tab and keeps the other three tabs', async () => {
+  it('renders WorldTreeTab inside the lore tab and keeps the other two tabs', async () => {
     const tree = await detail();
     const lore = findValue(tree, 'lore');
     expect(lore).not.toBeNull();
     const tab = findType(lore, WorldTreeTab);
     expect(tab?.props?.workId).toBe(WID);
-    for (const value of ['intro', 'chapters', 'reviews']) expect(findValue(tree, value)).not.toBeNull();
+    for (const value of ['intro', 'chapters']) expect(findValue(tree, value)).not.toBeNull();
     expect(JSON.stringify(lore?.props?.children ?? null)).not.toContain('세계관 준비 중');
   });
 

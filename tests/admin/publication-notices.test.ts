@@ -195,7 +195,7 @@ describe('publication notice item (07-12 UI)', () => {
     expect(html).toContain('&lt;b&gt;작품 A&lt;/b&gt; 공개');
     expect(html).not.toContain('<b>');
     expect(html).toContain(`href="/works/${WORK}"`);
-    expect(html).toContain('확인했습니다');
+    expect(html).toContain('확인했어요');
     for (const forbidden of ['블라인드', '숨김', '사유', '신고', '메모']) expect(html).not.toContain(forbidden);
     const chapterHtml = renderToStaticMarkup(createElement(PublicationNoticeItem, { notice: chapter, onAcknowledged: () => {} }));
     expect(chapterHtml).toContain(`href="/works/${WORK}/chapters/${CHAPTER}"`);

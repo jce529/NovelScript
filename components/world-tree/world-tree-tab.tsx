@@ -6,6 +6,7 @@ import { getWorldTree } from '@/lib/world-tree/queries';
 import { loadWorldTreePopularity, type WorldTreePopularityResult } from '@/lib/world-tree/metric-adapter';
 import { WORLD_TREE_UNAVAILABLE, type ReaderWorldTreeProjection } from '@/lib/world-tree/types';
 import { ReaderWorldTreeClient } from '@/components/world-tree/world-tree-client';
+import { BUTTON_ROW } from '@/components/ui/button-row';
 
 /**
  * Reader world-tree entry (18-11): the 03-08 work detail `lore` tab and the standalone
@@ -96,7 +97,7 @@ export function WorldTreeReaderPanel({ workId, load, expanded = false }: { workI
   return (
     <div className="flex flex-col gap-3" data-part="world-tree-tab">
       {!expanded || load.viewerManages ? (
-        <div className="flex flex-wrap justify-end gap-2">
+        <div className={`${BUTTON_ROW} ml-auto`}>
           {load.viewerManages ? (
             <Link href={`/studio/${workId}/world`} className={linkClass}>
               {WORLD_TREE_TAB_COPY.manage}

@@ -93,6 +93,6 @@ export function mailLinkErrorView(reason: unknown, flow: unknown): MailLinkError
         links: [LOGIN],
       };
     default:
-      return { title: '로그인에 실패했습니다', body: '다시 시도해주세요.', links: [LOGIN] };
+      return { title: '로그인하지 못했어요', body: '다시 시도해 주세요.', links: [LOGIN] };
   }
 }

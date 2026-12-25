@@ -241,7 +241,7 @@ export function SaveDocumentPlanModal({ workId, open, onOpenChange, proposal, ge
         <DialogContent>
           <DialogHeader><DialogTitle>저장 위치 확인</DialogTitle></DialogHeader>
           {loadState === 'loading' ? (
-            <p className="text-sm text-muted-foreground">Jev가 저장 위치를 고르는 중...</p>
+            <p className="text-sm text-muted-foreground">AI가 저장 위치를 고르는 중...</p>
           ) : loadState === 'ready' && recommended ? (
             <div className="flex flex-col gap-4">
               {regenerating && <p className="text-sm text-muted-foreground">템플릿에 맞춰 문서를 다시 생성하는 중...</p>}

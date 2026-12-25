@@ -21,7 +21,7 @@ export const RANKING_EMPTY_COPY = {
     cta: '필터 초기화',
   },
   rookie: {
-    title: '지금은 루키 작품이 없어요',
+    title: '순위에 오른 신작이 아직 없어요',
     body: '10화 이상 연재한 신작이 올라오면 여기에 나타나요.',
     cta: '주간 랭킹 보기',
   },

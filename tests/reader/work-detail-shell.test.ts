@@ -38,13 +38,14 @@ const setup = (over: Record<string, unknown> = {}, nChapters = 12) => {
 };
 
 describe('work detail shell', () => {
-  it('renders four tab triggers in order', async () => {
+  it('renders three tab triggers in order, without 리뷰 (A-19)', async () => {
     setup();
     const html = await render();
-    const labels = ['소개', '회차', '세계관', '리뷰'];
+    const labels = ['소개', '회차', '세계관'];
     const idx = labels.map((l) => html.indexOf(`>${l}</button>`));
     expect(idx.every((i) => i >= 0)).toBe(true);
     expect([...idx].sort((a, b) => a - b)).toEqual(idx);
+    expect(html).not.toContain('리뷰');
   });
   it('shows null stats as 집계 중 and sums public view metadata', async () => {
     setup();

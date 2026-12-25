@@ -177,7 +177,7 @@ export function WorkTagsField({
               key={tag}
               className="inline-flex min-h-11 max-w-full items-center gap-1 rounded-full border border-border bg-muted pl-3 text-sm"
             >
-              <span className="min-w-0 break-all">#{tag}</span>
+              <span className="min-w-0">#{tag}</span>
               <button
                 type="button"
                 aria-label={`${tag} 제거`}

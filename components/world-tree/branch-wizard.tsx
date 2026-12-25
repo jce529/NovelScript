@@ -34,6 +34,7 @@ import {
 import type { OwnerEligibilitySection } from '@/lib/world-tree/owner';
 import type { ChildBranchKind, EligibilityUnmetReason, BranchEligibilitySummary } from '@/lib/world-tree/types';
 import { BranchStepper } from './branch-stepper';
+import { BUTTON_ROW } from '@/components/ui/button-row';
 
 /**
  * Self-branch wizard (18-09, UI-SPEC §4 / mockup board 42).
@@ -399,22 +400,6 @@ export function BranchWizard({ sourceWorkId, sourceTitle, eligibility, eraOption
             1. 세계수 시작
           </h2>
 
-          <fieldset className="space-y-2">
-            <legend className="text-sm font-semibold">시작 위치</legend>
-            <div className="flex flex-wrap gap-2">
-              <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-primary px-3 text-sm">
-                <input type="radio" name="branch-source" value="self" checked readOnly />내 작품의 세계관
-              </label>
-              <label className="flex min-h-11 cursor-not-allowed items-center gap-2 rounded-lg border px-3 text-sm text-muted-foreground">
-                <input type="radio" name="branch-source" value="purchase" disabled aria-describedby="branch-source-purchase" />
-                구매한 세계관
-              </label>
-            </div>
-            <p id="branch-source-purchase" className="text-xs text-muted-foreground">
-              {BRANCH_FLOW_COPY.purchaseDisabled}
-            </p>
-          </fieldset>
-
           <div className="rounded-xl border bg-card p-4 text-sm">
             <p className="text-xs text-muted-foreground">내 작품의 세계관에서 시작해요.</p>
             <p className="mt-1 font-semibold">{sourceTitle}</p>
@@ -629,7 +614,7 @@ export function BranchWizard({ sourceWorkId, sourceTitle, eligibility, eraOption
           <p className="text-sm">
             “{state.info.title.trim()}” 작품이 초안으로 만들어졌어요. {BRANCH_FLOW_COPY.newWorkPublishNote}
           </p>
-          <div className="flex flex-wrap gap-3">
+          <div className={BUTTON_ROW}>
             <Link href={`/studio/${state.result.workId}/world`} className={cn(buttonVariants({ variant: 'outline' }), 'min-h-11')}>
               세계수에서 보기
             </Link>

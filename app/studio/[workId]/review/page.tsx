@@ -35,7 +35,7 @@ export default async function ReviewQueuePage({
       <div className="flex flex-col gap-2">
         {result.ok && (
           <Link href={`/studio/${workId}`} className="inline-flex min-h-11 items-center gap-1 self-start text-xs text-muted-foreground hover:text-foreground">
-            <ArrowLeft aria-hidden className="size-3" /> <span className="break-all">{result.work.title}</span>
+            <ArrowLeft aria-hidden className="size-3" /> <span>{result.work.title}</span>
           </Link>
         )}
         <h1 className="text-2xl font-semibold leading-tight">리뷰 큐</h1>

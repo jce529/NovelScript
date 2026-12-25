@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 import { formatWalletDate } from '@/lib/payments/format';
 import { RefundRequestButton } from './refund-request-button';
 import { WalletTopupButton } from './wallet-topup-button';
+import { BUTTON_ROW } from '@/components/ui/button-row';
 
 export { formatWalletDate };
 
@@ -59,10 +60,11 @@ const STATUS_LABEL: Record<WalletOrderStatus, string> = {
   canceled: '취소됨',
 };
 
+/** 금액·상태·환불 버튼이 결제 건마다 같은 열에 오도록 칸 너비를 고정한다. 좁은 화면의 버튼 칸은 위 지갑 버튼 한 칸과 같다. */
 function OrderRow({ order: o }: { order: WalletOrder }) {
   return (
-    <li className="flex flex-wrap items-center justify-between gap-2 py-3">
-      <div className="min-w-0">
+    <li className="grid grid-cols-3 items-center gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_6rem_8rem_7.5rem]">
+      <div className="col-span-3 min-w-0 sm:col-span-1">
         <p className="text-sm font-medium">토큰 충전 {num(o.tokenAmount)}개</p>
         <p className="text-sm text-muted-foreground">{formatWalletDate(o.at)} · 토스페이먼츠</p>
         {o.canceledKrw ? (
@@ -74,18 +76,18 @@ function OrderRow({ order: o }: { order: WalletOrder }) {
           <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">환불 거절: {o.rejectedNote}</p>
         ) : null}
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm font-medium tabular-nums">{num(o.amountKrw)}원</span>
-        <Badge variant={o.status === 'done' ? 'secondary' : 'outline'}>{STATUS_LABEL[o.status]}</Badge>
-        {o.refund ? (
-          <RefundRequestButton
-            orderId={o.orderId}
-            tokenAmount={o.tokenAmount - (o.reclaimedTokens ?? 0)}
-            amountKrw={o.amountKrw - (o.canceledKrw ?? 0)}
-            kind={o.refund}
-          />
-        ) : null}
+      <div className="col-span-2 flex flex-wrap items-center gap-2 sm:contents">
+        <span className="text-sm font-medium tabular-nums sm:text-right">{num(o.amountKrw)}원</span>
+        <Badge variant={o.status === 'done' ? 'secondary' : 'outline'} className="sm:justify-self-center">{STATUS_LABEL[o.status]}</Badge>
       </div>
+      {o.refund ? (
+        <RefundRequestButton
+          orderId={o.orderId}
+          tokenAmount={o.tokenAmount - (o.reclaimedTokens ?? 0)}
+          amountKrw={o.amountKrw - (o.canceledKrw ?? 0)}
+          kind={o.refund}
+        />
+      ) : null}
     </li>
   );
 }
@@ -132,7 +134,7 @@ export function WalletSummary({ role, balance, spendThisMonth, authorCreditTotal
           ) : null}
           <Stat id="spend" label="이번 달 소모" value={spendThisMonth} />
         </dl>
-        <div data-wallet-links className="mt-4 flex flex-wrap gap-2">
+        <div data-wallet-links className={cn(BUTTON_ROW, 'mt-4 w-full sm:w-fit')}>
           <WalletTopupButton />
           {economy.kind === 'link' ? (
             <a data-wallet-link="economy" href={economy.href} className={linkClass}>
@@ -183,13 +185,7 @@ export function WalletSummary({ role, balance, spendThisMonth, authorCreditTotal
           </>
         )}
         <div className="mt-4 border-t pt-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <button type="button" disabled className={cn(linkClass, 'cursor-not-allowed')}>
-              구독 · 결제 내역 보기
-            </button>
-            <Badge variant="secondary">준비 중</Badge>
-          </div>
-          <h3 className="mt-4 text-sm font-medium">환불 안내</h3>
+          <h3 className="text-sm font-medium">환불 안내</h3>
           <p className="mt-1 text-sm text-muted-foreground">
             결제 후 7일 안에 충전한 토큰을 쓰지 않았다면 전액 환불해 드려요. 7일이 지났거나 일부를 썼다면 요청을 확인한 뒤
             알려 드려요. 토큰은 먼저 충전한 것부터 쓴 것으로 계산해요. 환불하면 취소 금액만큼 토큰이 회수돼요.

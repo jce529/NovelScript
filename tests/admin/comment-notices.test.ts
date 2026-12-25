@@ -225,7 +225,7 @@ describe('댓글 조치 알림 UI (account-notices)', () => {
       .toBe('댓글 작성이 제한된 계정이에요 (T 까지)');
   });
 
-  it('공개 사유·운영 알림 제목·확인했습니다·aria-live를 렌더하고 내부 값은 DOM에 없다', () => {
+  it('공개 사유·운영 알림 제목·확인했어요·aria-live를 렌더하고 내부 값은 DOM에 없다', () => {
     const html = renderToStaticMarkup(createElement(CommentNoticeItem, { notice: notice({}), onAcknowledged: () => {} }));
     expect(html).toContain(NOTICE_TITLE);
     expect(html).toContain('공개 사유 본문');

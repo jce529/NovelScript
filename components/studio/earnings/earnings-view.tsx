@@ -15,7 +15,6 @@ import { ChevronRight, Download, Info, LoaderCircle, Wallet } from 'lucide-react
 import Link from 'next/link';
 import { toast } from 'sonner';
 
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
@@ -117,7 +116,7 @@ export function EarningsView(props: EarningsViewProps) {
       <RateBanner rateBps={props.rateBps} />
 
       <div className={cn('flex flex-col gap-6', pending && 'opacity-60')} aria-busy={pending}>
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <KpiCard
             label={`${label} 작가 크레딧`}
             value={kpi.periodCredit === null ? null : formatSigned(kpi.periodCredit, true)}
@@ -125,16 +124,9 @@ export function EarningsView(props: EarningsViewProps) {
           />
           <KpiCard
             label="소장 결제"
-            value={kpi.permanentCount === null || kpi.permanentCredit === null ? null : `${formatNumber(kpi.permanentCount)}건 · ${formatSigned(kpi.permanentCredit, true)}`}
-            unit={null}
-            description="소장 결제 건수 · 쌓인 크레딧(토큰)"
-          />
-          <KpiCard
-            label="대여 결제"
-            value="0"
-            unit={null}
-            description="대여는 준비 중"
-            badge={<Badge variant="secondary">준비 중</Badge>}
+            value={kpi.permanentCount === null || kpi.permanentCredit === null ? null : `${formatNumber(kpi.permanentCount)}건`}
+            unit={kpi.permanentCredit === null ? null : `${formatSigned(kpi.permanentCredit, true)} 토큰`}
+            description="소장 결제 건수 · 쌓인 크레딧"
           />
           <KpiCard
             label="누적 크레딧"
@@ -259,23 +251,11 @@ function RateBanner({ rateBps }: { rateBps: number | null }) {
       <p className="flex items-start gap-2">
         <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
         <span>
-          {split ? `작가 ${split.author}% · 플랫폼 ${split.platform}%는 잠정 비율이에요. ` : ''}
-          크레딧은 토큰으로 지갑에 쌓이고 AI 사용·회차 구매에 쓸 수 있어요. 현금 환전은 아직 지원하지 않아요.
+          {split ? <span className="inline-block">{`작가 ${split.author}% · 플랫폼 ${split.platform}%는 잠정 비율이에요.`}&nbsp;</span> : null}
+          <span className="inline-block">크레딧은 토큰으로 지갑에 쌓이고 AI 사용·회차 구매에 쓸 수 있어요.&nbsp;</span>
+          <span className="inline-block">현금 환전은 아직 지원하지 않아요.</span>
         </span>
       </p>
-      <span title="현금 환전은 아직 지원하지 않아요" className="flex w-full items-center gap-2 md:w-auto">
-        <Button
-          variant="outline"
-          disabled
-          aria-disabled="true"
-          aria-describedby="cash-out-reason"
-          className="h-auto min-h-11 flex-1 gap-2 px-4 font-semibold md:min-h-9 md:flex-none"
-        >
-          현금 환전
-          <Badge variant="secondary">준비 중</Badge>
-        </Button>
-        <span id="cash-out-reason" className="sr-only">현금 환전은 아직 지원하지 않아요</span>
-      </span>
     </div>
   );
 }

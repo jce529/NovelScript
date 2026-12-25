@@ -67,9 +67,8 @@ export const BRANCH_FLOW_COPY = Object.freeze({
   eraInvalid: '세계관 내 시점을 다시 선택해 주세요.',
   newWorkPublishNote: '첫 회차를 발행하면 세계수에 보여요.',
   completeTitle: '가지가 열렸어요',
-  copyScope: '설정집(KB) 전체를 복제해 새 가지를 시작해요. 본문과 원고는 복제되지 않아요.',
+  copyScope: '설정집 전체를 복제해 새 가지를 시작해요. 본문과 원고는 복제되지 않아요.',
   sourceIsOriginal: '원본 세계관은 바뀌지 않아요. 가지는 확정하는 순간의 스냅샷으로 고정돼요.',
-  purchaseDisabled: '구매한 세계관으로 시작하기는 아직 준비 중이에요.',
 });
 
 export const BRANCH_FLOW_STEPS = ['source', 'editing', 'review', 'info', 'complete'] as const;

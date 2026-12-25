@@ -104,7 +104,7 @@ describe('validation and DB error mapping', () => {
 
   it('maps 23505, the 14-day trigger hint and length errors', () => {
     expect(mapProfileSaveError({ code: '23505', message: 'duplicate key' }))
-      .toEqual({ field: 'penName', message: '이미 사용 중인 필명입니다.' });
+      .toEqual({ field: 'penName', message: '이미 사용 중인 필명이에요.' });
     const hint = new Date(now.getTime() + 5 * DAY + 60_000).toISOString().replace(/\.\d{3}Z$/, 'Z');
     expect(mapProfileSaveError({ code: 'P0001', message: 'pen_name_change_too_soon', hint }, now))
       .toEqual({ field: 'penName', message: '6일 뒤에 바꿀 수 있어요.' });
@@ -153,7 +153,7 @@ describe('saveWriterProfileAction', () => {
   it('returns the mapped DB error for duplicates and the 14-day guard', async () => {
     updateResult = { data: null, error: { code: '23505', message: 'duplicate key value' } };
     expect(await saveWriterProfileAction({ penName: '남의이름', bio: '' }))
-      .toEqual({ ok: false, field: 'penName', error: '이미 사용 중인 필명입니다.' });
+      .toEqual({ ok: false, field: 'penName', error: '이미 사용 중인 필명이에요.' });
     updateResult = { data: null, error: { code: 'P0001', message: 'pen_name_change_too_soon', hint: null } };
     const locked = await saveWriterProfileAction({ penName: '또다른', bio: '' });
     expect(locked.ok).toBe(false);
