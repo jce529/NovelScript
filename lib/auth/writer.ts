@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { dbFailure } from '../errors/db-failure';
 import { checkWriteAccess, type WriteDenialCode } from './write-access';
 
 export interface UpgradeToWriterInput {
@@ -48,7 +49,10 @@ export async function upgradeToWriter(
     if (error.code === '23505') {
       return { ok: false, code: 'pen_name_taken', error: '이미 사용 중인 필명입니다.' };
     }
-    return { ok: false, code: 'failed', error: error.message };
+    if (error.message.includes('pen_name_invalid_length')) {
+      return { ok: false, code: 'pen_name_length', error: '필명은 2자 이상 20자 이하로 입력해주세요.' };
+    }
+    return { code: 'failed', ...dbFailure('writer/upgrade', error, '작가로 전환하지 못했어요. 잠시 후 다시 시도해 주세요.') };
   }
 
   if (!data) {

@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getChapterAccessState, readChapterContent, type ReaderAccessState } from '../access/actions';
 import { checkWriteAccess, writeDenial, type WriteDenialCode } from '../auth/write-access';
+import { dbFailure } from '../errors/db-failure';
 import { listRetainedChapters } from '../reader/retained-chapters';
 import { MOVE_COPY, normalizeChapterFolder } from '../kb/move-rules';
 import type { SaveBase } from '../studio/editor-session';
@@ -82,7 +83,7 @@ export async function createChapter(
     const { data, error } = await supabase.rpc('create_chapter_atomic', {
       p_owner_id: input.ownerId, p_work_id: input.workId, p_title: parsed.data.title, p_folder_id: folderId,
     });
-    if (error) return { ok: false, error: createChapterErrorMessage(error.message) };
+    if (error) return dbFailure('chapters/create', error, createChapterErrorMessage(error.message));
     if (typeof data !== 'string') return { ok: false, error: ERROR_CREATE_FAILED };
     return { ok: true, chapterId: data };
   } catch {
@@ -110,6 +111,9 @@ async function findOwnedChapter(supabase: SupabaseClient, { ownerId, chapterId }
 
 const CHAPTER_NOT_FOUND = '회차를 찾을 수 없어요.';
 const CHAPTER_SAVE_FAILED = '저장하지 못했어요. 잠시 후 다시 시도해주세요.';
+const CHAPTER_PUBLISH_FAILED = '회차를 발행하지 못했어요. 잠시 후 다시 시도해 주세요.';
+const CHAPTER_UNPUBLISH_FAILED = '발행을 취소하지 못했어요. 잠시 후 다시 시도해 주세요.';
+const CHAPTER_REORDER_FAILED = '회차 순서를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.';
 
 /** D-19: plain-text content, no rendering. D-21: works identically whether the
  * chapter is currently published or not — no unpublish-first requirement.
@@ -128,7 +132,7 @@ export async function saveChapterContent(
   const now = new Date().toISOString();
   if (base === undefined) {
     const { error } = await supabase.from('chapters').update({ content, updated_at: now }).eq('id', chapterId);
-    if (error) return { ok: false, error: error.message };
+    if (error) return dbFailure('chapters/save', error, CHAPTER_SAVE_FAILED);
     return { ok: true, chapterId };
   }
 
@@ -149,7 +153,7 @@ export async function saveChapterContent(
   const update = supabase.from('chapters').update({ content, updated_at: now }).eq('id', chapterId);
   const { data, error } = await (updatedAt === null ? update.is('updated_at', null) : update.eq('updated_at', updatedAt))
     .select('id').maybeSingle();
-  if (error) return { ok: false, error: error.message };
+  if (error) return dbFailure('chapters/save', error, CHAPTER_SAVE_FAILED);
   if (!data) {
     // Changed between the check and the write.
     let latest: string | null;
@@ -189,7 +193,7 @@ export async function publishChapter(
   if (error?.message?.includes('verification_required_for_paid')) {
     return { ok: false, error: VERIFICATION_REQUIRED_PAID_MESSAGE, verificationRequired: true };
   }
-  if (error) return { ok: false, error: error.message };
+  if (error) return dbFailure('chapters/publish', error, CHAPTER_PUBLISH_FAILED);
   return { ok: true, chapterId: input.chapterId };
 }
 
@@ -205,7 +209,7 @@ export async function unpublishChapter(
     .from('chapters')
     .update({ is_published: false })
     .eq('id', chapterId);
-  if (error) return { ok: false, error: error.message };
+  if (error) return dbFailure('chapters/unpublish', error, CHAPTER_UNPUBLISH_FAILED);
   return { ok: true, chapterId };
 }
 
@@ -277,7 +281,7 @@ export async function reorderChapters(
     p_work_id: workId,
     p_ordered_ids: orderedIds,
   });
-  if (error) return { ok: false, error: error.message };
+  if (error) return dbFailure('chapters/reorder', error, CHAPTER_REORDER_FAILED);
   return { ok: true };
 }
 
