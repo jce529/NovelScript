@@ -17,6 +17,8 @@ import { submitReportAction } from '@/app/works/[workId]/actions';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { SiteHeader } from '@/components/layout/site-header';
 import { WorkChapterList } from '@/components/reader/work-chapter-list';
+import { FirstChapterPreview } from '@/components/reader/first-chapter-preview';
+import { getFirstChapterPreview } from '@/lib/reader/first-chapter-preview';
 import { getWorkReadingStats, getWorkViewCount, resolveResumeChapter } from '@/lib/reader/work-detail';
 import { BLINDED_VIEWER_TITLE, BLINDED_WORK_NOTE } from '@/lib/moderation/user-actions';
 import { listRetainedChapters, RETAINED_WORK_NOTE, RETAINED_WORK_TITLE } from '@/lib/reader/retained-chapters';
@@ -91,7 +93,7 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ wor
   }
 
 
-  const [subscribed, bookmarked, chapters, progress, liked, likeCount, viewCount, stats] = await Promise.all([
+  const [subscribed, bookmarked, chapters, progress, liked, likeCount, viewCount, stats, preview] = await Promise.all([
     user ? getSubscriptionState(supabase, { workId, userId: user.id }) : Promise.resolve(false),
     user ? getBookmarkState(supabase, { workId, userId: user.id }) : Promise.resolve(false),
     listPublicChapters(supabase, { workId }),
@@ -100,6 +102,7 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ wor
     getLikeCount(supabase, { workId }),
     getWorkViewCount(supabase, { workId }),
     getWorkReadingStats(supabase, { workId }),
+    getFirstChapterPreview(supabase, workId),
   ]);
   const resume = resolveResumeChapter(chapters, progress);
   const author = await getPublicWorkAuthor(supabase, work);
@@ -155,6 +158,7 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ wor
             <div className="flex items-center gap-2">
               <LikeButton workId={workId} initialLiked={liked} initialCount={likeCount} loggedIn={Boolean(user)} />
             </div>
+            {preview && <FirstChapterPreview workId={workId} preview={preview} />}
           </TabsContent>
 
           <TabsContent value="chapters" className="flex flex-col gap-4 pt-4">
