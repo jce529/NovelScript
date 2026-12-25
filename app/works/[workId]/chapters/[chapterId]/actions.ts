@@ -11,7 +11,7 @@ import { upsertReadingProgress } from '@/lib/reader/progress';
 import { submitReport } from '@/lib/reader/reports';
 import { isUuid, openChapterReading, type ChapterReadingState } from '@/lib/reader/chapter-reading';
 
-/** D-09: increments unconditionally, regardless of login state or lock status —
+/** A-07: asks for one view count (once per person per 24h, decided in the DB), regardless of login state or lock status —
  * "opened the viewer" is the trigger, not "successfully read content".
  * READ-04/D-14: reading progress is ONLY recorded for a chapter the reader could
  * actually read (Claude's discretion — a locked/paid chapter's D-06 message is not
