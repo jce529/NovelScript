@@ -3,6 +3,7 @@
 import { useId, useState } from 'react';
 import Link from 'next/link';
 import { GripVertical } from 'lucide-react';
+import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import {
   DndContext, closestCenter, PointerSensor, KeyboardSensor, useSensor, useSensors,
@@ -12,6 +13,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { reorderChaptersAction } from '@/app/studio/[workId]/chapters/actions';
+import { createOrderSaver } from '@/lib/studio/chapter-order';
 
 export interface ChapterListItem {
   id: string;
@@ -43,6 +45,14 @@ function ChapterRow({ workId, chapter }: { workId: string; chapter: ChapterListI
 
 export function ChapterList({ workId, chapters }: { workId: string; chapters: ChapterListItem[] }) {
   const [items, setItems] = useState(chapters);
+  const [saveOrder] = useState(() => createOrderSaver(
+    chapters,
+    (order) => reorderChaptersAction(workId, order.map((c) => c.id)),
+    (savedOrder, message) => {
+      setItems(savedOrder);
+      toast.error(message);
+    },
+  ));
   // Stable SSR/hydration id for dnd-kit's aria-describedby (its own counter differs between server and client).
   const dndId = useId();
   const sensors = useSensors(
@@ -61,7 +71,7 @@ export function ChapterList({ workId, chapters }: { workId: string; chapters: Ch
         const newIndex = items.findIndex((c) => c.id === over.id);
         const reordered = arrayMove(items, oldIndex, newIndex);
         setItems(reordered);
-        reorderChaptersAction(workId, reordered.map((c) => c.id));
+        void saveOrder(reordered);
       }}
     >
       <SortableContext items={items.map((c) => c.id)} strategy={verticalListSortingStrategy}>
