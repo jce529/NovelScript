@@ -34,6 +34,7 @@ import {
 import type { OwnerEligibilitySection } from '@/lib/world-tree/owner';
 import type { ChildBranchKind, EligibilityUnmetReason, BranchEligibilitySummary } from '@/lib/world-tree/types';
 import { BranchStepper } from './branch-stepper';
+import { BUTTON_ROW } from '@/components/ui/button-row';
 
 /**
  * Self-branch wizard (18-09, UI-SPEC §4 / mockup board 42).
@@ -629,7 +630,7 @@ export function BranchWizard({ sourceWorkId, sourceTitle, eligibility, eraOption
           <p className="text-sm">
             “{state.info.title.trim()}” 작품이 초안으로 만들어졌어요. {BRANCH_FLOW_COPY.newWorkPublishNote}
           </p>
-          <div className="flex flex-wrap gap-3">
+          <div className={BUTTON_ROW}>
             <Link href={`/studio/${state.result.workId}/world`} className={cn(buttonVariants({ variant: 'outline' }), 'min-h-11')}>
               세계수에서 보기
             </Link>

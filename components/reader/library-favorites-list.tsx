@@ -138,7 +138,7 @@ export function LibraryFavoritesList({ items, total, loadMoreHref, nowMs }: Libr
                 actions={
                   <Button
                     variant={item.newChapter ? 'default' : 'outline'}
-                    className="min-h-11 flex-1 px-4 text-sm font-semibold sm:flex-none"
+                    className="min-h-11 flex-1 px-4 text-sm font-semibold sm:w-28 sm:flex-none"
                     nativeButton={false}
                     render={<Link href={item.readHref} />}
                   >

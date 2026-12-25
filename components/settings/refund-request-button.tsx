@@ -46,7 +46,7 @@ export function RefundRequestButton({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="outline" className="h-11 px-4" />}>환불 요청</DialogTrigger>
+      <DialogTrigger render={<Button variant="outline" className="h-11 w-full px-2" />}>환불 요청</DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogTitle>환불 요청</DialogTitle>
         <p className="text-sm">

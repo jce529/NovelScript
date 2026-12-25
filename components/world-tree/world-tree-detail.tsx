@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { WORLD_TREE_ELIGIBILITY } from '@/lib/world-tree/eligibility';
 import { STUB_STROKE_PX, branchProximity, fruitDiameter, strokeForNode } from '@/lib/world-tree/metrics';
 import type { BranchKind, WorldTreeProjection } from '@/lib/world-tree/types';
+import { BUTTON_ROW } from '@/components/ui/button-row';
 
 /**
  * Selection model + detail panel shared by the SVG canvas and the list view (18-10).
@@ -386,7 +387,7 @@ export function WorldTreeDetail({ entry, entries, audience, studioLinks, titleRe
       ) : null}
 
       {audience === 'owner' && studioLinks ? (
-        <div className="flex flex-wrap gap-2" data-part="owner-actions">
+        <div className={BUTTON_ROW} data-part="owner-actions">
           <Link
             href={studioLinks.timelineHref}
             className="inline-flex min-h-11 items-center rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted"

@@ -29,6 +29,7 @@ import {
   folderOptionLabel, formatKstDate, isEdited, isFoldable,
   isMutedStatus, queueHref, selectAll, selectableIndexes, selectionStatus, statusLabel, toggleSelection,
 } from './review-model';
+import { BUTTON_ROW } from '@/components/ui/button-row';
 
 /**
  * Phase 14 (MCP-06/07) proposal review detail. Renders the server's detail as-is:
@@ -297,7 +298,7 @@ export function ProposalDetailView({ detail, arrivalLabel, aiSelection = null }:
 
       {(status === 'accepted' || status === 'reverted') && (
         <section aria-label="반영 결과" className="flex flex-col gap-3 rounded-xl border border-border p-4">
-          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+          <div className={`${BUTTON_ROW} w-full sm:w-fit`}>
             {link && status === 'accepted' && (
               <Link href={link} className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-border bg-background px-4 text-sm font-semibold hover:bg-muted sm:w-auto">{linkLabel}</Link>
             )}
