@@ -15,7 +15,7 @@ export function RecentlyReadSection({ loggedIn, items }: { loggedIn: boolean; it
         <div className="flex flex-col items-center gap-2 py-8 text-center">
           <h3 className="text-3xl font-semibold">아직 읽은 작품이 없어요</h3>
           <p className="text-muted-foreground">관심 있는 작품을 찾아 첫 화를 읽어보세요.</p>
-          <a href="#weekly-ranking" className="mt-2 inline-flex h-8 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground">작품 둘러보기</a>
+          <Link href="/series/free" className="mt-2 inline-flex h-8 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground">작품 둘러보기</Link>
         </div>
       ) : (
         <HorizontalSlider label="이어 읽기 목록">

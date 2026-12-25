@@ -170,7 +170,7 @@ export function DashboardEconomy({ summary, routes = DASHBOARD_ROUTES }: Dashboa
         </h2>
         <ValueCell
           value={credit === null ? DASH : formatCreditValue(credit)}
-          label="유료 회차 소장·대여 (작가 90% 잠정)"
+          label="유료 회차 소장 (작가 90% 잠정)"
           error={credit === null ? '크레딧을 확인하지 못했어요' : null}
         />
         <div>

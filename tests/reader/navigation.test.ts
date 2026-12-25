@@ -220,16 +220,18 @@ describe('reader navigation', () => {
     expect(getHeaderVariant('/searching')).toBe('compact');
   });
 
-  it('home page links three 더보기 anchors to distinct ranking destinations (D-16, U-02)', () => {
+  it('home page links 더보기 anchors to ranking destinations, plus the popular lists that stand in for an empty ranking (D-16, U-02, A-13)', () => {
     const src = readFileSync(path.resolve(process.cwd(), 'app/page.tsx'), 'utf8');
     for (const [href, label] of [
       ['/ranking', '주간 랭킹'],
       ['/ranking?sub=rookie', '루키 쿼터존'],
       ['/ranking?sub=hall', '명예의 전당'],
+      ['/series/free?sub=popular', '무료 인기 작품'],
+      ['/series/paid?sub=popular', '유료 인기 작품'],
     ]) {
       expect(src).toContain('href="' + href + '" aria-label="' + label + ' 더보기"');
     }
-    expect(src.match(/더보기 ›/g)?.length).toBe(3);
+    expect(src.match(/더보기 ›/g)?.length).toBe(5);
     expect(src).toContain('HorizontalSlider');
   });
 });
