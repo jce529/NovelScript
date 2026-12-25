@@ -396,6 +396,33 @@ describe.runIf(OPT_IN)('reader ranking snapshot (real DB, 0062)', () => {
     });
   });
 
+  it('counts the rookie 90 days from the first publication ever, hidden chapters included (0078)', async () => {
+    await inRollback(async (tx) => {
+      const recent = '2031-02-01T00:00:00+09:00';
+      const cases = [
+        { title: 'unpublished old chapter', hide: 'is_published = false', at: OLD_PUBLISH, rookie: false },
+        { title: 'deleted old chapter', hide: 'deleted_at = now()', at: OLD_PUBLISH, rookie: false },
+        { title: 'hidden recent chapter', hide: 'is_published = false', at: recent, rookie: true },
+        { title: 'never published draft', hide: 'is_published = false, published_at = null', at: OLD_PUBLISH, rookie: true },
+      ];
+      const ids: string[] = [];
+      for (const c of cases) {
+        const id = await makeWork(tx, c.title);
+        const ch = await makeChapters(tx, id, 11, { publishedAt: recent });
+        await tx.unsafe(`update chapters set published_at = '${c.at}' where id = '${ch[10]}'`);
+        await tx.unsafe(`update chapters set ${c.hide} where id = '${ch[10]}'`);
+        await seedWeeklyReaders(tx, id, ch, 5);
+        ids.push(id);
+      }
+      await tx`select public.ranking_refresh_snapshot('weekly', ${P_NOW}::timestamptz)`;
+      for (const [i, c] of cases.entries()) {
+        // The hidden chapter never counts towards the 10-chapter minimum or the shown chapter count.
+        expect(await entry(tx, 'weekly', WEEK_START, ids[i]), c.title)
+          .toMatchObject({ is_rookie: c.rookie, published_chapter_count: 10 });
+      }
+    });
+  });
+
   it('replaces the same run on re-run, keeps 8 weekly / 6 monthly runs and rolls back all kinds on failure', async () => {
     await inRollback(async (tx) => {
       const workA = await seedWorkA(tx);

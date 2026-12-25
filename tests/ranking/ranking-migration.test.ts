@@ -213,3 +213,20 @@ describe('0062 reader ranking migration (static)', () => {
     expect(referenceOverallScore(cfg, 5, 1, 1)).toBeLessThan(referenceOverallScore(cfg, 30, 0.7, 0.6));
   });
 });
+
+describe('0078 rookie first publication', () => {
+  const read = (file: string) => readFileSync(`supabase/migrations/${file}`, 'utf8').replace(/\r\n/g, '\n');
+  const body = (sql: string) => {
+    const from = sql.indexOf('create or replace function public.ranking_refresh_snapshot(');
+    return sql.slice(from, sql.indexOf('\n$$;', from));
+  };
+  const cte = /with work_shape as \([\s\S]*?group by c\.work_id\n  \)/;
+
+  it('changes only the work_shape CTE of the 0062 function and keeps it closed to API roles', () => {
+    const next = read('0078_rookie_first_publish_all_chapters.sql');
+    expect(body(next).replace(cte, '')).toBe(body(read('0062_reader_ranking.sql')).replace(cte, ''));
+    expect(body(next)).toMatch(/count\(\*\) filter \(where c\.is_live\)/);
+    expect(body(next)).toMatch(/min\(c\.published_at\) as first_published_at/);
+    expect(next).toMatch(/revoke all on function public\.ranking_refresh_snapshot\(text, timestamptz\)\s+from public, anon, authenticated, service_role;/);
+  });
+});
