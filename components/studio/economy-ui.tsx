@@ -191,7 +191,7 @@ export function KpiCard({
   );
   if (href) {
     return (
-      <div className="min-w-0 last:col-span-2 md:last:col-span-1">
+      <div className="min-w-0 last:odd:col-span-2 md:last:odd:col-span-1">
         <Link href={href} className={cn(CARD, 'block h-full p-4 hover:bg-muted/50', FOCUS_RING)}>
           <dl>{body}</dl>
         </Link>
@@ -199,7 +199,7 @@ export function KpiCard({
     );
   }
   return (
-    <div className={cn(CARD, 'min-w-0 p-4 last:col-span-2 md:last:col-span-1')}>
+    <div className={cn(CARD, 'min-w-0 p-4 last:odd:col-span-2 md:last:odd:col-span-1')}>
       <dl>{body}</dl>
     </div>
   );
