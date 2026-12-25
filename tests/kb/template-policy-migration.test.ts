@@ -33,9 +33,11 @@ describe.skipIf(!optInRef)('template policy migration on a disposable DB (0022 â
   let accountRootId: string;
   const ids: Record<string, string> = {};
 
+  // 0004 and 0012 bring back the 5-argument create_work that 0080 replaced; next to the new one every call is ambiguous.
+  const DROP_OLD_CREATE_WORK = 'drop function if exists public.create_work(uuid, text, text, text, text)';
   async function applyMigration(sqlText: string) {
     const conn = await sql.reserve();
-    try { await conn.unsafe(sqlText); } finally { conn.release(); }
+    try { await conn.unsafe(sqlText); await conn.unsafe(DROP_OLD_CREATE_WORK); } finally { conn.release(); }
   }
   const folderOf = async (rootId: string, name: string) =>
     (await sql`select id from kb_nodes where parent_id = ${rootId} and name = ${name} and deleted_at is null`)[0].id as string;
@@ -72,7 +74,7 @@ describe.skipIf(!optInRef)('template policy migration on a disposable DB (0022 â
     // The replays recreate functions without the search_path 0079 pinned (A-20). Pin them again.
     const pins = (await migration('0079_security_hardening.sql')).match(/^alter function public\.\w+\([^)]*\) set search_path = [^;]+;/gm) ?? [];
     expect(pins).toHaveLength(8);
-    await applyMigration(pins.join('\n'));
+    await applyMigration(pins.filter((pin) => !pin.includes('create_work(')).join('\n'));
     for (const id of users) await deleteTestUser(id).catch(() => {});
     await sql.end();
   });
