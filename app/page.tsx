@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { listRankingSnapshot, type RankingListResult } from '@/lib/discovery/ranking-list';
@@ -11,6 +12,9 @@ import { SeriesCard } from '@/components/reader/series-card';
 import { Separator } from '@/components/ui/separator';
 import { SiteHeader } from '@/components/layout/site-header';
 import { DEFAULT_RANKING_PARAMS, RANKING_SORT_DESCRIPTIONS } from '@/lib/reader/ranking';
+import { publicPageMetadata } from '@/lib/seo/site';
+
+export const metadata: Metadata = publicPageMetadata({ path: '/' });
 
 /** 카드가 바로 보이는 첫 줄만 표지를 먼저 불러온다. */
 const FIRST_ROW_PRIORITY_COUNT = 6;

@@ -1,9 +1,17 @@
+import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { SiteHeader } from '@/components/layout/site-header';
 import { RankingPage } from '@/components/reader/ranking-page';
 import { listRankingSnapshot, type RankingListResult } from '@/lib/discovery/ranking-list';
 import { normalizeRankingSearchParams } from '@/lib/reader/ranking';
+import { publicPageMetadata } from '@/lib/seo/site';
 import { createClient } from '@/lib/supabase/server';
+
+export const metadata: Metadata = publicPageMetadata({
+  path: '/ranking',
+  title: '랭킹',
+  description: '독자가 끝까지, 이어서 읽은 웹소설을 순위로 만나 보세요.',
+});
 
 export interface RankingRouteProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;

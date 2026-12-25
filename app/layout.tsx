@@ -5,6 +5,7 @@ import { ConsentGate } from "@/components/legal/consent-gate";
 import { SiteFooter } from "@/components/legal/site-footer";
 import { AccountNotices } from "@/components/moderation/account-notices";
 import { TokenTopupProvider } from "@/components/payment/token-topup-provider";
+import { BASE_OPEN_GRAPH, SITE_DESCRIPTION, SITE_NAME, getSiteUrl } from "@/lib/seo/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -18,8 +19,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: "NovelScript", template: "%s - NovelScript" },
-  description: "웹소설을 쓰고 읽는 NovelScript",
+  metadataBase: getSiteUrl(),
+  title: { default: SITE_NAME, template: `%s - ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  openGraph: BASE_OPEN_GRAPH,
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
