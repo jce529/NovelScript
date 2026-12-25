@@ -836,7 +836,7 @@ function CreateBody({ view, pending, folderId, onFolder, disabled, savedFolderNa
                   className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 text-sm ${folderId === c.id ? 'border-foreground font-semibold' : 'border-border'}`}
                 >
                   <input type="radio" name={`folder-${view.id}`} className="size-5 accent-primary" value={c.id} checked={folderId === c.id} onChange={() => onFolder(c.id)} />
-                  <span className="min-w-0 break-all">{folderOptionLabel(c, folders.root.name)}</span>
+                  <span className="min-w-0">{folderOptionLabel(c, folders.root.name)}</span>
                   {c.isRoot && <span className="ml-auto text-xs font-normal text-muted-foreground">최상위</span>}
                 </label>
               ))}

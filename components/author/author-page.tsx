@@ -90,7 +90,7 @@ function AuthorWorkCard({ work, linkRef }: { work: AuthorWork; linkRef: (node: H
           ) : (
             <div aria-hidden className="flex h-full items-center justify-center p-4 text-center text-sm font-semibold text-white"
               style={{ background: `linear-gradient(145deg, hsl(${hue} 24% 34%), hsl(${(hue + 40) % 360} 24% 20%))` }}>
-              <span className="line-clamp-4 break-all">{work.title}</span>
+              <span className="line-clamp-4">{work.title}</span>
             </div>
           )}
           <div className="absolute inset-x-2 top-2 flex flex-wrap justify-between gap-2">
@@ -98,9 +98,9 @@ function AuthorWorkCard({ work, linkRef }: { work: AuthorWork; linkRef: (node: H
             {continuation !== null && <span className="rounded-full bg-black/80 px-2 py-1 text-xs text-white">연독률 {continuation}%</span>}
           </div>
         </div>
-        <h2 className="line-clamp-2 break-all text-sm leading-[1.2] font-semibold">{work.title}</h2>
+        <h2 className="line-clamp-2 text-sm leading-[1.2] font-semibold">{work.title}</h2>
         <div className="flex flex-wrap gap-2 text-xs">
-          {work.genre && <Badge variant="secondary" className="max-w-full whitespace-normal break-all text-xs font-normal">{work.genre}</Badge>}
+          {work.genre && <Badge variant="secondary" className="max-w-full whitespace-normal text-xs font-normal">{work.genre}</Badge>}
           <Badge variant="secondary" className="text-xs font-normal">{number(work.chapterCount)}화</Badge>
         </div>
         <p className="text-xs leading-normal text-muted-foreground">
@@ -220,7 +220,7 @@ export function AuthorPage({ profile, stats, page, loggedIn, isSelf, notify, que
         <div aria-hidden className="flex size-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-muted to-muted-foreground/30 text-2xl font-semibold sm:row-span-2 sm:row-start-1 sm:size-[84px]">
           {Array.from(profile.penName)[0]}
         </div>
-        <h1 className="line-clamp-2 min-w-0 break-all text-2xl leading-[1.2] font-semibold sm:col-start-2 sm:row-start-1 sm:self-end">{profile.penName}</h1>
+        <h1 className="line-clamp-2 min-w-0 text-2xl leading-[1.2] font-semibold sm:col-start-2 sm:row-start-1 sm:self-end">{profile.penName}</h1>
         <div className="col-span-2 flex min-w-0 flex-col gap-4 sm:col-span-1 sm:col-start-2 sm:row-start-2">
           {profile.penNameBio?.trim() && <p className="line-clamp-4 whitespace-pre-line break-words text-sm">{profile.penNameBio}</p>}
           <div className="flex flex-wrap gap-2">

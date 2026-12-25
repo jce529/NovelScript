@@ -18,6 +18,9 @@ export const KEY_MANAGEMENT_HREF = DASHBOARD_ROUTES.writerAi.href;
 export const PICKER_DESCRIBED_BY_ID = 'ai-model-select-help';
 const SHORT_REASON = '서비스 키 미설정';
 
+/** 좁은 화면에서 문장 첫머리가 끊기지 않게, 자리가 모자라면 문장째 다음 줄로 내린다. */
+const splitSentences = (text: string): string[] => text.split(/(?<=\.) /);
+
 /** Service rows are forced disabled while availability is unknown (loading / failed). */
 export function resolvePickerChoices(choices: ModelChoice[], loading = false, loadFailed = false): ModelChoice[] {
   if (!loading && !loadFailed) return choices;
@@ -94,8 +97,9 @@ export function ModelPicker({ choices: rawChoices, value, onSelection, loading =
           )}
           {!loading && !loadFailed && disabledProviders.map((pid) => (
             <p key={pid}>
-              {PICKER_PROVIDER_LABELS[pid]} [서비스 키]: {choices.find((c) => c.providerId === pid && c.keySource === 'service' && c.disabled)?.unavailableReason ?? SERVICE_KEY_UNAVAILABLE_REASON}
-              {' '}<Link className="underline" href={KEY_MANAGEMENT_HREF}>키 관리</Link>
+              {PICKER_PROVIDER_LABELS[pid]} [서비스 키]: {splitSentences(choices.find((c) => c.providerId === pid && c.keySource === 'service' && c.disabled)?.unavailableReason ?? SERVICE_KEY_UNAVAILABLE_REASON)
+                .map((sentence) => <span key={sentence} className="inline-block">{sentence}&nbsp;</span>)}
+              <Link className="inline-block underline" href={KEY_MANAGEMENT_HREF}>키 관리</Link>
             </p>
           ))}
         </div>
