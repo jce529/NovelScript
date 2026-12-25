@@ -43,6 +43,7 @@ export async function getChapterAction(chapterId: string) {
     .select('id, title, is_published, price_tier, work_id, works!inner(owner_id)')
     .eq('id', chapterId)
     .eq('works.owner_id', user.id)
+    .is('deleted_at', null) // A-16: 휴지통에 있는 회차는 되살린 뒤에 연다.
     .maybeSingle();
   if (!data) return null;
 

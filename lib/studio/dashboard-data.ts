@@ -55,6 +55,7 @@ export type DashboardWork = {
   id: string;
   title: string;
   coverImageUrl: string | null;
+  genre?: string | null;
   serialStatus: SerialStatus;
   createdAt: string;
   updatedAt: string;
@@ -111,13 +112,14 @@ const CARD_METRICS_CONCURRENCY = 4;
 
 const CHAPTER_COLUMNS =
   'id, work_id, order_index, is_published, deleted_at, admin_blinded, price_tier, view_count, published_at, updated_at';
-const WORK_COLUMNS = 'id, owner_id, title, cover_image_url, serial_status, created_at, updated_at';
+const WORK_COLUMNS = 'id, owner_id, title, cover_image_url, genre, serial_status, created_at, updated_at';
 
 type WorkRow = {
   id: string;
   owner_id: string;
   title: string;
   cover_image_url: string | null;
+  genre?: string | null;
   serial_status: string | null;
   created_at: string;
   updated_at: string;
@@ -279,6 +281,7 @@ export async function loadDashboardWorks(
       id: row.id,
       title: row.title,
       coverImageUrl: row.cover_image_url,
+      genre: row.genre ?? null,
       serialStatus: row.serial_status === 'completed' ? 'completed' : 'ongoing',
       createdAt: row.created_at,
       updatedAt: row.updated_at,

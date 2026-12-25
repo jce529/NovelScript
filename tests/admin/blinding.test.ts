@@ -180,7 +180,7 @@ describe('work entry points', () => {
     });
     const work = await getPublicWork(fake.client, { workId });
     expect(work).toEqual({
-      id: workId, title: '작품', synopsis: null, coverImageUrl: null, genre: '판타지', ownerId: userId,
+      id: workId, title: '작품', synopsis: null, coverImageUrl: null, genre: '판타지', ageRating: null, ownerId: userId,
       blinded: true, blindReason: '작품 검토',
     });
     expect(JSON.stringify(work)).not.toContain(INTERNAL_NOTE);
@@ -204,7 +204,7 @@ describe('work entry points', () => {
     await getWork(fake.client, { ownerId: userId, workId });
     expect(fake.selects.map(s => s.columns)).toEqual([
       'id, title, synopsis, cover_image_url, genre, created_at',
-      'id, title, synopsis, cover_image_url, genre, owner_id, comments_enabled', // 29-07: 댓글 허용 스위치 현재값
+      'id, title, synopsis, cover_image_url, genre, age_rating, cover_removed_reason, owner_id, comments_enabled', // 29-07 댓글 허용, A-16·A-17 표지와 등급
     ]);
   });
 
@@ -228,7 +228,7 @@ describe('work entry points', () => {
     expect(fake.filters).toContain('reading_progress.eq(works.admin_blinded,false)');
     expect(fake.selects[0].columns).toContain('works!inner(');
     expect(list).toEqual([{
-      workId, workTitle: '작품', coverImageUrl: null, chapterId: chapter2, chapterTitle: '2화',
+      workId, workTitle: '작품', coverImageUrl: null, genre: null, chapterId: chapter2, chapterTitle: '2화',
       chapterOrderIndex: 1, chapterBlinded: true, updatedAt: '2026-09-16T00:00:00Z',
     }]);
   });

@@ -126,13 +126,13 @@ describe('DashboardWorkCard markup', () => {
     expect(button).not.toContain('<a');
   });
 
-  it('renders unselected state, hatch placeholder and — for insufficient samples', () => {
+  it('renders unselected state, the default cover and — for insufficient samples', () => {
     const html = renderToStaticMarkup(
       createElement(DashboardWorkCard, { work: draft(), selected: false, onSelect: noop }),
     );
     expect(html).toContain('aria-pressed="false"');
     expect(html).not.toContain('border-primary');
-    expect(html).toContain('repeating-linear-gradient');
+    expect(html).toContain('data-slot="work-cover-default"');
     expect(html).not.toContain('<img');
     expect(html).toContain('임시저장');
     expect(html).toContain('연독률 — · 완독률 —');

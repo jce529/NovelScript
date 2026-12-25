@@ -82,7 +82,7 @@ const every: Record<string, (e: Error) => Promise<{ ok: boolean; error?: string;
   publishChapter: publish,
   unpublishChapter: (e) => unpublishChapter(failingClient(e, chapterRows), { ownerId: OWNER, chapterId: CHAPTER }),
   reorderChapters: (e) => reorderChapters(failingClient(e, chapterRows), { ownerId: OWNER, workId: WORK, orderedIds: [CHAPTER] }),
-  createWork: (e) => createWork(failingClient(e), { ownerId: OWNER, title: '작품' }),
+  createWork: (e) => createWork(failingClient(e), { ownerId: OWNER, ageRating: 'all', title: '작품' }),
   submitReport: report,
   upgradeToWriter: upgrade,
 };

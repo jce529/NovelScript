@@ -29,7 +29,8 @@ export default async function ChaptersPage({ params }: { params: Promise<{ workI
           </Link>
         </div>
       ) : (
-        <ChapterList workId={workId} chapters={chapters} />
+        // 회차가 늘거나 줄면(삭제·되살리기) 목록 상태를 새로 만든다. 순서만 바뀌면 그대로 둔다.
+        <ChapterList key={chapters.map((c) => c.id).sort().join()} workId={workId} chapters={chapters} />
       )}
     </div>
   );

@@ -16,9 +16,12 @@ export default async function WorkListPage() {
 
   return (
     <main className="mx-auto max-w-3xl p-8">
-      <div className="flex items-center justify-between mb-8">
-        <h1 className="text-xl font-semibold">작품 목록</h1>
-        <div className="flex items-center gap-2">
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <h1 className="text-xl font-semibold whitespace-nowrap">작품 목록</h1>
+        <div className="flex items-center gap-2 whitespace-nowrap">
+          <Link href="/studio/trash" className="inline-flex min-h-11 items-center rounded-md px-2 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+            휴지통
+          </Link>
           <StudioDashboardLink />
           <Link href="/studio/works/new" className="bg-primary text-primary-foreground rounded px-4 py-2">
             새 작품 만들기
