@@ -24,7 +24,20 @@ export async function getLikeCount(
   supabase: SupabaseClient,
   { workId }: { workId: string }
 ): Promise<number> {
-  const { count } = await supabase
-    .from('work_likes').select('work_id', { count: 'exact', head: true }).eq('work_id', workId);
-  return count ?? 0;
+  const { counts } = await fetchLikeCounts(supabase, [workId]);
+  return counts.get(workId) ?? 0;
+}
+
+/**
+ * 0076 (A-08): work_likes 행은 본인 것만 읽을 수 있어, 공개 개수는 집계 RPC로만 가져온다.
+ * 한 번에 최대 500개 작품. 좋아요가 없는 작품은 결과에 없다.
+ */
+export async function fetchLikeCounts(
+  supabase: SupabaseClient,
+  workIds: string[]
+): Promise<{ counts: Map<string, number>; error?: string }> {
+  const { data, error } = await supabase.rpc('get_work_like_counts', { p_work_ids: workIds });
+  if (error) return { counts: new Map(), error: error.message };
+  const rows = (data ?? []) as { work_id: string; like_count: number | string }[];
+  return { counts: new Map(rows.map((row) => [row.work_id, Number(row.like_count)])) };
 }

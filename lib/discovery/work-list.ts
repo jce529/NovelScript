@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { computeTrendingScores } from '@/lib/discovery/actions';
+import { fetchLikeCounts } from '@/lib/reader/likes';
 
 /** D-06, UI-SPEC 3절: 연재 시작일(첫 공개 회차 published_at) 기준 NEW 배지 부여 일수 */
 export const NEW_BADGE_DAYS = 14;
@@ -10,7 +11,7 @@ export const WORK_LIST_PAGE_SIZE = 24;
 /** PostgREST 기본 단일 응답 행 상한(1000행) 우회를 위한 배치 크기 */
 export const WORK_LIST_QUERY_BATCH_SIZE = 1000;
 
-/** URL/헤더 16KB 한도 초과를 피하기 위한 work_likes IN 질의 배치 크기 */
+/** 좋아요 개수 RPC(`get_work_like_counts`, 0076) 배치 크기. DB 입력 상한은 500개 */
 export const WORK_LIKE_QUERY_BATCH_SIZE = 150;
 /** `ranking_public_pen_names`(0062) 입력 상한과 같은 작가 ID 청크 크기. */
 export const WORK_AUTHOR_NAME_BATCH_SIZE = 100;
@@ -538,7 +539,7 @@ export function buildWorkSeriesResult(
  *    작가 필명은 `profiles` 임베드를 쓰지 않는다(works↔profiles 경로가 여럿이라 PGRST201, profiles RLS는 본인 행만 허용 — Phase 21 BUG-01).
  *    대신 고유 `owner_id`를 100개씩 `ranking_public_pen_names`(0062) RPC로 조회해 공개 필명만 채운다.
  * 3. 삭제(`deleted_at IS NULL`)·관리자 블라인드(`admin_blinded = false`)·세계수 가지 초안(`is_branch_draft = false`, 0050 공개 정책 정합)을 명시적으로 제외한다.
- * 4. `work_likes`는 URL/헤더 길이 한도를 넘지 않도록 150개(`WORK_LIKE_QUERY_BATCH_SIZE`) 단위로 배치 조회한다.
+ * 4. 좋아요 개수는 `get_work_like_counts` RPC로 150개(`WORK_LIKE_QUERY_BATCH_SIZE`) 단위로 조회한다(0076: 좋아요 행은 본인만 읽음).
  * 5. 한계 및 전환 지점: 작품·회차 수가 크게 증가하면 전체 읽기 응답 크기·메모리·지연이 선형 증가하므로,
  *    향후 작품별 공개 회차 요약(시작일·최근 업데이트·유료 여부·최저 단가·첫 유료 순번·조회수 합)을 제공하는 SQL 뷰/RPC로 집계 계층을 이전한다(이번 Phase에서는 마이그레이션 추가 없음).
  */
@@ -585,18 +586,13 @@ export async function listWorkSeries(
 
   for (let i = 0; i < workIds.length; i += WORK_LIKE_QUERY_BATCH_SIZE) {
     const batchIds = workIds.slice(i, i + WORK_LIKE_QUERY_BATCH_SIZE);
-    const { data: likeRows, error: likeError } = await supabase
-      .from('work_likes')
-      .select('work_id')
-      .in('work_id', batchIds);
+    const { counts, error: likeError } = await fetchLikeCounts(supabase, batchIds);
 
     if (likeError) {
-      throw new Error(likeError.message);
+      throw new Error(likeError);
     }
 
-    for (const row of (likeRows ?? []) as { work_id: string }[]) {
-      likeCounts.set(row.work_id, (likeCounts.get(row.work_id) ?? 0) + 1);
-    }
+    for (const [workId, count] of counts) likeCounts.set(workId, count);
   }
 
   const ownerIds = [

@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { fetchLikeCounts } from '@/lib/reader/likes';
 
 export type FeedSortMode = 'latest' | 'popular';
 export type FeedSortBasis = 'trending' | 'views' | 'likes' | 'ctr';
@@ -104,19 +105,14 @@ export async function listFeed(
 
   const workIds = works.map((w) => w.id as string);
   const likeCounts = new Map<string, number>();
-  // Batched to avoid HTTP header/URL overflow once workIds grows large — a single
-  // `.in('work_id', workIds)` call with 200+ UUIDs can exceed the 16KB header limit
-  // (observed against the live dev DB with 460+ works) and PostgREST/undici fails the
-  // whole request rather than truncating, so every row's likeCount would silently read 0.
+  // Batched because get_work_like_counts (0076) refuses more than 500 ids per call. It returns one
+  // aggregated row per work, so PostgREST's 1000-row response cap never truncates the counts.
   const LIKE_QUERY_BATCH_SIZE = 150;
   for (let i = 0; i < workIds.length; i += LIKE_QUERY_BATCH_SIZE) {
     const batch = workIds.slice(i, i + LIKE_QUERY_BATCH_SIZE);
-    const { data: likeRows, error: likeError } = await supabase
-      .from('work_likes')
-      .select('work_id')
-      .in('work_id', batch);
-    if (likeError) throw new Error(likeError.message);
-    for (const row of likeRows ?? []) likeCounts.set(row.work_id, (likeCounts.get(row.work_id) ?? 0) + 1);
+    const { counts, error: likeError } = await fetchLikeCounts(supabase, batch);
+    if (likeError) throw new Error(likeError);
+    for (const [workId, count] of counts) likeCounts.set(workId, count);
   }
 
   const staged = works

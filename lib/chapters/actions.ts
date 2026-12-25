@@ -167,7 +167,8 @@ const publishSchema = z.object({
   priceTier: z.union([z.literal(10), z.literal(30), z.literal(50), z.literal(100), z.null()]),
 });
 
-/** CONT-02: free/paid toggle; paid price is always one of PRICE_TIERS, never freeform. */
+/** CONT-02: free/paid toggle; paid price is always one of PRICE_TIERS, never freeform.
+ * A-09 (0077): published_at은 DB 트리거가 정한다 — 첫 발행 시각이며 재발행해도 바뀌지 않는다. */
 export async function publishChapter(
   supabase: SupabaseClient,
   input: { ownerId: string; chapterId: string; priceTier: number | null }
@@ -180,7 +181,7 @@ export async function publishChapter(
 
   const { error } = await supabase
     .from('chapters')
-    .update({ is_published: true, price_tier: parsed.data.priceTier, published_at: new Date().toISOString() })
+    .update({ is_published: true, price_tier: parsed.data.priceTier })
     .eq('id', input.chapterId);
 
   // 0070 트리거(0051과 같은 이름): 본인 확인(카카오·구글·번호) 없는 계정은 유료 발행 불가. Phase 25: UI가 문자열 비교 없이
@@ -192,7 +193,7 @@ export async function publishChapter(
   return { ok: true, chapterId: input.chapterId };
 }
 
-/** D-22: distinct, explicit action. Never touches `content`. */
+/** D-22: distinct, explicit action. Never touches `content`. unpublished_at은 DB 트리거(0077)가 찍는다. */
 export async function unpublishChapter(
   supabase: SupabaseClient,
   { ownerId, chapterId }: { ownerId: string; chapterId: string }
@@ -202,7 +203,7 @@ export async function unpublishChapter(
   if (!(await findOwnedChapter(supabase, { ownerId, chapterId }))) return { ok: false, error: '회차를 찾을 수 없어요.' };
   const { error } = await supabase
     .from('chapters')
-    .update({ is_published: false, unpublished_at: new Date().toISOString() })
+    .update({ is_published: false })
     .eq('id', chapterId);
   if (error) return { ok: false, error: error.message };
   return { ok: true, chapterId };
