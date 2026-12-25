@@ -118,6 +118,8 @@ const EXPOSED_DEFINER_RPCS: Record<string, RpcClass> = {
   'soft_delete_world_branch(uuid)': 'block',
   'toggle_work_bookmarks(uuid)': 'block',
   'toggle_work_likes(uuid)': 'block',
+  // 0076 (A-08): public like counts per work; work_likes rows are owner-only.
+  'get_work_like_counts(uuid[])': 'block',
   'toggle_work_subscriptions(uuid)': 'block',
   // 0051..0058 (phases 21/24/26/27/28): browser-only reader, author and search RPCs. MCP tools use none of
   // them, so like 0039 every one is 'block', public reads included (anon keeps them).
@@ -531,12 +533,10 @@ describe.skipIf(!ready)('MCP D-17 read boundary on disposable Supabase (0039)', 
       const browserCounts = await asClaims(browserClaims, async () => ({
         profiles: await visibleCount('profiles'),
         mcp_connections: await visibleCount('mcp_connections'),
-        work_likes: await visibleCount('work_likes'),
         mcp_proposals: await visibleCount('mcp_proposals'),
       }));
       expect(browserCounts.profiles).toBeGreaterThan(0);
       expect(browserCounts.mcp_connections).toBeGreaterThan(0);
-      expect(browserCounts.work_likes).toBeGreaterThan(0);
       expect(browserCounts.mcp_proposals).toBe(1);
     });
 
@@ -575,7 +575,10 @@ describe.skipIf(!ready)('MCP D-17 read boundary on disposable Supabase (0039)', 
         if (result.status === 200) expect(result.rows, table).toEqual([]);
       }
       expect((await restRows('profiles', `id=eq.${writerA.id}&select=id`, aBrowser)).rows).toHaveLength(1);
-      expect((await restRows('work_likes', `work_id=eq.${f.wB}&select=user_id`, aBrowser)).rows).toHaveLength(1);
+      // 0076 (A-08): writer B's like on wB is invisible to writer A; only the count is public.
+      expect((await restRows('work_likes', `work_id=eq.${f.wB}&select=user_id`, aBrowser)).rows).toEqual([]);
+      expect(await rest('POST', 'rpc/get_work_like_counts', aBrowser, { p_work_ids: [f.wB] }))
+        .toEqual({ status: 200, json: [{ work_id: f.wB, like_count: 1 }] });
 
       const like = await rest('POST', 'work_likes', aTok.accessToken, { work_id: f.wB, user_id: writerA.id });
       expect([401, 403]).toContain(like.status);

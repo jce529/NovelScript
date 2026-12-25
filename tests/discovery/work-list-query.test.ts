@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { listFeed } from '@/lib/discovery/actions';
 import {
   WORK_AUTHOR_NAME_BATCH_SIZE,
+  WORK_LIKE_QUERY_BATCH_SIZE,
   listWorkSeries,
 } from '@/lib/discovery/work-list';
+import { getLikeCount } from '@/lib/reader/likes';
 
 // Phase 21 BUG-01: 작가 필명은 profiles 임베드가 아니라 owner_id + ranking_public_pen_names RPC로 채운다.
 
@@ -36,7 +39,10 @@ function makeClient(opts: {
   works: Row[];
   penNames?: Record<string, string>;
   nameError?: { message: string } | null;
+  likes?: Record<string, number>;
+  likeError?: { message: string } | null;
 }) {
+  const likeCalls: string[][] = [];
   const selects: string[] = [];
   const rpcCalls: { name: string; args: { p_owner_ids: string[] } }[] = [];
 
@@ -63,24 +69,19 @@ function makeClient(opts: {
     return builder;
   };
 
-  const likesBuilder = () => {
-    const builder = {
-      select: () => builder,
-      in: () => builder,
-      then(resolve: (v: unknown) => unknown) {
-        return Promise.resolve({ data: [], error: null }).then(resolve);
-      },
-    };
-    return builder;
-  };
-
   const client = {
     from(table: string) {
       if (table === 'works') return worksBuilder();
-      if (table === 'work_likes') return likesBuilder();
       throw new Error(`unexpected table ${table}`);
     },
-    async rpc(name: string, args: { p_owner_ids: string[] }) {
+    async rpc(name: string, args: { p_owner_ids: string[]; p_work_ids?: string[] }) {
+      if (name === 'get_work_like_counts') {
+        likeCalls.push(args.p_work_ids!);
+        if (opts.likeError) return { data: null, error: opts.likeError };
+        const data = args.p_work_ids!.filter((id) => opts.likes?.[id])
+          .map((id) => ({ work_id: id, like_count: opts.likes![id] }));
+        return { data, error: null };
+      }
       rpcCalls.push({ name, args });
       if (opts.nameError) return { data: null, error: opts.nameError };
       const data = args.p_owner_ids
@@ -90,7 +91,7 @@ function makeClient(opts: {
     },
   };
 
-  return { client: client as unknown as SupabaseClient, selects, rpcCalls };
+  return { client: client as unknown as SupabaseClient, selects, rpcCalls, likeCalls };
 }
 
 describe('listWorkSeries author pen names (Phase 21 BUG-01)', () => {
@@ -144,5 +145,42 @@ describe('listWorkSeries author pen names (Phase 21 BUG-01)', () => {
 
     expect(result.items).toEqual([]);
     expect(rpcCalls).toHaveLength(0);
+  });
+});
+
+// A-08 (0076): 좋아요 행은 본인만 읽으므로 개수는 get_work_like_counts RPC로만 가져온다.
+describe('like counts come from the aggregate RPC (A-08)', () => {
+  const works = Array.from({ length: WORK_LIKE_QUERY_BATCH_SIZE + 5 }, (_, idx) => makeWork(idx + 1, 'a1'));
+
+  it('listWorkSeries keeps one query per 150 works and sorts popular by the returned counts', async () => {
+    const { client, likeCalls } = makeClient({ works, likes: { w0002: 1500, w0154: 3 } });
+
+    const result = await listWorkSeries(client, { sort: 'popular' });
+
+    expect(likeCalls.map((ids) => ids.length)).toEqual([WORK_LIKE_QUERY_BATCH_SIZE, 5]);
+    expect(result.items[0]).toMatchObject({ id: 'w0002', likeCount: 1500 });
+  });
+
+  it('listFeed uses the same counts and batching', async () => {
+    const { client, likeCalls } = makeClient({ works, likes: { w0002: 1500, w0154: 3 } });
+
+    const rows = await listFeed(client, { sortMode: 'popular', sortBasis: 'likes' });
+
+    expect(likeCalls.map((ids) => ids.length)).toEqual([150, 5]);
+    expect(rows.slice(0, 3).map((row) => row.likeCount)).toEqual([1500, 3, 0]);
+  });
+
+  it('both lists fail loudly instead of showing 0 when the RPC errors', async () => {
+    const { client } = makeClient({ works, likeError: { message: 'like rpc failed' } });
+
+    await expect(listWorkSeries(client, {})).rejects.toThrow('like rpc failed');
+    await expect(listFeed(client, { sortMode: 'latest' })).rejects.toThrow('like rpc failed');
+  });
+
+  it('getLikeCount reads one work and answers 0 when it has no likes', async () => {
+    const { client } = makeClient({ works: [], likes: { w0001: 7 } });
+
+    expect(await getLikeCount(client, { workId: 'w0001' })).toBe(7);
+    expect(await getLikeCount(client, { workId: 'w0002' })).toBe(0);
   });
 });

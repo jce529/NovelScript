@@ -12,7 +12,7 @@ const mocks = vi.hoisted(() => ({
   refresh: vi.fn(),
   user: null as { id: string; email: string } | null,
   rawWorks: [] as Array<Record<string, unknown>>,
-  likeRows: [] as Array<{ work_id: string }>,
+  likeRows: [] as Array<{ work_id: string; like_count: number }>,
   worksError: null as { message: string } | null,
 }));
 
@@ -42,6 +42,10 @@ vi.mock('@/lib/supabase/server', () => ({
     auth: {
       getUser: async () => ({ data: { user: mocks.user }, error: null }),
     },
+    rpc: async (_name: string, args: { p_work_ids?: string[] }) => ({
+      data: mocks.likeRows.filter((r) => args.p_work_ids?.includes(r.work_id)),
+      error: null,
+    }),
     from: (table: string) => {
       if (table === 'works') {
         let genreEq: string | null = null;
@@ -67,16 +71,6 @@ vi.mock('@/lib/supabase/server', () => ({
               error: null,
             };
           },
-        };
-        return chain;
-      }
-      if (table === 'work_likes') {
-        const chain: Record<string, unknown> = {
-          select: () => chain,
-          in: async (_col: string, ids: string[]) => ({
-            data: mocks.likeRows.filter((r) => ids.includes(r.work_id)),
-            error: null,
-          }),
         };
         return chain;
       }

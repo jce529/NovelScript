@@ -209,7 +209,7 @@ describe('work entry points', () => {
   });
 
   it('listFeed filters out work-wide blinds in the query', async () => {
-    const fake = fakeClient({ rows: { works: [], work_likes: [] } });
+    const fake = fakeClient({ rows: { works: [] } });
     await listFeed(fake.client, { sortMode: 'latest' });
     expect(fake.filters).toContain('works.eq(admin_blinded,false)');
   });
