@@ -51,7 +51,10 @@ export function SignUpForm({ next }: { next: string }) {
       <input type="password" name="confirm" required minLength={8} autoComplete="new-password" placeholder="비밀번호 확인" aria-label="비밀번호 확인" className={inputClass} />
       <Messages state={state} />
       <button type="submit" disabled={pending} className={buttonClass}>가입하기</button>
-      <Link href="/login" className="text-center text-sm underline">이미 계정이 있어요</Link>
+      <div className="flex justify-between text-sm">
+        <Link href={`/login${next === '/' ? '' : `?${new URLSearchParams({ next })}`}`} className="underline">이미 계정이 있어요</Link>
+        <Link href="/auth/forgot-password" className="underline">비밀번호 재설정</Link>
+      </div>
     </form>
   );
 }
@@ -68,14 +71,18 @@ export function ForgotPasswordForm() {
   );
 }
 
-export function ResetPasswordForm() {
+export function ResetPasswordForm({ askCurrent }: { askCurrent: boolean }) {
   const [state, action, pending] = useActionState(updatePasswordAction, initial);
   return (
     <form action={action} className="flex w-72 flex-col gap-2">
+      {askCurrent && (
+        <input type="password" name="current" required autoComplete="current-password" placeholder="현재 비밀번호" aria-label="현재 비밀번호" className={inputClass} />
+      )}
       <input type="password" name="password" required minLength={8} autoComplete="new-password" placeholder="새 비밀번호 (8자 이상)" aria-label="새 비밀번호" className={inputClass} />
       <input type="password" name="confirm" required minLength={8} autoComplete="new-password" placeholder="새 비밀번호 확인" aria-label="새 비밀번호 확인" className={inputClass} />
       <Messages state={state} />
       <button type="submit" disabled={pending} className={buttonClass}>비밀번호 변경</button>
+      <Link href="/auth/forgot-password" className="text-center text-sm underline">재설정 메일 받기</Link>
     </form>
   );
 }

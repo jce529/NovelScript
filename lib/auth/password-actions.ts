@@ -7,14 +7,26 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { isAccountActive, softDeleteAccount } from '@/lib/auth/account';
 import { safeReturnPath } from '@/lib/auth/redirect';
 import { pathAfterLogin } from '@/lib/legal/consent';
+import { checkCurrentPassword, passwordChangeMode } from '@/lib/auth/password-check';
 import {
-  isDuplicateSignup,
   mapAuthError,
   normalizeEmail,
   validateEmail,
   validateNewPassword,
   type AuthFormState,
 } from '@/lib/auth/email-password';
+
+const HIDDEN_SIGNUP_CODES = new Set(['user_already_exists', 'email_exists', 'over_email_send_rate_limit']);
+const SIGNUP_NOTICE =
+  '가입할 수 있는 이메일이면 인증 메일을 보냈어요. 메일의 링크를 누르면 가입이 끝나요. 메일이 오지 않으면 이미 가입한 이메일일 수 있으니 로그인하거나 비밀번호를 재설정해 주세요.';
+const RESET_NOTICE =
+  '가입된 이메일이면 재설정 메일을 보냈어요. 메일함을 확인해 주세요. 메일이 오지 않으면 잠시 후 다시 요청해 주세요.';
+
+const PASSWORD_CHECK_ERROR = {
+  wrong: '현재 비밀번호가 올바르지 않아요.',
+  limited: '비밀번호 확인을 너무 많이 시도했어요. 잠시 후 다시 시도하거나 재설정 메일을 받아 주세요.',
+  failed: '현재 비밀번호를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.',
+} as const;
 
 async function requestOrigin(): Promise<string> {
   const h = await headers();
@@ -64,12 +76,13 @@ export async function signUpWithPasswordAction(_prev: AuthFormState, formData: F
     password,
     options: { emailRedirectTo: callbackUrl(await requestOrigin(), next) },
   });
-  if (error) return { error: mapAuthError(error) };
-  if (isDuplicateSignup(data.user)) return { error: mapAuthError({ code: 'user_already_exists' }) };
+  // 가입 여부는 알려 주지 않는다. 이미 가입된 이메일은 설정에 따라 오류로 오거나 가짜 사용자로 온다.
+  // 이메일별 발송 제한은 메일을 실제로 보내는(아직 가입이 끝나지 않은) 주소에만 걸리므로 이것도 드러내지 않는다.
+  if (error && !HIDDEN_SIGNUP_CODES.has(error.code ?? '')) return { error: mapAuthError(error) };
 
   // 프로젝트가 이메일 확인을 끈 경우 세션이 바로 온다.
   if (data.session) redirect(await pathAfterLogin(supabase, data.session.user.id, next));
-  return { notice: `${email}로 인증 메일을 보냈어요. 메일의 링크를 누르면 가입이 끝나요.` };
+  return { notice: SIGNUP_NOTICE };
 }
 
 export async function requestPasswordResetAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
@@ -81,11 +94,10 @@ export async function requestPasswordResetAction(_prev: AuthFormState, formData:
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: callbackUrl(await requestOrigin(), '/auth/reset-password'),
   });
-  if (error && (error.code === 'over_email_send_rate_limit' || error.code === 'over_request_rate_limit')) {
-    return { error: mapAuthError(error) };
-  }
-  // 가입 여부는 알려 주지 않는다.
-  return { notice: '가입된 이메일이면 재설정 메일을 보냈어요. 메일함을 확인해 주세요.' };
+  // over_request_rate_limit은 이메일과 상관없이 걸린다. 나머지 오류는 가입된 이메일에만 나는 것이 있어 보여 주지 않는다.
+  if (error?.code === 'over_request_rate_limit') return { error: mapAuthError(error) };
+  if (error) console.error('[auth/password] reset mail failed', error.code);
+  return { notice: RESET_NOTICE };
 }
 
 export async function updatePasswordAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
@@ -98,7 +110,18 @@ export async function updatePasswordAction(_prev: AuthFormState, formData: FormD
   const { data: userData } = await supabase.auth.getUser();
   if (!userData.user) return { error: '재설정 링크가 만료됐어요. 메일을 다시 요청해 주세요.' };
 
-  const { error } = await supabase.auth.updateUser({ password });
+  const mode = await passwordChangeMode(supabase, userData.user.id);
+  let current: string | undefined;
+  if (mode === 'current') {
+    // 화면을 연 뒤 재설정 링크의 유효 시간이 지나면 현재 비밀번호 칸이 없는 채로 온다.
+    if (!formData.has('current')) return { error: '재설정 링크가 만료됐어요. 메일을 다시 요청해 주세요.' };
+    current = String(formData.get('current') ?? '');
+    if (!current) return { error: '현재 비밀번호를 입력해 주세요.' };
+    const checked = await checkCurrentPassword(userData.user, current);
+    if (checked !== 'ok') return { error: PASSWORD_CHECK_ERROR[checked] };
+  }
+
+  const { error } = await supabase.auth.updateUser({ password, ...(current ? { current_password: current } : {}) });
   if (error) return { error: mapAuthError(error) };
   redirect('/');
 }

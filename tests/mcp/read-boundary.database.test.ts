@@ -33,7 +33,7 @@ const READ_TABLES = ['works', 'chapters', 'kb_nodes', 'work_ai_instructions'] as
  * comment_moderation_notices = 51, + 0062 (Phase 23) ranking_snapshot_entries / ranking_snapshot_runs = 53
  * (Phase 22's 0061 adds no table), + 0067 byok_generation_locks (Phase 11 BUG-02, service_role only; 0068 adds
  * oauth_browser_only) = 54, + 0073 terms_consents = 55, + 0071 payment_refund_requests / 0074 content_refunds = 57,
- * + 0075 count_dedup_marks (A-07, no API grants) = 58, confirmed against the disposable DB.
+ * + 0075 count_dedup_marks (A-07, no API grants) = 58, + 0079 password_check_attempts (A-20, no API grants) = 59, confirmed against the disposable DB.
  */
 const EXPECTED_PUBLIC_TABLES = [
   'admin_actions', 'admin_users', 'ai_doc_activation_approvals', 'ai_doc_activation_evidence',
@@ -42,7 +42,7 @@ const EXPECTED_PUBLIC_TABLES = [
   'comment_moderation_notices', 'comment_reports', 'comments', 'content_refunds', 'count_dedup_marks', 'entitlements',
   'kb_nodes', 'kb_template_backfill_copies', 'kb_template_seed_catalog', 'ledger_entries',
   'mcp_connections', 'mcp_proposals', 'moderation_review_requests', 'order_items', 'orders', 'payment_orders',
-  'payment_refund_requests', 'payment_topup_tiers', 'profiles', 'publication_notifications',
+  'payment_refund_requests', 'payment_topup_tiers', 'password_check_attempts', 'profiles', 'publication_notifications',
   'ranking_snapshot_entries', 'ranking_snapshot_runs', 'reading_progress', 'reports',
   'search_featured_terms', 'search_hidden_terms', 'search_queries', 'search_settings',
   'terms_consents', 'user_sanctions', 'wallets', 'warning_acknowledgements', 'work_ai_instructions',
@@ -322,11 +322,11 @@ describe.skipIf(!ready)('MCP D-17 read boundary on disposable Supabase (0039)', 
   }, 180_000);
 
   describe('catalog', () => {
-    it('classifies every permanent public table (54) into blocked or owner-read', async () => {
+    it('classifies every permanent public table (55) into blocked or owner-read', async () => {
       const tables = await query(`select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
         where n.nspname = 'public' and c.relkind in ('r', 'p') and c.relpersistence = 'p' order by 1`);
       expect(tables.map((row) => row.relname as string).sort()).toEqual(EXPECTED_PUBLIC_TABLES);
-      expect(BLOCKED_TABLES).toHaveLength(54);
+      expect(BLOCKED_TABLES).toHaveLength(55);
       expect(BLOCKED_TABLES).toContain('mcp_proposals');
       for (const table of SENSITIVE_0038) expect(BLOCKED_TABLES).toContain(table);
 
@@ -587,12 +587,11 @@ describe.skipIf(!ready)('MCP D-17 read boundary on disposable Supabase (0039)', 
       expect(await query('select pen_name from public.profiles where id = $1', [writerA.id])).toEqual(before);
       expect(await query('select 1 from public.work_likes where work_id = $1 and user_id = $2', [f.wB, writerA.id])).toHaveLength(0);
 
-      // Browser regression: the same writer's browser session can still like and unlike.
-      const browserLike = await rest('POST', 'work_likes', aBrowser, { work_id: f.wB, user_id: writerA.id });
-      expect(browserLike.status).toBe(201);
-      const browserUnlike = await rest('DELETE', `work_likes?work_id=eq.${f.wB}&user_id=eq.${writerA.id}`, aBrowser);
-      expect(browserUnlike.status).toBe(200);
-      expect(browserUnlike.json).toHaveLength(1);
+      // Browser regression: the same writer's browser session can still like and unlike, through the
+      // RPC the app uses. 0079 (A-20) removed the direct table writes.
+      expect((await rest('POST', 'work_likes', aBrowser, { work_id: f.wB, user_id: writerA.id })).status).toBe(403);
+      expect(await rest('POST', 'rpc/toggle_work_likes', aBrowser, { p_work_id: f.wB })).toEqual({ status: 200, json: true });
+      expect(await rest('POST', 'rpc/toggle_work_likes', aBrowser, { p_work_id: f.wB })).toEqual({ status: 200, json: false });
     });
   });
 

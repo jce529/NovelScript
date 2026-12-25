@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  isDuplicateSignup,
   mapAuthError,
   normalizeEmail,
   validateEmail,
@@ -28,15 +27,8 @@ describe('email-password helpers', () => {
   it('maps auth errors without leaking account existence on login', () => {
     expect(mapAuthError({ code: 'invalid_credentials' })).toMatch(/이메일 또는 비밀번호/);
     expect(mapAuthError({ code: 'email_not_confirmed' })).toMatch(/인증/);
-    expect(mapAuthError({ code: 'user_already_exists' })).toMatch(/이미 가입/);
+    expect(mapAuthError({ code: 'user_already_exists' })).not.toMatch(/가입/);
     expect(mapAuthError({ code: 'weak_password' })).toMatch(/약해요/);
     expect(mapAuthError({ code: 'something_else' })).toMatch(/다시 시도/);
-  });
-
-  it('detects the obfuscated duplicate-signup user', () => {
-    expect(isDuplicateSignup({ identities: [] })).toBe(true);
-    expect(isDuplicateSignup({ identities: [{}] })).toBe(false);
-    expect(isDuplicateSignup({})).toBe(false);
-    expect(isDuplicateSignup(null)).toBe(false);
   });
 });
