@@ -19,6 +19,7 @@ import { WorkChapterList } from '@/components/reader/work-chapter-list';
 import { getWorkReadingStats, getWorkViewCount, resolveResumeChapter } from '@/lib/reader/work-detail';
 import { BLINDED_VIEWER_TITLE, BLINDED_WORK_NOTE } from '@/lib/moderation/user-actions';
 import { listRetainedChapters, RETAINED_WORK_NOTE, RETAINED_WORK_TITLE } from '@/lib/reader/retained-chapters';
+import { isUuid } from '@/lib/uuid';
 import { WorldTreeTab } from '@/components/world-tree/world-tree-tab';
 
 /** Title and owned chapters only: synopsis, stats and reader actions went private with the work. */
@@ -45,6 +46,7 @@ function RetainedWorkView({ workId, title, chapters }: { workId: string; title: 
 
 export default async function WorkDetailPage({ params }: { params: Promise<{ workId: string }> }) {
   const { workId } = await params;
+  if (!isUuid(workId)) notFound();
   const supabase = await createClient();
   const [{ data: { user } }, work] = await Promise.all([
     supabase.auth.getUser(),

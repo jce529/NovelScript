@@ -8,6 +8,7 @@ import { getChapterReadingState } from '@/lib/reader/chapter-reading';
 import { getSubscriptionState } from '@/lib/reader/subscriptions';
 import { commentFailure, getChapterComments, type ChapterCommentsPage, type CommentResult } from '@/lib/reader/comments';
 import { VIEWER_COOKIE, parseViewerPreferences } from '@/lib/reader/viewer-preferences';
+import { isUuid } from '@/lib/uuid';
 import { ViewerShell } from '@/components/reader/viewer-shell';
 import { submitReportAction } from './actions';
 
@@ -20,6 +21,7 @@ export default async function ViewerPage({
   params: Promise<{ workId: string; chapterId: string }>;
 }) {
   const { workId, chapterId } = await params;
+  if (!isUuid(workId) || !isUuid(chapterId)) notFound();
   const [supabase, cookieStore] = await Promise.all([createClient(), cookies()]);
   const [work, chapter, toc, { data: { user } }] = await Promise.all([
     getPublicWork(supabase, { workId }),

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { notFound, redirect } from 'next/navigation';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/server';
+import { isUuid } from '@/lib/uuid';
 import { getOwnedBranch, getWorldTreeOwnerState, type WorldTreeOwnerState } from '@/lib/world-tree/owner';
 import { loadWorldTreePopularity, type WorldTreePopularityResult } from '@/lib/world-tree/metric-adapter';
 import { WORLD_TREE_UNAVAILABLE, type ChildBranchKind } from '@/lib/world-tree/types';
@@ -21,8 +22,6 @@ import { EnsureWorldTreeButton, OwnerWorldTreeClient } from '@/components/world-
  * - Eligibility is the server summary as-is (a failed lookup stays a failure, never eligible).
  */
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 type ResumeDraft = { draftWorkId: string; kind: ChildBranchKind; requestId: string };
 
 /** Validates ?draft= on the server. 'invalid' = notFound; 'unavailable' = transient lookup failure. */
@@ -32,7 +31,7 @@ async function resolveResumeDraft(
   workId: string,
   raw: string,
 ): Promise<ResumeDraft | 'confirmed' | 'invalid' | 'unavailable'> {
-  if (!UUID_RE.test(raw)) return 'invalid';
+  if (!isUuid(raw)) return 'invalid';
   const found = await getOwnedBranch(supabase, { ownerId, workId: raw });
   if (!found.ok) return found.code === 'unavailable' ? 'unavailable' : 'invalid';
   const draft = found.branch;
@@ -78,12 +77,13 @@ export default async function WorldSettingsPage({
 }) {
   const { workId } = await params;
   const query = await searchParams;
-  if (!UUID_RE.test(workId)) notFound();
+  if (!isUuid(workId)) notFound();
   const rawDraft = Array.isArray(query.draft) ? query.draft[0] : query.draft;
 
   const supabase = (await createClient()) as unknown as SupabaseClient;
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/login');
+  if (!isUuid(workId)) notFound();
 
   const own = await getWorldTreeOwnerState(supabase, { ownerId: user.id, workId });
   if (!own.ok) {

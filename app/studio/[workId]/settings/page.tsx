@@ -1,6 +1,8 @@
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/server';
+import { isUuid } from '@/lib/uuid';
 import { getWork } from '@/lib/works/actions';
 import type { SerialStatus } from '@/app/studio/[workId]/settings/actions';
 import { SETTINGS_SECTIONS } from '@/app/studio/[workId]/settings/sections';
@@ -56,6 +58,7 @@ export default async function WorkSettingsPage({
   params: Promise<{ workId: string }>;
 }) {
   const { workId } = await params;
+  if (!isUuid(workId)) notFound();
   const supabase = (await createClient()) as unknown as SupabaseClient;
   const {
     data: { user },

@@ -1,7 +1,8 @@
-import { redirect } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
+import { isUuid } from '@/lib/uuid';
 import { getWork } from '@/lib/works/actions';
 import { getWorkKbNodes, getAccountSharedNodes } from '@/lib/kb/actions';
 import { listChapters } from '@/lib/chapters/actions';
@@ -31,6 +32,7 @@ export default async function WorkLayout({
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/login');
+  if (!isUuid(workId)) notFound();
 
   const work = await getWork(supabase, { ownerId: user.id, workId });
   if (!work) redirect('/studio');

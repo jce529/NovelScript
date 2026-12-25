@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/server';
+import { isUuid } from '@/lib/uuid';
 import { SiteHeader } from '@/components/layout/site-header';
 import { WorldTreeReaderPanel, loadReaderWorldTree } from '@/components/world-tree/world-tree-tab';
 
@@ -15,11 +16,9 @@ import { WorldTreeReaderPanel, loadReaderWorldTree } from '@/components/world-tr
 
 export const metadata: Metadata = { title: '세계수' };
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 export default async function WorkWorldTreePage({ params }: { params: Promise<{ workId: string }> }) {
   const { workId } = await params;
-  if (!UUID_RE.test(workId)) notFound();
+  if (!isUuid(workId)) notFound();
 
   const supabase = (await createClient()) as unknown as SupabaseClient;
   const load = await loadReaderWorldTree(supabase, workId);
