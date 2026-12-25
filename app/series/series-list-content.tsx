@@ -35,7 +35,7 @@ export const SERIES_PAGE_COPY: Readonly<Record<WorkSeriesKind, SeriesPageCopy>> 
   },
   paid: {
     title: '유료연재',
-    description: '앞부분은 무료로 읽고, 이후 회차는 소장하거나 대여해서 읽는 작품이에요.',
+    description: '앞부분은 무료로 읽고, 이후 회차는 소장해서 읽는 작품이에요.',
   },
 };
 

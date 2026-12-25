@@ -51,7 +51,7 @@ describe('DashboardEconomy', () => {
     expect(html).toContain('노벨 토큰 잔액 · 독자·작가 공용 지갑');
     expect(html).toContain('이번 달 작가 크레딧');
     expect(html).toContain('+900 토큰');
-    expect(html).toContain('유료 회차 소장·대여 (작가 90% 잠정)');
+    expect(html).toContain('유료 회차 소장 (작가 90% 잠정)');
   });
 
   it('shows +0 for zero and −n for negative net credit', () => {
@@ -74,7 +74,7 @@ describe('DashboardEconomy', () => {
   it('isolates the credit error from the balance value', () => {
     const html = render({ balance: 77, authorCreditThisPeriod: null });
     expect(html).toContain('크레딧을 확인하지 못했어요');
-    expect(html).not.toContain('유료 회차 소장·대여 (작가 90% 잠정)');
+    expect(html).not.toContain('유료 회차 소장 (작가 90% 잠정)');
     expect(html).toContain('77 토큰');
     expect(html).not.toContain('잔액을 확인하지 못했어요');
   });
