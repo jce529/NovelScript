@@ -149,18 +149,10 @@ export function DashboardEconomy({ summary, routes = DASHBOARD_ROUTES }: Dashboa
             토큰 충전
           </Button>
           <ByokRouteButton entry={routes.writerAi} label="외부 API 키(BYOK) 등록·관리" />
-          <Button
-            type="button"
-            variant="secondary"
-            disabled
-            className="min-h-11 w-full bg-muted px-4 font-semibold text-muted-foreground md:min-h-10"
-          >
-            현금 환전 (준비 중)
-          </Button>
         </div>
 
         <p className="text-sm text-muted-foreground">
-          현금 환전은 현재 범위 밖이에요. 유료 회차 수익은 아래 크레딧으로 쌓여요.
+          현금 환전은 아직 지원하지 않아요. 유료 회차 수익은 아래 크레딧으로 쌓여요.
         </p>
       </section>
 

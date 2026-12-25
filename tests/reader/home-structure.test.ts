@@ -40,12 +40,12 @@ describe('home structure', () => {
     m.popular.mockResolvedValue({ items: [] });
   });
 
-  it('logged-in order: 이어 읽기 / 주간 랭킹 / 루키 쿼터존 / 명예의 전당', async () => {
+  it('logged-in order: 이어 읽기 / 주간 랭킹', async () => {
     m.user.mockReturnValue({ id: 'u1' });
     m.ranking.mockResolvedValue(result(2));
     m.recent.mockResolvedValue([recentItem]);
     const html = await render();
-    const idx = ['이어 읽기', '주간 랭킹', '루키 쿼터존', '명예의 전당'].map((t) => html.indexOf(`>${t}</h2>`));
+    const idx = ['이어 읽기', '주간 랭킹'].map((t) => html.indexOf(`>${t}</h2>`));
     expect(idx.every((i) => i >= 0)).toBe(true);
     expect([...idx].sort((a, b) => a - b)).toEqual(idx);
     expect(html).toContain('href="/works/w1/chapters/c9"');
@@ -67,18 +67,18 @@ describe('home structure', () => {
     const html = await render();
     expect(html).not.toContain('신작 프리미어 위크');
     const moreLinks = [...html.matchAll(/<a[^>]*href="([^"]*)"[^>]*>[^<]*더보기/g)].map((x) => x[1].replace(/&amp;/g, '&'));
-    expect(moreLinks.sort()).toEqual(['/ranking', '/ranking?sub=hall', '/ranking?sub=rookie']);
-    expect(html.match(/>[^<]*더보기[^<]*</g)?.length).toBe(3); // 링크 글자 외 가짜 더보기 금지
+    expect(moreLinks.sort()).toEqual(['/ranking']);
+    expect(html.match(/>[^<]*더보기[^<]*</g)?.length).toBe(1); // 링크 글자 외 가짜 더보기 금지
     expect(html).not.toContain('limit=');
     expect(existsSync(resolve(process.cwd(), 'components/reader/promo-banner.tsx'))).toBe(false);
   });
 
-  it('shows only 준비 중 notices for 루키 and 명예의 전당, and the empty ranking message', async () => {
+  it('준비 중인 구역 없이 빈 순위 안내만 보여 준다 (A-19)', async () => {
     m.user.mockReturnValue(null);
     m.ranking.mockResolvedValue(result(0));
     const html = await render();
-    expect(html).toContain('루키 쿼터존은 준비 중');
-    expect(html).toContain('명예의 전당은 준비 중');
+    expect(html).not.toContain('준비 중');
+    expect(html).not.toContain('명예의 전당');
     expect(html).toContain('아직 집계된 순위가 없어요');
   });
 
@@ -103,7 +103,7 @@ describe('home structure', () => {
     const html = await render();
     expect(html).toContain('순위를 불러오지 못했어요');
     expect(html).not.toContain('db down');
-    expect(html).toContain('>명예의 전당</h2>');
+    expect(html).toContain('>주간 랭킹</h2>');
   });
 
   it('읽은 작품이 없을 때 작품 둘러보기는 비어 있을 수 있는 랭킹이 아니라 연재 목록으로 간다', async () => {

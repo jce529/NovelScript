@@ -113,7 +113,7 @@ describe('빈 상태·명예 셸', () => {
     expect(snap).toContain('아직 집계된 순위가 없어요');
     expect(snap).not.toContain('<a');
     const rookie = html(React.createElement(RankingEmpty, { variant: 'rookie' }));
-    expect(rookie).toContain('지금은 루키 작품이 없어요');
+    expect(rookie).toContain('순위에 오른 신작이 아직 없어요');
     expect(rookie).toContain('href="/ranking"');
     expect(rookie).toContain('주간 랭킹 보기');
     const done = html(React.createElement(RankingEmpty, { variant: 'completed' }));
@@ -159,7 +159,7 @@ describe('RankingPage', () => {
 
   it('rookie/completed는 전용 설명, completed는 연재 셀렉트 잠금', () => {
     const rookie = render(params({ sub: 'rookie' }), result());
-    expect(rookie).toContain('루키 쿼터존');
+    expect(rookie).toContain('신작 랭킹');
     expect(rookie).toContain('10화 또는 5만 자 이상 연재하고 시작한 지 90일 이내인 신작만 모았어요.');
     const done = render(params({ sub: 'completed', status: 'completed' }), result());
     expect(done).toContain('완결된 작품을 같은 기준으로 줄 세웠어요.');
@@ -214,7 +214,7 @@ describe('RankingPage', () => {
       expect(out).toContain('아직 집계된 순위가 없어요');
       expect(out).toContain('순위는 매주 월요일에 집계돼요. 조금만 기다려 주세요.');
       expect(out).not.toContain('조건에 맞는 작품이 없어요');
-      expect(out).not.toContain('지금은 루키 작품이 없어요');
+      expect(out).not.toContain('순위에 오른 신작이 아직 없어요');
       expect(out).not.toContain('순위에 오른 완결작이 아직 없어요');
       expect(out).not.toContain('필터 초기화');
       expect(out).not.toContain('data-slot="ranking-empty-cta"');
@@ -232,9 +232,9 @@ describe('RankingPage', () => {
     expect(out).toContain('href="/ranking?sub=rookie"');
   });
 
-  it('루키/완결 0건: 해당 서브 행 빈 상태', () => {
+  it('신작/완결 0건: 해당 서브 행 빈 상태', () => {
     const empty = { items: [], total: 0, shown: 0, emptyKind: 'empty' as const };
-    expect(render(params({ sub: 'rookie' }), result(empty))).toContain('지금은 루키 작품이 없어요');
+    expect(render(params({ sub: 'rookie' }), result(empty))).toContain('순위에 오른 신작이 아직 없어요');
     expect(render(params({ sub: 'completed', status: 'completed' }), result(empty))).toContain(
       '순위에 오른 완결작이 아직 없어요',
     );

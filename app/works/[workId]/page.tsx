@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, BookOpen, EyeOff, Search } from 'lucide-react';
+import { ArrowLeft, EyeOff, Search } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import { getPublicWork, getPublicWorkAuthor } from '@/lib/works/actions';
 import { listPublicChapters, type PublicChapterListItem } from '@/lib/chapters/actions';
@@ -141,7 +141,6 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ wor
             <TabsTrigger value="intro">소개</TabsTrigger>
             <TabsTrigger value="chapters">회차</TabsTrigger>
             <TabsTrigger value="lore">세계관</TabsTrigger>
-            <TabsTrigger value="reviews">리뷰</TabsTrigger>
           </TabsList>
 
           <TabsContent value="intro" className="flex flex-col gap-4 pt-4">
@@ -166,12 +165,6 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ wor
             <Suspense fallback={<div role="status" aria-label="세계수를 불러오는 중" className="h-[340px] animate-pulse rounded-xl bg-muted" />}>
               <WorldTreeTab workId={workId} />
             </Suspense>
-          </TabsContent>
-
-          <TabsContent value="reviews" className="flex flex-col items-center gap-2 py-16 text-center">
-            <BookOpen className="size-6 text-muted-foreground" />
-            <h3 className="text-xl font-semibold">리뷰 준비 중</h3>
-            <p className="text-muted-foreground">곧 독자 리뷰를 만나보실 수 있어요.</p>
           </TabsContent>
         </Tabs>
       </main>

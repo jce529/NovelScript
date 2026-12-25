@@ -85,26 +85,6 @@ export default async function HomePage() {
             </HorizontalSlider>
           )}
         </section>
-
-        <section id="rookie-quota" className="flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-semibold">루키 쿼터존</h2>
-            <Link href="/ranking?sub=rookie" aria-label="루키 쿼터존 더보기" className="inline-flex min-h-11 min-w-11 items-center justify-center text-xs font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">더보기 ›</Link>
-          </div>
-          <div className="rounded-lg border border-dashed border-border bg-secondary p-6 text-center text-sm text-muted-foreground">
-            루키 쿼터존은 준비 중이에요. 곧 새로운 작가들의 작품을 소개할게요.
-          </div>
-        </section>
-
-        <section id="hall-of-fame" className="flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-semibold">명예의 전당</h2>
-            <Link href="/ranking?sub=hall" aria-label="명예의 전당 더보기" className="inline-flex min-h-11 min-w-11 items-center justify-center text-xs font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">더보기 ›</Link>
-          </div>
-          <div className="rounded-lg border border-dashed border-border bg-secondary p-6 text-center text-sm text-muted-foreground">
-            명예의 전당은 준비 중이에요. 독자 리뷰가 쌓이면 이곳에서 만나볼 수 있어요.
-          </div>
-        </section>
       </main>
     </>
   );

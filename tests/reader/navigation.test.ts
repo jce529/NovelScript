@@ -38,8 +38,7 @@ describe('reader navigation', () => {
     expect(getSubRow('paid').map((s) => s.label)).toEqual(['전체', '신작', '인기', '완결']);
     expect(getSubRow('ranking').map((s) => s.label)).toEqual([
       '주간 랭킹',
-      '루키 쿼터존',
-      '명예의 전당',
+      '신작 랭킹',
       '완결작',
     ]);
     expect(getSubRow('library').map((s) => s.label)).toEqual([
@@ -66,7 +65,6 @@ describe('reader navigation', () => {
     expect(getSubRow('ranking').map((s) => s.href)).toEqual([
       '/ranking',
       '/ranking?sub=rookie',
-      '/ranking?sub=hall',
       '/ranking?sub=completed',
     ]);
     expect(getSubRow('library').map((s) => s.href)).toEqual([
@@ -183,9 +181,10 @@ describe('reader navigation', () => {
     expect(row.map((s) => decodeURIComponent(buildSubRowHref(s, q)!))).toEqual([
       '/ranking?genre=판타지&period=monthly',
       '/ranking?sub=rookie&genre=판타지&period=monthly',
-      '/ranking?sub=hall',
       '/ranking?sub=completed&genre=판타지&period=monthly',
     ]);
+    // 메뉴에는 없지만 주소로는 열리는 명예의 전당은 필터를 모두 버린다.
+    expect(buildSubRowHref({ key: 'hall', label: '명예의 전당', href: '/ranking?sub=hall', rankingSub: 'hall' }, q)).toBe('/ranking?sub=hall');
     const bad = new URLSearchParams('genre=없는장르&period=weekly');
     expect(buildSubRowHref(row[0], bad)).toBe('/ranking');
     expect(buildSubRowHref(row[1], 'period=bogus')).toBe('/ranking?sub=rookie');
@@ -224,14 +223,12 @@ describe('reader navigation', () => {
     const src = readFileSync(path.resolve(process.cwd(), 'app/page.tsx'), 'utf8');
     for (const [href, label] of [
       ['/ranking', '주간 랭킹'],
-      ['/ranking?sub=rookie', '루키 쿼터존'],
-      ['/ranking?sub=hall', '명예의 전당'],
       ['/series/free?sub=popular', '무료 인기 작품'],
       ['/series/paid?sub=popular', '유료 인기 작품'],
     ]) {
       expect(src).toContain('href="' + href + '" aria-label="' + label + ' 더보기"');
     }
-    expect(src.match(/더보기 ›/g)?.length).toBe(5);
+    expect(src.match(/더보기 ›/g)?.length).toBe(3);
     expect(src).toContain('HorizontalSlider');
   });
 });

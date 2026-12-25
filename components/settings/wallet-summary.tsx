@@ -185,13 +185,7 @@ export function WalletSummary({ role, balance, spendThisMonth, authorCreditTotal
           </>
         )}
         <div className="mt-4 border-t pt-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <button type="button" disabled className={cn(linkClass, 'cursor-not-allowed')}>
-              구독 · 결제 내역 보기
-            </button>
-            <Badge variant="secondary">준비 중</Badge>
-          </div>
-          <h3 className="mt-4 text-sm font-medium">환불 안내</h3>
+          <h3 className="text-sm font-medium">환불 안내</h3>
           <p className="mt-1 text-sm text-muted-foreground">
             결제 후 7일 안에 충전한 토큰을 쓰지 않았다면 전액 환불해 드려요. 7일이 지났거나 일부를 썼다면 요청을 확인한 뒤
             알려 드려요. 토큰은 먼저 충전한 것부터 쓴 것으로 계산해요. 환불하면 취소 금액만큼 토큰이 회수돼요.

@@ -48,8 +48,7 @@ export const READER_SUB_ROWS: Readonly<Record<ReaderMainTab, readonly ReaderSubI
   paid: LIST_SUB('paid'),
   ranking: [
     { key: 'weekly', label: '주간 랭킹', href: '/ranking', rankingSub: 'weekly' },
-    { key: 'rookie', label: '루키 쿼터존', href: '/ranking?sub=rookie', rankingSub: 'rookie' },
-    { key: 'hall', label: '명예의 전당', href: '/ranking?sub=hall', rankingSub: 'hall' },
+    { key: 'rookie', label: '신작 랭킹', href: '/ranking?sub=rookie', rankingSub: 'rookie' },
     { key: 'ranking-completed', label: '완결작', href: '/ranking?sub=completed', rankingSub: 'completed' },
   ],
   library: [
