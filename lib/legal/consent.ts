@@ -5,7 +5,7 @@ import { consentPath, isConsentExempt } from '@/lib/legal/routes';
  * 동의 기록에 남기는 문서 버전. 문서 내용을 바꾸면 이 값도 바꾼다.
  * 값이 바뀌면 모든 회원에게 동의 화면이 한 번 더 나온다.
  */
-export const TERMS_VERSION = 'draft-2026-12-24';
+export const TERMS_VERSION = 'draft-2026-12-25';
 export const PRIVACY_VERSION = 'draft-2026-12-24';
 
 /**
