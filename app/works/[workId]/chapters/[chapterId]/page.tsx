@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { cookies } from 'next/headers';
-import type { Viewport } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { createClient } from '@/lib/supabase/server';
 import { getPublicChapter, listPublicChapters } from '@/lib/chapters/actions';
 import { getPublicWork } from '@/lib/works/actions';
@@ -9,11 +9,17 @@ import { getSubscriptionState } from '@/lib/reader/subscriptions';
 import { commentFailure, getChapterComments, type ChapterCommentsPage, type CommentResult } from '@/lib/reader/comments';
 import { VIEWER_COOKIE, parseViewerPreferences } from '@/lib/reader/viewer-preferences';
 import { isUuid } from '@/lib/uuid';
+import { createPublicClient } from '@/lib/seo/public-client';
+import { buildChapterMetadata } from '@/lib/seo/work-metadata';
 import { ViewerShell } from '@/components/reader/viewer-shell';
 import { submitReportAction } from './actions';
 
 // 03-16: safe-area insets for the fixed viewer bars (root layout is owned by 03-17).
 export const viewport: Viewport = { viewportFit: 'cover' };
+
+export async function generateMetadata({ params }: { params: Promise<{ workId: string; chapterId: string }> }): Promise<Metadata> {
+  return buildChapterMetadata(createPublicClient(), await params);
+}
 
 export default async function ViewerPage({
   params,

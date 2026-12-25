@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -20,7 +21,13 @@ import { getWorkReadingStats, getWorkViewCount, resolveResumeChapter } from '@/l
 import { BLINDED_VIEWER_TITLE, BLINDED_WORK_NOTE } from '@/lib/moderation/user-actions';
 import { listRetainedChapters, RETAINED_WORK_NOTE, RETAINED_WORK_TITLE } from '@/lib/reader/retained-chapters';
 import { isUuid } from '@/lib/uuid';
+import { createPublicClient } from '@/lib/seo/public-client';
+import { buildWorkMetadata } from '@/lib/seo/work-metadata';
 import { WorldTreeTab } from '@/components/world-tree/world-tree-tab';
+
+export async function generateMetadata({ params }: { params: Promise<{ workId: string }> }): Promise<Metadata> {
+  return buildWorkMetadata(createPublicClient(), (await params).workId);
+}
 
 /** Title and owned chapters only: synopsis, stats and reader actions went private with the work. */
 function RetainedWorkView({ workId, title, chapters }: { workId: string; title: string; chapters: PublicChapterListItem[] }) {
