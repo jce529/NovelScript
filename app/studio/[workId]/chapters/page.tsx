@@ -1,10 +1,13 @@
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import { isUuid } from '@/lib/uuid';
 import { listChapters } from '@/lib/chapters/actions';
 import { ChapterList } from '@/components/studio/chapter-list';
 
 export default async function ChaptersPage({ params }: { params: Promise<{ workId: string }> }) {
   const { workId } = await params;
+  if (!isUuid(workId)) notFound();
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   const chapters = user ? await listChapters(supabase, { ownerId: user.id, workId }) : [];

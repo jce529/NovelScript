@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { getAuthorProfile, normalizeAuthorWorksQuery } from '@/lib/author/queries';
+import { isUuid } from '@/lib/uuid';
 import { SiteHeader } from '@/components/layout/site-header';
 import { AuthorPage, AuthorRetry } from '@/components/author/author-page';
 import { loadAuthorPageData } from './actions';
@@ -12,7 +13,7 @@ type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 const publicProfile = cache(async (authorId: string) => {
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(authorId)) return null;
+  if (!isUuid(authorId)) return null;
   try {
     const result = await getAuthorProfile(await createClient(), authorId);
     return result.ok ? result.profile : null;

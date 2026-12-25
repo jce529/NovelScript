@@ -110,12 +110,14 @@ export async function getPublicWork(
   supabase: SupabaseClient,
   { workId }: { workId: string }
 ): Promise<PublicWork | null> {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('works')
     .select('id, title, synopsis, cover_image_url, genre, owner_id, admin_blinded, admin_blind_reason')
     .eq('id', workId)
     .is('deleted_at', null)
     .maybeSingle();
+  // 조회 실패를 null로 돌려주면 DB 장애가 "없는 작품"(404)으로 보인다.
+  if (error) throw new Error('public_work_unavailable');
   if (!data) return null;
   const blinded = data.admin_blinded === true;
   // A blinded work keeps only safe entry metadata; synopsis/cover may be the reported content.

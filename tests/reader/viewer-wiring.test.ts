@@ -29,7 +29,7 @@ vi.mock('@/lib/chapters/actions', () => ({
   getPublicChapter: async () => hoisted.chapter,
   listPublicChapters: async () => hoisted.toc,
 }));
-vi.mock('@/lib/works/actions', () => ({ getPublicWork: async () => ({ id: 'w1' }) }));
+vi.mock('@/lib/works/actions', () => ({ getPublicWork: async () => ({ id: '00000000-0000-4000-8000-000000000001' }) }));
 vi.mock('@/lib/reader/chapter-reading', () => ({ getChapterReadingState: hoisted.readingState }));
 vi.mock('@/lib/reader/subscriptions', () => ({ getSubscriptionState: hoisted.subscription }));
 vi.mock('@/app/works/[workId]/chapters/[chapterId]/actions', () => ({
@@ -56,18 +56,18 @@ import { ViewerShell } from '@/components/reader/viewer-shell';
 
 const item = (id: string, i: number) => ({ id, title: `T${i}`, orderIndex: i, accessState: 'readable', priceTier: null });
 const baseChapter = {
-  id: 'c2', workId: 'w1', title: 'Second', orderIndex: 1, content: 'SECRET-BODY', accessState: 'readable',
+  id: '00000000-0000-4000-8000-000000000012', workId: '00000000-0000-4000-8000-000000000001', title: 'Second', orderIndex: 1, content: 'SECRET-BODY', accessState: 'readable',
   entitled: false, blindScope: null, blindReason: null, priceTier: null,
 };
 const noopReport = async () => ({ ok: true });
 
 function shellProps(over: Record<string, unknown> = {}) {
   return {
-    workId: 'w1',
+    workId: '00000000-0000-4000-8000-000000000001',
     chapter: baseChapter,
-    prev: item('c1', 0),
-    next: item('c3', 2),
-    toc: [item('c1', 0), item('c2', 1), item('c3', 2)],
+    prev: item('00000000-0000-4000-8000-000000000011', 0),
+    next: item('00000000-0000-4000-8000-000000000013', 2),
+    toc: [item('00000000-0000-4000-8000-000000000011', 0), item('00000000-0000-4000-8000-000000000012', 1), item('00000000-0000-4000-8000-000000000013', 2)],
     loggedIn: true,
     onSubmitReport: noopReport,
     initialPreferences: DEFAULT_VIEWER_PREFERENCES,
@@ -82,7 +82,7 @@ beforeEach(() => {
   hoisted.cookieValue = undefined;
   hoisted.user = { id: 'u1' };
   hoisted.chapter = baseChapter;
-  hoisted.toc = [item('c1', 0), item('c2', 1), item('c3', 2)];
+  hoisted.toc = [item('00000000-0000-4000-8000-000000000011', 0), item('00000000-0000-4000-8000-000000000012', 1), item('00000000-0000-4000-8000-000000000013', 2)];
   hoisted.readingState.mockReset().mockResolvedValue(null);
   hoisted.subscription.mockReset().mockResolvedValue(false);
   hoisted.toggle.mockReset();
@@ -91,7 +91,7 @@ beforeEach(() => {
 });
 
 async function pageElement() {
-  const el = (await ViewerPage({ params: Promise.resolve({ workId: 'w1', chapterId: 'c2' }) })) as ReactElement<Record<string, unknown>>;
+  const el = (await ViewerPage({ params: Promise.resolve({ workId: '00000000-0000-4000-8000-000000000001', chapterId: '00000000-0000-4000-8000-000000000012' }) })) as ReactElement<Record<string, unknown>>;
   expect(isValidElement(el)).toBe(true);
   return el;
 }
@@ -101,7 +101,7 @@ describe('ViewerPage wiring', () => {
     hoisted.cookieValue = encodeViewerPreferences({ ...DEFAULT_VIEWER_PREFERENCES, font: 'serif', mode: 'dark', fontSize: 24 });
     const el = await pageElement();
     expect(el.props.initialPreferences).toMatchObject({ font: 'serif', mode: 'dark', fontSize: 24 });
-    expect(el.key).toBe('c2');
+    expect(el.key).toBe('00000000-0000-4000-8000-000000000012');
   });
 
   it('falls back to defaults without a cookie and exports viewportFit cover', async () => {
@@ -159,8 +159,8 @@ describe('ViewerPage wiring', () => {
 
   it('passes prev/next from the TOC', async () => {
     const el = await pageElement();
-    expect((el.props.prev as { id: string }).id).toBe('c1');
-    expect((el.props.next as { id: string }).id).toBe('c3');
+    expect((el.props.prev as { id: string }).id).toBe('00000000-0000-4000-8000-000000000011');
+    expect((el.props.next as { id: string }).id).toBe('00000000-0000-4000-8000-000000000013');
   });
 });
 
@@ -198,7 +198,7 @@ describe('ViewerShell wiring', () => {
   it('hands the hook the same session id, body ref, sentinel and readable gate', () => {
     html();
     const o = hoisted.progressOptions.at(-1)!;
-    expect(o).toMatchObject({ chapterId: 'c2', workId: 'w1', readable: true, loggedIn: true });
+    expect(o).toMatchObject({ chapterId: '00000000-0000-4000-8000-000000000012', workId: '00000000-0000-4000-8000-000000000001', readable: true, loggedIn: true });
     expect(typeof o.sessionId).toBe('string');
     expect(o.bodyRef).toBeDefined();
     expect(o.sentinelRef).toBeDefined();
@@ -207,14 +207,14 @@ describe('ViewerShell wiring', () => {
 
   it('prev/next links are scroll=false Links; first chapter disables prev', () => {
     const out = html({ prev: null });
-    expect(out).not.toContain('href="/works/w1/chapters/c1"><');
+    expect(out).not.toContain('href="/works/00000000-0000-4000-8000-000000000001/chapters/00000000-0000-4000-8000-000000000011"><');
     expect(out).toContain('aria-disabled="true"');
-    expect(out).toContain('href="/works/w1/chapters/c3"');
+    expect(out).toContain('href="/works/00000000-0000-4000-8000-000000000001/chapters/00000000-0000-4000-8000-000000000013"');
   });
 
   it('last chapter next is a button, not a link', () => {
     const out = html({ next: null });
-    expect(out).not.toContain('href="/works/w1/chapters/c3"');
+    expect(out).not.toContain('href="/works/00000000-0000-4000-8000-000000000001/chapters/00000000-0000-4000-8000-000000000013"');
     expect(out).toMatch(/<button[^>]*>다음화<\/button>/);
   });
 

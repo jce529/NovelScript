@@ -1,5 +1,6 @@
 import { notFound, redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import { isUuid } from '@/lib/uuid';
 import { getWorldTreeOwnerState, type WorldTreeOwnerState } from '@/lib/world-tree/owner';
 import { EraBoard, type EraBoardBranchTab, type EraBoardWorkInfo } from '@/components/world-tree/era-board';
 import { saveWorldTimelineAction } from '@/app/studio/[workId]/world/actions';
@@ -11,8 +12,6 @@ import { saveWorldTimelineAction } from '@/app/studio/[workId]/world/actions';
  * to the edited branch's work (the action re-derives branch, baseline and ownership itself).
  * WTREE-09 pre-fork lock-by-reader-progress is out of scope.
  */
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default async function WorldTimelinePage({
   params,
@@ -28,6 +27,7 @@ export default async function WorldTimelinePage({
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/login');
+  if (!isUuid(workId)) notFound();
 
   const own = await getWorldTreeOwnerState(supabase, { ownerId: user.id, workId });
   if (!own.ok) {
@@ -40,7 +40,7 @@ export default async function WorldTimelinePage({
   let targetWorkId = workId;
 
   if (rawBranch !== undefined) {
-    if (!UUID_RE.test(rawBranch)) notFound();
+    if (!isUuid(rawBranch)) notFound();
     const target = projection?.branches.find((b) => b.branchId === rawBranch);
     if (!target) notFound();
     if (target.workId !== workId) {

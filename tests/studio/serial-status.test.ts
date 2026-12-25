@@ -26,7 +26,7 @@ const mocks = vi.hoisted(() => ({
   eqCalls: [] as Array<[string, unknown]>,
   isCalls: [] as Array<[string, unknown]>,
   maybeSingleResult: {
-    data: { id: 'work-1', serial_status: 'completed' } as { id: string; serial_status: string } | null,
+    data: { id: '00000000-0000-4000-8000-000000000001', serial_status: 'completed' } as { id: string; serial_status: string } | null,
     error: null as { message: string } | null,
   },
 }));
@@ -118,7 +118,7 @@ import {
 import { WorkHomeContent } from '@/components/studio/work-home-content';
 import { buildWorkHomeState } from '@/lib/works/work-home';
 
-const WORK_ID = 'work-1';
+const WORK_ID = '00000000-0000-4000-8000-000000000001';
 const OWNER_ID = 'owner-1';
 const OTHER_AUTHOR_ID = 'owner-2';
 

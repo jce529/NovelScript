@@ -19,7 +19,7 @@ vi.mock('@/components/moderation/review-request', () => ({
 
 import WorkHomePage from '@/app/studio/[workId]/page';
 
-const workId = 'work-1';
+const workId = '00000000-0000-4000-8000-000000000001';
 const ownedWork = { id: workId, title: '달빛 아래의 서재', synopsis: '짧은 소개' };
 const settingNode = { node_type: 'file', category: 'setting' };
 const normalReview = { target: { ok: true, state: { blinded: false, blindReason: null, latestRequest: null } }, writeDenied: null };
@@ -91,7 +91,7 @@ describe('work home presentation', () => {
     expect(html).toContain('aria-valuemin="0"');
     expect(html).toContain('aria-valuemax="4"');
     expect(html).toContain('<ol');
-    expect(html).toContain('href="/studio/work-1/world"');
+    expect(html).toContain('href="/studio/00000000-0000-4000-8000-000000000001/world"');
     expect(html).toContain('세계관 보기');
     expect(html).not.toContain('<dl');
     expect(html).toContain('<details');

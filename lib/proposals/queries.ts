@@ -4,6 +4,7 @@ import { readChapterContent } from '../access/actions';
 import { listCategoryFolderCandidates, type FolderCandidatesResult } from '../kb/actions';
 import { listMcpConnections } from '../mcp/connections';
 import { hashContent } from './hash';
+import { isUuid } from '../uuid';
 import { computeHunks, tokenize, type Hunk } from './paragraph-merge';
 
 /**
@@ -28,9 +29,8 @@ export const PROPOSAL_LIST_LIMIT = 200;
 const WORK_LIST_LIMIT = 1000;
 /** kb_edit targets: same category set as 0041/0042. */
 const KB_EDIT_CATEGORIES = ['인물', '장소', '사건', '세력', '아이템', 'custom'];
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export const isUuid = (value: unknown): value is string => typeof value === 'string' && UUID.test(value);
+export { isUuid };
 
 export interface ProposalSource {
   /** Snapshot taken by the propose RPC; shown even after the connection is revoked. */

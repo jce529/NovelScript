@@ -29,9 +29,9 @@ vi.mock('@/components/reader/report-dialog', () => ({ ReportDialog: () => React.
 import WorkDetailPage from '@/app/works/[workId]/page';
 
 const chapter = (i: number) => ({ id: `c${i}`, title: `제${i}`, orderIndex: i, priceTier: null, locked: false, state: 'readable', blinded: false, entitled: false, blindReason: null });
-const render = async () => renderToStaticMarkup(await WorkDetailPage({ params: Promise.resolve({ workId: 'w1' }) }));
+const render = async () => renderToStaticMarkup(await WorkDetailPage({ params: Promise.resolve({ workId: '00000000-0000-4000-8000-000000000001' }) }));
 const setup = (over: Record<string, unknown> = {}, nChapters = 12) => {
-  m.work.mockResolvedValue({ id: 'w1', title: '작품', synopsis: '줄거리', genre: '판타지', blinded: false, blindReason: null, ...over });
+  m.work.mockResolvedValue({ id: '00000000-0000-4000-8000-000000000001', title: '작품', synopsis: '줄거리', genre: '판타지', blinded: false, blindReason: null, ...over });
   m.chapters.mockResolvedValue(Array.from({ length: nChapters }, (_, i) => chapter(i)));
   m.progress.mockResolvedValue(null);
   m.viewRows.mockReturnValue([{ view_count: 10 }, { view_count: 32 }]);

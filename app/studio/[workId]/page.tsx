@@ -1,6 +1,8 @@
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { getWork } from '@/lib/works/actions';
+import { isUuid } from '@/lib/uuid';
 import { listChapters } from '@/lib/chapters/actions';
 import { getWorkKbNodes } from '@/lib/kb/actions';
 import { buildWorkHomeState } from '@/lib/works/work-home';
@@ -10,6 +12,7 @@ import { WorkHomeContent } from '@/components/studio/work-home-content';
 
 export default async function WorkHomePage({ params }: { params: Promise<{ workId: string }> }) {
   const { workId } = await params;
+  if (!isUuid(workId)) notFound();
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   const work = user ? await getWork(supabase, { ownerId: user.id, workId }) : null;
