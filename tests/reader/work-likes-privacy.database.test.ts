@@ -47,6 +47,7 @@ describe.skipIf(!disposableRef() || !process.env.SUPABASE_DB_URL)('work_likes pr
     expect(await as(tx, 'anon', counts)).toEqual([{ work_id: ID.work, n: 2 }]);
     await expect(as(tx, 'other', (sp) => sp`insert into work_likes (work_id, user_id)
       values (${ID.quiet}, ${ID.fan})`)).rejects.toMatchObject({ code: '42501' });
-    expect((await as(tx, 'other', (sp) => sp`delete from work_likes where work_id = ${ID.work} returning 1`))).toHaveLength(0);
+    // 0079 (A-20): direct deletes are refused outright, not only filtered by RLS.
+    await expect(as(tx, 'other', (sp) => sp`delete from work_likes where work_id = ${ID.work}`)).rejects.toMatchObject({ code: '42501' });
   }));
 });

@@ -69,6 +69,10 @@ describe.skipIf(!optInRef)('template policy migration on a disposable DB (0022 â
   });
 
   afterAll(async () => {
+    // The replays recreate functions without the search_path 0079 pinned (A-20). Pin them again.
+    const pins = (await migration('0079_security_hardening.sql')).match(/^alter function public\.\w+\([^)]*\) set search_path = [^;]+;/gm) ?? [];
+    expect(pins).toHaveLength(8);
+    await applyMigration(pins.join('\n'));
     for (const id of users) await deleteTestUser(id).catch(() => {});
     await sql.end();
   });
@@ -190,7 +194,9 @@ describe.skipIf(!optInRef)('template policy migration on a disposable DB (0022 â
     expect((await update({ content: 'x' })).error?.message).toContain('locked_template_immutable');
     expect((await update({ name: 'y' })).error?.message).toContain('locked_node_immutable');
     expect((await update({ is_locked: false })).error?.message).toContain('locked_node_immutable');
-    expect((await client.from('kb_nodes').delete().eq('id', ids.edited).select('id')).error?.message).toContain('locked_node_immutable');
+    // 0079 (A-20): authenticated has no DELETE on kb_nodes. The guard still stops roles that do.
+    expect((await client.from('kb_nodes').delete().eq('id', ids.edited).select('id')).error?.code).toBe('42501');
+    await expect(sql`delete from kb_nodes where id = ${ids.edited}`).rejects.toThrow('locked_node_immutable');
     expect((await client.rpc('soft_delete_kb_node', { p_node_id: ids.edited, p_owner_id: owner.id })).error?.message)
       .toContain('locked_node_immutable');
 
