@@ -4,7 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { withAdminAction, type AdminAuthDeps } from '@/lib/admin/auth';
 import type { AdminResult } from '@/lib/admin/types';
-import { quoteRefund, REFUND_REASON_MAX, type RefundQuote } from '@/lib/payments/refund-policy';
+import { balanceForBundle, quoteRefund, REFUND_REASON_MAX, type CreditedBundle, type RefundQuote } from '@/lib/payments/refund-policy';
 import { settleTopupOrder } from '@/lib/payments/settle';
 
 /** Refund queue (BUG-02). The operator cancels in the Toss console; nothing here moves money. */
@@ -24,8 +24,36 @@ export type RefundQueueItem = {
 export type ShortfallOrder = { orderId: string; canceledAmountKrw: number; shortfallTokens: number; canceledAt: string | null };
 
 const LIST_LIMIT = 50;
+const PAGE_SIZE = 1000;
 const ORDER_COLUMNS =
   'order_id, amount_krw, token_amount, credited_at, canceled_amount_krw, reclaimed_tokens, reclaim_shortfall_tokens';
+
+/** Credited orders of these users since `since`. Paged: a cut list would overstate the refund. */
+async function loadBundles(admin: SupabaseClient, userIds: string[], since: string): Promise<Map<string, CreditedBundle[]>> {
+  const byUser = new Map<string, CreditedBundle[]>();
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await admin
+      .from('payment_orders')
+      .select('order_id, user_id, token_amount, credited_at, reclaimed_tokens, reclaim_shortfall_tokens')
+      .in('user_id', userIds)
+      .gte('credited_at', since)
+      .order('order_id')
+      .range(from, from + PAGE_SIZE - 1);
+    if (error) throw new Error('admin_refunds_unavailable');
+    for (const o of data ?? []) {
+      const list = byUser.get(String(o.user_id)) ?? [];
+      list.push({
+        orderId: String(o.order_id),
+        tokenAmount: Number(o.token_amount),
+        reclaimedTokens: Number(o.reclaimed_tokens),
+        shortfallTokens: Number(o.reclaim_shortfall_tokens),
+        creditedAt: String(o.credited_at),
+      });
+      byUser.set(String(o.user_id), list);
+    }
+    if ((data?.length ?? 0) < PAGE_SIZE) return byUser;
+  }
+}
 
 /** Caller must pass the client returned by requireAdminPage. Throws on a load failure. */
 export async function loadRefundQueue(
@@ -53,8 +81,16 @@ export async function loadRefundQueue(
     id: string; user_id: string; reason: string | null; created_at: string; payment_orders: Order;
   }[];
   const balances = new Map<string, number>();
+  let bundles = new Map<string, CreditedBundle[]>();
   if (rows.length) {
-    const wallets = await admin.from('wallets').select('id, balance').in('id', [...new Set(rows.map((r) => r.user_id))]);
+    const userIds = [...new Set(rows.map((r) => r.user_id))];
+    const paid = rows.flatMap((r) => (typeof r.payment_orders.credited_at === 'string' ? [r.payment_orders.credited_at] : []));
+    const oldest = paid.sort((a, b) => Date.parse(a) - Date.parse(b))[0];
+    const [wallets, credited] = await Promise.all([
+      admin.from('wallets').select('id, balance').in('id', userIds),
+      oldest ? loadBundles(admin, userIds, oldest) : bundles,
+    ]);
+    bundles = credited;
     if (wallets.error) throw new Error('admin_refunds_unavailable');
     for (const w of wallets.data ?? []) balances.set(String(w.id), Number(w.balance));
   }
@@ -81,7 +117,7 @@ export async function loadRefundQueue(
         quote: paidAt
           ? quoteRefund(
               { tokenAmount, amountKrw, canceledAmountKrw, reclaimedTokens: Number(o.reclaimed_tokens), shortfallTokens: Number(o.reclaim_shortfall_tokens), creditedAt: paidAt },
-              balance,
+              balanceForBundle(String(o.order_id), bundles.get(r.user_id) ?? [], balance),
               new Date(Math.min(Date.parse(r.created_at), now.getTime())),
             )
           : null,

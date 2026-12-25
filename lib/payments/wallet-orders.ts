@@ -3,7 +3,7 @@ import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { WalletContentRefund, WalletOrder } from '@/components/settings/wallet-summary';
 import { chapterLabel } from './format';
-import { quoteRefund } from './refund-policy';
+import { balanceForBundle, quoteRefund, type CreditedBundle } from './refund-policy';
 
 type OrderRow = {
   order_id: string;
@@ -53,6 +53,19 @@ export async function loadWalletOrders(
     const latest = new Map<string, RequestRow>();
     for (const r of (requests.data ?? []) as RequestRow[]) if (!latest.has(r.order_id)) latest.set(r.order_id, r);
 
+    // Newest first, so every bundle newer than a listed one is in this read.
+    const bundles: CreditedBundle[] = ((done.data ?? []) as OrderRow[]).flatMap((r) =>
+      r.credited_at
+        ? [{
+            orderId: r.order_id,
+            tokenAmount: Number(r.token_amount),
+            reclaimedTokens: Number(r.reclaimed_tokens),
+            shortfallTokens: Number(r.reclaim_shortfall_tokens),
+            creditedAt: r.credited_at,
+          }]
+        : [],
+    );
+
     const rows: WalletOrder[] = [];
     for (const r of (done.data ?? []) as OrderRow[]) {
       if (!r.credited_at) continue;
@@ -64,7 +77,7 @@ export async function loadWalletOrders(
       const pending = request?.status === 'requested';
       const quote = quoteRefund(
         { tokenAmount, amountKrw, canceledAmountKrw: canceledKrw, reclaimedTokens, shortfallTokens: Number(r.reclaim_shortfall_tokens), creditedAt: r.credited_at },
-        balance,
+        balance === null ? null : balanceForBundle(r.order_id, bundles, balance),
         now,
       );
       // Nothing left to give back once the tokens are spent. An unreadable balance (null) keeps the button.

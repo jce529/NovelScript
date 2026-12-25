@@ -20,7 +20,29 @@ export type RefundQuote = {
   suggestedKrw: number;
 };
 
-/** null when nothing is left to refund. The wallet has one balance, so "unspent" means it still covers the bundle. */
+export type CreditedBundle = Pick<RefundOrder, 'tokenAmount' | 'reclaimedTokens' | 'shortfallTokens' | 'creditedAt'> & {
+  orderId: string;
+};
+
+/**
+ * Balance that can belong to one bundle. The wallet has one balance, so bundles are spent oldest first
+ * (2026-12-25 decision): what is left belongs to the newer bundles before this one.
+ * `bundles` must hold every credited bundle of the same user that is newer than this one.
+ */
+export function balanceForBundle(orderId: string, bundles: CreditedBundle[], balance: number): number {
+  const own = bundles.find((b) => b.orderId === orderId);
+  if (!own) return balance;
+  const at = Date.parse(own.creditedAt);
+  const newer = bundles
+    .filter((b) => {
+      const other = Date.parse(b.creditedAt);
+      return other > at || (other === at && b.orderId > orderId);
+    })
+    .reduce((sum, b) => sum + Math.max(0, b.tokenAmount - b.reclaimedTokens - b.shortfallTokens), 0);
+  return Math.max(0, balance - newer);
+}
+
+/** null when nothing is left to refund. `balance` is the part that can belong to this order (balanceForBundle). */
 export function quoteRefund(order: RefundOrder, balance: number | null, now: Date = new Date()): RefundQuote | null {
   const leftKrw = order.amountKrw - order.canceledAmountKrw;
   if (leftKrw <= 0) return null;

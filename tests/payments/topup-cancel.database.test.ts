@@ -199,6 +199,17 @@ describe.skipIf(!process.env.SUPABASE_DB_URL || !process.env.SUPABASE_SERVICE_RO
       expect(await row()).toMatchObject({ status: 'done', refund: 'full', rejectedNote: '이미 사용했어요.' });
     });
 
+    it('a newer purchase does not make a spent bundle refundable in the queue', async () => {
+      const { requestId } = await requested();
+      await setBalance(0);
+      const newer = await newOrder();
+      await settle(newer, 0);
+      const quote = async () => (await loadRefundQueue(adminClient())).requests.find((r) => r.id === requestId);
+      expect(await quote()).toMatchObject({ balance: 550, quote: { kind: 'review', suggestedKrw: 0 } });
+      await setBalance(1100);
+      expect((await quote())?.quote).toEqual({ kind: 'full', suggestedKrw: 5000 });
+    });
+
     it('checking Toss settles a cancel whose webhook never came; spent tokens show up as a shortfall', async () => {
       const { id } = await requested();
       await setBalance(100);

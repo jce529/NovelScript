@@ -24,7 +24,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 }
 
 function suggestion(item: RefundQueueItem): string {
-  if (!item.quote || item.quote.suggestedKrw <= 0) return '없음 (토큰을 모두 사용)';
+  if (!item.quote || item.quote.suggestedKrw <= 0) return '없음 (이 결제의 토큰을 모두 사용)';
   const left = item.amountKrw - item.canceledAmountKrw;
   if (item.quote.suggestedKrw < left) return `최대 ${num(item.quote.suggestedKrw)}원`;
   return `${num(left)}원 (${item.canceledAmountKrw > 0 ? '남은 금액' : '전액'})`;
