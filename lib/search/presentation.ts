@@ -24,7 +24,7 @@ import {
 export const ALL_TAB_PREVIEW = { works: 5, tags: 10, authors: 5 } as const;
 export const TAB_LIMITS = { tags: 30, authors: 20 } as const;
 export const MAX_SEARCH_PAGE = 25;
-/** Phase 23 has no ranking route yet; the home weekly ranking section is the existing target. */
+/** The home weekly ranking section, which shows the same snapshot as /ranking. */
 export const RANKING_HREF = '/#weekly-ranking';
 export const COUNT_CAP = 99;
 

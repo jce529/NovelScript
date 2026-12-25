@@ -1,34 +1,27 @@
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
-import { listFeed, FEED_PAGE_SIZE, type FeedSortMode, type FeedSortBasis } from '@/lib/discovery/actions';
+import { listRankingSnapshot, type RankingListResult } from '@/lib/discovery/ranking-list';
 import { listRecentlyRead } from '@/lib/reader/progress';
-import { FeedCard } from '@/components/reader/feed-card';
-import { FeedFilters } from '@/components/reader/feed-filters';
 import { HorizontalSlider } from '@/components/reader/horizontal-slider';
+import { RankBadge } from '@/components/reader/rank-badge';
+import { RankingEmpty } from '@/components/reader/ranking-empty';
 import { RecentlyReadSection } from '@/components/reader/recently-read-section';
+import { SeriesCard } from '@/components/reader/series-card';
 import { Separator } from '@/components/ui/separator';
 import { SiteHeader } from '@/components/layout/site-header';
+import { DEFAULT_RANKING_PARAMS, RANKING_SORT_DESCRIPTIONS } from '@/lib/reader/ranking';
 
-const VALID_BASES: FeedSortBasis[] = ['trending', 'views', 'likes', 'ctr'];
+/** 카드가 바로 보이는 첫 줄만 표지를 먼저 불러온다. */
+const FIRST_ROW_PRIORITY_COUNT = 6;
 
-export default async function HomePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ genre?: string; sortMode?: string; sortBasis?: string }>;
-}) {
-  const { genre, sortMode: sortModeParam, sortBasis: sortBasisParam } = await searchParams;
-  const sortMode: FeedSortMode = sortModeParam === 'latest' ? 'latest' : 'popular';
-  const sortBasis: FeedSortBasis = VALID_BASES.includes(sortBasisParam as FeedSortBasis)
-    ? (sortBasisParam as FeedSortBasis) : 'trending';
-
+export default async function HomePage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  const [allWorks, recentlyRead] = await Promise.all([
-    listFeed(supabase, { genre: genre ?? null, sortMode, sortBasis }),
+  // /ranking 기본 화면과 같은 스냅샷을 읽는다. 순위를 못 읽어도 홈의 다른 구역은 그린다(null = 오류).
+  const [ranking, recentlyRead] = await Promise.all([
+    listRankingSnapshot(supabase, DEFAULT_RANKING_PARAMS).catch((): RankingListResult | null => null),
     user ? listRecentlyRead(supabase, { userId: user.id, limit: 10 }) : Promise.resolve([]),
   ]);
-  // No "더보기": there is no list route yet, so the home shows the first page only.
-  const works = allWorks.slice(0, FEED_PAGE_SIZE);
 
   return (
     <>
@@ -36,30 +29,36 @@ export default async function HomePage({
       <main className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-6 px-4 py-8">
         <RecentlyReadSection loggedIn={Boolean(user)} items={recentlyRead} />
         <Separator className="mt-8" />
-        <section id="weekly-ranking" className="flex flex-col gap-1">
-          <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Weekly Ranking</span>
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-semibold">주간 랭킹</h2>
-            <Link href="/ranking" aria-label="주간 랭킹 더보기" className="inline-flex min-h-11 min-w-11 items-center justify-center text-xs font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">더보기 ›</Link>
+        <section id="weekly-ranking" className="flex min-w-0 flex-col gap-3">
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-semibold">주간 랭킹</h2>
+              <Link href="/ranking" aria-label="주간 랭킹 더보기" className="inline-flex min-h-11 min-w-11 items-center justify-center text-xs font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">더보기 ›</Link>
+            </div>
+            <p className="text-xs text-muted-foreground">{RANKING_SORT_DESCRIPTIONS.overall} 매주 월요일 갱신돼요.</p>
           </div>
+
+          {ranking === null ? (
+            <RankingEmpty variant="error" retryHref="/" />
+          ) : ranking.items.length === 0 ? (
+            <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border bg-secondary px-4 py-8 text-center">
+              <RankingEmpty variant="snapshot-missing" />
+            </div>
+          ) : (
+            <HorizontalSlider label="주간 랭킹 목록">
+              {ranking.items.map((item, index) => (
+                <div key={item.workId} className="w-40 shrink-0 snap-start sm:w-44">
+                  <SeriesCard
+                    work={{ ...item, id: item.workId }}
+                    overlay={<RankBadge rank={item.rank} />}
+                    footer={<p className="text-xs text-muted-foreground">{`완독률 ${item.completionPercent}% · 연독률 ${item.retentionPercent}%`}</p>}
+                    priority={index < FIRST_ROW_PRIORITY_COUNT}
+                  />
+                </div>
+              ))}
+            </HorizontalSlider>
+          )}
         </section>
-
-        <FeedFilters genre={genre ?? '전체'} sortMode={sortMode} sortBasis={sortBasis} />
-
-        {works.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 py-16 text-center">
-            <h2 className="text-3xl font-semibold">아직 등록된 작품이 없어요</h2>
-            <p className="text-muted-foreground">곧 새로운 이야기가 찾아올게요.</p>
-          </div>
-        ) : (
-          <HorizontalSlider label="주간 랭킹 목록">
-            {works.map((work) => (
-              <div key={work.id} className="w-40 shrink-0 snap-start sm:w-44">
-                <FeedCard work={work} />
-              </div>
-            ))}
-          </HorizontalSlider>
-        )}
 
         <section id="rookie-quota" className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
