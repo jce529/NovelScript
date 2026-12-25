@@ -178,7 +178,7 @@ export function KpiCard({
           <span className="text-sm text-muted-foreground">불러오지 못했어요</span>
         ) : (
           <>
-            <span className="text-2xl leading-[1.2] font-semibold tabular-nums">{value}</span>
+            <span className="min-w-0 text-lg leading-[1.2] font-semibold tabular-nums min-[360px]:text-2xl">{value}</span>
             {unit ? <span className="text-xs whitespace-nowrap text-muted-foreground">{unit}</span> : null}
           </>
         )}
