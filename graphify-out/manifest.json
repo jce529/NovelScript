@@ -276,9 +276,9 @@
     "semantic_hash": ""
   },
   "components/studio/chapter-list.tsx": {
-    "mtime": 1797994167.4845834,
-    "seen": 1798035846.8943026,
-    "ast_hash": "7e5744374e0243940e7e989f1a35e558",
+    "mtime": 1798177771.0242283,
+    "seen": 1798177850.632263,
+    "ast_hash": "f35a0212a87843f1e9f112f123a7a4da",
     "semantic_hash": ""
   },
   "components/studio/kb-node-dialogs.tsx": {
@@ -906,9 +906,9 @@
     "semantic_hash": ""
   },
   ".planning/STATE.md": {
-    "mtime": 1798173309.7422328,
-    "seen": 1798173363.5077562,
-    "ast_hash": "dd9a6230abbab6c7e6576120654223ee",
+    "mtime": 1798175120.5964115,
+    "seen": 1798177850.6329079,
+    "ast_hash": "c178e278fe7319d41a0967c4ffebb2a4",
     "semantic_hash": ""
   },
   ".planning/phases/01-foundation-wallet-infrastructure/01-01-PLAN.md": {
@@ -1458,9 +1458,9 @@
     "semantic_hash": ""
   },
   "docs/SSOT-PLANNING-IMPLEMENTATION.md": {
-    "mtime": 1798173309.710786,
-    "seen": 1798173363.5084333,
-    "ast_hash": "088249749fc497508cd869ab22337228",
+    "mtime": 1798175120.5964115,
+    "seen": 1798177850.6337366,
+    "ast_hash": "7c659e6ee40599683fae2333140ebaed",
     "semantic_hash": ""
   },
   "docs/Template/\uc0ac\uac74 \ud15c\ud50c\ub9bf.md": {
@@ -13464,9 +13464,9 @@
     "semantic_hash": ""
   },
   ".planning/gaps/2026-12-24-prelaunch-audit.md": {
-    "mtime": 1798173309.710786,
-    "seen": 1798173363.5078838,
-    "ast_hash": "82ab9f41a77896e4adf1e466c758d866",
+    "mtime": 1798177813.1089146,
+    "seen": 1798177850.6330504,
+    "ast_hash": "85921e14912bcce33af955a600315163",
     "semantic_hash": ""
   },
   ".planning/gaps/2026-12-24-shared-db-cleanup-plan.md": {
@@ -13677,6 +13677,18 @@
     "mtime": 1798174179.3109226,
     "seen": 1798174419.4768298,
     "ast_hash": "115565a2832d45983ae9c39306e8fcc2",
+    "semantic_hash": ""
+  },
+  "lib/studio/chapter-order.ts": {
+    "mtime": 1798177770.859315,
+    "seen": 1798177850.6324553,
+    "ast_hash": "7292c44cc748df65150b9d260304b8dc",
+    "semantic_hash": ""
+  },
+  "tests/studio/chapter-order.test.ts": {
+    "mtime": 1798177770.8747025,
+    "seen": 1798177850.6328306,
+    "ast_hash": "f803cc870ba54a80768efd95d2f7f8d8",
     "semantic_hash": ""
   }
 }
