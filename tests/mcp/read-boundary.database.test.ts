@@ -165,6 +165,13 @@ const EXPOSED_DEFINER_RPCS: Record<string, RpcClass> = {
   'get_my_comment_restriction()': 'block',
   'list_my_comment_notices()': 'block',
   'report_comment(uuid,text)': 'block',
+  // 0082 (A-16): owner-only delete, trash and restore, browser session only.
+  'delete_chapter(uuid)': 'block',
+  'delete_work(uuid)': 'block',
+  'list_trash()': 'block',
+  'restore_chapter(uuid)': 'block',
+  'restore_work(uuid)': 'block',
+  'work_delete_summary(uuid)': 'block',
   // 0064 (30-01): owner-only bookmark count for the author dashboard (browser session only).
   'author_work_bookmark_count(uuid)': 'block',
   // 0065 (31-01): owner-only settlement breakdown (CONTENT_SALE ledger -> chapters / KST days), browser session only.

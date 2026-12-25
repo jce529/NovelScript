@@ -20,8 +20,8 @@ const SEED = `
   insert into auth.users (id, instance_id, aud, role, email)
     select u, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', u || '@novelscript.test'
     from unnest(array['${ID.author}', '${ID.fan}', '${ID.other}']::uuid[]) u;
-  insert into works (id, owner_id, title) values
-    ('${ID.work}', '${ID.author}', '좋아요 작품'), ('${ID.quiet}', '${ID.author}', '조용한 작품');
+  insert into works (id, owner_id, title, age_rating) values
+    ('${ID.work}', '${ID.author}', '좋아요 작품', 'all'), ('${ID.quiet}', '${ID.author}', '조용한 작품', 'all');
   insert into chapters (id, work_id, title, content, order_index, is_published, published_at) values
     ('${ID.live}', '${ID.work}', '1화', '본문', 0, true, '${FIRST}'),
     ('${ID.draft}', '${ID.work}', '2화', '초고', 1, false, null);

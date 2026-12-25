@@ -21,6 +21,7 @@ describe('saveChapterContent / unpublishChapter (CONT-03, D-21, D-22)', () => {
       p_synopsis: null,
       p_cover_image_url: null,
       p_genre: null,
+      p_age_rating: 'all',
     });
     if (error) throw error;
     const created = await createChapter(admin, { ownerId: user.id, workId: workId as string, title: '1화' });
