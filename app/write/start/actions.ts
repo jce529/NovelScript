@@ -14,7 +14,7 @@ export async function submitWriterUpgrade(formData: FormData) {
 
   const result = await upgradeToWriter(supabase, { userId: user.id, penName, bio });
   if (!result.ok) {
-    redirect(`/write/start?error=${encodeURIComponent(result.error ?? 'unknown')}`);
+    redirect(`/write/start?error=${result.code ?? 'failed'}`);
   }
   redirect('/settings/account');
 }
