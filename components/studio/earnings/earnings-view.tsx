@@ -125,9 +125,9 @@ export function EarningsView(props: EarningsViewProps) {
           />
           <KpiCard
             label="소장 결제"
-            value={kpi.permanentCount === null || kpi.permanentCredit === null ? null : `${formatNumber(kpi.permanentCount)}건 · ${formatSigned(kpi.permanentCredit, true)}`}
-            unit={null}
-            description="소장 결제 건수 · 쌓인 크레딧(토큰)"
+            value={kpi.permanentCount === null || kpi.permanentCredit === null ? null : `${formatNumber(kpi.permanentCount)}건`}
+            unit={kpi.permanentCredit === null ? null : `${formatSigned(kpi.permanentCredit, true)} 토큰`}
+            description="소장 결제 건수 · 쌓인 크레딧"
           />
           <KpiCard
             label="대여 결제"
@@ -259,8 +259,9 @@ function RateBanner({ rateBps }: { rateBps: number | null }) {
       <p className="flex items-start gap-2">
         <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
         <span>
-          {split ? `작가 ${split.author}% · 플랫폼 ${split.platform}%는 잠정 비율이에요. ` : ''}
-          크레딧은 토큰으로 지갑에 쌓이고 AI 사용·회차 구매에 쓸 수 있어요. 현금 환전은 아직 지원하지 않아요.
+          {split ? <span className="inline-block">{`작가 ${split.author}% · 플랫폼 ${split.platform}%는 잠정 비율이에요.`}&nbsp;</span> : null}
+          <span className="inline-block">크레딧은 토큰으로 지갑에 쌓이고 AI 사용·회차 구매에 쓸 수 있어요.&nbsp;</span>
+          <span className="inline-block">현금 환전은 아직 지원하지 않아요.</span>
         </span>
       </p>
       <span title="현금 환전은 아직 지원하지 않아요" className="flex w-full items-center gap-2 md:w-auto">

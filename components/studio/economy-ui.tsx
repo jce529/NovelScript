@@ -173,13 +173,13 @@ export function KpiCard({
         <span>{label}</span>
         {badge}
       </dt>
-      <dd className="mt-2 flex items-baseline gap-1">
+      <dd className="mt-2 flex flex-wrap items-baseline gap-x-1">
         {error || value === null ? (
           <span className="text-sm text-muted-foreground">불러오지 못했어요</span>
         ) : (
           <>
             <span className="text-2xl leading-[1.2] font-semibold tabular-nums">{value}</span>
-            {unit ? <span className="text-xs text-muted-foreground">{unit}</span> : null}
+            {unit ? <span className="text-xs whitespace-nowrap text-muted-foreground">{unit}</span> : null}
           </>
         )}
       </dd>
