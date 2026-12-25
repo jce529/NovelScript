@@ -26,14 +26,19 @@ export function isRecentMailLinkSession(amr: unknown, nowSeconds = Date.now() / 
   });
 }
 
+/** 카카오·구글만 써서 비밀번호가 없는 계정이면 false, 확인하지 못하면 null. */
+export async function accountHasPassword(userId: string): Promise<boolean | null> {
+  const { data, error } = await createAdminClient().rpc('account_has_password', { p_user_id: userId });
+  if (error) console.error('[auth/password] account_has_password failed', error.code);
+  return error || typeof data !== 'boolean' ? null : data;
+}
+
 /** 비밀번호가 있는지 확인하지 못하면 있는 것으로 본다(확인을 건너뛰지 않는다). */
 export async function passwordChangeMode(supabase: SupabaseClient, userId: string): Promise<PasswordChangeMode> {
   const { data } = await supabase.auth.getClaims();
   if (data?.claims.sub === userId && isRecentMailLinkSession(data.claims.amr)) return 'recovery';
 
-  const { data: hasPassword, error } = await createAdminClient().rpc('account_has_password', { p_user_id: userId });
-  if (error) console.error('[auth/password] account_has_password failed', error.code);
-  return !error && hasPassword === false ? 'set' : 'current';
+  return (await accountHasPassword(userId)) === false ? 'set' : 'current';
 }
 
 export type PasswordCheckResult = 'ok' | 'wrong' | 'limited' | 'failed';
