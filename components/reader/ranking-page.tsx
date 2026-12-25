@@ -68,11 +68,13 @@ export interface RankingPageProps {
   params: NormalizedRankingParams;
   /** hall이면 null 가능 */
   result: RankingListResult | null;
+  /** 장르·태그 고르기의 "많이 쓰는 태그" */
+  popularTags?: readonly string[];
   loadError?: boolean;
   now?: Date | string | number;
 }
 
-export function RankingPage({ params, result, loadError = false, now }: RankingPageProps) {
+export function RankingPage({ params, result, popularTags = [], loadError = false, now }: RankingPageProps) {
   const copy = RANKING_PAGE_COPY[params.sub];
   const isHall = params.sub === 'hall';
 
@@ -128,13 +130,15 @@ export function RankingPage({ params, result, loadError = false, now }: RankingP
       <Suspense fallback={null}>
         <ListFilterBar
           genres={GENRES}
+          popularTags={popularTags}
+          resultCount={result?.total ?? null}
           sortOptions={RANKING_SORT_OPTIONS}
           periodOptions={RANKING_PERIOD_OPTIONS}
           statusOptions={RANKING_STATUS_OPTIONS}
           statusAriaLabel="연재"
           statusLocked={params.sub === 'completed' ? 'completed' : undefined}
           statusResetsSort={false}
-          defaults={{ sort: 'overall', genre: '전체', status: 'all', period: 'weekly' }}
+          defaults={{ sort: 'overall', status: 'all', period: 'weekly' }}
           paramNames={{ genre: 'genre', sort: 'sort', status: 'status', period: 'period' }}
         />
       </Suspense>
@@ -150,11 +154,13 @@ export function RankingPage({ params, result, loadError = false, now }: RankingP
         <RankingEmpty variant="error" retryHref={buildRankingHref(params, { page: params.page })} />
       ) : (
         <>
+          {/* 조건이 바뀌어 늘어난 목록을 "더 보기"로 여겨 카드로 포커스를 옮기지 않게 새로 만든다. */}
           <WorkGrid
+            key={buildRankingHref(params, { page: 1 })}
             total={result.total}
             shown={result.shown}
             loadMoreHref={loadMoreHref}
-            emptyState={<RankingEmpty variant={emptyVariant} />}
+            emptyState={<RankingEmpty variant={emptyVariant} tagged={params.tags.length > 0} />}
             resetHref={resetHref}
           >
             {result.items.map((item, index) => (

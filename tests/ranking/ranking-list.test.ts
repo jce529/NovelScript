@@ -15,7 +15,9 @@ interface FakeDb {
 
 interface Call {
   table: string;
+  select?: string;
   eq: [string, unknown][];
+  in: [string, readonly unknown[]][];
   is: [string, unknown][];
   order: [string, boolean][];
   range?: [number, number];
@@ -26,7 +28,7 @@ function makeFake(db: FakeDb) {
   const calls: Call[] = [];
   const client = {
     rpc(fn: string, args: { p_owner_ids: string[] }) {
-      calls.push({ table: `rpc:${fn}`, eq: [['p_owner_ids', args.p_owner_ids]], is: [], order: [] });
+      calls.push({ table: `rpc:${fn}`, eq: [['p_owner_ids', args.p_owner_ids]], in: [], is: [], order: [] });
       if (db.nameError) return Promise.resolve({ data: null, error: { message: db.nameError } });
       const names = db.penNames ?? {};
       return Promise.resolve({
@@ -35,14 +37,19 @@ function makeFake(db: FakeDb) {
       });
     },
     from(table: string) {
-      const call: Call = { table, eq: [], is: [], order: [] };
+      const call: Call = { table, eq: [], in: [], is: [], order: [] };
       calls.push(call);
       const builder = {
-        select() {
+        select(columns: string) {
+          call.select = columns;
           return builder;
         },
         eq(col: string, val: unknown) {
           call.eq.push([col, val]);
+          return builder;
+        },
+        in(col: string, val: readonly unknown[]) {
+          call.in.push([col, val]);
           return builder;
         },
         is(col: string, val: unknown) {
@@ -84,10 +91,13 @@ function makeFake(db: FakeDb) {
         .filter(([c]) => !c.startsWith('works.'))
         .every(([c, v]) => e[c] === v)
     );
+    rows = rows.filter((e) => call.in.every(([c, values]) => values.includes(e[c])));
+    // 태그 조인(works.tagN.tag)은 작품에 달린 태그 목록에서 찾는다.
+    const tagEq = call.eq.filter(([c]) => /^works\.tag\d+\.tag$/.test(c)).map(([, v]) => v);
     rows = rows.filter((e) => {
       const w = e.works as Row;
-      return call.is.every(([c, v]) => w[c.replace('works.', '')] === v) &&
-        call.eq.filter(([c]) => c.startsWith('works.')).every(([c, v]) => w[c.replace('works.', '')] === v);
+      return tagEq.every((tag) => ((w.tags as unknown[]) ?? []).includes(tag)) && call.is.every(([c, v]) => w[c.replace('works.', '')] === v) &&
+        call.eq.filter(([c]) => c.startsWith('works.') && !/^works\.tag\d/.test(c)).every(([c, v]) => w[c.replace('works.', '')] === v);
     });
     const count = rows.length;
     rows = [...rows].sort((a, b) => {
@@ -127,7 +137,7 @@ function entry(i: number, over: Row = {}, workOver: Row = {}): Row {
   };
 }
 
-const base: RankingListParams = { sub: 'weekly', genre: null, sort: 'overall', period: 'weekly', status: 'all', page: 1 };
+const base: RankingListParams = { sub: 'weekly', genres: [], tags: [], sort: 'overall', period: 'weekly', status: 'all', page: 1 };
 
 describe('listRankingSnapshot', () => {
   it('run이 없으면 snapshot-missing', async () => {
@@ -177,11 +187,35 @@ describe('listRankingSnapshot', () => {
     const { client } = makeFake({ runs: [RUN_NEW], entries });
     const ids = async (p: Partial<RankingListParams>) =>
       (await listRankingSnapshot(client, { ...base, ...p })).items.map((i) => i.workId);
-    expect(await ids({ genre: '무협' })).toEqual(['w001', 'w002']);
+    expect(await ids({ genres: ['무협'] })).toEqual(['w001', 'w002']);
+    expect(await ids({ genres: ['무협', '판타지'] })).toEqual(['w001', 'w002', 'w003']);
+    expect(await ids({ genres: ['공포'] })).toEqual([]);
     expect(await ids({ sub: 'rookie' })).toEqual(['w001', 'w003']);
     expect(await ids({ sub: 'completed', status: 'completed' })).toEqual(['w001']);
     expect(await ids({ status: 'ongoing' })).toEqual(['w002', 'w003']);
     expect(await ids({ sub: 'completed', status: 'ongoing' })).toEqual(['w001']);
+  });
+
+  it('태그는 모두 달린 작품만 남기고, 거른 목록의 순위를 1부터 다시 매긴다', async () => {
+    const entries = [
+      entry(1, {}, { tags: ['성장'] }),
+      entry(2, { genre: '무협' }, { tags: ['회귀', '성장'] }),
+      entry(3, {}, { tags: ['회귀', '성장', '복수'] }),
+      entry(4, {}, { tags: ['회귀', '성장'], admin_blinded: true }),
+    ];
+    const { client, calls } = makeFake({ runs: [RUN_NEW], entries });
+    const both = await listRankingSnapshot(client, { ...base, tags: ['회귀', '성장'] });
+    expect(both.items.map((i) => [i.rank, i.workId])).toEqual([[1, 'w002'], [2, 'w003']]);
+    expect(both.total).toBe(2);
+    expect(calls[1].select).toContain('tag0:work_tags!inner(tag), tag1:work_tags!inner(tag)');
+    expect(calls[1].eq).toEqual(expect.arrayContaining([['works.tag0.tag', '회귀'], ['works.tag1.tag', '성장']]));
+
+    const withGenre = await listRankingSnapshot(client, { ...base, genres: ['무협'], tags: ['회귀'] });
+    expect(withGenre.items.map((i) => [i.rank, i.workId])).toEqual([[1, 'w002']]);
+
+    const plain = makeFake({ runs: [RUN_NEW], entries });
+    await listRankingSnapshot(plain.client, base);
+    expect(plain.calls[1].select).not.toContain('work_tags');
   });
 
   it('선택 정렬 열 -> reached_readers -> work_id 순으로 정렬하고 순위를 1부터 매긴다', async () => {

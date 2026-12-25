@@ -11,12 +11,14 @@ const navMock = vi.hoisted(() => ({
   pathname: '/series/free',
   search: '',
   push: vi.fn(),
+  replace: vi.fn(),
   refresh: vi.fn(),
 }));
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({
     push: navMock.push,
+    replace: navMock.replace,
     refresh: navMock.refresh,
   }),
   usePathname: () => navMock.pathname,
@@ -37,6 +39,8 @@ import {
   ListFilterBar,
   type ListFilterBarProps,
 } from '@/components/reader/list-filter-bar';
+
+import { GenreTagFilter, type GenreTagFilterProps } from '@/components/reader/genre-tag-filter';
 
 type WalkElement = {
   type?: unknown;
@@ -76,6 +80,11 @@ function captureTree<P extends object>(
   };
   const html = renderToStaticMarkup(React.createElement(Wrapper));
   return { html, tree: captured };
+}
+
+function selectionChangeOf(tree: React.ReactElement | null) {
+  const [filter] = walkAll(tree, (el) => el.type === GenreTagFilter);
+  return filter.props?.onChange as GenreTagFilterProps['onChange'];
 }
 
 function createStatefulHarness() {
@@ -162,6 +171,7 @@ beforeEach(() => {
   navMock.pathname = '/series/free';
   navMock.search = '';
   navMock.push.mockReset();
+  navMock.replace.mockReset();
   navMock.refresh.mockReset();
 });
 
@@ -214,7 +224,7 @@ describe('Phase 21-03 component boundary hygiene', () => {
     const filterProps: ListFilterBarProps = {
       genres: GENRES,
       sortOptions: [{ value: 'updated', label: '업데이트순' }],
-      defaults: { sort: 'updated', genre: '전체', status: 'all' },
+      defaults: { sort: 'updated', status: 'all' },
     };
     expect(cardProps.work.id).toBe('work-101');
     expect(gridProps.total).toBe(0);
@@ -349,7 +359,7 @@ describe('WorkGrid', () => {
     );
 
     expect(withReset).toContain('조건에 맞는 작품이 없어요');
-    expect(withReset).toContain('장르나 정렬 조건을 바꿔 보세요.');
+    expect(withReset).toContain('장르·태그나 정렬 조건을 바꿔 보세요.');
     expect(withReset).toContain('필터 초기화');
     expect(withReset).toContain('href="/series/free"');
 
@@ -502,39 +512,18 @@ describe('WorkGrid', () => {
     expect(focusSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('cooperates with ListFilterBar to move focus to the "전체" genre chip after clicking "필터 초기화"', () => {
-    const filterHarness = createStatefulHarness();
-    const filterRender = filterHarness.renderWithHooks(ListFilterBar, {
-      genres: GENRES,
-      sortOptions: [{ value: 'updated', label: '업데이트순' }],
-      defaults: { sort: 'updated', genre: '전체', status: 'all' },
-    });
-
-    const allChipFocus = vi.fn();
-    const chipButtons = walkAll(
-      filterRender.tree,
-      (el) => el.type === 'button' && el.props?.['data-slot'] === 'genre-chip',
-    );
-    expect(chipButtons[0].props?.['data-genre-chip']).toBe('전체');
-    (chipButtons[0].props?.ref as (el: unknown) => void)?.({
-      focus: allChipFocus,
-    });
-    filterHarness.flushEffects();
-
-    const gridRender = captureTree(WorkGrid, {
-      total: 0,
-      shown: 0,
-      resetHref: '/series/free',
-      children: null,
-    });
-    const resetLinks = walkAll(
-      gridRender.tree,
-      (el) => el.props?.['data-slot'] === 'work-grid-reset',
-    );
-    expect(resetLinks).toHaveLength(1);
-    (resetLinks[0].props?.onClick as () => void)();
-
-    expect(allChipFocus).toHaveBeenCalledTimes(1);
+  it('"필터 초기화" asks the filter bar to take focus', () => {
+    const g = globalThis as unknown as { __readerFocusFilterTrigger?: (() => void) | null };
+    const focusTrigger = vi.fn();
+    g.__readerFocusFilterTrigger = focusTrigger;
+    try {
+      const { tree } = captureTree(WorkGrid, { total: 0, shown: 0, resetHref: '/series/free', children: null });
+      const [resetLink] = walkAll(tree, (el) => el.props?.['data-slot'] === 'work-grid-reset');
+      (resetLink.props?.onClick as () => void)();
+      expect(focusTrigger).toHaveBeenCalledTimes(1);
+    } finally {
+      g.__readerFocusFilterTrigger = null;
+    }
   });
 });
 
@@ -549,24 +538,25 @@ describe('ListFilterBar', () => {
     { value: 'completed', label: '완결만' },
   ];
 
-  it('renders genre chips with aria-pressed, sort/status selects with aria-labels, 44px hit areas, focus ring, and reduced motion', () => {
-    navMock.search = 'genre=판타지&sort=popular';
+  it('renders the closed dropdown, chosen chips, count, and sort/status selects with 44px hit areas', () => {
+    navMock.search = 'genre=판타지,SF&tag=회귀&sort=popular';
     const html = renderToStaticMarkup(
       React.createElement(ListFilterBar, {
         genres: GENRES,
+        resultCount: 7,
         sortOptions: phase21SortOptions,
         statusOptions: phase21StatusOptions,
-        defaults: { sort: 'updated', genre: '전체', status: 'all' },
+        defaults: { sort: 'updated', status: 'all' },
         paramNames: { status: 'sub' },
       }),
     );
 
-    expect(html).toContain('data-genre-chip="전체"');
-    for (const g of GENRES) {
-      expect(html).toContain(`data-genre-chip="${g}"`);
-    }
-    expect(html).toMatch(/<button[^>]*aria-pressed="true"[^>]*data-genre-chip="판타지"/);
-    expect(html).toMatch(/<button[^>]*aria-pressed="false"[^>]*data-genre-chip="전체"/);
+    expect(html).toContain('장르·태그 3개');
+    expect(html).toMatch(/aria-expanded="false"/);
+    expect(html).not.toContain('data-slot="genre-tag-panel"');
+    for (const value of ['판타지', 'SF', '회귀']) expect(html).toContain(`aria-label="${value} 빼기"`);
+    expect(html).toContain('모두 지우기');
+    expect(html).toContain('고른 조건에 맞는 작품 7개');
     expect(html).toContain('aria-label="정렬"');
     expect(html).toContain('aria-label="상태"');
     expect(html).toContain('인기순');
@@ -576,48 +566,15 @@ describe('ListFilterBar', () => {
     expect(html).toContain('motion-reduce:transition-none');
   });
 
-  it('supports keyboard ArrowRight / ArrowLeft / Home / End focus movement across genre chips', () => {
-    const { tree } = captureTree(ListFilterBar, {
-      genres: ['로맨스', '판타지'],
-      sortOptions: phase21SortOptions,
-      defaults: { sort: 'updated', genre: '전체' },
-    });
-
-    const chips = walkAll(
-      tree,
-      (el) => el.type === 'button' && el.props?.['data-slot'] === 'genre-chip',
+  it('shows "장르·태그 전체" without chips or count when nothing is chosen', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(ListFilterBar, {
+        genres: GENRES, resultCount: 7, sortOptions: phase21SortOptions, defaults: { sort: 'updated' },
+      }),
     );
-    expect(chips).toHaveLength(3); // 전체, 로맨스, 판타지
-
-    const focusSpies = chips.map(() => vi.fn());
-    const scrollSpies = chips.map(() => vi.fn());
-    chips.forEach((chip, i) => {
-      (chip.props?.ref as (el: unknown) => void)?.({
-        focus: focusSpies[i],
-        scrollIntoView: scrollSpies[i],
-      });
-    });
-
-    const preventDefault = vi.fn();
-    (chips[0].props?.onKeyDown as (e: unknown) => void)({
-      key: 'ArrowRight',
-      preventDefault,
-    });
-    expect(preventDefault).toHaveBeenCalled();
-    expect(focusSpies[1]).toHaveBeenCalledTimes(1);
-    expect(scrollSpies[1]).toHaveBeenCalledTimes(1);
-
-    (chips[0].props?.onKeyDown as (e: unknown) => void)({
-      key: 'ArrowLeft',
-      preventDefault,
-    });
-    expect(focusSpies[2]).toHaveBeenCalledTimes(1);
-
-    (chips[2].props?.onKeyDown as (e: unknown) => void)({
-      key: 'Home',
-      preventDefault,
-    });
-    expect(focusSpies[0]).toHaveBeenCalledTimes(1);
+    expect(html).toContain('장르·태그 전체');
+    expect(html).not.toContain('모두 지우기');
+    expect(html).not.toContain('고른 조건에 맞는');
   });
 
   it('updates genre and sort in URL, deletes defaults and page, and never appends #weekly-ranking', () => {
@@ -626,28 +583,20 @@ describe('ListFilterBar', () => {
       genres: GENRES,
       sortOptions: phase21SortOptions,
       statusOptions: phase21StatusOptions,
-      defaults: { sort: 'started', genre: '전체', status: 'all' },
+      defaults: { sort: 'started', status: 'all' },
       paramNames: { status: 'sub' },
     });
 
-    const chips = walkAll(
-      tree,
-      (el) => el.type === 'button' && el.props?.['data-slot'] === 'genre-chip',
-    );
-    // Click '전체' -> removes genre and page, preserves sub=new
-    (chips[0].props?.onClick as () => void)();
-    expect(navMock.push).toHaveBeenLastCalledWith('/series/free?sub=new', {
-      scroll: false,
-    });
+    const onChange = selectionChangeOf(tree);
+    onChange({ genres: [], tags: [] }, { replace: false });
+    expect(navMock.push).toHaveBeenLastCalledWith('/series/free?sub=new', { scroll: false });
 
-    // Click '무협' -> sets genre=무협 and removes page
-    const wuxiaChip = chips.find((c) => c.props?.['data-genre-chip'] === '무협')!;
-    (wuxiaChip.props?.onClick as () => void)();
+    onChange({ genres: ['판타지', '무협'], tags: ['회귀', '성장'] }, { replace: false });
     const pushedUrl = navMock.push.mock.lastCall?.[0] as string;
-    expect(pushedUrl).toContain('sub=new');
-    expect(decodeURIComponent(pushedUrl)).toContain('genre=무협');
-    expect(pushedUrl).not.toContain('page=');
-    expect(pushedUrl).not.toContain('#weekly-ranking');
+    expect(decodeURIComponent(pushedUrl)).toBe('/series/free?sub=new&genre=판타지,무협&tag=회귀,성장');
+
+    onChange({ genres: ['무협'], tags: [] }, { replace: true });
+    expect(decodeURIComponent(navMock.replace.mock.lastCall?.[0] as string)).toBe('/series/free?sub=new&genre=무협');
 
     // Selecting default sort ('started' for sub=new) omits sort from URL and removes page
     const selects = walkAll(
@@ -668,7 +617,7 @@ describe('ListFilterBar', () => {
       genres: GENRES,
       sortOptions: phase21SortOptions,
       statusOptions: phase21StatusOptions,
-      defaults: { sort: 'started', genre: '전체', status: 'all' },
+      defaults: { sort: 'started', status: 'all' },
       paramNames: { status: 'sub' },
       resetKeys: ['page', 'sort'],
     });
@@ -685,7 +634,7 @@ describe('ListFilterBar', () => {
       genres: GENRES,
       sortOptions: phase21SortOptions,
       statusOptions: phase21StatusOptions,
-      defaults: { sort: 'popular', genre: '전체', status: 'all' },
+      defaults: { sort: 'popular', status: 'all' },
       paramNames: { status: 'sub' },
       resetKeys: ['page', 'sort'],
     });
@@ -702,7 +651,7 @@ describe('ListFilterBar', () => {
       genres: GENRES,
       sortOptions: phase21SortOptions,
       statusOptions: phase21StatusOptions,
-      defaults: { sort: 'popular', genre: '전체', status: 'all' },
+      defaults: { sort: 'popular', status: 'all' },
       paramNames: { status: 'sub' },
       resetKeys: ['page', 'sort'],
     });
@@ -721,7 +670,7 @@ describe('ListFilterBar', () => {
       genres: GENRES,
       sortOptions: phase21SortOptions,
       statusOptions: phase21StatusOptions,
-      defaults: { sort: 'updated', genre: '전체', status: 'all' },
+      defaults: { sort: 'updated', status: 'all' },
       paramNames: { status: 'sub' },
       resetKeys: ['page', 'sort'],
     });
@@ -745,7 +694,7 @@ describe('ListFilterBar', () => {
         { value: 'weekly', label: '주간 인기순' },
         { value: 'monthly', label: '월간 인기순' },
       ],
-      defaults: { sort: 'weekly', genre: '전체' },
+      defaults: { sort: 'weekly' },
       paramNames: { genre: 'cat', sort: 'order' },
       resetKeys: ['page', 'cursor'],
       scrollToTop: true,
@@ -792,7 +741,7 @@ describe('ListFilterBar Phase 23 ranking extension', () => {
     statusOptions,
     statusAriaLabel: '연재',
     statusResetsSort: false,
-    defaults: { sort: 'overall', genre: '전체', status: 'all', period: 'weekly' },
+    defaults: { sort: 'overall', status: 'all', period: 'weekly' },
     paramNames: { status: 'status' },
   } satisfies ListFilterBarProps;
 
@@ -864,8 +813,7 @@ describe('ListFilterBar Phase 23 ranking extension', () => {
   it('genre and sort changes remove page and keep period', () => {
     navMock.search = 'period=monthly&page=3';
     const { tree } = captureTree(ListFilterBar, base);
-    const chip = walkAll(tree, (el) => el.type === 'button' && el.props?.['data-genre-chip'] === '무협')[0];
-    (chip.props?.onClick as () => void)();
+    selectionChangeOf(tree)({ genres: ['무협'], tags: [] }, { replace: false });
     expect(decodeURIComponent(navMock.push.mock.lastCall?.[0] as string)).toBe('/ranking?period=monthly&genre=무협');
     (selectsOf(tree)[0].props?.onValueChange as (v: string) => void)('completion');
     expect(navMock.push).toHaveBeenLastCalledWith('/ranking?period=monthly&sort=completion', { scroll: false });

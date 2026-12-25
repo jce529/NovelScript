@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { computeTrendingScores } from '@/lib/discovery/actions';
+import { applyTagFilters, tagEmbeds } from '@/lib/discovery/tag-filter';
 import { fetchLikeCounts } from '@/lib/reader/likes';
 
 /** D-06, UI-SPEC 3절: 연재 시작일(첫 공개 회차 published_at) 기준 NEW 배지 부여 일수 */
@@ -122,7 +123,10 @@ export interface WorkSeriesItem extends WorkListSortableItem {
 export interface WorkListQueryParams {
   kind?: WorkListKindFilter;
   sub?: WorkListSubTab;
-  genre?: string | null;
+  /** 하나라도 맞으면 나온다. 비우면 전체. */
+  genres?: readonly string[];
+  /** 모두 달려 있어야 나온다. 비우면 전체. `listWorkSeries`가 DB 조회에서 거른다. */
+  tags?: readonly string[];
   sort?: WorkListSort;
   page?: number;
   now?: Date | string | number;
@@ -450,14 +454,13 @@ export function buildWorkSeriesResult(
 ): WorkSeriesResult {
   const kindFilter: WorkListKindFilter = params.kind ?? 'all';
   const sub: WorkListSubTab = params.sub ?? 'all';
-  const genreFilter =
-    params.genre && params.genre !== '전체' ? params.genre : null;
+  const genreFilter = params.genres ?? [];
   const effectiveSort: WorkListSort = params.sort ?? getDefaultWorkListSort(sub);
 
   const staged: Omit<WorkSeriesItem, 'trendingScore'>[] = [];
 
   for (const row of rawWorks) {
-    if (genreFilter && row.genre !== genreFilter) {
+    if (genreFilter.length > 0 && !(row.genre && genreFilter.includes(row.genre))) {
       continue;
     }
 
@@ -548,22 +551,23 @@ export async function listWorkSeries(
   params: WorkListQueryParams = {}
 ): Promise<WorkSeriesResult> {
   const rawWorks: RawWorkListRow[] = [];
-  const genreFilter =
-    params.genre && params.genre !== '전체' ? params.genre : null;
+  const genreFilter = params.genres ?? [];
+  const tagFilter = params.tags ?? [];
 
   for (let from = 0; ; from += WORK_LIST_QUERY_BATCH_SIZE) {
     let query = supabase
       .from('works')
       .select(
-        'id, title, cover_image_url, genre, serial_status, owner_id, chapters(order_index, is_published, deleted_at, published_at, price_tier, view_count)'
+        `id, title, cover_image_url, genre, serial_status, owner_id, chapters(order_index, is_published, deleted_at, published_at, price_tier, view_count)${tagEmbeds(tagFilter)}`
       )
       .is('deleted_at', null)
       .eq('admin_blinded', false)
       .eq('is_branch_draft', false);
 
-    if (genreFilter) {
-      query = query.eq('genre', genreFilter);
+    if (genreFilter.length > 0) {
+      query = query.in('genre', genreFilter);
     }
+    query = applyTagFilters(query, tagFilter);
 
     const { data, error } = await query
       .order('id')

@@ -48,14 +48,13 @@ vi.mock('@/lib/supabase/server', () => ({
     }),
     from: (table: string) => {
       if (table === 'works') {
-        let genreEq: string | null = null;
+        let genreIn: readonly string[] | null = null;
         const chain: Record<string, unknown> = {
           select: () => chain,
           is: () => chain,
-          eq: (col: string, val: unknown) => {
-            if (col === 'genre' && typeof val === 'string') {
-              genreEq = val;
-            }
+          eq: () => chain,
+          in: (col: string, values: readonly string[]) => {
+            if (col === 'genre') genreIn = values;
             return chain;
           },
           order: () => chain,
@@ -63,8 +62,8 @@ vi.mock('@/lib/supabase/server', () => ({
             if (mocks.worksError) {
               return { data: null, error: mocks.worksError };
             }
-            const filtered = genreEq
-              ? mocks.rawWorks.filter((w) => w.genre === genreEq)
+            const filtered = genreIn
+              ? mocks.rawWorks.filter((w) => genreIn!.includes(w.genre as string))
               : mocks.rawWorks;
             return {
               data: filtered.slice(from, to + 1),
@@ -89,6 +88,7 @@ vi.mock('@/lib/supabase/server', () => ({
 
 import FreeSeriesPage from '@/app/series/free/page';
 import PaidSeriesPage from '@/app/series/paid/page';
+import { WorkGrid } from '@/components/reader/work-grid';
 import SeriesLoading from '@/app/series/loading';
 import {
   FIRST_ROW_PRIORITY_COUNT,
@@ -210,7 +210,8 @@ describe('normalizeSeriesSearchParams & buildSeriesHref (UI-SPEC §4)', () => {
       }),
     ).toEqual({
       sub: 'all',
-      genre: '전체',
+      genres: [],
+      tags: [],
       sort: 'updated',
       defaultSort: 'updated',
       page: 1,
@@ -222,7 +223,8 @@ describe('normalizeSeriesSearchParams & buildSeriesHref (UI-SPEC §4)', () => {
 
     expect(normalizeSeriesSearchParams({ sub: 'new' })).toEqual({
       sub: 'new',
-      genre: '전체',
+      genres: [],
+      tags: [],
       sort: 'started',
       defaultSort: 'started',
       page: 1,
@@ -231,7 +233,8 @@ describe('normalizeSeriesSearchParams & buildSeriesHref (UI-SPEC §4)', () => {
 
     expect(normalizeSeriesSearchParams({ sub: 'popular' })).toEqual({
       sub: 'popular',
-      genre: '전체',
+      genres: [],
+      tags: [],
       sort: 'popular',
       defaultSort: 'popular',
       page: 1,
@@ -247,7 +250,8 @@ describe('normalizeSeriesSearchParams & buildSeriesHref (UI-SPEC §4)', () => {
       }),
     ).toEqual({
       sub: 'completed',
-      genre: '판타지',
+      genres: ['판타지'],
+      tags: [],
       sort: 'popular',
       defaultSort: 'updated',
       page: 3,
@@ -257,24 +261,27 @@ describe('normalizeSeriesSearchParams & buildSeriesHref (UI-SPEC §4)', () => {
 
   it('omits default sub=all, genre=전체, sub default sort, and page=1 from built hrefs', () => {
     expect(
-      buildSeriesHref('free', { sub: 'all', genre: '전체', sort: 'updated', page: 1 }),
+      buildSeriesHref('free', { sub: 'all', genres: [], tags: [], sort: 'updated', page: 1 }),
     ).toBe('/series/free');
     expect(
-      buildSeriesHref('free', { sub: 'new', genre: '전체', sort: 'started', page: 1 }),
+      buildSeriesHref('free', { sub: 'new', genres: [], tags: [], sort: 'started', page: 1 }),
     ).toBe('/series/free?sub=new');
     expect(
-      buildSeriesHref('paid', { sub: 'popular', genre: '전체', sort: 'popular', page: 1 }),
+      buildSeriesHref('paid', { sub: 'popular', genres: [], tags: [], sort: 'popular', page: 1 }),
     ).toBe('/series/paid?sub=popular');
     expect(
       decodeURIComponent(
         buildSeriesHref('paid', {
           sub: 'completed',
-          genre: '로맨스판타지',
+          genres: ['로맨스판타지'],
           sort: 'popular',
           page: 4,
         }),
       ),
     ).toBe('/series/paid?sub=completed&genre=로맨스판타지&sort=popular&page=4');
+    expect(
+      decodeURIComponent(buildSeriesHref('free', { genres: ['무협', 'SF'], tags: ['회귀', '성장'], page: 2 })),
+    ).toBe('/series/free?genre=무협,SF&tag=회귀,성장&page=2');
   });
 });
 
@@ -408,7 +415,7 @@ describe('/series/free and /series/paid SSR assembly (Task 1 & Task 3)', () => {
       }),
     );
     expect(filteredHtml).toContain('조건에 맞는 작품이 없어요');
-    expect(filteredHtml).toContain('장르나 정렬 조건을 바꿔 보세요.');
+    expect(filteredHtml).toContain('장르·태그나 정렬 조건을 바꿔 보세요.');
     expect(filteredHtml).toContain('필터 초기화');
     expect(filteredHtml).toContain('href="/series/free"');
 
@@ -438,5 +445,28 @@ describe('/series/free and /series/paid SSR assembly (Task 1 & Task 3)', () => {
     expect(errorHtml).toContain('목록을 불러오지 못했어요');
     expect(errorHtml).toContain('잠시 후 다시 시도해 주세요.');
     expect(errorHtml).toContain('다시 불러오기');
+  });
+});
+
+/** 조건이 바뀌면 목록을 새로 만들고, "더 보기"로 늘 때는 그대로 둔다. */
+function gridKey(node: React.ReactNode): string | null {
+  for (const child of React.Children.toArray(node)) {
+    if (!React.isValidElement<{ children?: React.ReactNode; total?: number }>(child)) continue;
+    if (child.type === WorkGrid) return child.key;
+    const found = gridKey(child.props.children);
+    if (found) return found;
+  }
+  return null;
+}
+
+describe('목록이 바뀔 때의 포커스', () => {
+  it('태그를 빼면 새 목록이고, 더 보기는 같은 목록이다', async () => {
+    mocks.rawWorks = [makeFreeWork(1)];
+    const key = async (searchParams: Record<string, string>) =>
+      gridKey(await SeriesListContent({ kind: 'free', searchParams, now: NOW }));
+    const all = await key({});
+    expect(all).not.toBeNull();
+    expect(await key({ tag: '성장' })).not.toBe(all);
+    expect(await key({ page: '2' })).toBe(all);
   });
 });

@@ -27,26 +27,26 @@ export interface WorkGridProps {
   error?: WorkGridError | null;
 }
 
-export const ALL_GENRE_CHIP_SELECTOR = '[data-genre-chip="전체"]' as const;
+export const FILTER_TRIGGER_SELECTOR = '[data-slot="genre-tag-trigger"]' as const;
 export const FILTER_RESET_FOCUS_EVENT = 'reader:filter-reset-focus' as const;
 
 interface FilterResetBridgeGlobal {
   __readerFilterResetPending?: boolean;
-  __readerFocusAllGenreChip?: (() => void) | null;
+  __readerFocusFilterTrigger?: (() => void) | null;
 }
 
 export function requestFilterResetFocus(): void {
   const g = globalThis as unknown as FilterResetBridgeGlobal;
   g.__readerFilterResetPending = true;
-  if (typeof g.__readerFocusAllGenreChip === 'function') {
-    g.__readerFocusAllGenreChip();
+  if (typeof g.__readerFocusFilterTrigger === 'function') {
+    g.__readerFocusFilterTrigger();
   }
   if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
     window.dispatchEvent(new Event(FILTER_RESET_FOCUS_EVENT));
   }
   if (typeof document !== 'undefined' && typeof document.querySelector === 'function') {
-    const chip = document.querySelector<HTMLElement>(ALL_GENRE_CHIP_SELECTOR);
-    chip?.focus();
+    const trigger = document.querySelector<HTMLElement>(FILTER_TRIGGER_SELECTOR);
+    trigger?.focus();
   }
 }
 
@@ -219,7 +219,7 @@ export function WorkGrid({
               <p className="text-sm leading-[1.5] font-normal text-muted-foreground">
                 {customObject
                   ? (customObject.description ?? '')
-                  : '장르나 정렬 조건을 바꿔 보세요.'}
+                  : '장르·태그나 정렬 조건을 바꿔 보세요.'}
               </p>
             </>
           )}

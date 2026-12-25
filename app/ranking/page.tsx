@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { SiteHeader } from '@/components/layout/site-header';
 import { RankingPage } from '@/components/reader/ranking-page';
 import { listRankingSnapshot, type RankingListResult } from '@/lib/discovery/ranking-list';
+import { listPopularTags } from '@/lib/discovery/tag-filter';
 import { normalizeRankingSearchParams } from '@/lib/reader/ranking';
 import { publicPageMetadata } from '@/lib/seo/site';
 import { createClient } from '@/lib/supabase/server';
@@ -29,11 +30,17 @@ export default async function RankingRoute({ searchParams }: RankingRouteProps) 
   }
 
   let result: RankingListResult | null = null;
+  let popularTags: string[] = [];
   let loadError = false;
   if (params.sub !== 'hall') {
     try {
       const supabase = await createClient();
-      result = await listRankingSnapshot(supabase, params);
+      const popularTagsPromise = listPopularTags(supabase);
+      try {
+        result = await listRankingSnapshot(supabase, params);
+      } finally {
+        popularTags = await popularTagsPromise;
+      }
     } catch {
       loadError = true;
     }
@@ -42,7 +49,7 @@ export default async function RankingRoute({ searchParams }: RankingRouteProps) 
   return (
     <>
       {headerNode}
-      <RankingPage params={params} result={result} loadError={loadError} />
+      <RankingPage params={params} result={result} popularTags={popularTags} loadError={loadError} />
     </>
   );
 }
