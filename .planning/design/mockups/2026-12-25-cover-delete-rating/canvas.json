@@ -1,0 +1,106 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-25T08:00:00Z"
+ },
+ "title": "표지·삭제·연령 등급 화면 시안",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 740,
+   "title": "1. 새 작품 만들기",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "WorkSettings.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 1280,
+   "h": 920,
+   "title": "2. 작품 설정",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "SeriesList.dc.html": {
+   "x": 0,
+   "y": 1540,
+   "w": 1280,
+   "h": 660,
+   "title": "3. 연재 목록 (기본 표지)",
+   "expand": "fill"
+  },
+  "WorkDetail.dc.html": {
+   "x": 1360,
+   "y": 1540,
+   "w": 1280,
+   "h": 660,
+   "title": "4. 작품 화면 (PC)",
+   "expand": "fill"
+  },
+  "WorkDetailMobile.dc.html": {
+   "x": 2720,
+   "y": 1540,
+   "w": 390,
+   "h": 660,
+   "title": "5. 작품 화면 (모바일)"
+  },
+  "ChapterDelete.dc.html": {
+   "x": 0,
+   "y": 2540,
+   "w": 1280,
+   "h": 620,
+   "title": "6. 회차 삭제",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Trash.dc.html": {
+   "x": 1360,
+   "y": 2540,
+   "w": 1280,
+   "h": 620,
+   "title": "7. 휴지통",
+   "expand": "fill",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "WorkSettings.dc.html",
+  "SeriesList.dc.html",
+  "WorkDetail.dc.html",
+  "WorkDetailMobile.dc.html",
+  "ChapterDelete.dc.html",
+  "Trash.dc.html"
+ ],
+ "notes": {
+  "w": {
+   "x": 0,
+   "y": -260,
+   "text": "작가: 작품 등록과 설정",
+   "kind": "title1",
+   "maxW": 2640
+  },
+  "r": {
+   "x": 0,
+   "y": 1280,
+   "text": "독자: 목록과 작품 화면",
+   "kind": "title1",
+   "maxW": 2640
+  },
+  "d": {
+   "x": 0,
+   "y": 2280,
+   "text": "작가: 삭제와 되살리기",
+   "kind": "title1",
+   "maxW": 2640
+  }
+ },
+ "designSystems": []
+}
