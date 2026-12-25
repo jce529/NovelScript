@@ -76,14 +76,14 @@ describe('public read RLS (Pitfall 1/2: RLS silently returns empty arrays, not e
     expect(data).toEqual([]);
   });
 
-  it('anonClient can call increment_chapter_view and it increments view_count', async () => {
+  it('anonClient cannot call increment_chapter_view directly (A-07)', async () => {
     const { chapterId } = await createWorkWithPublishedAndUnpublishedChapter();
 
     const anon = anonClient();
     const { error: rpcError } = await anon.rpc('increment_chapter_view', { p_chapter_id: chapterId });
-    expect(rpcError).toBeNull();
+    expect(rpcError).not.toBeNull();
 
     const { data } = await admin.from('chapters').select('view_count').eq('id', chapterId).single();
-    expect(data!.view_count).toBe(1);
+    expect(data!.view_count).toBe(0);
   });
 });

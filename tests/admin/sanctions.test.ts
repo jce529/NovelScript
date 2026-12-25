@@ -9,6 +9,8 @@ vi.mock('@/lib/supabase/admin', () => ({
   createAdminClient: () => { adminState.created += 1; return adminState.client; },
 }));
 
+vi.mock('../../lib/activity/count-marks', () => ({ countMarks: async () => ({ visitor: 'v', network: 'n' }) }));
+
 import {
   assertCanWrite, checkWriteAccess, WriteAccessDenied, WRITE_SUSPENDED_MESSAGE, WRITE_UNAVAILABLE_MESSAGE,
 } from '../../lib/auth/write-access';
@@ -230,13 +232,16 @@ describe('reading bookkeeping is skipped without failing the read', () => {
     });
 
   it('view increment no-ops for a suspended signed-in reader but still counts anonymous opens', async () => {
+    const counter = fakeClient({ access: ACCESS.ok });
+    adminState.client = counter.client;
     const suspended = fakeClient({ access: ACCESS.suspended });
     await expect(incrementChapterView(suspended.client, { chapterId, userId })).resolves.toBeUndefined();
-    expect(suspended.rpcCalls).not.toContain('increment_chapter_view');
+    expect(counter.rpcCalls).toEqual([]);
 
     const anonymous = fakeClient({ access: ACCESS.rpcError });
     await incrementChapterView(anonymous.client, { chapterId });
-    expect(anonymous.rpcCalls).toEqual(['increment_chapter_view']);
+    expect(counter.rpcCalls).toEqual(['increment_chapter_view']);
+    expect(anonymous.rpcCalls).toEqual([]);
   });
 
   it('reads never consult write access, so they work even when that lookup is broken', async () => {

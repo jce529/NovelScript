@@ -1,8 +1,13 @@
-import { describe, it, expect, afterAll } from 'vitest';
+import { describe, it, expect, afterAll, vi } from 'vitest';
 import { adminClient, anonClient, createTestUser, deleteTestUser } from '../helpers/db';
 import { incrementChapterView } from '../../lib/reader/views';
 
-describe('incrementChapterView (D-09: unconditional, no per-user dedup)', () => {
+const request = vi.hoisted(() => ({ ip: '' }));
+vi.mock('next/headers', () => ({
+  headers: async () => ({ get: (name: string) => (name === 'x-forwarded-for' ? request.ip : 'view-count.test') }),
+}));
+
+describe('incrementChapterView (A-07: once per person per 24 hours)', () => {
   const admin = adminClient();
   const users: string[] = [];
 
@@ -56,10 +61,13 @@ describe('incrementChapterView (D-09: unconditional, no per-user dedup)', () => 
     expect(data!.view_count).toBe(1);
   });
 
-  it('increments by 2 total when called twice in a row (no per-user dedup)', async () => {
+  it('stays at 1 when the same guest reopens and rises for a guest on another network', async () => {
     const { chapterId } = await createWorkWithPublishedAndUnpublishedChapter();
 
+    request.ip = '203.0.113.7';
     await incrementChapterView(anonClient(), { chapterId });
+    await incrementChapterView(anonClient(), { chapterId });
+    request.ip = '198.51.100.9';
     await incrementChapterView(anonClient(), { chapterId });
 
     const { data } = await admin.from('chapters').select('view_count').eq('id', chapterId).single();
