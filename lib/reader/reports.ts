@@ -4,9 +4,15 @@ import { dbFailure } from '../errors/db-failure';
 import { checkWriteAccess, writeDenial, type WriteDenialCode } from '../auth/write-access';
 
 /** D-16: fixed set, must match the reports.reason_category check constraint in
- * 0003_reader.sql verbatim. Single source of truth — UI plans (03-06/03-07) import
+ * 0081_work_covers.sql verbatim. Single source of truth — UI plans (03-06/03-07) import
  * this for their <Select> options rather than retyping the list. */
-export const REPORT_CATEGORIES = ['내용 불일치/표절', '혐오·유해 콘텐츠', '스팸/광고', '기타'] as const;
+export const REPORT_CATEGORIES = ['내용 불일치/표절', '혐오·유해 콘텐츠', '부적절한 표지', '스팸/광고', '기타'] as const;
+const COVER_CATEGORY = '부적절한 표지';
+
+/** A-16: 표지는 작품에만 있으므로 회차 신고에는 표지 사유가 없다. */
+export function reportCategoriesFor(chapterId: string | null): string[] {
+  return REPORT_CATEGORIES.filter((category) => chapterId === null || category !== COVER_CATEGORY);
+}
 
 const reportSchema = z.object({
   workId: z.string().uuid(),
@@ -16,6 +22,9 @@ const reportSchema = z.object({
 }).refine((v) => v.reasonCategory !== '기타' || Boolean(v.detail && v.detail.length > 0), {
   message: '상세 내용을 입력해주세요.',
   path: ['detail'],
+}).refine((v) => reportCategoriesFor(v.chapterId).includes(v.reasonCategory), {
+  message: '신고 사유를 다시 골라 주세요.',
+  path: ['reasonCategory'],
 });
 
 export interface ReportMutationResult {

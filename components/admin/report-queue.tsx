@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { WorkCover } from '@/components/works/work-cover';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -95,13 +96,10 @@ function TargetLabel({ workTitle, chapterTitle }: { workTitle: string; chapterTi
   );
 }
 
-function Cover({ url }: { url: string | null }) {
+function Cover({ url, title }: { url: string | null; title: string }) {
   return (
     <span className="block h-12 w-8 shrink-0 overflow-hidden rounded-sm bg-muted" aria-hidden="true">
-      {url ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={url} alt="" width={32} height={48} className="h-12 w-8 object-cover" />
-      ) : null}
+      <WorkCover title={title} coverImageUrl={url} alt="" className="h-full rounded-none" />
     </span>
   );
 }
@@ -228,7 +226,7 @@ export function ReportQueue({ state, page }: { state: AdminQueueState; page: Adm
                 <tr key={`${group.target.workId}:${group.target.chapterId ?? ''}`} className="border-b border-border align-top">
                   <td className="py-3 pr-4">
                     <Link href={detailHref(group)} className="flex min-w-0 gap-3 rounded-sm outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50">
-                      <Cover url={group.coverImageUrl} />
+                      <Cover url={group.coverImageUrl} title={group.workTitle} />
                       <TargetLabel workTitle={group.workTitle} chapterTitle={group.chapterTitle} />
                     </Link>
                     {group.blinded ? <Badge variant="destructive" className="mt-2">블라인드됨</Badge> : null}
@@ -248,7 +246,7 @@ export function ReportQueue({ state, page }: { state: AdminQueueState; page: Adm
             {page.items.map((group) => (
               <li key={`${group.target.workId}:${group.target.chapterId ?? ''}`} className="border-b border-border py-4">
                 <Link href={detailHref(group)} className="flex min-w-0 gap-3 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-                  <Cover url={group.coverImageUrl} />
+                  <Cover url={group.coverImageUrl} title={group.workTitle} />
                   <TargetLabel workTitle={group.workTitle} chapterTitle={group.chapterTitle} />
                 </Link>
                 <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm">

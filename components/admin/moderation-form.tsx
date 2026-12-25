@@ -41,19 +41,21 @@ const REASON_REQUIRED = '조치 사유를 입력해 주세요.';
 const SELF_SANCTION_FORBIDDEN = '자기 자신은 제재할 수 없어요.';
 const CONFLICT = '다른 관리자가 이 항목을 변경했습니다. 새로고침 후 확인해 주세요.';
 const BLIND_EFFECT = '이 콘텐츠의 본문을 차단합니다. 기존 구매 내역은 유지됩니다.';
+const REMOVE_COVER_EFFECT = '올린 표지 파일을 삭제하고 기본 표지로 바꿉니다. 되돌릴 수 없으며, 작품은 계속 공개됩니다.';
 const SUSPEND_EFFECT = '이 사용자의 쓰기 활동을 제한합니다. 기존 구매 콘텐츠 열람은 유지됩니다.';
 
 const ACTION_OPTIONS: { value: ModerationAction; label: string; submit: string }[] = [
   { value: 'resolve', label: '처리 완료', submit: '처리 완료' },
   { value: 'dismiss', label: '기각', submit: '기각' },
   { value: 'blind', label: '블라인드', submit: '블라인드 적용' },
+  { value: 'remove_cover', label: '표지 내리기', submit: '표지 내리기' },
   { value: 'warn', label: '경고', submit: '경고 전달' },
   { value: 'suspend', label: '기간 정지', submit: '정지 적용' },
   { value: 'permanent_suspend', label: '영구 정지', submit: '정지 적용' },
 ];
 
-const OPERATIVE: ReadonlySet<ModerationAction> = new Set(['blind', 'warn', 'suspend', 'permanent_suspend']);
-const NEEDS_CONFIRM: ReadonlySet<ModerationAction> = new Set(['blind', 'suspend', 'permanent_suspend']);
+const OPERATIVE: ReadonlySet<ModerationAction> = new Set(['blind', 'remove_cover', 'warn', 'suspend', 'permanent_suspend']);
+const NEEDS_CONFIRM: ReadonlySet<ModerationAction> = new Set(['blind', 'remove_cover', 'suspend', 'permanent_suspend']);
 
 type Field = 'reason' | 'publicReason' | 'endsAt';
 type FieldErrors = Partial<Record<Field, string>>;
@@ -374,6 +376,8 @@ export interface ReportModerationFormProps {
   targetVersion: string;
   targetName: string;
   authorName: string;
+  /** 작품 신고이고 올린 표지가 있을 때만 '표지 내리기'를 고를 수 있다. */
+  canRemoveCover?: boolean;
 }
 
 export function ReportModerationForm({
@@ -383,6 +387,7 @@ export function ReportModerationForm({
   targetVersion,
   targetName,
   authorName,
+  canRemoveCover = false,
 }: ReportModerationFormProps) {
   const cmd = useCommand({ reason: 'moderation-reason', publicReason: 'moderation-reason-public', endsAt: 'moderation-ends-at' });
   const [action, setAction] = useState<ModerationAction>('resolve');
@@ -426,7 +431,7 @@ export function ReportModerationForm({
           publicReason: operative ? publicReason.trim() || null : null,
           endsAt: action === 'suspend' ? presetEndsAt : null,
         }),
-      `${option.submit}되었습니다.`,
+      action === 'remove_cover' ? '표지를 내렸습니다.' : `${option.submit}되었습니다.`,
       () => {
         setReason('');
         setPublicReason('');
@@ -465,7 +470,7 @@ export function ReportModerationForm({
           }}
           className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
         >
-          {ACTION_OPTIONS.map((o) => (
+          {ACTION_OPTIONS.filter((o) => o.value !== 'remove_cover' || canRemoveCover).map((o) => (
             <option key={o.value} value={o.value}>
               {o.label}
             </option>
@@ -491,7 +496,7 @@ export function ReportModerationForm({
         <ReasonField
           id="moderation-reason-public"
           label="공개 사유"
-          hint={action === 'blind' ? '독자와 작가에게 표시됩니다.' : '대상 사용자에게 표시됩니다.'}
+          hint={action === 'blind' ? '독자와 작가에게 표시됩니다.' : action === 'remove_cover' ? '작가의 작품 설정 화면에 표시됩니다.' : '대상 사용자에게 표시됩니다.'}
           value={publicReason}
           error={cmd.errors.publicReason}
           required
@@ -531,7 +536,7 @@ export function ReportModerationForm({
         onOpenChange={setConfirmOpen}
         title={option.submit}
         targetName={isSanction ? `${authorName} (${targetName})` : targetName}
-        effect={action === 'blind' ? BLIND_EFFECT : SUSPEND_EFFECT}
+        effect={action === 'blind' ? BLIND_EFFECT : action === 'remove_cover' ? REMOVE_COVER_EFFECT : SUSPEND_EFFECT}
         reason={publicReason.trim()}
         confirmLabel={option.submit}
         pending={cmd.pending}

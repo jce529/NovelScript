@@ -49,6 +49,8 @@ export const ADMIN_ACTION_TYPES = [
   'comment_report_dismiss',
   'user_comment_suspend',
   'user_comment_permanent_suspend',
+  // 0081 (A-16): the uploaded cover was taken down; the work itself stays public.
+  'work_cover_remove',
 ] as const;
 export type AdminActionType = (typeof ADMIN_ACTION_TYPES)[number];
 
@@ -120,6 +122,9 @@ export interface AdminReportDetail {
   chapterTitle: string | null;
   authorId: string;
   authorPenName: string | null;
+  /** Uploaded cover of the work; null means the generated default cover. */
+  coverImageUrl?: string | null;
+  workGenre?: string | null;
   targetBody: string | null;
   blinded: boolean;
   publicBlindReason: string | null;
@@ -163,11 +168,11 @@ export interface AdminPage<T> {
   hasNext: boolean;
 }
 
-export const MODERATION_ACTIONS = ['resolve', 'dismiss', 'blind', 'warn', 'suspend', 'permanent_suspend'] as const;
+export const MODERATION_ACTIONS = ['resolve', 'dismiss', 'blind', 'remove_cover', 'warn', 'suspend', 'permanent_suspend'] as const;
 export type ModerationAction = (typeof MODERATION_ACTIONS)[number];
 
 /** Actions that change content or a user and therefore need internal + public reasons (D-19). */
-export const OPERATIVE_MODERATION_ACTIONS = ['blind', 'warn', 'suspend', 'permanent_suspend'] as const;
+export const OPERATIVE_MODERATION_ACTIONS = ['blind', 'remove_cover', 'warn', 'suspend', 'permanent_suspend'] as const;
 
 export const REVIEW_OUTCOMES = ['maintained', 'unblinded'] as const;
 export type ReviewOutcome = (typeof REVIEW_OUTCOMES)[number];
