@@ -1,4 +1,4 @@
-import { GENRES } from '@/lib/works/genres';
+import { parseGenres, parseTags, writeSelection } from '@/lib/reader/genre-tag-filter';
 import { MIN_SAMPLE_READERS } from '@/lib/reader/completion';
 
 /**
@@ -28,8 +28,10 @@ export type RankingStatus = (typeof RANKING_STATUSES)[number];
 
 export interface NormalizedRankingParams {
   sub: RankingSubKey;
-  /** null = 전체 */
-  genre: string | null;
+  /** 빈 목록 = 전체. 하나라도 맞으면 나온다. */
+  genres: readonly string[];
+  /** 빈 목록 = 전체. 모두 달려 있어야 나온다. */
+  tags: readonly string[];
   sort: RankingSort;
   period: RankingPeriod;
   status: RankingStatus;
@@ -38,7 +40,8 @@ export interface NormalizedRankingParams {
 
 export const DEFAULT_RANKING_PARAMS: NormalizedRankingParams = {
   sub: 'weekly',
-  genre: null,
+  genres: [],
+  tags: [],
   sort: 'overall',
   period: 'weekly',
   status: 'all',
@@ -83,10 +86,6 @@ export function normalizeRankingSearchParams(raw: RawParams = {}): NormalizedRan
     return { ...DEFAULT_RANKING_PARAMS, sub };
   }
 
-  const genreRaw = first(raw, 'genre');
-  const genre =
-    genreRaw !== undefined && (GENRES as readonly string[]).includes(genreRaw) ? genreRaw : null;
-
   const pageRaw = Number(first(raw, 'page'));
   const pageInt = Number.isFinite(pageRaw) ? Math.floor(pageRaw) : 1;
   const page = Math.min(Math.max(pageInt, 1), RANKING_MAX_PAGE);
@@ -97,7 +96,8 @@ export function normalizeRankingSearchParams(raw: RawParams = {}): NormalizedRan
 
   return {
     sub,
-    genre,
+    genres: parseGenres(first(raw, 'genre')),
+    tags: parseTags(first(raw, 'tag')),
     sort: pick(RANKING_SORTS, first(raw, 'sort'), 'overall'),
     period: pick(RANKING_PERIODS, first(raw, 'period'), 'weekly'),
     status,
@@ -124,7 +124,7 @@ export function buildRankingHref(
   const query = new URLSearchParams();
   if (merged.sub !== 'weekly') query.set('sub', merged.sub);
   if (merged.sub !== 'hall') {
-    if (merged.genre) query.set('genre', merged.genre);
+    writeSelection(query, merged);
     if (merged.sort !== 'overall') query.set('sort', merged.sort);
     if (merged.period !== 'weekly') query.set('period', merged.period);
     if (merged.sub !== 'completed' && merged.status !== 'all') query.set('status', merged.status);
@@ -134,14 +134,14 @@ export function buildRankingHref(
   return qs ? `${RANKING_BASE_PATH}?${qs}` : RANKING_BASE_PATH;
 }
 
-/** 서브 행 이동: genre·period만 유지(hall은 모두 제거), sort·status·page 제거. */
+/** 서브 행 이동: genre·tag·period만 유지(hall은 모두 제거), sort·status·page 제거. */
 export function buildRankingSubHref(
   current: Partial<NormalizedRankingParams>,
   sub: RankingSubKey
 ): string {
   if (sub === 'hall') return buildRankingHref({}, { sub });
   return buildRankingHref(
-    { genre: current.genre ?? null, period: current.period ?? 'weekly' },
+    { genres: current.genres ?? [], tags: current.tags ?? [], period: current.period ?? 'weekly' },
     { sub }
   );
 }
@@ -149,7 +149,8 @@ export function buildRankingSubHref(
 function toRaw(params: Partial<NormalizedRankingParams>): RawParams {
   return {
     sub: params.sub,
-    genre: params.genre ?? undefined,
+    genre: params.genres?.join(','),
+    tag: params.tags?.join(','),
     sort: params.sort,
     period: params.period,
     status: params.status,

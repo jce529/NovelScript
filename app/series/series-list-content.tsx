@@ -19,6 +19,8 @@ import {
   type WorkSeriesKind,
   type WorkSeriesResult,
 } from '@/lib/discovery/work-list';
+import { listPopularTags } from '@/lib/discovery/tag-filter';
+import { parseGenres, parseTags, writeSelection } from '@/lib/reader/genre-tag-filter';
 import { GENRES } from '@/lib/works/genres';
 
 export type SeriesRawSearchParams = Record<string, string | string[] | undefined>;
@@ -52,7 +54,13 @@ export const SERIES_STATUS_OPTIONS: readonly ListFilterOption[] = [
 
 export const SERIES_EMPTY_FILTERED_STATE = {
   title: '조건에 맞는 작품이 없어요',
-  description: '장르나 정렬 조건을 바꿔 보세요.',
+  description: '장르·태그나 정렬 조건을 바꿔 보세요.',
+} as const;
+
+/** 태그는 모두 달려 있어야 나오므로, 태그를 골라 0건이면 태그를 빼 보라고 알려 준다. */
+export const SERIES_EMPTY_TAGGED_STATE = {
+  title: '조건에 맞는 작품이 없어요',
+  description: '태그를 하나 빼 보세요.',
 } as const;
 
 export const SERIES_EMPTY_UNFILTERED_STATE = {
@@ -64,7 +72,8 @@ export const FIRST_ROW_PRIORITY_COUNT = 6;
 
 export interface NormalizedSeriesSearchParams {
   sub: WorkListSubTab;
-  genre: string;
+  genres: readonly string[];
+  tags: readonly string[];
   sort: WorkListSort;
   defaultSort: WorkListSort;
   page: number;
@@ -86,14 +95,10 @@ function isValidSort(value: string | undefined): value is WorkListSort {
   return value === 'updated' || value === 'started' || value === 'popular';
 }
 
-function isValidGenre(value: string | undefined): boolean {
-  return typeof value === 'string' && (GENRES as readonly string[]).includes(value);
-}
-
 /**
  * UI-SPEC §4: searchParams 허용값 정규화.
  * - `sub`: `new | popular | completed`, 생략·그 외는 `all`
- * - `genre`: `GENRES` 중 하나, 생략·알 수 없는 값은 `'전체'`
+ * - `genre`·`tag`: 쉼표로 이은 여러 값(lib/reader/genre-tag-filter.ts), 알 수 없는 값은 뺀다. 비면 전체
  * - `sort`: `updated | started | popular`, 생략·알 수 없는 값은 서브 행 기본 정렬
  * - `page`: 1 이상의 정수, 0·음수·NaN·생략은 1
  */
@@ -103,8 +108,8 @@ export function normalizeSeriesSearchParams(
   const rawSub = pickFirstString(raw?.sub);
   const sub: WorkListSubTab = isValidSubTab(rawSub) ? rawSub : 'all';
 
-  const rawGenre = pickFirstString(raw?.genre);
-  const genre = isValidGenre(rawGenre) ? rawGenre! : '전체';
+  const genres = parseGenres(raw?.genre);
+  const tags = parseTags(raw?.tag);
 
   const defaultSort = getDefaultWorkListSort(sub);
   const rawSort = pickFirstString(raw?.sort);
@@ -118,11 +123,12 @@ export function normalizeSeriesSearchParams(
       : 1;
 
   const hasActiveFilter =
-    sub !== 'all' || genre !== '전체' || sort !== defaultSort;
+    sub !== 'all' || genres.length > 0 || tags.length > 0 || sort !== defaultSort;
 
   return {
     sub,
-    genre,
+    genres,
+    tags,
     sort,
     defaultSort,
     page,
@@ -131,14 +137,15 @@ export function normalizeSeriesSearchParams(
 }
 
 /**
- * UI-SPEC §4: 기본값(`sub=all`, `genre=전체`, 서브별 기본 `sort`, `page=1`)을 URL에서 생략해
+ * UI-SPEC §4: 기본값(`sub=all`, 장르·태그 전체, 서브별 기본 `sort`, `page=1`)을 URL에서 생략해
  * 연재 목록 경로를 조립한다.
  */
 export function buildSeriesHref(
   kind: WorkSeriesKind,
   params: {
     sub?: WorkListSubTab | string | null;
-    genre?: string | null;
+    genres?: readonly string[];
+    tags?: readonly string[];
     sort?: WorkListSort | string | null;
     page?: number | null;
   } = {},
@@ -151,7 +158,6 @@ export function buildSeriesHref(
   const sort: WorkListSort = isValidSort(params.sort ?? undefined)
     ? (params.sort as WorkListSort)
     : defaultSort;
-  const genre = isValidGenre(params.genre ?? undefined) ? params.genre! : '전체';
   const page =
     typeof params.page === 'number' &&
     Number.isFinite(params.page) &&
@@ -163,9 +169,7 @@ export function buildSeriesHref(
   if (sub !== 'all') {
     search.set('sub', sub);
   }
-  if (genre !== '전체') {
-    search.set('genre', genre);
-  }
+  writeSelection(search, params);
   if (sort !== defaultSort) {
     search.set('sort', sort);
   }
@@ -203,35 +207,51 @@ export async function SeriesListContent({
   }
 
   let result: WorkSeriesResult | null = null;
+  let popularTags: string[] = [];
   let loadError = false;
 
   try {
     const supabase = injectedSupabase ?? (await createClient());
-    result = await listWorkSeries(supabase, {
-      kind,
-      sub: normalized.sub,
-      genre: normalized.genre === '전체' ? null : normalized.genre,
-      sort: normalized.sort,
-      page: normalized.page,
-      now,
-    });
+    const popularTagsPromise = listPopularTags(supabase);
+    try {
+      result = await listWorkSeries(supabase, {
+        kind,
+        sub: normalized.sub,
+        genres: normalized.genres,
+        tags: normalized.tags,
+        sort: normalized.sort,
+        page: normalized.page,
+        now,
+      });
+    } finally {
+      popularTags = await popularTagsPromise;
+    }
   } catch {
     loadError = true;
   }
 
+  const listKey = buildSeriesHref(kind, {
+    sub: normalized.sub,
+    genres: normalized.genres,
+    tags: normalized.tags,
+    sort: normalized.sort,
+  });
   const loadMoreHref =
     result && result.hasMore
       ? buildSeriesHref(kind, {
           sub: normalized.sub,
-          genre: normalized.genre,
+          genres: normalized.genres,
+          tags: normalized.tags,
           sort: normalized.sort,
           page: result.page + 1,
         })
       : null;
 
-  const emptyState = normalized.hasActiveFilter
-    ? SERIES_EMPTY_FILTERED_STATE
-    : SERIES_EMPTY_UNFILTERED_STATE;
+  const emptyState = normalized.tags.length > 0
+    ? SERIES_EMPTY_TAGGED_STATE
+    : normalized.hasActiveFilter
+      ? SERIES_EMPTY_FILTERED_STATE
+      : SERIES_EMPTY_UNFILTERED_STATE;
   const resetHref = normalized.hasActiveFilter ? `/series/${kind}` : undefined;
 
   return (
@@ -254,11 +274,12 @@ export async function SeriesListContent({
         <Suspense fallback={null}>
           <ListFilterBar
             genres={GENRES}
+            popularTags={popularTags}
+            resultCount={result?.total ?? null}
             sortOptions={SERIES_SORT_OPTIONS}
             statusOptions={SERIES_STATUS_OPTIONS}
             defaults={{
               sort: normalized.defaultSort,
-              genre: '전체',
               status: 'all',
             }}
             paramNames={{
@@ -281,6 +302,8 @@ export async function SeriesListContent({
           <WorkGrid total={0} shown={0} error={{}} />
         ) : (
           <WorkGrid
+            // 조건이 바뀌어 늘어난 목록을 "더 보기"로 여겨 카드로 포커스를 옮기지 않게 새로 만든다.
+            key={listKey}
             total={result.total}
             shown={result.shown}
             loadMoreHref={loadMoreHref}

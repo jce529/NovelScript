@@ -20,14 +20,14 @@ function referenceOverallScore(completion: number, retention: number, reached: n
 describe('normalizeRankingSearchParams', () => {
   it('기본값과 알 수 없는 값을 정규화한다', () => {
     const p = normalizeRankingSearchParams({ sub: 'x', sort: 'bad', period: 'y', status: 'z', genre: '없는장르' });
-    expect(p).toEqual({ sub: 'weekly', genre: null, sort: 'overall', period: 'weekly', status: 'all', page: 1 });
+    expect(p).toEqual({ sub: 'weekly', genres: [], tags: [], sort: 'overall', period: 'weekly', status: 'all', page: 1 });
   });
 
   it('유효한 값은 통과시킨다', () => {
     const p = normalizeRankingSearchParams({
       sub: 'rookie', sort: 'continuation', period: 'monthly', status: 'ongoing', genre: '판타지', page: '3',
     });
-    expect(p).toEqual({ sub: 'rookie', genre: '판타지', sort: 'continuation', period: 'monthly', status: 'ongoing', page: 3 });
+    expect(p).toEqual({ sub: 'rookie', genres: ['판타지'], tags: [], sort: 'continuation', period: 'monthly', status: 'ongoing', page: 3 });
   });
 
   it('page를 1~5로 보정한다', () => {
@@ -40,7 +40,7 @@ describe('normalizeRankingSearchParams', () => {
 
   it('hall은 다른 쿼리를 무시하고 completed는 status를 잠근다', () => {
     expect(normalizeRankingSearchParams({ sub: 'hall', genre: '판타지', page: '3', sort: 'completion' })).toEqual({
-      sub: 'hall', genre: null, sort: 'overall', period: 'weekly', status: 'all', page: 1,
+      sub: 'hall', genres: [], tags: [], sort: 'overall', period: 'weekly', status: 'all', page: 1,
     });
     expect(normalizeRankingSearchParams({ sub: 'completed', status: 'ongoing' }).status).toBe('completed');
   });
@@ -57,7 +57,7 @@ describe('buildRankingHref', () => {
   });
 
   it('변경 시 page를 지운다', () => {
-    expect(buildRankingHref({ page: 3, genre: '판타지' }, { sort: 'completion' })).toBe(
+    expect(buildRankingHref({ page: 3, genres: ['판타지'] }, { sort: 'completion' })).toBe(
       '/ranking?genre=%ED%8C%90%ED%83%80%EC%A7%80&sort=completion'
     );
     expect(buildRankingHref({ page: 3 }, { page: 4 })).toBe('/ranking?page=4');
@@ -65,14 +65,15 @@ describe('buildRankingHref', () => {
 
   it('completed는 status를, hall은 모든 필터를 생략한다', () => {
     expect(buildRankingHref({ sub: 'completed', status: 'completed' })).toBe('/ranking?sub=completed');
-    expect(buildRankingHref({ sub: 'hall', genre: '판타지', page: 2 })).toBe('/ranking?sub=hall');
+    expect(buildRankingHref({ sub: 'hall', genres: ['판타지'], tags: ['회귀'], page: 2 })).toBe('/ranking?sub=hall');
   });
 
-  it('서브 이동은 genre·period만 보존한다', () => {
-    const cur = { sub: 'weekly', genre: '무협', period: 'monthly', sort: 'completion', status: 'ongoing', page: 3 } as const;
+  it('서브 이동은 genre·tag·period만 보존한다', () => {
+    const cur = { sub: 'weekly', genres: ['무협'], tags: ['회귀'], period: 'monthly', sort: 'completion', status: 'ongoing', page: 3 } as const;
     const href = buildRankingSubHref(cur, 'rookie');
     expect(href).toContain('sub=rookie');
     expect(href).toContain('period=monthly');
+    expect(decodeURIComponent(href)).toContain('genre=무협&tag=회귀');
     expect(href).not.toContain('sort=');
     expect(href).not.toContain('status=');
     expect(href).not.toContain('page=');

@@ -1,5 +1,5 @@
 /** Client-safe reader header navigation constants and route classification (READ-01, LIST-01). */
-import { GENRES } from '@/lib/works/genres';
+import { GENRE_PARAM, TAG_PARAM, parseGenres, parseTags, writeSelection } from '@/lib/reader/genre-tag-filter';
 
 export type ReaderMainTab = 'free' | 'paid' | 'ranking' | 'library';
 export type ReaderSeriesSubKey = 'all' | 'new' | 'popular' | 'completed';
@@ -146,7 +146,18 @@ function readParam(
   return null;
 }
 
-/** Ranking sub-row href: keeps valid genre/period, drops sort/status/page; `hall` drops everything. */
+/** Copies the valid genre and tag selection of the current URL. */
+function keepSelection(
+  target: URLSearchParams,
+  searchParams?: URLSearchParams | Pick<URLSearchParams, 'get'> | string | null,
+): void {
+  writeSelection(target, {
+    genres: parseGenres(readParam(searchParams, GENRE_PARAM)),
+    tags: parseTags(readParam(searchParams, TAG_PARAM)),
+  });
+}
+
+/** Ranking sub-row href: keeps valid genre/tag/period, drops sort/status/page; `hall` drops everything. */
 function buildRankingSubHref(
   item: ReaderSubItem,
   searchParams?: URLSearchParams | Pick<URLSearchParams, 'get'> | string | null,
@@ -154,8 +165,7 @@ function buildRankingSubHref(
   const params = new URLSearchParams();
   if (item.rankingSub && item.rankingSub !== 'weekly') params.set('sub', item.rankingSub);
   if (item.rankingSub !== 'hall') {
-    const genre = readParam(searchParams, 'genre');
-    if (genre && (GENRES as readonly string[]).includes(genre)) params.set('genre', genre);
+    keepSelection(params, searchParams);
     const period = readParam(searchParams, 'period');
     if (period && period !== 'weekly' && (RANKING_PERIOD_VALUES as readonly string[]).includes(period)) {
       params.set('period', period);
@@ -166,7 +176,7 @@ function buildRankingSubHref(
 }
 
 /**
- * Builds the href for a sub-row item, preserving a valid `genre` query parameter
+ * Builds the href for a sub-row item, preserving the valid `genre`/`tag` selection
  * while removing `sort` and `page` (UI-SPEC §1 & §10).
  */
 export function buildSubRowHref(
@@ -177,24 +187,12 @@ export function buildSubRowHref(
   if (item.rankingSub) return buildRankingSubHref(item, searchParams);
   if (!item.sub) return item.href;
 
-  let rawGenre: string | null = null;
-  if (typeof searchParams === 'string') {
-    rawGenre = new URLSearchParams(searchParams).get('genre');
-  } else if (searchParams && typeof searchParams.get === 'function') {
-    rawGenre = searchParams.get('genre');
-  }
-
-  const validGenre =
-    rawGenre && (GENRES as readonly string[]).includes(rawGenre) ? rawGenre : null;
-
   const basePath = item.href.split('?')[0];
   const params = new URLSearchParams();
   if (item.sub !== 'all') {
     params.set('sub', item.sub);
   }
-  if (validGenre) {
-    params.set('genre', validGenre);
-  }
+  keepSelection(params, searchParams);
 
   const qs = params.toString();
   return qs ? `${basePath}?${qs}` : basePath;

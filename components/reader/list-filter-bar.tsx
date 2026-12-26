@@ -9,7 +9,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { FILTER_RESET_FOCUS_EVENT } from '@/components/reader/work-grid';
+import { GenreTagFilter } from '@/components/reader/genre-tag-filter';
+import {
+  GENRE_PARAM,
+  TAG_PARAM,
+  countSelection,
+  parseGenres,
+  parseTags,
+  writeSelection,
+  type GenreTagSelection,
+} from '@/lib/reader/genre-tag-filter';
 import { cn } from '@/lib/utils';
 
 export interface ListFilterOption {
@@ -19,13 +28,13 @@ export interface ListFilterOption {
 
 export interface ListFilterBarDefaults {
   sort: string;
-  genre?: string;
   status?: string;
   period?: string;
 }
 
 export interface ListFilterBarParamNames {
   genre?: string;
+  tag?: string;
   sort?: string;
   status?: string;
   period?: string;
@@ -33,6 +42,10 @@ export interface ListFilterBarParamNames {
 
 export interface ListFilterBarProps {
   genres: readonly string[];
+  /** 드롭다운의 "많이 쓰는 태그" */
+  popularTags?: readonly string[];
+  /** 지금 조건에 맞는 작품 수. 모르면 null */
+  resultCount?: number | null;
   sortOptions: readonly ListFilterOption[];
   statusOptions?: readonly ListFilterOption[];
   defaults: ListFilterBarDefaults;
@@ -49,11 +62,6 @@ export interface ListFilterBarProps {
   statusResetsSort?: boolean;
 }
 
-interface FilterResetBridgeGlobal {
-  __readerFilterResetPending?: boolean;
-  __readerFocusAllGenreChip?: (() => void) | null;
-}
-
 const focusRingClass =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
@@ -66,6 +74,8 @@ const selectTriggerClass = cn(
 
 export function ListFilterBar({
   genres,
+  popularTags = [],
+  resultCount = null,
   sortOptions,
   statusOptions,
   defaults,
@@ -80,21 +90,15 @@ export function ListFilterBar({
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const chipRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
 
-  const genreParam = paramNames?.genre ?? 'genre';
+  const genreParam = paramNames?.genre ?? GENRE_PARAM;
+  const tagParam = paramNames?.tag ?? TAG_PARAM;
   const sortParam = paramNames?.sort ?? 'sort';
   const statusParam = paramNames?.status ?? 'status';
   const periodParam = paramNames?.period ?? 'period';
 
-  const defaultGenre = defaults.genre ?? '전체';
   const defaultSort = defaults.sort;
   const defaultStatus = defaults.status ?? statusOptions?.[0]?.value ?? 'all';
-
-  const chipGenres = React.useMemo(
-    () => (genres[0] === defaultGenre ? [...genres] : [defaultGenre, ...genres]),
-    [genres, defaultGenre],
-  );
 
   const effectiveResetKeys = React.useMemo(
     () =>
@@ -104,9 +108,12 @@ export function ListFilterBar({
     [resetKeys],
   );
 
-  const rawGenre = searchParams.get(genreParam);
-  const currentGenre =
-    rawGenre && chipGenres.includes(rawGenre) ? rawGenre : defaultGenre;
+  const rawGenres = searchParams.get(genreParam);
+  const rawTags = searchParams.get(tagParam);
+  const selection = React.useMemo<GenreTagSelection>(
+    () => ({ genres: parseGenres(rawGenres), tags: parseTags(rawTags) }),
+    [rawGenres, rawTags],
+  );
 
   const rawSort = searchParams.get(sortParam);
   const currentSort =
@@ -144,58 +151,22 @@ export function ListFilterBar({
   const currentStatusLabel =
     statusOptions?.find((opt) => opt.value === currentStatus)?.label ?? currentStatus;
 
-  React.useEffect(() => {
-    const g = globalThis as unknown as FilterResetBridgeGlobal;
-    const focusFirstChip = () => {
-      chipRefs.current[0]?.focus();
-    };
-    g.__readerFocusAllGenreChip = focusFirstChip;
-
-    if (g.__readerFilterResetPending) {
-      g.__readerFilterResetPending = false;
-      focusFirstChip();
-    }
-
-    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-      const onResetEvent = () => {
-        g.__readerFilterResetPending = false;
-        focusFirstChip();
-      };
-      window.addEventListener(FILTER_RESET_FOCUS_EVENT, onResetEvent);
-      return () => {
-        window.removeEventListener(FILTER_RESET_FOCUS_EVENT, onResetEvent);
-        if (g.__readerFocusAllGenreChip === focusFirstChip) {
-          g.__readerFocusAllGenreChip = null;
-        }
-      };
-    }
-
-    return () => {
-      if (g.__readerFocusAllGenreChip === focusFirstChip) {
-        g.__readerFocusAllGenreChip = null;
-      }
-    };
-  }, [searchParams]);
-
-  function pushParams(params: URLSearchParams) {
+  function pushParams(params: URLSearchParams, { replace = false } = {}) {
     const query = params.toString();
     const nextHref = query ? `${pathname}?${query}` : pathname;
-    router.push(nextHref, { scroll: scrollToTop });
+    if (replace) router.replace(nextHref, { scroll: scrollToTop });
+    else router.push(nextHref, { scroll: scrollToTop });
   }
 
-  function handleGenreSelect(nextGenre: string) {
+  function handleSelectionChange(next: GenreTagSelection, options: { replace: boolean }) {
     const params = new URLSearchParams(searchParams.toString());
-    if (!nextGenre || nextGenre === defaultGenre) {
-      params.delete(genreParam);
-    } else {
-      params.set(genreParam, nextGenre);
-    }
+    writeSelection(params, next, { genre: genreParam, tag: tagParam });
     for (const key of effectiveResetKeys) {
-      if (key !== genreParam && key !== sortParam) {
+      if (key !== genreParam && key !== tagParam && key !== sortParam) {
         params.delete(key);
       }
     }
-    pushParams(params);
+    pushParams(params, options);
   }
 
   function handleSortChange(nextSort: string | null) {
@@ -263,89 +234,26 @@ export function ListFilterBar({
     }
   }
 
-  function handleChipKeyDown(
-    event: React.KeyboardEvent<HTMLButtonElement>,
-    index: number,
-  ) {
-    const count = chipGenres.length;
-    if (count === 0) return;
-
-    let nextIndex: number | null = null;
-    if (event.key === 'ArrowRight') {
-      nextIndex = (index + 1) % count;
-    } else if (event.key === 'ArrowLeft') {
-      nextIndex = (index - 1 + count) % count;
-    } else if (event.key === 'Home') {
-      nextIndex = 0;
-    } else if (event.key === 'End') {
-      nextIndex = count - 1;
-    }
-
-    if (nextIndex !== null) {
-      event.preventDefault();
-      const target = chipRefs.current[nextIndex];
-      target?.focus();
-      target?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
-    }
-  }
-
-  const controlTriggerClass = periodOptions
-    ? cn(selectTriggerClass, mobileEqualClass)
-    : selectTriggerClass;
+  const controlTriggerClass = cn(selectTriggerClass, mobileEqualClass);
 
   const hasStatusSelect = Boolean(statusOptions && statusOptions.length > 0);
 
   return (
     <div
       data-slot="list-filter-bar"
-      className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+      className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
     >
-      <div
-        role="group"
-        aria-label="장르"
-        data-slot="list-filter-genres"
-        className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        {chipGenres.map((genreLabel, index) => {
-          const isSelected = currentGenre === genreLabel;
-          return (
-            <button
-              key={genreLabel}
-              ref={(el) => {
-                chipRefs.current[index] = el;
-              }}
-              type="button"
-              aria-pressed={isSelected}
-              data-slot="genre-chip"
-              data-genre-chip={genreLabel}
-              onClick={() => handleGenreSelect(genreLabel)}
-              onKeyDown={(e) => handleChipKeyDown(e, index)}
-              onFocus={(e) => {
-                e.currentTarget?.scrollIntoView?.({
-                  block: 'nearest',
-                  inline: 'nearest',
-                });
-              }}
-              className={cn(
-                'inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border px-3.5 py-2 text-xs leading-[1.5] whitespace-nowrap transition-colors motion-reduce:transition-none',
-                focusRingClass,
-                isSelected
-                  ? 'border-foreground bg-foreground font-semibold text-background'
-                  : 'border-border bg-secondary font-normal text-muted-foreground hover:text-foreground',
-              )}
-            >
-              {genreLabel}
-            </button>
-          );
-        })}
-      </div>
+      <GenreTagFilter
+        genres={genres}
+        popularTags={popularTags}
+        selection={selection}
+        resultCount={resultCount}
+        onChange={handleSelectionChange}
+      />
 
       <div
         data-slot="list-filter-controls"
-        className={cn(
-          'flex items-center justify-end gap-2',
-          periodOptions ? 'w-full sm:w-auto sm:shrink-0' : 'shrink-0',
-        )}
+        className="flex w-full items-center justify-end gap-2 sm:w-auto sm:shrink-0"
       >
         <Select value={currentSort} onValueChange={handleSortChange}>
           <SelectTrigger aria-label="정렬" className={controlTriggerClass}>
@@ -398,6 +306,13 @@ export function ListFilterBar({
           </Select>
         ) : null}
       </div>
+
+      {/* 화면 낭독기에는 WorkGrid가 작품 수를 알린다. */}
+      {countSelection(selection) > 0 && resultCount ? (
+        <p data-slot="list-filter-count" className="w-full text-xs leading-[1.5] text-muted-foreground sm:order-last">
+          {`고른 조건에 맞는 작품 ${resultCount.toLocaleString('ko-KR')}개`}
+        </p>
+      ) : null}
     </div>
   );
 }

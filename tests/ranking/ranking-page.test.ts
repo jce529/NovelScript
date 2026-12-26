@@ -18,6 +18,7 @@ import {
   RankingEmpty,
   resolveRankingEmptyVariant,
 } from '@/components/reader/ranking-empty';
+import { WorkGrid } from '@/components/reader/work-grid';
 import { RankingPage } from '@/components/reader/ranking-page';
 import RankingError from '@/app/ranking/error';
 import type { RankingListItem, RankingListResult } from '@/lib/discovery/ranking-list';
@@ -71,6 +72,27 @@ const NOW = new Date('2026-12-15T00:00:00+09:00');
 const render = (p: NormalizedRankingParams, r: RankingListResult | null, err = false) =>
   html(React.createElement(RankingPage, { params: p, result: r, loadError: err, now: NOW }));
 
+/** 조건이 바뀌면 목록을 새로 만들고, "더 보기"로 늘 때는 그대로 둔다. */
+function gridKey(node: React.ReactNode): string | null {
+  for (const child of React.Children.toArray(node)) {
+    if (!React.isValidElement<{ children?: React.ReactNode; total?: number }>(child)) continue;
+    if (child.type === WorkGrid) return child.key;
+    const found = gridKey(child.props.children);
+    if (found) return found;
+  }
+  return null;
+}
+
+describe('목록이 바뀔 때의 포커스', () => {
+  const key = (over: Partial<NormalizedRankingParams>) =>
+    gridKey(RankingPage({ params: params(over), result: result(), now: NOW }));
+  it('태그나 장르를 빼면 새 목록이고, 더 보기는 같은 목록이다', () => {
+    expect(key({ tags: ['성장'] })).not.toBe(key({}));
+    expect(key({ genres: ['판타지'] })).not.toBe(key({}));
+    expect(key({ tags: ['성장'], page: 2 })).toBe(key({ tags: ['성장'] }));
+  });
+});
+
 describe('RankBadge / RatioBadge', () => {
   it('RankBadge는 숫자 aria-hidden + sr-only N위, 24px/32px 클래스', () => {
     const out = html(React.createElement(RankBadge, { rank: 100 }));
@@ -99,10 +121,10 @@ describe('RankBadge / RatioBadge', () => {
 describe('빈 상태·명예 셸', () => {
   it('판별 규칙: 필터 > rookie/completed > 스냅샷 없음', () => {
     expect(resolveRankingEmptyVariant(params())).toBe('snapshot-missing');
-    expect(resolveRankingEmptyVariant(params({ genre: '판타지' }))).toBe('filtered');
+    expect(resolveRankingEmptyVariant(params({ genres: ['판타지'] }))).toBe('filtered');
     expect(resolveRankingEmptyVariant(params({ status: 'ongoing' }))).toBe('filtered');
     expect(resolveRankingEmptyVariant(params({ sub: 'rookie' }))).toBe('rookie');
-    expect(resolveRankingEmptyVariant(params({ sub: 'rookie', genre: '무협' }))).toBe('filtered');
+    expect(resolveRankingEmptyVariant(params({ sub: 'rookie', genres: ['무협'] }))).toBe('filtered');
     expect(resolveRankingEmptyVariant(params({ sub: 'completed', status: 'completed' }))).toBe(
       'completed',
     );
@@ -120,7 +142,7 @@ describe('빈 상태·명예 셸', () => {
     expect(done).toContain('순위에 오른 완결작이 아직 없어요');
     const filtered = html(React.createElement(RankingEmpty, { variant: 'filtered' }));
     expect(filtered).toContain('조건에 맞는 작품이 없어요');
-    expect(filtered).toContain('장르나 연재 조건을 바꿔 보세요.');
+    expect(filtered).toContain('장르·태그나 연재 조건을 바꿔 보세요.');
     const err = html(React.createElement(RankingEmpty, { variant: 'error', retryHref: '/ranking?sub=rookie' }));
     expect(err).toContain('role="alert"');
     expect(err).toContain('순위를 불러오지 못했어요');
@@ -153,7 +175,8 @@ describe('RankingPage', () => {
     expect(out).toContain('href="/works/w1"');
     expect(out).toContain('완독률 61%');
     expect(out).toContain('max-sm:hidden');
-    expect(out).toContain('data-genre-chip="전체"');
+    expect(out).toContain('data-slot=\"genre-tag-trigger\"');
+    expect(out).toContain('장르·태그 전체');
     expect(out).not.toContain('태그검색');
   });
 
@@ -203,10 +226,10 @@ describe('RankingPage', () => {
       emptyKind: 'snapshot-missing' as const,
     };
     const cases = [
-      params({ genre: '무협' }),
+      params({ genres: ['무협'] }),
       params({ status: 'ongoing' }),
       params({ sub: 'rookie' }),
-      params({ sub: 'rookie', genre: '무협' }),
+      params({ sub: 'rookie', genres: ['무협'] }),
       params({ sub: 'completed', status: 'completed' }),
     ];
     for (const p of cases) {
@@ -224,7 +247,7 @@ describe('RankingPage', () => {
 
   it('필터 0건: 필터 초기화가 현재 서브 행을 보존한 href로 간다', () => {
     const out = render(
-      params({ sub: 'rookie', genre: '무협' }),
+      params({ sub: 'rookie', genres: ['무협'] }),
       result({ items: [], total: 0, shown: 0, emptyKind: 'empty' }),
     );
     expect(out).toContain('조건에 맞는 작품이 없어요');
@@ -242,7 +265,7 @@ describe('RankingPage', () => {
 
   it('더보기: 다음 page 누적 href, 100위에서는 숨기고 안내 문구', () => {
     const more = render(
-      params({ genre: '판타지' }),
+      params({ genres: ['판타지'] }),
       result({ items: items(24), total: 60, shown: 24, hasMore: true }),
     );
     expect(more).toContain('data-slot="work-grid-load-more"');
@@ -260,7 +283,7 @@ describe('RankingPage', () => {
   });
 
   it('오류: role=alert 재시도 링크, 필터 바 유지', () => {
-    const out = render(params({ genre: '무협' }), null, true);
+    const out = render(params({ genres: ['무협'] }), null, true);
     expect(out).toContain('role="alert"');
     expect(out).toContain('순위를 불러오지 못했어요');
     expect(out).toContain('href="/ranking?genre=%EB%AC%B4%ED%98%91"');
@@ -295,13 +318,13 @@ describe('loading / error 경계', () => {
   });
 });
 
-describe('ListFilterBar 모바일 균등 폭 (opt-in)', () => {
-  it('periodOptions가 있을 때만 셀렉트가 max-sm:flex-1', () => {
+describe('ListFilterBar 모바일 균등 폭', () => {
+  it('셀렉트 수와 관계없이 같은 너비로 나눈다', () => {
     const src = readFileSync(
       path.join(process.cwd(), 'components/reader/list-filter-bar.tsx'),
       'utf8',
     );
     expect(src).toContain("'max-sm:min-w-0 max-sm:flex-1'");
-    expect(src).toMatch(/periodOptions\s*\?\s*cn\(selectTriggerClass, mobileEqualClass\)/);
+    expect(src).toContain('cn(selectTriggerClass, mobileEqualClass)');
   });
 });

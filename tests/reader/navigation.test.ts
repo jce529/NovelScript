@@ -147,6 +147,12 @@ describe('reader navigation', () => {
       '/series/free?sub=completed&genre=판타지',
     );
 
+    const multi = new URLSearchParams('genre=판타지,SF&tag=회귀,성장&page=3');
+    expect(decodeURIComponent(buildSubRowHref(freeSub[1], multi)!)).toBe('/series/free?sub=new&genre=판타지,SF&tag=회귀,성장');
+    expect(decodeURIComponent(buildSubRowHref(getSubRow('ranking')[1], multi)!)).toBe(
+      '/ranking?sub=rookie&genre=판타지,SF&tag=회귀,성장',
+    );
+
     // Invalid or '전체' genre is omitted
     const invalidGenreQuery = new URLSearchParams('genre=없는장르&sort=popular&page=2');
     expect(buildSubRowHref(freeSub[0], invalidGenreQuery)).toBe('/series/free');

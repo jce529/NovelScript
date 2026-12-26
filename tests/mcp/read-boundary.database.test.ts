@@ -120,6 +120,9 @@ const EXPOSED_DEFINER_RPCS: Record<string, RpcClass> = {
   // 0076 (A-08): public like counts per work; work_likes rows are owner-only.
   'get_work_like_counts(uuid[])': 'block',
   'toggle_work_subscriptions(uuid)': 'block',
+  // 0084·0085: 많이 쓰는 태그와 첫 화 미리보기. 브라우저 전용.
+  'list_popular_public_tags(integer)': 'block',
+  'get_first_chapter_preview(uuid)': 'block',
   // 0051..0058 (phases 21/24/26/27/28): browser-only reader, author and search RPCs. MCP tools use none of
   // them, so like 0039 every one is 'block', public reads included (anon keeps them).
   'add_search_featured_term(text)': 'block',

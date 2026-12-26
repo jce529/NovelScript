@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { WORK_LIST_PAGE_SIZE, normalizeWorkListPage } from '@/lib/discovery/work-list';
+import { applyTagFilters, tagEmbeds } from '@/lib/discovery/tag-filter';
 import {
   RANKING_MAX_PAGE,
   RANKING_MAX_RANK,
@@ -53,7 +54,7 @@ export interface RankingListResult {
 
 export type RankingListParams = Pick<
   NormalizedRankingParams,
-  'sub' | 'genre' | 'sort' | 'period' | 'status' | 'page'
+  'sub' | 'genres' | 'tags' | 'sort' | 'period' | 'status' | 'page'
 >;
 
 interface RawRunRow {
@@ -86,8 +87,8 @@ interface RawEntryRow {
   works: RawWorkEmbed | RawWorkEmbed[] | null;
 }
 
-const ENTRY_SELECT =
-  'work_id, reached_readers, completion_rate, retention_rate, published_chapter_count, genre, works!inner(title, cover_image_url, owner_id, age_rating)';
+const entrySelect = (tags: readonly string[]) =>
+  `work_id, reached_readers, completion_rate, retention_rate, published_chapter_count, genre, works!inner(title, cover_image_url, owner_id, age_rating${tagEmbeds(tags)})`;
 
 function emptyResult(
   page: number,
@@ -144,7 +145,7 @@ export async function listRankingSnapshot(
   // T-23-06: 삭제·관리자 블라인드·세계수 가지 초안 제외(+ works RLS)
   let query = supabase
     .from('ranking_snapshot_entries')
-    .select(ENTRY_SELECT, { count: 'exact' })
+    .select(entrySelect(params.tags), { count: 'exact' })
     .eq('run_id', runRow.id)
     .is('works.deleted_at', null)
     .eq('works.admin_blinded', false)
@@ -155,7 +156,8 @@ export async function listRankingSnapshot(
   const serialStatus =
     params.sub === 'completed' ? 'completed' : params.status !== 'all' ? params.status : null;
   if (serialStatus) query = query.eq('serial_status', serialStatus);
-  if (params.genre) query = query.eq('genre', params.genre);
+  if (params.genres.length > 0) query = query.in('genre', params.genres);
+  query = applyTagFilters(query, params.tags, 'works.');
 
   const { data, error, count } = await query
     .order(sortColumn, { ascending: false })
