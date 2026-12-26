@@ -6,6 +6,7 @@ import { dbFailure } from '../errors/db-failure';
 import { listRetainedChapters } from '../reader/retained-chapters';
 import { MOVE_COPY, normalizeChapterFolder } from '../kb/move-rules';
 import type { SaveBase } from '../studio/editor-session';
+import { AGE_RATING_REQUIRED_MESSAGE } from '../works/age-rating';
 import { matchesBase, saveConflict } from '../studio/save-conflict';
 
 // Client-safe home of the tiers (the chapter page imports them; this module now reaches node:crypto).
@@ -34,6 +35,8 @@ export interface ChapterMutationResult {
   currentHash?: string;
   /** Phase 25 (D-14): paid publish refused because the account is not identity-verified. */
   verificationRequired?: boolean;
+  /** A-17: publish refused because the work has no age rating yet (0080). */
+  ageRatingRequired?: boolean;
 }
 
 async function assertWorkOwnership(supabase: SupabaseClient, { ownerId, workId }: { ownerId: string; workId: string }) {
@@ -192,6 +195,9 @@ export async function publishChapter(
   // 확인 경로를 붙이도록 verificationRequired 신호를 함께 돌려준다.
   if (error?.message?.includes('verification_required_for_paid')) {
     return { ok: false, error: VERIFICATION_REQUIRED_PAID_MESSAGE, verificationRequired: true };
+  }
+  if (error?.message?.includes('age_rating_required')) {
+    return { ok: false, error: AGE_RATING_REQUIRED_MESSAGE, ageRatingRequired: true };
   }
   if (error) return dbFailure('chapters/publish', error, CHAPTER_PUBLISH_FAILED);
   return { ok: true, chapterId: input.chapterId };

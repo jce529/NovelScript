@@ -214,6 +214,7 @@ export function LibraryReadingList({ items, total, loadMoreHref, nowMs }: Librar
                   title={item.title}
                   href={`/works/${item.workId}`}
                   coverImageUrl={item.coverImageUrl}
+                  genre={item.genre}
                   badges={
                     item.unavailable ? (
                       <Badge variant="secondary" className="bg-muted text-[11px] text-muted-foreground">

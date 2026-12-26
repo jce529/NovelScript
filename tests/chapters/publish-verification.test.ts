@@ -16,7 +16,7 @@ vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
     auth: { getUser: async () => ({ data: { user: h.user } }) },
     from: () => {
-      const chain = { select: () => chain, eq: () => chain, maybeSingle: async () => ({ data: h.chapterRow }) };
+      const chain = { select: () => chain, eq: () => chain, is: () => chain, maybeSingle: async () => ({ data: h.chapterRow }) };
       return chain;
     },
   }),

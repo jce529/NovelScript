@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
+import { WorkCover } from '@/components/works/work-cover';
 import {
   authorHref,
   authorInitial,
@@ -46,14 +47,7 @@ export function SearchWorkRow({
         data-work-row-index={index}
         className={`flex min-h-11 gap-3 rounded-lg border border-border bg-secondary p-2 hover:bg-muted ${FOCUS_RING}`}
       >
-        <div className="aspect-[3/4] w-14 shrink-0 overflow-hidden rounded-md bg-muted md:w-[60px]">
-          {work.coverImageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={work.coverImageUrl} alt={`${work.title} 표지`} loading="lazy" className="h-full w-full object-cover" />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center text-[11px] text-muted-foreground">표지 없음</div>
-          )}
-        </div>
+        <WorkCover title={work.title} coverImageUrl={work.coverImageUrl} genre={work.genre} className="w-14 shrink-0 md:w-[60px]" />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h3 className="line-clamp-2 text-sm font-semibold text-foreground">
             <Highlight text={work.title} term={term} />

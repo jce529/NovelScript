@@ -31,6 +31,7 @@ export interface RankingListItem {
   coverImageUrl: string | null;
   authorName: string;
   genre: string | null;
+  ageRating?: string | null;
   publishedChapterCount: number;
   reachedReaders: number;
   /** 0~100 정수 백분율 */
@@ -66,6 +67,7 @@ interface RawRunRow {
 interface RawWorkEmbed {
   title: string;
   cover_image_url: string | null;
+  age_rating?: string | null;
   owner_id: string;
 }
 
@@ -85,7 +87,7 @@ interface RawEntryRow {
 }
 
 const ENTRY_SELECT =
-  'work_id, reached_readers, completion_rate, retention_rate, published_chapter_count, genre, works!inner(title, cover_image_url, owner_id)';
+  'work_id, reached_readers, completion_rate, retention_rate, published_chapter_count, genre, works!inner(title, cover_image_url, owner_id, age_rating)';
 
 function emptyResult(
   page: number,
@@ -196,6 +198,7 @@ export async function listRankingSnapshot(
       coverImageUrl: work?.cover_image_url ?? null,
       authorName: penName && penName.length > 0 ? penName : '작가',
       genre: row.genre ?? null,
+      ageRating: work?.age_rating ?? null,
       publishedChapterCount: row.published_chapter_count,
       reachedReaders: row.reached_readers,
       completionPercent: toPercent(row.completion_rate),

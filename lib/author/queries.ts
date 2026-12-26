@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { withAgeRatings } from '@/lib/works/age-rating-lookup';
 import type {
   AuthorProfile, AuthorQueryFailure, AuthorStats, AuthorStatusFilter,
   AuthorWork, AuthorWorkPage, AuthorWorkSort, AuthorWorkStatus,
@@ -105,7 +106,7 @@ export async function listAuthorWorks(
     if (items.some((item) => item === null) || items.length > AUTHOR_PAGE_SIZE) return UNAVAILABLE;
     return {
       ok: true,
-      page: { items: items as AuthorWork[], totalCount,
+      page: { items: await withAgeRatings(supabase, items as AuthorWork[]), totalCount,
         nextOffset: offset + items.length < totalCount && items.length > 0 ? offset + items.length : null },
     };
   } catch { return UNAVAILABLE; }

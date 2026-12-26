@@ -10,6 +10,10 @@ import {
   Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
 } from '@/components/ui/select';
 import { toast } from 'sonner';
+import { AgeRatingField } from '@/components/works/age-rating-field';
+import { setWorkAgeRatingAction } from '@/app/studio/[workId]/settings/age-rating-actions';
+import type { AgeRating } from '@/lib/works/age-rating';
+import { BUTTON_ROW } from '@/components/ui/button-row';
 import { PRICE_TIERS } from '@/lib/chapters/price-tiers';
 import { unpublishNotice } from '@/lib/chapters/unpublish-notice';
 import {
@@ -67,6 +71,9 @@ export default function ChapterEditorPage({
   const [loadState, setLoadState] = useState<LoadState | null>(null);
   const [pendingProposals, setPendingProposals] = useState<({ key: string } & PendingForTarget) | null>(null);
   const [confirmUnpublish, setConfirmUnpublish] = useState(false);
+  // A-17: a work made before age ratings existed picks one right before its next publish.
+  const [askAgeRating, setAskAgeRating] = useState(false);
+  const [ageRating, setAgeRating] = useState<AgeRating | null>(null);
   // 06 BUG-02: readers who own this chapter; null = not known yet or the lookup failed.
   const [holderCount, setHolderCount] = useState<number | null>(null);
   // Publish/unpublish pending only; save pending lives in the editor reducer (separate states).
@@ -100,6 +107,7 @@ export default function ChapterEditorPage({
       setIsPaid(chapter.price_tier !== null);
       setIsVerified(chapter.isVerified);
       setConfirmUnpublish(false);
+      setAskAgeRating(false);
       setLoadState({
         key: resourceKey,
         status: 'ok',
@@ -174,15 +182,26 @@ export default function ChapterEditorPage({
     save(currentHash ? { hash: currentHash } : undefined);
   }
 
-  const publish = () => {
+  const publish = (rating: AgeRating | null = null) => {
     const key = resourceKey;
     startPublishTransition(async () => {
+      if (rating) {
+        const saved = await setWorkAgeRatingAction(workId, rating);
+        if (activeKeyRef.current !== key) return;
+        if (!saved.ok) {
+          toast.error(saved.error);
+          return;
+        }
+        setAskAgeRating(false);
+      }
       const result = await publishChapterAction(workId, chapterId, isPaid ? (priceTier ?? PRICE_TIERS[0]) : null);
       if (activeKeyRef.current !== key) return;
       if (result.ok) {
         setIsPublished(true);
         setSavedPriceTier(isPaid ? (priceTier ?? PRICE_TIERS[0]) : null);
         toast.success('발행했어요.');
+      } else if (result.ageRatingRequired) {
+        setAskAgeRating(true);
       } else if (result.verificationRequired) {
         // D-14: the server (or the 0051 trigger) refused a paid publish; offer the same path.
         setIsVerified(false);
@@ -314,7 +333,7 @@ export default function ChapterEditorPage({
       )}
 
       {!isPublished ? (
-        <Button size="sm" disabled={isPublishPending || !loaded || publishToolbar.publishDisabled} onClick={publish} className="ml-auto">발행하기</Button>
+        <Button size="sm" disabled={isPublishPending || !loaded || publishToolbar.publishDisabled} onClick={() => publish()} className="ml-auto">발행하기</Button>
       ) : (
         <Button size="sm" variant="outline" disabled={isPublishPending} onClick={openUnpublishDialog} className="ml-auto">
           발행 취소
@@ -331,6 +350,17 @@ export default function ChapterEditorPage({
             <Button variant="outline" onClick={() => setConfirmUnpublish(false)}>취소</Button>
             <Button variant="outline" disabled={isPublishPending} onClick={unpublish}>발행 취소</Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={askAgeRating} onOpenChange={(open) => { if (!isPublishPending) setAskAgeRating(open); }}>
+        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
+          <DialogHeader><DialogTitle>발행하기 전에 연령 등급을 골라 주세요</DialogTitle></DialogHeader>
+          <p className="text-sm text-muted-foreground">작품마다 한 번만 고르면 되고, 작품 설정에서 바꿀 수 있어요.</p>
+          <AgeRatingField value={ageRating} onChange={setAgeRating} disabled={isPublishPending} hideLegend />
+          <div className={`${BUTTON_ROW} ml-auto`}>
+            <Button variant="outline" disabled={isPublishPending} onClick={() => setAskAgeRating(false)}>취소</Button>
+            <Button disabled={isPublishPending || !ageRating} onClick={() => publish(ageRating)}>등급 저장하고 발행</Button>
+          </div>
         </DialogContent>
       </Dialog>
       <SaveConflictDialog

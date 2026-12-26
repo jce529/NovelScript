@@ -296,6 +296,7 @@ export async function SeriesListContent({
                   coverImageUrl: item.coverImageUrl,
                   authorName: item.authorName,
                   genre: item.genre,
+                  ageRating: item.ageRating,
                   publishedChapterCount: item.publishedChapterCount,
                 }}
                 badge={resolveWorkBadge({

@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { requireAdminPage } from '@/lib/admin/auth';
 import { getReportDetail } from '@/lib/admin/queries';
 import { parseQueueParams, queueHref } from '@/lib/admin/queue-params';
+import { WorkCover } from '@/components/works/work-cover';
 import { Badge } from '@/components/ui/badge';
 import {
   ActionHistoryList,
@@ -70,6 +71,17 @@ export default async function AdminReportDetailPage({
             <ReportItemList reports={detail.reports} emptyText="신고가 없습니다" />
           </section>
 
+          {detail.target.type === 'work' ? (
+            <section aria-labelledby="cover-heading" className="flex flex-col gap-2">
+              <h2 id="cover-heading" className="text-xl font-semibold">작품 표지</h2>
+              <WorkCover title={detail.workTitle} coverImageUrl={detail.coverImageUrl} genre={detail.workGenre}
+                authorName={detail.authorPenName} className="w-40" />
+              {detail.coverImageUrl ? null : (
+                <p className="text-sm text-muted-foreground">올린 표지가 없어 기본 표지를 보여 주고 있습니다.</p>
+              )}
+            </section>
+          ) : null}
+
           <section aria-labelledby="body-heading" className="flex flex-col gap-2">
             <h2 id="body-heading" className="text-xl font-semibold">
               {detail.target.type === 'chapter' ? '회차 본문' : '작품 소개'}
@@ -100,6 +112,7 @@ export default async function AdminReportDetailPage({
               targetVersion={detail.targetVersion}
               targetName={targetName}
               authorName={authorName}
+              canRemoveCover={detail.target.type === 'work' && Boolean(detail.coverImageUrl)}
             />
           ) : (
             <p className="text-muted-foreground">미처리 신고가 없습니다</p>

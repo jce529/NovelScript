@@ -3,6 +3,7 @@ import { DeleteAccountButton } from '@/app/account/DeleteAccountButton';
 import { IdentityVerificationSection } from '@/components/account/IdentityVerificationSection';
 import { getSettingsViewer } from '@/lib/settings/viewer';
 import { getIdentityVerification } from '@/lib/auth/verification';
+import { accountHasPassword } from '@/lib/auth/password-check';
 import { linkReturnPath, readAlreadyLinked } from '@/lib/auth/identity-link';
 import { ACCOUNT_COPY, LOGIN_METHOD_LABEL, loginMethod, maskEmail } from '@/lib/settings/account-info';
 
@@ -32,12 +33,13 @@ export default async function AccountSettingsPage({ searchParams }: { searchPara
   const { supabase, user, role } = await getSettingsViewer();
   const isWriter = role === 'writer';
 
-  const [{ data: profile }, { data: wallet }, works] = await Promise.all([
+  const [{ data: profile }, { data: wallet }, works, hasPassword] = await Promise.all([
     supabase.from('profiles').select('reader_nickname').eq('id', user.id).maybeSingle(),
     supabase.from('wallets').select('balance').eq('id', user.id).maybeSingle(),
     isWriter
       ? supabase.from('works').select('id', { count: 'exact', head: true }).eq('owner_id', user.id).is('deleted_at', null)
       : Promise.resolve({ count: 0 }),
+    accountHasPassword(user.id),
   ]);
 
   const verification = getIdentityVerification(user);
@@ -66,6 +68,16 @@ export default async function AccountSettingsPage({ searchParams }: { searchPara
             <dt className={DT}>이메일</dt>
             <dd className="min-w-0 break-all text-base">{maskEmail(user.email)}</dd>
           </div>
+          {hasPassword && (
+            <div className={ROW}>
+              <dt className={DT}>비밀번호</dt>
+              <dd className="text-base">
+                <Link href="/auth/reset-password" className="-my-2.5 inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+                  비밀번호 변경
+                </Link>
+              </dd>
+            </div>
+          )}
           {nickname && (
             <div className={ROW}>
               <dt className={DT}>독자 닉네임</dt>

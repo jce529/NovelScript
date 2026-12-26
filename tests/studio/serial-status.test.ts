@@ -35,6 +35,11 @@ vi.mock('next/cache', () => ({
   revalidatePath: mocks.revalidatePath,
 }));
 
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+}));
+
 vi.mock('sonner', () => ({
   toast: {
     success: mocks.toastSuccess,
@@ -368,12 +373,14 @@ describe('SerialStatusField UI contract and non-optimistic save lifecycle (UI-SP
 });
 
 describe('/studio/[workId]/settings section-array assembly and owner boundary (Task 2)', () => {
-  it('defines SETTINGS_SECTIONS array with .map( rendering and fixed order comment (연재 상태 → 태그 → 댓글 허용)', () => {
+  it('defines SETTINGS_SECTIONS array with .map( rendering and fixed order comment', () => {
     const pageSource = readFileSync('app/studio/[workId]/settings/page.tsx', 'utf8');
     expect(pageSource).toContain('SETTINGS_SECTIONS');
     expect(pageSource).toContain('SETTINGS_SECTIONS.map(');
-    expect(pageSource).toContain('연재 상태 → 태그 → 댓글 허용');
-    expect(SETTINGS_SECTIONS[0]?.key).toBe('serial-status');
+    expect(pageSource).toContain('표지 → 연령 등급 → 연재 상태 → 태그 → 댓글 허용 → 작품 삭제');
+    expect(SETTINGS_SECTIONS.map((s) => s.key)).toEqual([
+      'work-cover', 'work-age-rating', 'serial-status', 'work-tags', 'work-comments', 'work-delete',
+    ]);
   });
 
   it('renders basic work info and SETTINGS_SECTIONS for the work owner', async () => {

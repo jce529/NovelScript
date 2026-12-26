@@ -7,7 +7,7 @@ import { getWork } from '@/lib/works/actions';
 import type { SerialStatus } from '@/app/studio/[workId]/settings/actions';
 import { SETTINGS_SECTIONS } from '@/app/studio/[workId]/settings/sections';
 
-// 섹션 순서: 연재 상태 → 태그 → 댓글 허용. 목록은 ./sections.tsx 의 SETTINGS_SECTIONS 에 한 줄씩 추가한다.
+// 섹션 순서: 표지 → 연령 등급 → 연재 상태 → 태그 → 댓글 허용 → 작품 삭제. 목록은 ./sections.tsx 의 SETTINGS_SECTIONS 에 한 줄씩 추가한다.
 async function resolveWorkSerialStatus(
   supabase: SupabaseClient,
   work: { id: string; serial_status?: unknown },
@@ -49,6 +49,15 @@ async function loadWorkTags(supabase: SupabaseClient, workId: string): Promise<s
   }
 }
 
+async function loadPenName(supabase: SupabaseClient, ownerId: string): Promise<string | null> {
+  try {
+    const { data } = await supabase.from('profiles').select('pen_name').eq('id', ownerId).maybeSingle();
+    return typeof data?.pen_name === 'string' ? data.pen_name : null;
+  } catch {
+    return null; // 기본 표지에서 필명만 빠진다.
+  }
+}
+
 const focusRingClass =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
@@ -85,7 +94,7 @@ export default async function WorkSettingsPage({
     user.id,
   );
 
-  const tags = await loadWorkTags(supabase, workId);
+  const [tags, penName] = await Promise.all([loadWorkTags(supabase, workId), loadPenName(supabase, user.id)]);
 
   return (
     <div className="flex w-full min-w-0 max-w-[960px] flex-col gap-6">
@@ -120,6 +129,12 @@ export default async function WorkSettingsPage({
               workId,
               serialStatus,
               tags,
+              title: work.title,
+              genre: work.genre ?? null,
+              penName,
+              coverImageUrl: work.cover_image_url ?? null,
+              coverRemovedReason: work.cover_removed_reason ?? null,
+              ageRating: work.age_rating ?? null,
               commentsEnabled: (work as { comments_enabled?: boolean }).comments_enabled !== false,
             })}
           </div>

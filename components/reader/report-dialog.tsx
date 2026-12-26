@@ -9,7 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Flag } from 'lucide-react';
 import { toast } from 'sonner';
-import { REPORT_CATEGORIES } from '@/lib/reader/reports';
+import { REPORT_CATEGORIES, reportCategoriesFor } from '@/lib/reader/reports';
 
 export function ReportDialog({
   workId, chapterId, loggedIn, onSubmit,
@@ -60,7 +60,7 @@ export function ReportDialog({
             <Select value={category} onValueChange={(value) => { if (value) setCategory(value); }}>
               <SelectTrigger><SelectValue>{() => category}</SelectValue></SelectTrigger>
               <SelectContent>
-                {REPORT_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                {reportCategoriesFor(chapterId).map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>

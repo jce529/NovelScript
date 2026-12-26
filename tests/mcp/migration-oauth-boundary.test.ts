@@ -44,6 +44,8 @@ const DEFINER_EXCEPTIONS: Record<string, Exception> = {
   // Called only from other definer bodies or triggers; nobody may EXECUTE them.
   user_is_verified: { kind: 'private', why: '0051/0052 helper of complete_chapter and the paid gate' },
   enforce_verified_for_paid_chapter: { kind: 'private', why: '0051 trigger function' },
+  moderation_target_version: { kind: 'private', why: '0081 redefinition of the 0007 helper of the guarded admin RPCs' },
+  enforce_age_rating_for_publish: { kind: 'private', why: '0080 trigger function' },
   chapter_retained: { kind: 'private', why: '0072 helper of can_view and the retained-chapter RPCs' },
   search_assert_admin: { kind: 'private', why: '0058 helper of the guarded admin RPCs' },
   search_public_work_baseline: { kind: 'private', why: '0058 helper of the guarded search RPCs' },

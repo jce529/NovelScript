@@ -220,7 +220,7 @@ describe('getReportDetail', () => {
       ok: true,
       data: {
         target: { type: 'chapter', workId, chapterId }, workTitle: 'Work', chapterTitle: 'One',
-        authorId: writerId, authorPenName: 'Writer', targetBody: '<script>alert(1)</script> 본문',
+        authorId: writerId, authorPenName: 'Writer', coverImageUrl: null, workGenre: null, targetBody: '<script>alert(1)</script> 본문',
         blinded: true, publicBlindReason: '사유',
         reports: [{ id: reportA, target: { type: 'chapter', workId, chapterId }, reporterId: adminId,
           reasonCategory: '기타', detail: 'd', status: 'open', createdAt: '2026-01-01T00:00:00+00:00',
@@ -277,6 +277,31 @@ describe('review request queue', () => {
     if (!result.ok) throw new Error('expected ok');
     expect(result.data).toMatchObject({ targetBody: 'synopsis', blinded: true, targetVersion: 'v9', targetActionHistory: [] });
     expect(result.data).not.toHaveProperty('total_requests');
+  });
+});
+
+describe('moderateReportGroup remove_cover (A-16)', () => {
+  const file = `${workId}/${requestId}.png`;
+  const command = { ...validCommand, chapterId: null, action: 'remove_cover' as const };
+  function coverWorld(rpcResult: RpcResult) {
+    const { deps } = world({ rpc: () => rpcResult });
+    const client = deps.getAdminClient() as unknown as { from: (table: string) => unknown; storage?: unknown };
+    const remove = vi.fn(async () => ({ error: null }));
+    const base = client.from;
+    const row = { select: () => row, eq: () => row, maybeSingle: async () => ({
+      data: { metadata: { removed_cover_url: `https://db.example/storage/v1/object/public/work-covers/${file}` } } }) };
+    client.from = (table) => (table === 'admin_actions' ? row : base(table));
+    client.storage = { from: () => ({ remove }) };
+    return { deps, remove };
+  }
+
+  it('deletes the public file only after the DB took the cover down', async () => {
+    const done = coverWorld(ok(actionId));
+    expect(await moderateReportGroup(command, done.deps)).toEqual({ ok: true, data: { actionId } });
+    expect(done.remove).toHaveBeenCalledWith([file]);
+    const failed = coverWorld({ data: null, error: { message: 'stale_target' } });
+    expect((await moderateReportGroup(command, failed.deps)).ok).toBe(false);
+    expect(failed.remove).not.toHaveBeenCalled();
   });
 });
 

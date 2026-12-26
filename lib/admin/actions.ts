@@ -2,6 +2,7 @@ import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { withAdminAction, type AdminAuthDeps } from '@/lib/admin/auth';
+import { removeCoverObject } from '@/lib/works/cover';
 import {
   MODERATION_ACTIONS,
   OPERATIVE_MODERATION_ACTIONS,
@@ -178,6 +179,17 @@ async function callRpc(
   }
 }
 
+/** 0081: the RPC records the removed URL; the public file goes away after the commit. A failure here
+ * only leaves an unlinked file, so it is logged and the moderation result stands. */
+async function deleteRemovedCover(admin: SupabaseClient, actionId: string): Promise<void> {
+  try {
+    const { data } = await admin.from('admin_actions').select('metadata').eq('id', actionId).maybeSingle();
+    await removeCoverObject(admin, (data?.metadata as { removed_cover_url?: string } | null)?.removed_cover_url);
+  } catch {
+    console.error('[admin/remove-cover] file cleanup failed');
+  }
+}
+
 /** Resolve, dismiss, blind, warn or suspend exactly the reviewed reports of one target (D-18). */
 export async function moderateReportGroup(
   input: ModerateReportGroupInput,
@@ -187,7 +199,7 @@ export async function moderateReportGroup(
     const parsed = moderationSchema.safeParse(input);
     if (!parsed.success) return validationFailure(parsed.error);
     const v = parsed.data;
-    return callRpc(admin, 'moderate_report_group', {
+    const result = await callRpc(admin, 'moderate_report_group', {
       p_actor_id: actor.userId,
       p_idempotency_key: v.idempotencyKey,
       p_work_id: v.workId,
@@ -199,6 +211,8 @@ export async function moderateReportGroup(
       p_public_reason: v.publicReason,
       p_ends_at: v.action === 'suspend' ? v.endsAt : null,
     });
+    if (result.ok && v.action === 'remove_cover') await deleteRemovedCover(admin, result.data.actionId);
+    return result;
   }, deps);
 }
 

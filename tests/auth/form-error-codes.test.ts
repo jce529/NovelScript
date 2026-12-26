@@ -54,9 +54,7 @@ describe('error copy from the URL (A-10)', () => {
 
 describe('actions send codes, not messages', () => {
   it.each([
-    ['email_exists', 'taken'],
     ['email_address_invalid', 'invalid'],
-    ['over_email_send_rate_limit', 'rate_limited'],
     ['unexpected_failure', 'failed'],
     [undefined, 'failed'],
   ])('auth error %s becomes %s', async (code, expected) => {
@@ -64,6 +62,28 @@ describe('actions send codes, not messages', () => {
     await expect(submitEmail(form({ email: 'a@example.com' }))).rejects.toThrow(
       new RegExp(`^REDIRECT:/auth/complete-email\\?error=${expected}$`),
     );
+  });
+
+  // A-17: 가입 화면과 같은 규칙. 다른 사람이 쓰는 이메일인지 응답으로 알 수 없어야 한다.
+  it.each([
+    ['sent', { data: { user: { email: null } }, error: null }],
+    ['email_exists', { data: { user: null }, error: { code: 'email_exists' } }],
+    ['user_already_exists', { data: { user: null }, error: { code: 'user_already_exists' } }],
+    ['over_email_send_rate_limit', { data: { user: null }, error: { code: 'over_email_send_rate_limit' } }],
+  ])('%s ends on the same notice', async (_name, result) => {
+    mocks.updateUser.mockResolvedValue(result);
+    await expect(submitEmail(form({ email: 'a@example.com' }))).rejects.toThrow(/^REDIRECT:\/auth\/complete-email\?sent=1$/);
+  });
+
+  it('goes on to settings when the address was registered at once', async () => {
+    mocks.updateUser.mockResolvedValue({ data: { user: { email: 'a@example.com' } }, error: null });
+    await expect(submitEmail(form({ email: 'A@example.com' }))).rejects.toThrow(/^REDIRECT:\/settings\/account$/);
+  });
+
+  it('the notice never says the address is taken', async () => {
+    const html = renderToStaticMarkup(await CompleteEmailPage({ searchParams: Promise.resolve({ sent: '1' }) }));
+    expect(html).toContain('등록할 수 있는 이메일이면');
+    expect(html).not.toMatch(/이미 사용|이미 가입/);
   });
 
   it('writer start sends the result code only', async () => {

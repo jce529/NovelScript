@@ -16,6 +16,7 @@ import { BookOpen, ChevronRight, Plus, TriangleAlert } from 'lucide-react';
 
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import { WorkCover } from '@/components/works/work-cover';
 import { cn } from '@/lib/utils';
 import type { DashboardWork, DashboardWorksResult } from '@/lib/studio/dashboard-data';
 import {
@@ -75,6 +76,7 @@ export type WorkCardView = {
   id: string;
   title: string;
   coverImageUrl: string | null;
+  genre: string | null;
   serialChip: Chip;
   priceChip: Chip;
   latestLine: string;
@@ -100,6 +102,7 @@ export function buildWorkCardView(work: DashboardWork): WorkCardView {
     id: work.id,
     title: work.title,
     coverImageUrl: work.coverImageUrl,
+    genre: work.genre ?? null,
     serialChip,
     priceChip: { label: priceLabel, tone: priceTone },
     latestLine,
@@ -126,24 +129,6 @@ function CardChip({ chip }: { chip: Chip }) {
   );
 }
 
-function CardCover({ url }: { url: string | null }) {
-  if (url) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img src={url} alt="" loading="lazy" className="h-[88px] w-16 shrink-0 rounded-lg object-cover" />
-    );
-  }
-  return (
-    <span
-      aria-hidden="true"
-      className="block h-[88px] w-16 shrink-0 rounded-lg border"
-      style={{
-        backgroundImage: 'repeating-linear-gradient(45deg, var(--muted) 0 8px, var(--background) 8px 16px)',
-      }}
-    />
-  );
-}
-
 export type DashboardWorkCardProps = {
   work: DashboardWork;
   selected: boolean;
@@ -166,7 +151,7 @@ export function DashboardWorkCard({ work, selected, onSelect }: DashboardWorkCar
         onClick={() => onSelect(view.id)}
         className="flex min-h-11 w-full gap-3 p-3 text-left outline-none transition-colors hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50"
       >
-        <CardCover url={view.coverImageUrl} />
+        <WorkCover title={view.title} coverImageUrl={view.coverImageUrl} genre={view.genre} alt="" className="w-16 shrink-0 self-start rounded-lg" />
         <span className="flex min-w-0 flex-1 flex-col gap-2">
           <span className="flex flex-wrap gap-2">
             <CardChip chip={view.serialChip} />

@@ -49,6 +49,7 @@ export interface RawWorkProfileInput {
 export interface RawWorkListRow {
   id: string;
   title: string;
+  age_rating?: string | null;
   cover_image_url: string | null;
   genre: string | null;
   serial_status?: WorkSerialStatus | string | null;
@@ -107,6 +108,7 @@ export interface WorkSeriesItem extends WorkListSortableItem {
   coverImageUrl: string | null;
   authorName: string;
   genre: string | null;
+  ageRating?: string | null;
   publishedChapterCount: number;
   kind: WorkSeriesKind;
   isPaid: boolean;
@@ -484,6 +486,7 @@ export function buildWorkSeriesResult(
       coverImageUrl: row.cover_image_url ?? null,
       authorName: resolveAuthorPenName(row.profiles),
       genre: row.genre ?? null,
+      ageRating: row.age_rating ?? null,
       publishedChapterCount: summary.publishedChapterCount,
       kind: summary.kind,
       isPaid: summary.isPaid,
@@ -555,7 +558,7 @@ export async function listWorkSeries(
     let query = supabase
       .from('works')
       .select(
-        'id, title, cover_image_url, genre, serial_status, owner_id, chapters(order_index, is_published, deleted_at, published_at, price_tier, view_count)'
+        'id, title, cover_image_url, genre, age_rating, serial_status, owner_id, chapters(order_index, is_published, deleted_at, published_at, price_tier, view_count)'
       )
       .is('deleted_at', null)
       .eq('admin_blinded', false)

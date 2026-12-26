@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { BUSINESS_INFO, businessLines, contactLines, type BusinessInfo } from '@/lib/legal/business-info';
+import { AI_USE_NOTICE } from '@/lib/legal/documents';
 import { HELP_LINKS, isFooterVisible, POLICY_LINKS } from '@/lib/legal/routes';
 
 const LINK =
@@ -33,6 +34,7 @@ export function SiteFooter({ info = BUSINESS_INFO }: { info?: BusinessInfo }) {
           <div className="col-span-2 flex min-w-0 flex-col gap-2 md:col-span-1">
             <p className="font-semibold">NovelScript</p>
             <p className="text-sm text-muted-foreground">웹소설을 쓰고 읽는 곳</p>
+            <p className="text-xs leading-relaxed text-muted-foreground">{AI_USE_NOTICE}</p>
             {business.length > 0 && (
               <dl data-footer="business" className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
                 {business.map((line) => (

@@ -21,6 +21,7 @@ export interface AuthorWork {
   synopsis: string | null;
   coverImageUrl: string | null;
   genre: string | null;
+  ageRating?: string | null;
   serialStatus: AuthorWorkStatus;
   createdAt: string;
   latestPublishedAt: string | null;

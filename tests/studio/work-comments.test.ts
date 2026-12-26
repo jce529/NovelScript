@@ -196,10 +196,12 @@ describe('WorkCommentSetting (task 07-02)', () => {
     expect(thrower.getState()).toEqual({ enabled: true, saving: false, confirming: false });
   });
 
-  it('registers 댓글 허용 as the third settings section after 연재 상태 and 태그', () => {
-    expect(SETTINGS_SECTIONS.map((s) => s.key)).toEqual(['serial-status', 'work-tags', 'work-comments']);
+  it('registers 댓글 허용 right after 연재 상태 and 태그', () => {
+    const keys = SETTINGS_SECTIONS.map((s) => s.key);
+    expect(keys.slice(keys.indexOf('serial-status'), keys.indexOf('work-comments') + 1)).toEqual(['serial-status', 'work-tags', 'work-comments']);
     const html = renderToStaticMarkup(
-      createElement(Fragment, null, SETTINGS_SECTIONS[2]?.render({ workId: WORK_ID, serialStatus: 'ongoing', tags: [], commentsEnabled: false })),
+      createElement(Fragment, null, SETTINGS_SECTIONS[keys.indexOf('work-comments')]?.render({
+      title: '작품', genre: null, penName: null, coverImageUrl: null, coverRemovedReason: null, ageRating: null, workId: WORK_ID, serialStatus: 'ongoing', tags: [], commentsEnabled: false })),
     );
     expect(html).toContain(WORK_COMMENT_COPY.stateOff);
     const pageSource = readFileSync('app/studio/[workId]/settings/page.tsx', 'utf8');

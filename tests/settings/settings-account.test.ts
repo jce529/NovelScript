@@ -55,6 +55,9 @@ vi.mock('@/lib/supabase/server', () => ({
   }),
 }));
 
+let hasPassword: boolean | null = true;
+vi.mock('@/lib/auth/password-check', () => ({ accountHasPassword: async () => hasPassword }));
+
 import { renderToStaticMarkup } from 'react-dom/server';
 import AccountSettingsPage from '../../app/settings/account/page';
 import AccountPage from '../../app/account/page';
@@ -114,6 +117,12 @@ describe('/settings/account', () => {
     expect(html).toContain('읽는사람');
     expect(html).toContain('독자 닉네임은 나중에 계정 설정에서 바꿀 수 있어요.');
     expect(html).toContain('data-delete="{&quot;isWriter&quot;:false,&quot;worksCount&quot;:0,&quot;balance&quot;:1234}"');
+  });
+
+  it.each([[true, true], [false, false], [null, false]])('password change link: hasPassword %s -> shown %s', async (value, shown) => {
+    hasPassword = value;
+    expect((await render()).includes('href="/auth/reset-password"')).toBe(shown);
+    hasPassword = true;
   });
 
   it('puts the Phase 25 section right after the login account card, without the old status row', async () => {

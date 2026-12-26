@@ -248,7 +248,7 @@ describe('SeriesCard', () => {
     expect(html).toContain('motion-reduce:transition-none');
   });
 
-  it('uses fallback author "작가", cover fallback "표지 없음", custom href, eager priority, and muted style for "무료"', () => {
+  it('uses fallback author "작가", the default cover, custom href, eager priority, and muted style for "무료"', () => {
     const html = renderToStaticMarkup(
       React.createElement(SeriesCard, {
         work: {
@@ -264,7 +264,8 @@ describe('SeriesCard', () => {
     );
 
     expect(html).toContain('href="/works/work-101/chapters/ch-3"');
-    expect(html).toContain('표지 없음');
+    expect(html).toContain('data-slot="work-cover-default"');
+    expect(html).not.toContain('표지 없음');
     expect(html).toContain('>작가<');
     expect(html).toContain('완결');
     expect(html).toContain('bg-foreground text-background');

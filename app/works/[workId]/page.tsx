@@ -15,6 +15,8 @@ import { LikeButton } from '@/components/reader/like-button';
 import { ReportDialog } from '@/components/reader/report-dialog';
 import { submitReportAction } from '@/app/works/[workId]/actions';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { WorkCover } from '@/components/works/work-cover';
+import { ageRatingLabel } from '@/lib/works/age-rating';
 import { SiteHeader } from '@/components/layout/site-header';
 import { WorkChapterList } from '@/components/reader/work-chapter-list';
 import { getWorkReadingStats, getWorkViewCount, resolveResumeChapter } from '@/lib/reader/work-detail';
@@ -103,6 +105,7 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ wor
   ]);
   const resume = resolveResumeChapter(chapters, progress);
   const author = await getPublicWorkAuthor(supabase, work);
+  const ageRating = ageRatingLabel(work.ageRating);
 
   return (
     <>
@@ -126,21 +129,31 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ wor
           </div>
         </div>
 
-        <div className="flex flex-col gap-1">
-          <h1 className="text-xl font-semibold">{work.title}</h1>
+        <div className="flex items-start gap-4 md:gap-8">
+        <WorkCover title={work.title} coverImageUrl={work.coverImageUrl} genre={work.genre} authorName={author.penName} priority
+          className="w-[120px] shrink-0 rounded-lg md:w-[220px]" />
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <h1 className="text-xl font-semibold [overflow-wrap:anywhere] md:text-[28px] md:leading-[1.35]">{work.title}</h1>
           {author.penName && (author.authorId ? (
             <Link href={`/author/${author.authorId}`} aria-label={`${author.penName} 작가 페이지`}
               className="inline-flex min-h-11 w-fit items-center text-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
               {author.penName}
             </Link>
           ) : <span className="text-sm">{author.penName}</span>)}
-          {work.genre && <span className="text-sm text-muted-foreground">{work.genre}</span>}
+          {(work.genre || ageRating) && (
+            <div className="flex flex-wrap gap-1.5 pb-1">
+              {[work.genre, ageRating].map((label) => label && (
+                <span key={label} className="inline-flex min-h-[26px] items-center rounded-full bg-muted px-2.5 text-[13px] font-semibold">{label}</span>
+              ))}
+            </div>
+          )}
           <dl className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
             <div className="flex gap-1"><dt>조회</dt><dd>{viewCount.toLocaleString('ko-KR')}</dd></div>
             <div className="flex gap-1"><dt>좋아요</dt><dd>{likeCount.toLocaleString('ko-KR')}</dd></div>
             <div>{stats.continuationRate === null ? '연독률 집계 중' : `연독률 ${stats.continuationRate}%`}</div>
             <div>{stats.completionRate === null ? '완독률 집계 중' : `완독률 ${stats.completionRate}%`}</div>
           </dl>
+        </div>
         </div>
 
         <Tabs defaultValue="intro" className="flex-1">
@@ -155,6 +168,15 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ wor
             <div className="flex items-center gap-2">
               <LikeButton workId={workId} initialLiked={liked} initialCount={likeCount} loggedIn={Boolean(user)} />
             </div>
+            {ageRating && (
+              <section aria-labelledby="work-info-heading" className="flex flex-col gap-3 border-t border-border pt-4">
+                <h2 id="work-info-heading" className="text-base font-semibold">작품 정보</h2>
+                <dl className="grid grid-cols-[88px_1fr] gap-3 text-sm leading-[1.6]">
+                  <dt className="text-muted-foreground">연령 등급</dt>
+                  <dd>{ageRating}</dd>
+                </dl>
+              </section>
+            )}
           </TabsContent>
 
           <TabsContent value="chapters" className="flex flex-col gap-4 pt-4">

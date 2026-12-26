@@ -1,3 +1,4 @@
+import { ageRatingShortLabel } from '@/lib/works/age-rating';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ParsedSearchParams, SearchTab } from '@/lib/search/normalize';
 import {
@@ -107,9 +108,9 @@ export function authorInitial(penName: string): string {
   return Array.from(penName)[0] ?? '작';
 }
 
-export function workMetaLine(w: Pick<SearchWork, 'penName' | 'genre' | 'chapterCount' | 'serialStatus'>): string {
+export function workMetaLine(w: Pick<SearchWork, 'penName' | 'genre' | 'ageRating' | 'chapterCount' | 'serialStatus'>): string {
   const status = serialStatusLabel(w.serialStatus);
-  return [w.penName || '작가', w.genre, `${w.chapterCount}화`, status].filter(Boolean).join(' · ');
+  return [w.penName || '작가', w.genre, `${w.chapterCount}화`, ageRatingShortLabel(w.ageRating), status].filter(Boolean).join(' · ');
 }
 
 export interface HighlightSegment { text: string; match: boolean }

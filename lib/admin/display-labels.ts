@@ -26,6 +26,7 @@ export const ACTION_TYPE_LABELS: Record<AdminActionType, string> = {
   comment_report_dismiss: '댓글 신고 기각',
   user_comment_suspend: '댓글 정지',
   user_comment_permanent_suspend: '댓글 영구 정지',
+  work_cover_remove: '표지 내림',
 };
 
 export const COMMENT_ROLE_LABELS = { reader: '독자', writer: '작가' } as const;

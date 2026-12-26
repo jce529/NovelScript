@@ -270,13 +270,14 @@ describe.skipIf(!ready)('Phase 29 comments end to end (0059 + 0060, disposable D
     for (const t of ['report_resolve', 'report_dismiss', 'work_blind', 'work_unblind', 'chapter_blind', 'chapter_unblind',
       'user_warn', 'user_suspend', 'user_permanent_suspend', 'user_sanction_lift', 'review_maintain', 'review_unblind',
       'admin_grant', 'admin_revoke', 'comment_hide', 'comment_report_dismiss', 'user_comment_suspend',
-      'user_comment_permanent_suspend']) expect(checks.actions).toContain(`'${t}'`);
+      'user_comment_permanent_suspend', 'work_cover_remove']) expect(checks.actions).toContain(`'${t}'`);
     for (const k of ['warning', 'suspension', 'permanent_suspension', 'lift', 'comment_suspension',
       'comment_permanent_suspension']) expect(checks.kinds).toContain(`'${k}'`);
     const [{ bad }] = await owner(`select count(*)::int as bad from public.admin_actions where action_type not in (
       'report_resolve','report_dismiss','work_blind','work_unblind','chapter_blind','chapter_unblind','user_warn',
       'user_suspend','user_permanent_suspend','user_sanction_lift','review_maintain','review_unblind','admin_grant',
-      'admin_revoke','comment_hide','comment_report_dismiss','user_comment_suspend','user_comment_permanent_suspend')`);
+      'admin_revoke','comment_hide','comment_report_dismiss','user_comment_suspend','user_comment_permanent_suspend',
+      'work_cover_remove')`);
     expect(bad).toBe(0);
 
     // guard_profile_sanction_cache still protects the original account cache columns as well as the new ones.
@@ -298,7 +299,7 @@ describe.skipIf(!ready)('Phase 29 comments end to end (0059 + 0060, disposable D
        values ($1, '미인증 유료', 'x', 1, true, 10)`, [unverifiedWork]), async (tx) => {
       await tx.unsafe("update public.profiles set role = 'writer', pen_name = $2 where id = $1",
         [users.unverified, `미인증${users.unverified.slice(0, 6)}`]);
-      await tx.unsafe('insert into public.works (id, owner_id, title) values ($1, $2, $3)',
+      await tx.unsafe('insert into public.works (id, owner_id, title, age_rating) values ($1, $2, $3, \'all\')',
         [unverifiedWork, users.unverified, '미인증 작품']);
     })).rejects.toThrow('verification_required_for_paid');
     await expect(create(me(users.unverified), wA, a1, '미인증 댓글')).rejects.toThrow('verification_required');

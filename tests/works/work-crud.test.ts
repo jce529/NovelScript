@@ -21,7 +21,7 @@ describe('Work CRUD (lib/works/actions.ts)', () => {
   it('creates a work with only a title (D-03: synopsis/cover/genre optional, never blocking)', async () => {
     const ownerId = await createOwner();
 
-    const result = await createWork(supabase, { ownerId, title: '나의 첫 작품' });
+    const result = await createWork(supabase, { ownerId, ageRating: 'all', title: '나의 첫 작품' });
     expect(result.ok).toBe(true);
     expect(result.workId).toBeTruthy();
 
@@ -39,7 +39,7 @@ describe('Work CRUD (lib/works/actions.ts)', () => {
   it('rejects a whitespace-only title with the exact UI-SPEC error copy and creates no row', async () => {
     const ownerId = await createOwner();
 
-    const result = await createWork(supabase, { ownerId, title: '   ' });
+    const result = await createWork(supabase, { ownerId, ageRating: 'all', title: '   ' });
     expect(result).toEqual({ ok: false, error: '작품 제목을 입력해주세요.' });
 
     const { data: works } = await supabase.from('works').select('id').eq('owner_id', ownerId);
@@ -49,14 +49,14 @@ describe('Work CRUD (lib/works/actions.ts)', () => {
   it('rejects a genre outside the fixed 8-value list before it reaches the DB', async () => {
     const ownerId = await createOwner();
 
-    const result = await createWork(supabase, { ownerId, title: 'X', genre: '존재하지않는장르' });
+    const result = await createWork(supabase, { ownerId, ageRating: 'all', title: 'X', genre: '존재하지않는장르' });
     expect(result.ok).toBe(false);
   });
 
   it('seeds exactly 17 kb_nodes (7 root folders incl. 회차 + 5 template category folders + 5 template files) for a newly created work', async () => {
     const ownerId = await createOwner();
 
-    const result = await createWork(supabase, { ownerId, title: '설정 확인용 작품' });
+    const result = await createWork(supabase, { ownerId, ageRating: 'all', title: '설정 확인용 작품' });
     expect(result.ok).toBe(true);
 
     const { data: nodes } = await supabase
@@ -77,8 +77,8 @@ describe('Work CRUD (lib/works/actions.ts)', () => {
     const ownerA = await createOwner();
     const ownerB = await createOwner();
 
-    await createWork(supabase, { ownerId: ownerA, title: 'A의 작품' });
-    await createWork(supabase, { ownerId: ownerB, title: 'B의 작품' });
+    await createWork(supabase, { ownerId: ownerA, ageRating: 'all', title: 'A의 작품' });
+    await createWork(supabase, { ownerId: ownerB, ageRating: 'all', title: 'B의 작품' });
 
     const worksA = await listWorks(supabase, { ownerId: ownerA });
     expect(worksA).toHaveLength(1);
@@ -90,7 +90,7 @@ describe('Work CRUD (lib/works/actions.ts)', () => {
     const ownerA = await createOwner();
     const ownerB = await createOwner();
 
-    const created = await createWork(supabase, { ownerId: ownerA, title: 'A 전용 작품' });
+    const created = await createWork(supabase, { ownerId: ownerA, ageRating: 'all', title: 'A 전용 작품' });
 
     const asOwnerB = await getWork(supabase, { ownerId: ownerB, workId: created.workId! });
     expect(asOwnerB).toBeNull();

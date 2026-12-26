@@ -22,7 +22,7 @@ describe.skipIf(!disposableRef())('paid publish gate (real DB, 0070)', () => {
     const user = await createTestUser();
     userIds.push(user.id);
     const workId = randomUUID();
-    await sql`insert into works (id, owner_id, title) values (${workId}, ${user.id}, '0070 gate')`;
+    await sql`insert into works (id, owner_id, title, age_rating) values (${workId}, ${user.id}, '0070 gate', 'all')`;
     workIds.push(workId);
     return { id: user.id, client: await signedInClient(user), workId };
   }

@@ -285,7 +285,7 @@ describe('pure helpers', () => {
 
   it('COMMENT_REPORT_CATEGORIES matches the 0060 CHECK and differs from work report categories', () => {
     expect(lib.COMMENT_REPORT_CATEGORIES).toEqual(['욕설·비하·혐오', '스포일러', '광고·도배', '기타']);
-    expect(REPORT_CATEGORIES).toEqual(['내용 불일치/표절', '혐오·유해 콘텐츠', '스팸/광고', '기타']);
+    expect(REPORT_CATEGORIES).toEqual(['내용 불일치/표절', '혐오·유해 콘텐츠', '부적절한 표지', '스팸/광고', '기타']);
   });
 
   it('mapCommentDbError passes known codes only', () => {

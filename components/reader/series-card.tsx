@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
+import { WorkCover } from '@/components/works/work-cover';
 import { cn } from '@/lib/utils';
+import { ageRatingShortLabel } from '@/lib/works/age-rating';
 
 export interface SeriesCardWork {
   id: string;
@@ -10,6 +12,8 @@ export interface SeriesCardWork {
   authorName: string | null;
   genre: string | null;
   publishedChapterCount: number;
+  /** 등급을 아직 고르지 않은 작품은 null이고 표시하지 않는다. */
+  ageRating?: string | null;
 }
 
 export interface SeriesCardProps {
@@ -44,6 +48,7 @@ export function SeriesCard({
   const hasCorner = corner !== undefined && corner !== null && corner !== false;
   const hasFooter = footer !== undefined && footer !== null && footer !== false;
   const isCompact = size === 'compact';
+  const ageRating = ageRatingShortLabel(work.ageRating);
 
   return (
     <Link
@@ -58,20 +63,17 @@ export function SeriesCard({
           : 'gap-1 border-0 bg-transparent p-0 sm:gap-2 sm:border sm:border-border sm:bg-secondary sm:p-2 sm:hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]',
       )}
     >
-      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-md bg-muted">
-        {work.coverImageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={work.coverImageUrl}
-            alt={work.title}
-            loading={priority ? 'eager' : 'lazy'}
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center text-xs leading-[1.5] font-normal text-muted-foreground">
-            표지 없음
-          </div>
-        )}
+      <div className="relative w-full">
+        <WorkCover
+          title={work.title}
+          coverImageUrl={work.coverImageUrl}
+          genre={work.genre}
+          authorName={work.authorName}
+          alt={work.title}
+          priority={priority}
+          topBadge={hasOverlay || hasCorner || badge !== null}
+          bottomBadge={Boolean(priceLabel)}
+        />
 
         {hasOverlay ? (
           <div data-slot="series-card-overlay" className="absolute top-0 left-0 z-10">
@@ -139,9 +141,7 @@ export function SeriesCard({
             data-slot="series-card-meta"
             className="truncate text-[11px] leading-[1.5] font-normal text-muted-foreground"
           >
-            {work.genre
-              ? `${work.genre} · ${work.publishedChapterCount}화`
-              : `${work.publishedChapterCount}화`}
+            {[work.genre, `${work.publishedChapterCount}화`, ageRating].filter(Boolean).join(' · ')}
           </p>
         ) : (
           <div
@@ -167,6 +167,20 @@ export function SeriesCard({
             >
               {`${work.publishedChapterCount}화`}
             </Badge>
+            {ageRating ? (
+              <>
+                <span aria-hidden="true" className="text-[11px] text-muted-foreground sm:hidden">
+                  ·
+                </span>
+                <Badge
+                  variant="secondary"
+                  data-slot="series-card-age-rating"
+                  className="max-sm:h-auto max-sm:rounded-none max-sm:bg-transparent max-sm:p-0 max-sm:text-[11px] max-sm:font-normal max-sm:text-muted-foreground sm:text-xs sm:font-normal"
+                >
+                  {ageRating}
+                </Badge>
+              </>
+            ) : null}
           </div>
         )}
 

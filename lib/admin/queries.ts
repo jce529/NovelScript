@@ -176,6 +176,8 @@ export async function getReportDetail(
         chapterTitle: strOrNull(row.chapter_title),
         authorId: str(row.author_id),
         authorPenName: strOrNull(row.author_pen_name),
+        coverImageUrl: strOrNull(row.cover_image_url),
+        workGenre: strOrNull(row.work_genre),
         targetBody: strOrNull(row.target_body),
         blinded: bool(row.blinded),
         publicBlindReason: strOrNull(row.public_blind_reason),
