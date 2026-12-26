@@ -37,8 +37,10 @@ export default defineConfig(({ mode }) => {
       projects: [
         // Pure/unit suites keep file-level parallelism.
         { extends: true, test: { name: 'unit', include: unitFiles } },
-        // Remote-DB suites run one file at a time.
-        { extends: true, test: { name: 'db', include: dbFiles, fileParallelism: false } },
+        // Remote-DB suites run one file at a time. The long limits live here because the CLI timeout
+        // flags do not reach projects. A hook that times out while replaying migrations keeps sending
+        // statements after its rollback, which then land in the public schema.
+        { extends: true, test: { name: 'db', include: dbFiles, fileParallelism: false, testTimeout: 240000, hookTimeout: 240000 } },
       ],
     },
     resolve: {
